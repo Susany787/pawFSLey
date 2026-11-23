@@ -1,0 +1,12 @@
+{
+  "name": "pawfsley-fsl-adventure",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "PawFSLey: An interactive Filipino Sign Language story adventure built with HTML, CSS, and JavaScript.",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node --test tests/*.test.js"
+  }
+}

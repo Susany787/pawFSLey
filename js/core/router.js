@@ -1,0 +1,69 @@
+/** Hash-first SPA router that also supports clean pathname navigation under HTTP servers. */
+
+const routeListeners = new Set();
+
+export function currentRoute() {
+  if (typeof window === "undefined") return "/";
+  const hash = window.location.hash;
+  if (hash && hash.startsWith("#")) {
+    const cleaned = hash.slice(1).split("?")[0];
+    return cleaned.startsWith("/") ? cleaned : `/${cleaned}`;
+  }
+  const path = window.location.pathname || "/";
+  if (path === "/index.html") return "/";
+  return path;
+}
+
+export function navigate(to) {
+  if (typeof window === "undefined") return;
+  const target = to.startsWith("/") ? to : `/${to}`;
+  if (window.location.hash !== `#${target}`) {
+    window.location.hash = `#${target}`;
+  } else {
+    emitRoute();
+  }
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+export function hrefFor(to) {
+  const target = to.startsWith("/") ? to : `/${to}`;
+  return `#${target}`;
+}
+
+export function subscribeRoute(fn) {
+  routeListeners.add(fn);
+  return () => routeListeners.delete(fn);
+}
+
+function emitRoute() {
+  const route = currentRoute();
+  routeListeners.forEach((fn) => fn(route));
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("hashchange", emitRoute);
+  window.addEventListener("popstate", emitRoute);
+}
+
+export function matchRoute(path) {
+  if (path === "/" || path === "") return { name: "welcome", params: {} };
+  if (path === "/setup") return { name: "setup", params: {} };
+  if (path === "/home") return { name: "home", params: {} };
+  if (path === "/map") return { name: "map", params: {} };
+  if (path === "/practice") return { name: "practiceIndex", params: {} };
+  if (path === "/library") return { name: "libraryIndex", params: {} };
+  if (path === "/badges") return { name: "badges", params: {} };
+  if (path === "/settings") return { name: "settings", params: {} };
+  if (path === "/help") return { name: "help", params: {} };
+
+  const levelMatch = /^\/level\/([^/]+)$/.exec(path);
+  if (levelMatch) return { name: "level", params: { levelId: decodeURIComponent(levelMatch[1]) } };
+
+  const practiceMatch = /^\/practice\/([^/]+)$/.exec(path);
+  if (practiceMatch) return { name: "practiceMode", params: { mode: decodeURIComponent(practiceMatch[1]) } };
+
+  const libraryMatch = /^\/library\/([^/]+)$/.exec(path);
+  if (libraryMatch) return { name: "libraryBook", params: { levelId: decodeURIComponent(libraryMatch[1]) } };
+
+  return { name: "notFound", params: { path } };
+}
