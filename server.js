@@ -17,6 +17,8 @@ const MIME = {
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
   ".svg": "image/svg+xml",
+  ".mp4": "video/mp4",
+  ".webm": "video/webm",
   ".ico": "image/x-icon",
 };
 
@@ -51,12 +53,27 @@ export function createServer() {
       }
 
       if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+        const stat = fs.statSync(candidate);
         const ext = path.extname(candidate).toLowerCase();
         const type = MIME[ext] || "application/octet-stream";
-        const headers = { "content-type": type };
+        const headers = { "content-type": type, "accept-ranges": "bytes" };
         if (ext === ".html" || ext === ".css" || ext === ".js") {
           headers["cache-control"] = "no-store";
         }
+        const rangeHeader = req.headers.range;
+        if (rangeHeader && /^bytes=\d*-\d*$/.test(rangeHeader)) {
+          const [rawStart, rawEnd] = rangeHeader.replace(/^bytes=/, "").split("-");
+          const start = rawStart ? Number(rawStart) : 0;
+          const end = rawEnd ? Math.min(Number(rawEnd), stat.size - 1) : stat.size - 1;
+          if (start <= end && start < stat.size) {
+            headers["content-range"] = `bytes ${start}-${end}/${stat.size}`;
+            headers["content-length"] = String(end - start + 1);
+            res.writeHead(206, "Partial Content", headers);
+            fs.createReadStream(candidate, { start, end }).pipe(res);
+            return;
+          }
+        }
+        headers["content-length"] = String(stat.size);
         res.writeHead(200, "OK", headers);
         fs.createReadStream(candidate).pipe(res);
         return;

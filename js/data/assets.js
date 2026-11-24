@@ -1,5 +1,6 @@
 export const img = {
   logo: "./assets/logo.png",
+  welcomeVideo: "./assets/welcome-intro.mp4",
   parsley: "./assets/parsley.jpg",
   parsleyWave: "./assets/parsley-wave.jpg",
   playerGirl: "./assets/player-girl.png",

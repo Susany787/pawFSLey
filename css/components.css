@@ -605,3 +605,251 @@
   box-shadow: var(--shadow-chunky);
 }
 .dark .dialog-card { border-color: var(--border); }
+
+/* Interactive Welcome Video Stage & Cozy Paw Buttons */
+.landing-main.is-welcome-stage {
+  padding: 1rem;
+  justify-content: center;
+  gap: 0.875rem;
+}
+
+.welcome-hero-shell {
+  width: 100%;
+  max-width: 68rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.welcome-topbar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.welcome-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.landing-main.is-welcome-stage .lang-toggle {
+  position: static;
+}
+
+.welcome-pill-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 9999px;
+  border: 2px solid var(--lavender);
+  background: var(--lavender-soft);
+  padding: 0.3rem 0.85rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  box-shadow: var(--shadow-chunky-sm);
+}
+
+.welcome-stage-wrap {
+  position: relative;
+  width: 100%;
+  border-radius: 1.75rem;
+  border: 4px solid color-mix(in oklab, var(--ink) 80%, transparent);
+  background: #f5efe3;
+  box-shadow: var(--shadow-chunky);
+  overflow: hidden;
+}
+.dark .welcome-stage-wrap {
+  border-color: var(--border);
+}
+
+.welcome-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #f5efe3;
+}
+
+.welcome-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.welcome-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 9999px;
+  border: 2px solid var(--lavender);
+  background: var(--surface);
+  padding: 0.32rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--ink);
+  box-shadow: var(--shadow-chunky-sm);
+  cursor: pointer;
+  transition: transform 0.14s ease, background-color 0.14s ease;
+}
+.welcome-ctrl-btn:hover {
+  background: var(--lavender-soft);
+  transform: translateY(-1px);
+}
+.welcome-ctrl-btn:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.welcome-paw-layer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  padding: 0.75rem 0.875rem 1rem;
+  background: color-mix(in oklab, var(--butter) 35%, var(--surface));
+  border-top: 2px solid color-mix(in oklab, var(--lavender) 70%, transparent);
+}
+
+.paw-cta {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transform-origin: center 65%;
+  transition: transform 0.16s cubic-bezier(0.3, 1.5, 0.5, 1), filter 0.16s ease, opacity 0.2s ease;
+}
+.paw-cta svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 6px 10px rgba(78, 26, 136, 0.24));
+}
+.paw-cta.is-waiting {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.08);
+}
+.paw-cta.is-revealed {
+  opacity: 1;
+  animation: pawCtaPop 0.58s cubic-bezier(0.22, 1.48, 0.36, 1) both;
+}
+.paw-cta--account.is-revealed {
+  animation-delay: 0.08s;
+}
+.paw-cta:hover {
+  transform: translateY(-4px) scale(1.04);
+  filter: brightness(1.04);
+}
+.paw-cta:active {
+  transform: translateY(3px) scale(0.96);
+  filter: brightness(0.97);
+}
+.paw-cta:focus-visible {
+  outline: none;
+}
+.paw-cta:focus-visible svg {
+  filter: drop-shadow(0 0 0 4px #ffd44d) drop-shadow(0 6px 12px rgba(78, 26, 136, 0.35));
+}
+
+.paw-cta-rays {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 0.22s ease;
+}
+.paw-cta.is-revealed .paw-cta-rays {
+  animation: pawRaysPop 0.9s ease-out both;
+  opacity: 0.92;
+}
+.paw-cta:hover .paw-cta-rays {
+  opacity: 1;
+}
+
+@media (min-width: 640px) {
+  .landing-main.is-welcome-stage {
+    padding: 1.25rem 1.5rem;
+  }
+  .landing-main.is-welcome-stage .lang-toggle {
+    position: static;
+  }
+  .welcome-paw-layer {
+    position: absolute;
+    inset: 0;
+    display: block;
+    padding: 0;
+    background: transparent;
+    border-top: 0;
+    pointer-events: none;
+  }
+  .paw-cta {
+    position: absolute;
+    top: 70%;
+    width: 24.5%;
+    pointer-events: auto;
+    transform: translate(-50%, -50%);
+  }
+  .paw-cta--start {
+    left: 31%;
+  }
+  .paw-cta--account {
+    left: 69%;
+  }
+  .paw-cta.is-waiting {
+    transform: translate(-50%, -50%) scale(0.08);
+  }
+  .paw-cta.is-revealed {
+    animation: pawCtaPopDesktop 0.6s cubic-bezier(0.22, 1.48, 0.36, 1) both;
+  }
+  .paw-cta:hover {
+    transform: translate(-50%, calc(-50% - 5px)) scale(1.05);
+  }
+  .paw-cta:active {
+    transform: translate(-50%, calc(-50% + 3px)) scale(0.95);
+  }
+}
+
+@keyframes pawCtaPop {
+  0% { opacity: 0; transform: scale(0.08); }
+  58% { opacity: 1; transform: scale(1.12); }
+  80% { opacity: 1; transform: scale(0.95); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes pawCtaPopDesktop {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.08); }
+  58% { opacity: 1; transform: translate(-50%, -50%) scale(1.13); }
+  80% { opacity: 1; transform: translate(-50%, -50%) scale(0.95); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+@keyframes pawRaysPop {
+  0% { opacity: 0; transform: scale(0.5); }
+  45% { opacity: 1; transform: scale(1.08); }
+  100% { opacity: 0.92; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paw-cta.is-waiting {
+    opacity: 1;
+    pointer-events: auto;
+    transform: scale(1);
+  }
+  @media (min-width: 640px) {
+    .paw-cta.is-waiting {
+      transform: translate(-50%, -50%) scale(1);
+    }
+  }
+}
