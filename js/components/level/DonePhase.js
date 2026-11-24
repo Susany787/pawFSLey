@@ -23,7 +23,7 @@ export function mountDonePhase(container, level) {
           <img src="${img.parsley}" alt="Parsley" class="animate-bob" style="width:14rem" />
         ` : `
           <div style="width:14rem">
-            ${renderBadgeMedal({ earned: true, maxW: "14rem" })}
+            ${renderBadgeMedal({ id: `level-${level.id}`, earned: true, maxW: "14rem" })}
           </div>
         `}
         <h2 class="font-display" style="margin-top:1rem;font-size:2.75rem;font-weight:800;color:var(--ink)">${esc(t("levelDone", { n: level.id }))}</h2>
@@ -36,7 +36,7 @@ export function mountDonePhase(container, level) {
               .map(
                 (b) => `
               <div style="width:7rem">
-                ${renderBadgeMedal({ earned: true, emoji: b.emoji })}
+                ${renderBadgeMedal({ id: b.id, earned: true, emoji: b.emoji })}
                 <p style="margin-top:0.25rem;font-size:0.875rem;font-weight:700;color:var(--ink)">${esc(tx(b.label))}</p>
               </div>
             `,

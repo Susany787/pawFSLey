@@ -20,22 +20,53 @@ export function renderPlayerAvatar(genderOverride, style = "") {
   return `<img src="${src}" alt="" style="object-fit:contain;${style}" draggable="false" />`;
 }
 
-export function renderBadgeMedal({ earned, emoji = "", maxW = "7rem" }) {
+const BADGE_ART = {
+  "level-1": { wing: "#BFA9F8", pin: "#5E4AD4", icon: `<path d="M58 37 70 27l12 10v11a2 2 0 0 1-2 2H60a2 2 0 0 1-2-2z" fill="#FFE066" stroke="#352768" stroke-width="2.2"/><rect x="67" y="40" width="6" height="9" rx="1.2" fill="#F57E97" stroke="#352768" stroke-width="1.6"/>` },
+  "level-2": { wing: "#9CE0DA", pin: "#359E96", icon: `<polygon points="70 24 73.8 33 83 34 76 40 78 49 70 44.5 62 49 64 40 57 34 66.2 33" fill="#FFE066" stroke="#352768" stroke-width="2"/>` },
+  "level-3": { wing: "#FFD199", pin: "#E67E22", icon: `<circle cx="70" cy="36" r="8" fill="#FFE066" stroke="#352768" stroke-width="2"/><path d="M57 46q13-6 26 0" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>` },
+  "level-4": { wing: "#F9B8C6", pin: "#D94F70", icon: `<path d="M59 38h22a11 11 0 0 1-22 0Z" fill="#FFFFFF" stroke="#352768" stroke-width="2"/><path d="M62 38c2-5 14-5 16 0" fill="#FFE066" stroke="#352768" stroke-width="1.8"/><path d="M65 28v4M70 26v6M75 28v4" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>` },
+  "level-5": { wing: "#9CE0DA", pin: "#2D8A68", icon: `<path d="M58 43c2-9 22-9 24 0-4 4-20 4-24 0Z" fill="#FFD199" stroke="#352768" stroke-width="2"/><path d="M64 36v7M70 34v9M76 36v7" stroke="#352768" stroke-width="1.6"/>` },
+  "level-6": { wing: "#A3D8F4", pin: "#3B82B6", icon: `<ellipse cx="70" cy="42" rx="6.5" ry="5" fill="#FFE066" stroke="#352768" stroke-width="2"/><circle cx="61.5" cy="34.5" r="2.6" fill="#FFE066" stroke="#352768" stroke-width="1.6"/><circle cx="67" cy="30.5" r="2.7" fill="#FFE066" stroke="#352768" stroke-width="1.6"/><circle cx="73.5" cy="30.5" r="2.7" fill="#FFE066" stroke="#352768" stroke-width="1.6"/><circle cx="78.5" cy="34.5" r="2.6" fill="#FFE066" stroke="#352768" stroke-width="1.6"/>` },
+  "level-7": { wing: "#E7CFA9", pin: "#9C6B30", icon: `<path d="M70 49V27" stroke="#FFE066" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="65" cy="33" rx="3.2" ry="1.8" transform="rotate(-30 65 33)" fill="#FFE066" stroke="#352768" stroke-width="1.4"/><ellipse cx="75" cy="36" rx="3.2" ry="1.8" transform="rotate(30 75 36)" fill="#FFE066" stroke="#352768" stroke-width="1.4"/><ellipse cx="65" cy="40" rx="3.2" ry="1.8" transform="rotate(-30 65 40)" fill="#FFE066" stroke="#352768" stroke-width="1.4"/>` },
+  "level-8": { wing: "#A3D8F4", pin: "#3B82B6", icon: `<rect x="66.5" y="27.5" width="7" height="20" rx="2" fill="#FFFFFF" stroke="#352768" stroke-width="1.8"/><rect x="60" y="34" width="20" height="7" rx="2" fill="#FFFFFF" stroke="#352768" stroke-width="1.8"/>` },
+  "level-9": { wing: "#F9B8C6", pin: "#D9434F", icon: `<polygon points="70 25 73.2 33 81 34 75.5 39.5 77 47 70 43.2 63 47 64.5 39.5 59 34 66.8 33" fill="#FFE066" stroke="#352768" stroke-width="2"/><circle cx="70" cy="37" r="3" fill="#F57E97"/>` },
+  "level-10": { wing: "#FFE066", pin: "#D94F70", icon: `<polygon points="70 24 80 41 60 41" fill="#45C486" stroke="#352768" stroke-width="1.8"/><polygon points="70 31 82 47 58 47" fill="#45C486" stroke="#352768" stroke-width="1.8"/><circle cx="70" cy="23" r="2.6" fill="#FFE066"/>` },
+  "found-parsley": { wing: "#FFE066", pin: "#DF7A38", icon: "" },
+  "new-friends": { wing: "#9CE0DA", pin: "#359E96", icon: "" },
+  "community": { wing: "#BFA9F8", pin: "#5E4AD4", icon: "" },
+};
+
+export function renderBadgeMedal({ id = "", earned, emoji = "", maxW = "7rem" }) {
+  const art = BADGE_ART[id];
+  const wingFill = earned ? (art?.wing || "var(--lavender)") : "var(--cloud)";
+  const pinFill = earned ? (art?.pin || "var(--brand)") : "color-mix(in oklab, var(--muted-foreground) 40%, transparent)";
+  const ribbonOutline = earned ? "#352768" : "rgba(53,39,104,0.28)";
+
   return `
     <div style="position:relative;margin:0 auto;aspect-ratio:1.4;width:100%;max-width:${maxW}" aria-hidden="true">
       <svg viewBox="0 0 140 100" style="position:absolute;inset:0;width:100%;height:100%">
         <path
           d="M48 38 C20 20 6 30 4 44 C18 44 28 52 46 56 Z M92 38 C120 20 134 30 136 44 C122 44 112 52 94 56 Z"
-          fill="${earned ? "var(--lavender)" : "var(--cloud)"}"
+          fill="${wingFill}"
+          stroke="${ribbonOutline}"
+          stroke-width="2.5"
+          stroke-linejoin="round"
         />
         <path
-          d="M70 4 C50 4 36 19 36 38 C36 60 70 96 70 96 C70 96 104 60 104 38 C104 19 90 4 70 4 Z"
-          fill="${earned ? "var(--brand)" : "color-mix(in oklab, var(--muted-foreground) 40%, transparent)"}"
+          d="M70 5 C50 5 36 20 36 39 C36 60 70 95 70 95 C70 95 104 60 104 39 C104 20 90 5 70 5 Z"
+          fill="${pinFill}"
+          stroke="${ribbonOutline}"
+          stroke-width="3"
+          stroke-linejoin="round"
         />
+        ${earned ? `<path d="M51 20a18 18 0 0 1 19-9" stroke="rgba(255,255,255,0.45)" stroke-width="3" stroke-linecap="round" fill="none"/>` : ""}
+        ${earned && !emoji ? (art?.icon || `<polygon points="70 25 74 33.5 83 34.8 76.5 41 78 50 70 45.6 62 50 63.5 41 57 34.8 66 33.5" fill="#FFE066" stroke="#352768" stroke-width="1.8"/>`) : ""}
       </svg>
-      <div style="position:absolute;left:50%;top:14%;display:flex;width:38%;height:38%;transform:translateX(-50%);align-items:center;justify-content:center;color:var(--brand-foreground)">
-        ${!earned ? icons.lock("size-5") : emoji ? `<span style="font-size:1.5rem;line-height:1">${emoji}</span>` : icons.star("size-5")}
-      </div>
+      ${!earned || emoji ? `
+        <div style="position:absolute;left:50%;top:16%;display:flex;width:38%;height:38%;transform:translateX(-50%);align-items:center;justify-content:center;color:var(--brand-foreground)">
+          ${!earned ? icons.lock("size-5") : `<span style="font-size:1.5rem;line-height:1">${emoji}</span>`}
+        </div>
+      ` : ""}
     </div>
   `;
 }

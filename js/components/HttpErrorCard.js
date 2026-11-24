@@ -2,6 +2,7 @@ import { esc } from "../core/html.js";
 import { getHttpStatusMeta } from "../core/http-status.js";
 import { hrefFor } from "../core/router.js";
 import { currentLang } from "../data/i18n.js";
+import { renderStatusArt } from "./StatusArt.js";
 import { icons } from "./icons.js";
 
 export function renderHttpErrorCard({
@@ -19,16 +20,9 @@ export function renderHttpErrorCard({
   const meta = getHttpStatusMeta(code);
 
   const toneClass = meta.category === "2xx" ? "tone-2xx" : meta.category === "4xx" ? "tone-4xx" : "tone-5xx";
-  const iconHtml =
-    meta.category === "2xx"
-      ? icons.checkCircle("size-8")
-      : meta.code === 403
-        ? icons.lock("size-8")
-        : meta.code === 404
-          ? icons.searchX("size-8")
-          : meta.category === "5xx"
-            ? icons.serverCrash("size-8")
-            : icons.alertTriangle("size-8");
+  const artKind =
+    meta.category === "2xx" ? "2xx" : meta.code === 403 ? "403" : meta.category === "4xx" ? "404" : "500";
+  const artHtml = renderStatusArt(artKind);
 
   return `
     <section
@@ -36,7 +30,7 @@ export function renderHttpErrorCard({
       class="status-card"
       style="${fullWidth ? "max-width:none" : ""}"
     >
-      <div class="status-icon-box">${iconHtml}</div>
+      <div style="margin:0 auto;display:flex;justify-content:center">${artHtml}</div>
 
       <div style="margin-top:1rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0.5rem">
         <span class="status-badge ${toneClass}">

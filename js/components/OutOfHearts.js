@@ -2,6 +2,7 @@ import { hrefFor } from "../core/router.js";
 import { MAX_HEARTS, formatCountdown } from "../core/rules.js";
 import { t } from "../data/i18n.js";
 import { getHeartStatus, renderHeartMeter } from "./HeartPill.js";
+import { renderStatusArt } from "./StatusArt.js";
 import { icons } from "./icons.js";
 
 export function renderOutOfHearts(hasRetry = true) {
@@ -11,8 +12,8 @@ export function renderOutOfHearts(hasRetry = true) {
 
   return `
     <section role="${out ? "alert" : "status"}" class="status-card">
-      <div class="status-icon-box" style="background:var(--heart-soft);color:var(--heart)">
-        ${out ? icons.heartCrack("size-8") : `<span style="color:var(--teal-deep)">${icons.checkCircle("size-8")}</span>`}
+      <div style="margin:0 auto;display:flex;justify-content:center">
+        ${out ? renderStatusArt("cooldown") : renderStatusArt("2xx")}
       </div>
 
       <div style="margin-top:1rem;display:flex;justify-content:center">

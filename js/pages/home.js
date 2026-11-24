@@ -80,7 +80,7 @@ export function mountHomePage(root, signal) {
                 const has = g.badges.includes(b.id);
                 return `
                   <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:1rem;border:1px solid var(--border);background:color-mix(in oklab,var(--surface) 85%,transparent);padding:0.65rem;text-align:center">
-                    ${renderBadgeMedal({ earned: has, emoji: b.emoji, maxW: "5rem" })}
+                    ${renderBadgeMedal({ id: b.id, earned: has, emoji: b.emoji, maxW: "5rem" })}
                     <p style="margin-top:0.35rem;font-size:0.875rem;font-weight:700;color:var(--ink)">${esc(tx(b.label))}</p>
                     <span style="font-size:0.7rem;font-weight:600;color:var(--ink-soft)">${esc(has ? t("completed") : t("locked"))}</span>
                   </div>

@@ -145,9 +145,9 @@ svg {
 .btn-brand {
   background: var(--brand);
   color: var(--brand-foreground);
-  box-shadow: var(--shadow-chunky-sm);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25), var(--shadow-chunky-sm);
 }
-.btn-brand:hover { filter: brightness(1.08); }
+.btn-brand:hover { filter: brightness(1.08); transform: translateY(-1px); }
 .btn-brand:active { transform: translateY(2px); box-shadow: none; }
 
 .btn-teal {
@@ -155,9 +155,9 @@ svg {
   background: var(--teal);
   color: var(--teal-foreground);
   font-weight: 700;
-  box-shadow: var(--shadow-chunky);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), var(--shadow-chunky);
 }
-.btn-teal:hover { filter: brightness(1.05); }
+.btn-teal:hover { filter: brightness(1.05); transform: translateY(-1px); }
 .btn-teal:active { transform: translate(2px, 3px); box-shadow: none; }
 
 .btn-butter {
@@ -165,9 +165,9 @@ svg {
   background: var(--butter);
   color: var(--heart-ink);
   font-weight: 700;
-  box-shadow: var(--shadow-chunky);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), var(--shadow-chunky);
 }
-.btn-butter:hover { filter: brightness(1.04); }
+.btn-butter:hover { filter: brightness(1.04); transform: translateY(-1px); }
 .btn-butter:active { transform: translate(2px, 3px); box-shadow: none; }
 
 .btn-soft {
@@ -176,9 +176,11 @@ svg {
   background: var(--lavender-soft);
   color: var(--ink);
   font-weight: 700;
+  box-shadow: 0 3px 0 0 color-mix(in oklab, var(--lavender) 85%, transparent);
 }
-.btn-soft:hover { background: var(--lavender); }
-.dark .btn-soft { border-color: var(--border); }
+.btn-soft:hover { background: var(--lavender); transform: translateY(-1px); }
+.btn-soft:active { transform: translateY(2px); box-shadow: none; }
+.dark .btn-soft { border-color: var(--border); box-shadow: 0 3px 0 0 var(--shade); }
 
 .btn-outline {
   border: 2px solid var(--border);
@@ -194,9 +196,9 @@ svg {
   background: var(--flame);
   color: var(--flame-foreground);
   font-weight: 700;
-  box-shadow: var(--shadow-chunky);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3), var(--shadow-chunky);
 }
-.btn-flame:hover { filter: brightness(1.05); }
+.btn-flame:hover { filter: brightness(1.05); transform: translateY(-1px); }
 .btn-flame:active { transform: translateY(3px); box-shadow: none; }
 
 .w-full { width: 100%; }

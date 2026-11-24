@@ -16,7 +16,7 @@ export function mountBadgesPage(root) {
           const cardCls = b.kind === "reward" ? "card-cream" : "card-lavender";
           return `
             <li class="${cardCls}" style="text-align:center;opacity:${has ? 1 : 0.65}">
-              ${renderBadgeMedal({ earned: has, emoji: b.emoji })}
+              ${renderBadgeMedal({ id: b.id, earned: has, emoji: b.emoji })}
               <p class="font-display" style="margin-top:0.5rem;font-size:1.125rem;font-weight:700;color:var(--ink)">${esc(tx(b.label))}</p>
               <p style="font-size:0.875rem;color:var(--ink-soft)">${esc(has ? (lvl ? tx(lvl.place) : "★") : `${t("locked")} · ?`)}</p>
             </li>
