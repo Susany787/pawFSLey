@@ -8,63 +8,14 @@ function svg(content, cls = "size-5", vb = "0 0 24 24") {
 }
 
 export const icons = {
-  // Navigation & Primary Tabs (cozy two-tone filled storybook style)
-  home: (cls) =>
-    svg(
-      `<path d="M4 11.5 12 4.5l8 7v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" fill="var(--butter)" fill-opacity="0.45"/>
-       <path d="m3 11 9-7.5 9 7.5" stroke-width="2.3"/>
-       <path d="M5.5 10.5V19a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5v-8.5"/>
-       <rect x="9.5" y="13.5" width="5" height="7" rx="1.2" fill="var(--heart-soft)"/>`,
-      cls,
-    ),
-
-  map: (cls) =>
-    svg(
-      `<polygon points="3 6.5 9 3.5 15 6.5 21 3.5 21 17.5 15 20.5 9 17.5 3 20.5" fill="var(--mint)" fill-opacity="0.55"/>
-       <line x1="9" x2="9" y1="3.5" y2="17.5"/>
-       <line x1="15" x2="15" y1="6.5" y2="20.5"/>
-       <circle cx="12" cy="11.5" r="2.2" fill="var(--heart)"/>`,
-      cls,
-    ),
-
-  target: (cls) =>
-    svg(
-      `<circle cx="12" cy="12" r="9.5" fill="var(--mint)" fill-opacity="0.5"/>
-       <circle cx="12" cy="12" r="5.5" fill="var(--butter)" fill-opacity="0.7"/>
-       <circle cx="12" cy="12" r="2.2" fill="var(--heart)"/>`,
-      cls,
-    ),
-
-  bookOpen: (cls) =>
-    svg(
-      `<path d="M2.5 5.5A2.5 2.5 0 0 1 5 3h5a2 2 0 0 1 2 2v14.5a2 2 0 0 0-2-2H4.5a2 2 0 0 1-2-2z" fill="var(--lavender-soft)"/>
-       <path d="M21.5 5.5A2.5 2.5 0 0 0 19 3h-5a2 2 0 0 0-2 2v14.5a2 2 0 0 1 2-2h5.5a2 2 0 0 0 2-2z" fill="var(--cream)"/>
-       <path d="M5.5 8h3.5M5.5 11.5h3.5M15 8h3.5M15 11.5h2.5"/>`,
-      cls,
-    ),
-
-  award: (cls) =>
-    svg(
-      `<path d="M8.5 13.5 7 21.5l5-2.6 5 2.6-1.5-8" fill="var(--lavender)" fill-opacity="0.65"/>
-       <circle cx="12" cy="8.5" r="6" fill="var(--butter)"/>
-       <path d="m12 5.7.9 1.8 2 .3-1.4 1.4.3 2-1.8-.9-1.8.9.3-2-1.4-1.4 2-.3z" fill="var(--orange)" stroke-width="1.4"/>`,
-      cls,
-    ),
-
-  settings: (cls) =>
-    svg(
-      `<path d="M12.22 2.5h-.44a1.8 1.8 0 0 0-1.8 1.6l-.15.9a1.8 1.8 0 0 1-1.2 1.4l-.85.32a1.8 1.8 0 0 1-1.75-.3l-.72-.6a1.8 1.8 0 0 0-2.45.22l-.3.36a1.8 1.8 0 0 0 .12 2.45l.68.62a1.8 1.8 0 0 1 .48 1.65l-.2.9a1.8 1.8 0 0 1-1.35 1.35l-.9.2a1.8 1.8 0 0 0-1.38 1.75v.44a1.8 1.8 0 0 0 1.6 1.8l.9.15a1.8 1.8 0 0 1 1.4 1.2l.32.85a1.8 1.8 0 0 1-.3 1.75l-.6.72a1.8 1.8 0 0 0 .22 2.45l.36.3a1.8 1.8 0 0 0 2.45-.12l.62-.68a1.8 1.8 0 0 1 1.65-.48l.9.2a1.8 1.8 0 0 1 1.35 1.35l.2.9a1.8 1.8 0 0 0 1.75 1.38h.44a1.8 1.8 0 0 0 1.8-1.6l.15-.9a1.8 1.8 0 0 1 1.2-1.4l.85-.32a1.8 1.8 0 0 1 1.75.3l.72.6a1.8 1.8 0 0 0 2.45-.22l.3-.36a1.8 1.8 0 0 0-.12-2.45l-.68-.62a1.8 1.8 0 0 1-.48-1.65l.2-.9a1.8 1.8 0 0 1 1.35-1.35l.9-.2a1.8 1.8 0 0 0 1.38-1.75v-.44a1.8 1.8 0 0 0-1.6-1.8l-.9-.15a1.8 1.8 0 0 1-1.4-1.2l-.32-.85a1.8 1.8 0 0 1 .3-1.75l.6-.72a1.8 1.8 0 0 0-.22-2.45l-.36-.3a1.8 1.8 0 0 0-2.45.12l-.62.68a1.8 1.8 0 0 1-1.65.48l-.9-.2a1.8 1.8 0 0 1-1.35-1.35l-.2-.9A1.8 1.8 0 0 0 12.22 2.5Z" fill="var(--lavender-soft)" stroke-width="1.9"/>
-       <circle cx="12" cy="12" r="3.4" fill="var(--butter)"/>`,
-      cls,
-    ),
-
-  help: (cls) =>
-    svg(
-      `<circle cx="12" cy="12" r="9.5" fill="var(--butter)" fill-opacity="0.65"/>
-       <path d="M9.3 9.2a2.9 2.9 0 0 1 5.6 1c0 1.8-2.9 2.5-2.9 3.6" stroke-width="2.4"/>
-       <circle cx="12" cy="17.2" r="1.2" fill="currentColor" stroke="none"/>`,
-      cls,
-    ),
+  // Navigation & Primary Tabs (clean monochrome outline icons)
+  home: (cls) => svg(`<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>`, cls),
+  map: (cls) => svg(`<polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/>`, cls),
+  target: (cls) => svg(`<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>`, cls),
+  bookOpen: (cls) => svg(`<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>`, cls),
+  award: (cls) => svg(`<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>`, cls),
+  settings: (cls) => svg(`<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>`, cls),
+  help: (cls) => svg(`<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>`, cls),
 
   // Check, X, Hearts, Locks (chunky rounded sticker feel)
   check: (cls) =>
