@@ -90,9 +90,37 @@ export function createServer() {
   });
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+export function listenWithFallback(startPort = PORT, maxAttempts = 10) {
   const server = createServer();
-  server.listen(PORT, () => {
-    console.log(`PawFSLey running at http://localhost:${PORT}`);
+  let currentPort = startPort;
+  let attempts = 0;
+
+  return new Promise((resolve, reject) => {
+    const onError = (err) => {
+      if (err && err.code === "EADDRINUSE" && attempts < maxAttempts) {
+        attempts += 1;
+        const busyPort = currentPort;
+        currentPort += 1;
+        console.log(`Port ${busyPort} is already in use, trying http://localhost:${currentPort}...`);
+        server.listen(currentPort);
+      } else {
+        server.off("error", onError);
+        reject(err);
+      }
+    };
+
+    server.on("error", onError);
+    server.listen(currentPort, () => {
+      server.off("error", onError);
+      console.log(`PawFSLey running at http://localhost:${currentPort}`);
+      resolve({ server, port: currentPort });
+    });
+  });
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  listenWithFallback(PORT).catch((err) => {
+    console.error("Failed to start PawFSLey server:", err);
+    process.exit(1);
   });
 }
