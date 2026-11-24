@@ -15,32 +15,40 @@ let installed = false;
  * - win:      level complete / practice complete fanfare
  */
 export const SOUND_PROFILES = {
-  nav: { freqs: [520, 620], dur: 0.05, type: "triangle", gain: 0.1 },
-  primary: { freqs: [440, 587, 784], dur: 0.055, type: "triangle", gain: 0.13 },
-  select: { freqs: [660], dur: 0.055, type: "triangle", gain: 0.12 },
-  toggle: { freqs: [587, 740], dur: 0.04, type: "sine", gain: 0.1 },
-  peek: { freqs: [784, 987, 1175], dur: 0.055, type: "sine", gain: 0.11 },
-  correct: { freqs: [660, 880, 1175], dur: 0.095, type: "triangle", gain: 0.15 },
-  wrong: { freqs: [320, 230], dur: 0.13, type: "triangle", gain: 0.12 },
-  win: { freqs: [523, 659, 784, 1046, 1318], dur: 0.11, type: "triangle", gain: 0.16 },
+  nav: { freqs: [523, 659], dur: 0.075, type: "triangle", gain: 0.2 },
+  primary: { freqs: [440, 587, 784], dur: 0.08, type: "triangle", gain: 0.24 },
+  select: { freqs: [659], dur: 0.075, type: "triangle", gain: 0.22 },
+  toggle: { freqs: [587, 784], dur: 0.065, type: "sine", gain: 0.2 },
+  peek: { freqs: [784, 987, 1175], dur: 0.075, type: "sine", gain: 0.22 },
+  correct: { freqs: [659, 880, 1175], dur: 0.1, type: "triangle", gain: 0.25 },
+  wrong: { freqs: [311, 220], dur: 0.14, type: "triangle", gain: 0.22 },
+  win: { freqs: [523, 659, 784, 1046, 1318], dur: 0.11, type: "triangle", gain: 0.26 },
 };
 
-function tone(freqs, dur = 0.1, type = "triangle", peakGain = 0.14) {
+function ensureAudioContext() {
+  if (typeof window === "undefined") return null;
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!ctx && AudioCtx) ctx = new AudioCtx();
+  return ctx;
+}
+
+async function tone(freqs, dur = 0.1, type = "triangle", peakGain = 0.22) {
   if (typeof window === "undefined" || !getGame().settings.sound) return;
   try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!ctx && AudioCtx) ctx = new AudioCtx();
-    if (!ctx) return;
-    if (ctx.state === "suspended") void ctx.resume();
-    const c = ctx;
+    const c = ensureAudioContext();
+    if (!c) return;
+    if (c.state !== "running") {
+      await c.resume();
+    }
+    const baseTime = c.currentTime + 0.005;
     freqs.forEach((f, i) => {
       const o = c.createOscillator();
       const g = c.createGain();
       o.type = type;
       o.frequency.value = f;
-      const t0 = c.currentTime + i * dur;
+      const t0 = baseTime + i * dur;
       g.gain.setValueAtTime(0.0001, t0);
-      g.gain.exponentialRampToValueAtTime(peakGain, t0 + 0.015);
+      g.gain.linearRampToValueAtTime(peakGain, t0 + 0.012);
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
       o.connect(g).connect(c.destination);
       o.start(t0);
@@ -55,7 +63,7 @@ export function playSound(category) {
   if (!category || category === "none") return;
   const p = SOUND_PROFILES[category];
   if (!p) return;
-  tone(p.freqs, p.dur, p.type, p.gain);
+  void tone(p.freqs, p.dur, p.type, p.gain);
 }
 
 export const sfx = {
@@ -128,6 +136,13 @@ export function classifyButtonSound(el) {
 export function installButtonSounds() {
   if (installed || typeof document === "undefined") return;
   installed = true;
+
+  const unlock = () => {
+    const c = ensureAudioContext();
+    if (c && c.state !== "running") void c.resume();
+  };
+  document.addEventListener("pointerdown", unlock, { capture: true, passive: true });
+  document.addEventListener("keydown", unlock, { capture: true, passive: true });
 
   document.addEventListener(
     "click",

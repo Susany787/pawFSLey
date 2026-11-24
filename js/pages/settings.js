@@ -5,6 +5,7 @@ import { esc } from "../core/html.js";
 import { hrefFor } from "../core/router.js";
 import { canResetProgress } from "../core/rules.js";
 import { actions, getGame } from "../core/store.js";
+import { sfx } from "../core/sound.js";
 import { LEVELS } from "../data/content.js";
 import { currentLang, t } from "../data/i18n.js";
 
@@ -146,7 +147,9 @@ export function mountSettingsPage(root) {
 
     root.querySelectorAll("[data-set-sound]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        actions.setSettings({ sound: btn.getAttribute("data-set-sound") === "on" });
+        const nextSound = btn.getAttribute("data-set-sound") === "on";
+        actions.setSettings({ sound: nextSound });
+        if (nextSound) sfx.toggle();
         paint();
       });
     });

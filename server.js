@@ -53,7 +53,11 @@ export function createServer() {
       if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
         const ext = path.extname(candidate).toLowerCase();
         const type = MIME[ext] || "application/octet-stream";
-        res.writeHead(200, "OK", { "content-type": type });
+        const headers = { "content-type": type };
+        if (ext === ".html" || ext === ".css" || ext === ".js") {
+          headers["cache-control"] = "no-store";
+        }
+        res.writeHead(200, "OK", headers);
         fs.createReadStream(candidate).pipe(res);
         return;
       }
