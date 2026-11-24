@@ -2,7 +2,8 @@ import { closeHeartPopoverOnOutsideClick, updateHeartCountdownInDom } from "./co
 import { renderHttpErrorCard } from "./components/HttpErrorCard.js";
 import { resolveHttpError } from "./core/http-status.js";
 import { currentRoute, matchRoute, navigate, subscribeRoute } from "./core/router.js";
-import { getGame, load } from "./core/store.js";
+import { installButtonSounds } from "./core/sound.js";
+import { load } from "./core/store.js";
 import { mountBadgesPage } from "./pages/badges.js";
 import { mountHelpPage } from "./pages/help.js";
 import { mountHomePage } from "./pages/home.js";
@@ -116,5 +117,6 @@ window.setInterval(() => {
 }, 1000);
 
 subscribeRoute(renderCurrentRoute);
+installButtonSounds();
 load();
 renderCurrentRoute();

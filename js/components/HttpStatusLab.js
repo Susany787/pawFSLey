@@ -1,5 +1,6 @@
 import { esc } from "../core/html.js";
 import { HTTP_STATUS_CATALOG, SUPPORTED_STATUS_CODES, probeStatusApi } from "../core/http-status.js";
+import { sfx } from "../core/sound.js";
 import { currentLang } from "../data/i18n.js";
 import { renderHttpErrorCard } from "./HttpErrorCard.js";
 import { icons } from "./icons.js";
@@ -136,7 +137,10 @@ export function bindHttpStatusLab(container, state, rerender) {
       rerender();
       try {
         state.result = await probeStatusApi(code);
+        if (state.result.ok) sfx.correct();
+        else sfx.wrong();
       } catch (err) {
+        sfx.wrong();
         state.fetchError = err instanceof Error ? err.message : "Network request failed.";
       } finally {
         state.loadingCode = null;
