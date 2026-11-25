@@ -971,3 +971,119 @@
     }
   }
 }
+
+/* Library Option A: Uncovered 3D Storybook Cards & Below-Book Labels */
+.library-book-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+}
+
+.library-book-top {
+  min-height: 1.7rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.4rem;
+}
+
+.library-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 9999px;
+  padding: 0.16rem 0.65rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  box-shadow: var(--shadow-chunky-sm);
+}
+.library-status-pill.is-next {
+  border: 2px solid color-mix(in oklab, var(--orange) 55%, transparent);
+  background: var(--butter);
+  color: var(--ink);
+}
+.library-status-pill.is-done {
+  border: 2px solid color-mix(in oklab, var(--success) 60%, transparent);
+  background: var(--success);
+  color: var(--success-foreground);
+}
+.library-status-pill.is-locked {
+  border: 1.5px solid var(--border);
+  background: var(--lavender-soft);
+  color: var(--ink-soft);
+}
+
+.library-book-link {
+  display: block;
+  width: 100%;
+  text-decoration: none;
+}
+
+.library-book-art {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  transition: transform 0.18s cubic-bezier(0.3, 1.5, 0.5, 1), filter 0.18s ease;
+}
+.library-book-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 14px rgba(38, 29, 79, 0.24));
+  user-select: none;
+}
+.library-book-link:hover .library-book-art {
+  transform: translateY(-5px) rotate(-1deg);
+}
+.library-book-art.is-next img {
+  filter: drop-shadow(0 0 10px rgba(255, 214, 79, 0.75)) drop-shadow(0 10px 16px rgba(109, 34, 232, 0.28));
+}
+.library-book-art.is-locked img {
+  border-radius: 1rem;
+  opacity: 0.78;
+}
+
+.library-book-footer {
+  margin-top: 0.65rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+}
+
+.library-book-label {
+  display: inline-block;
+  max-width: 100%;
+  border-radius: 9999px;
+  border: 1.5px solid color-mix(in oklab, var(--lavender) 75%, transparent);
+  background: var(--surface);
+  padding: 0.2rem 0.7rem;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--ink);
+  box-shadow: var(--shadow-chunky-sm);
+}
+.library-book-card.is-locked .library-book-label {
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.library-start-btn {
+  width: 100%;
+  max-width: 9.5rem;
+  height: 2.35rem;
+  border-radius: 9999px;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}

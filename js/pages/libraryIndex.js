@@ -34,54 +34,54 @@ export function mountLibraryIndexPage(root) {
 
           if (done) {
             return `
-              <li>
-                <a href="${hrefFor(`/library/${l.id}`)}" aria-label="${esc(label)}" style="display:block">
-                  <div style="position:relative;overflow:hidden;border-radius:1rem;border:2px solid var(--border);box-shadow:var(--shadow-soft)">
-                    <img src="${l.cover}" alt="" style="aspect-ratio:2/3;width:100%;object-fit:cover" loading="lazy" />
-                    <span style="position:absolute;right:0.5rem;top:0.5rem;display:flex;align-items:center;gap:0.25rem;border-radius:9999px;background:var(--success);padding:0.15rem 0.65rem;font-size:0.75rem;font-weight:700;color:var(--success-foreground)">
-                      ${icons.check("size-3")} ${esc(t("completed"))}
-                    </span>
+              <li class="library-book-card">
+                <div class="library-book-top">
+                  <span class="library-status-pill is-done">${icons.check("size-3")} ${esc(t("completed"))}</span>
+                </div>
+                <a href="${hrefFor(`/library/${l.id}`)}" aria-label="${esc(label)}" class="library-book-link" data-sfx="select">
+                  <div class="library-book-art">
+                    <img src="${l.cover}" alt="" loading="lazy" draggable="false" />
                   </div>
-                  <p style="margin-top:0.625rem;text-align:center;font-size:0.875rem;font-weight:700;color:var(--ink)">
-                    ${esc(t("levelN", { n: l.id }))} · ${esc(t("materials", { n: l.signs.length }))}
-                  </p>
                 </a>
+                <div class="library-book-footer">
+                  <span class="library-book-label">${esc(t("levelN", { n: l.id }))} · ${esc(t("materials", { n: l.signs.length }))}</span>
+                </div>
               </li>
             `;
           }
 
           if (open) {
             return `
-              <li>
-                <a href="${hrefFor(`/level/${l.id}`)}" aria-label="${esc(label)}" style="display:block">
-                  <div style="position:relative;overflow:hidden;border-radius:1rem;border:4px solid var(--brand);box-shadow:0 0 0 4px color-mix(in oklab,var(--butter) 85%,transparent),var(--shadow-chunky)">
-                    <img src="${l.cover}" alt="" style="aspect-ratio:2/3;width:100%;object-fit:cover" loading="lazy" />
-                    <span style="position:absolute;right:0.5rem;top:0.5rem;border-radius:9999px;background:var(--butter);padding:0.125rem 0.65rem;font-size:0.7rem;font-weight:800;text-transform:uppercase;color:var(--ink)">${esc(t("next"))}</span>
-                    <span class="font-display" style="position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:0.5rem;background:var(--brand);padding:0.5rem;font-size:1rem;font-weight:800;color:var(--brand-foreground)">
-                      ${icons.play("size-4", true)} ${esc(t("start"))}
-                    </span>
+              <li class="library-book-card">
+                <div class="library-book-top">
+                  <span class="library-status-pill is-next">${icons.sparkles("size-3")} ${esc(t("next"))}</span>
+                </div>
+                <a href="${hrefFor(`/level/${l.id}`)}" aria-label="${esc(label)}" class="library-book-link" data-sfx="primary">
+                  <div class="library-book-art is-next">
+                    <img src="${l.cover}" alt="" loading="lazy" draggable="false" />
                   </div>
-                  <p style="margin-top:0.625rem;text-align:center;font-size:0.875rem;font-weight:800;color:var(--ink)">
-                    ${esc(t("levelN", { n: l.id }))} · ${esc(tx(l.place))}
-                  </p>
                 </a>
+                <div class="library-book-footer">
+                  <span class="library-book-label">${esc(t("levelN", { n: l.id }))} · ${esc(tx(l.place))}</span>
+                  <a href="${hrefFor(`/level/${l.id}`)}" class="btn btn-brand library-start-btn" data-sfx="primary">
+                    ${icons.play("size-4", true)} ${esc(t("start"))}
+                  </a>
+                </div>
               </li>
             `;
           }
 
           return `
-            <li style="opacity:0.7" aria-label="${esc(label)}">
-              <div style="position:relative;overflow:hidden;border-radius:1rem;border:2px solid var(--border);background:var(--lavender-soft)">
-                <img src="${img.coverLocked}" alt="" style="aspect-ratio:2/3;width:100%;object-fit:cover;opacity:0.75" loading="lazy" />
-                <span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">
-                  <span style="display:flex;align-items:center;gap:0.35rem;border-radius:9999px;border:1px solid var(--border);background:color-mix(in oklab,var(--surface) 95%,transparent);padding:0.25rem 0.75rem;font-size:0.75rem;font-weight:700;color:var(--ink)">
-                    ${icons.lock("size-3")} ${esc(t("locked"))}
-                  </span>
-                </span>
+            <li class="library-book-card is-locked" aria-label="${esc(label)}">
+              <div class="library-book-top">
+                <span class="library-status-pill is-locked">${icons.lock("size-3")} ${esc(t("locked"))}</span>
               </div>
-              <p style="margin-top:0.625rem;text-align:center;font-size:0.875rem;font-weight:600;color:var(--ink-soft)">
-                ${esc(t("levelN", { n: l.id }))} · ${esc(t("mystery"))}
-              </p>
+              <div class="library-book-art is-locked" style="width:100%">
+                <img src="${img.coverLocked}" alt="" loading="lazy" draggable="false" />
+              </div>
+              <div class="library-book-footer">
+                <span class="library-book-label">${esc(t("levelN", { n: l.id }))} · ${esc(t("mystery"))}</span>
+              </div>
             </li>
           `;
         }).join("")}
