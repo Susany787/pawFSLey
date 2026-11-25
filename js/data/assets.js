@@ -30,6 +30,13 @@ export const img = {
     9: "./assets/map/places/09_plasa_ng_bayan.png",
     10: "./assets/map/places/10_pasko_piyesta.png",
   },
+  ui: {
+    labelOpen: "./assets/ui/label_open.png",
+    labelDone: "./assets/ui/label_done.png",
+    labelLocked: "./assets/ui/label_locked.png",
+    btnStart: "./assets/ui/btn_start.png",
+    btnStartPressed: "./assets/ui/btn_start_pressed.png",
+  },
   coverLocked: "./assets/cover-mystery.png",
   storyArrival: "./assets/prologue-p1.jpg",
   storyMeetNeighbor: "./assets/prologue-p2.jpg",

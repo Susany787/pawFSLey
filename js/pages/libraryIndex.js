@@ -44,7 +44,10 @@ export function mountLibraryIndexPage(root) {
                   </div>
                 </a>
                 <div class="library-book-footer">
-                  <span class="library-book-label">${esc(t("levelN", { n: l.id }))} · ${esc(t("materials", { n: l.signs.length }))}</span>
+                  <div class="library-plaque is-done">
+                    <img src="${esc(img.ui.labelDone)}" alt="" draggable="false" />
+                    <span class="library-plaque-text">${esc(t("levelN", { n: l.id }))} · ${esc(t("materials", { n: l.signs.length }))}</span>
+                  </div>
                 </div>
               </li>
             `;
@@ -62,9 +65,14 @@ export function mountLibraryIndexPage(root) {
                   </div>
                 </a>
                 <div class="library-book-footer">
-                  <span class="library-book-label">${esc(t("levelN", { n: l.id }))} · ${esc(tx(l.place))}</span>
-                  <a href="${hrefFor(`/level/${l.id}`)}" class="btn btn-brand library-start-btn" data-sfx="primary">
-                    ${icons.play("size-4", true)} ${esc(t("start"))}
+                  <div class="library-plaque is-open">
+                    <img src="${esc(img.ui.labelOpen)}" alt="" draggable="false" />
+                    <span class="library-plaque-text">${esc(t("levelN", { n: l.id }))} · ${esc(tx(l.place))}</span>
+                  </div>
+                  <a href="${hrefFor(`/level/${l.id}`)}" class="library-start-pill" data-library-start data-sfx="primary">
+                    <img class="start-img-rest" src="${esc(img.ui.btnStart)}" alt="" draggable="false" />
+                    <img class="start-img-press" src="${esc(img.ui.btnStartPressed)}" alt="" draggable="false" />
+                    <span class="library-start-text">${icons.play("size-4", true)} ${esc(t("start"))}</span>
                   </a>
                 </div>
               </li>
@@ -80,7 +88,10 @@ export function mountLibraryIndexPage(root) {
                 <img src="${img.coverLocked}" alt="" loading="lazy" draggable="false" />
               </div>
               <div class="library-book-footer">
-                <span class="library-book-label">${esc(t("levelN", { n: l.id }))} · ${esc(t("mystery"))}</span>
+                <div class="library-plaque is-locked">
+                  <img src="${esc(img.ui.labelLocked)}" alt="" draggable="false" />
+                  <span class="library-plaque-text">${esc(t("levelN", { n: l.id }))} · ${esc(t("mystery"))}</span>
+                </div>
               </div>
             </li>
           `;
@@ -95,6 +106,14 @@ export function mountLibraryIndexPage(root) {
       bodyHtml,
     });
     bindAppShell(root, paint);
+
+    root.querySelectorAll("[data-library-start]").forEach((btn) => {
+      btn.addEventListener("pointerdown", () => btn.classList.add("is-pressed"));
+      const release = () => btn.classList.remove("is-pressed");
+      btn.addEventListener("pointerup", release);
+      btn.addEventListener("pointerleave", release);
+      btn.addEventListener("pointercancel", release);
+    });
   };
   paint();
 }
