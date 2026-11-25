@@ -53,7 +53,7 @@ export const img = {
   covers: [
     "./assets/cover-alphabet.png",
     "./assets/cover-school.png",
-    "./assets/scene-playground.jpg",
+    "./assets/cover-feelings.png",
     "./assets/scene-karinderya.jpg",
     "./assets/beach-preview.png",
     "./assets/scene-zoo.jpg",
