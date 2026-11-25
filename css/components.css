@@ -914,8 +914,8 @@
   }
   .paw-cta {
     position: absolute;
-    top: 70%;
-    width: 24.5%;
+    top: 71.5%;
+    width: 22.5%;
     pointer-events: auto;
     transform: translate(-50%, -50%);
   }
@@ -923,7 +923,7 @@
     left: 31%;
   }
   .paw-cta--account {
-    left: 69%;
+    left: 65.5%;
   }
   .paw-cta.is-waiting {
     transform: translate(-50%, -50%) scale(0.08);

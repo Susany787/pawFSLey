@@ -7,7 +7,7 @@ import { actions, getGame } from "../core/store.js";
 import { img } from "../data/assets.js";
 import { currentLang, t } from "../data/i18n.js";
 
-const INTRO_REVEAL_SECONDS = 6.2;
+const INTRO_REVEAL_SECONDS = 8.3;
 
 function renderPawCtaButton({ kind, actionAttr, sfxCat, label }) {
   const isStart = kind === "start";
