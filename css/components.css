@@ -489,48 +489,166 @@
   color: var(--ink);
 }
 
-/* Map Trail Markers */
+/* Map Trail Markers & Drop-In Stage Illustrations */
 .map-scroller {
   display: flex;
   overflow-x: auto;
   scrollbar-width: thin;
+  background: #8be0f7;
 }
 .map-segment {
   position: relative;
-  height: min(56vh, 26rem);
+  height: min(56vh, 27rem);
   flex-shrink: 0;
-  aspect-ratio: 1366 / 456;
+  aspect-ratio: 1024 / 341;
+  overflow: hidden;
 }
-.map-spot-btn {
+.map-bg-img {
   position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+
+.map-stage-item {
+  position: absolute;
+  z-index: 4;
+  width: 8.6%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -82%);
+  pointer-events: none;
+  filter: drop-shadow(0 4px 7px rgba(38, 29, 79, 0.22));
+  transition: filter 0.16s ease;
+}
+.map-stage-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+}
+.map-stage-item.is-selected {
+  filter: drop-shadow(0 0 7px rgba(255, 224, 71, 0.95)) drop-shadow(0 5px 8px rgba(38, 29, 79, 0.26));
+}
+.map-stage-item.is-dropping {
+  animation: mapStageDrop 0.82s cubic-bezier(0.22, 1.25, 0.36, 1) both;
+}
+
+@keyframes mapStageDrop {
+  0% { opacity: 0; transform: translate(-50%, -265%) scale(0.85) rotate(-4deg); }
+  22% { opacity: 1; transform: translate(-50%, -175%) scale(0.96) rotate(-1deg); }
+  68% { opacity: 1; transform: translate(-50%, -82%) scaleX(1.1) scaleY(0.88) rotate(0deg); }
+  84% { opacity: 1; transform: translate(-50%, -95%) scaleX(0.96) scaleY(1.05); }
+  100% { opacity: 1; transform: translate(-50%, -82%) scale(1); }
+}
+
+.map-paw-btn {
+  position: absolute;
+  z-index: 8;
   display: flex;
   flex-direction: column;
   align-items: center;
+  width: 4.5%;
+  min-width: 2.35rem;
   transform: translate(-50%, -50%);
   border: 0;
   background: transparent;
   padding: 0;
   cursor: pointer;
 }
-.map-spot-circle {
+.map-paw-btn:focus-visible {
+  outline: none;
+}
+.map-paw-btn:focus-visible .map-paw-sprite {
+  filter: drop-shadow(0 0 6px #ffd44d) drop-shadow(0 0 2px #4e1a88);
+}
+
+.map-paw-sprite {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+.map-paw-btn:hover .map-paw-sprite {
+  transform: translateY(-2px) scale(1.07);
+}
+.map-paw-btn.is-open:not(.is-selected) .map-paw-sprite {
+  animation: pawBeacon 2s ease-in-out infinite;
+}
+.map-paw-btn.is-selected .map-paw-sprite {
+  filter: drop-shadow(0 0 6px #ffd44d) drop-shadow(0 0 2px #ffffff);
+}
+
+.map-paw-sprite img {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 5px rgba(38, 29, 79, 0.28));
+}
+.paw-img-press {
+  opacity: 0;
+}
+.map-paw-btn:active .paw-img-rest,
+.map-paw-btn.is-pressed .paw-img-rest {
+  opacity: 0;
+}
+.map-paw-btn:active .paw-img-press,
+.map-paw-btn.is-pressed .paw-img-press {
+  opacity: 1;
+}
+
+.map-paw-overlay {
+  grid-area: 1 / 1;
+  z-index: 2;
+  margin-top: 26%;
   display: flex;
-  width: 3rem;
-  height: 3rem;
   align-items: center;
   justify-content: center;
-  border-radius: 9999px;
-  border: 4px solid var(--surface);
   font-family: var(--font-display);
-  font-size: 1.25rem;
+  font-size: clamp(0.85rem, 1.35vw, 1.1rem);
   font-weight: 800;
-  box-shadow: var(--shadow-chunky-sm);
-  transition: transform 0.15s ease;
+  color: #ffffff;
+  text-shadow: 0 1.5px 2px rgba(45, 16, 84, 0.72);
+  pointer-events: none;
+  transition: transform 0.08s ease;
 }
-.map-spot-btn:hover .map-spot-circle { transform: scale(1.1); }
-.map-spot-circle.is-done { background: var(--success); color: var(--success-foreground); }
-.map-spot-circle.is-open { background: var(--heart); color: var(--snow); }
-.map-spot-circle.is-locked { background: var(--cloud); color: var(--muted-foreground); }
-.map-spot-circle.is-selected { box-shadow: 0 0 0 4px var(--butter), var(--shadow-chunky-sm); }
+.map-paw-btn:active .map-paw-overlay,
+.map-paw-btn.is-pressed .map-paw-overlay {
+  transform: translateY(3px) scale(0.95);
+}
+.map-paw-btn.is-locked .map-paw-overlay {
+  color: #4b4f68;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.map-spot-tag {
+  margin-top: 0.15rem;
+  white-space: nowrap;
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--surface) 95%, transparent);
+  padding: 0.125rem 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+@keyframes pawBeacon {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-stage-item.is-dropping,
+  .map-paw-btn.is-open .map-paw-sprite {
+    animation: none;
+  }
+}
 
 /* SignVideo & Question Option Cards */
 .sign-player {

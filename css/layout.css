@@ -348,8 +348,9 @@
   .practice-grid { grid-template-columns: 1.45fr 1fr; }
   .badges-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .practice-modes-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .map-layout { grid-template-columns: minmax(0, 1fr) 20rem; align-items: start; }
 }
 @media (min-width: 1280px) {
   .library-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .map-layout { grid-template-columns: 1fr 22rem; }
+  .map-layout { grid-template-columns: minmax(0, 1fr) 21.5rem; align-items: start; }
 }

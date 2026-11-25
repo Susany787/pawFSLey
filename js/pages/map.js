@@ -4,27 +4,60 @@ import { icons } from "../components/icons.js";
 import { esc } from "../core/html.js";
 import { hrefFor } from "../core/router.js";
 import { isLevelUnlocked } from "../core/rules.js";
+import { sfx } from "../core/sound.js";
 import { currentLevelId, getGame } from "../core/store.js";
 import { img } from "../data/assets.js";
 import { LEVELS, getLevel } from "../data/content.js";
 import { t, tx } from "../data/i18n.js";
 
+const SEEN_STAGES_KEY = "pawfsley:seenStages";
+
+// Coordinates align each stage ground-anchor (sx, sy) and trail paw button (bx, by)
+// cleanly across the 3 connected panoramic meadow panels (Prologue-3, 4-6, 7-10).
 const SPOTS = {
-  1: { map: 0, x: 20.5, y: 64 },
-  2: { map: 0, x: 31.1, y: 64 },
-  3: { map: 0, x: 42.5, y: 64 },
-  4: { map: 0, x: 53.7, y: 64 },
-  5: { map: 0, x: 65.2, y: 64 },
-  6: { map: 0, x: 76.9, y: 64 },
-  7: { map: 0, x: 90.5, y: 64 },
-  8: { map: 1, x: 19, y: 62.5 },
-  9: { map: 1, x: 48.5, y: 62.5 },
-  10: { map: 1, x: 83.3, y: 62.5 },
+  1: { sx: 11.0, sy: 32.5, bx: 10.5, by: 37.5 },
+  2: { sx: 25.0, sy: 42.5, bx: 25.5, by: 48.0 },
+  3: { sx: 27.0, sy: 70.0, bx: 20.0, by: 69.0 },
+  4: { sx: 34.5, sy: 44.5, bx: 41.5, by: 54.0 },
+  5: { sx: 50.5, sy: 73.0, bx: 50.8, by: 47.0 },
+  6: { sx: 51.0, sy: 39.0, bx: 59.5, by: 57.0 },
+  7: { sx: 75.5, sy: 68.5, bx: 67.5, by: 72.5 },
+  8: { sx: 70.5, sy: 40.5, bx: 71.5, by: 47.0 },
+  9: { sx: 84.5, sy: 31.0, bx: 86.5, by: 34.5 },
+  10: { sx: 91.0, sy: 68.5, bx: 88.0, by: 76.0 },
 };
+
+function readSeenStages() {
+  try {
+    const raw = window.localStorage.getItem(SEEN_STAGES_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeSeenStages(ids) {
+  try {
+    window.localStorage.setItem(SEEN_STAGES_KEY, JSON.stringify([...new Set(ids)]));
+  } catch {
+    /* ignore storage limits */
+  }
+}
 
 export function mountMapPage(root) {
   const gInitial = getGame();
   let selected = currentLevelId(gInitial);
+
+  const unlockedNow = LEVELS.filter((l) => isLevelUnlocked(l.id, gInitial.completedLevels)).map((l) => l.id);
+  const seenBefore = readSeenStages();
+  const newlyUnlockedIds = new Set(unlockedNow.filter((id) => !seenBefore.includes(id)));
+  if (newlyUnlockedIds.size > 0) {
+    writeSeenStages([...seenBefore, ...unlockedNow]);
+  }
+
+  let playedDropSound = false;
+  let initialScrollDone = false;
 
   const paint = () => {
     const g = getGame();
@@ -32,60 +65,82 @@ export function mountMapPage(root) {
     const level = getLevel(selected);
     const done = g.completedLevels.includes(selected);
     const unlocked = isLevelUnlocked(selected, g.completedLevels);
+    const stagePreviewImg = unlocked ? img.mapPlaces[selected] || level.scene : img.coverLocked;
+
+    const stagesHtml = LEVELS.map((l) => {
+      const isOpen = isLevelUnlocked(l.id, g.completedLevels);
+      if (!isOpen) return "";
+      const spot = SPOTS[l.id];
+      const placeSrc = img.mapPlaces[l.id];
+      if (!spot || !placeSrc) return "";
+      const isDropping = newlyUnlockedIds.has(l.id);
+      return `
+        <div
+          class="map-stage-item ${selected === l.id ? "is-selected" : ""} ${isDropping ? "is-dropping" : ""}"
+          data-stage-id="${l.id}"
+          style="left:${spot.sx}%;top:${spot.sy}%"
+          aria-hidden="true"
+        >
+          <img src="${esc(placeSrc)}" alt="" draggable="false" />
+        </div>
+      `;
+    }).join("");
+
+    const buttonsHtml = LEVELS.map((l) => {
+      const spot = SPOTS[l.id];
+      const isDone = g.completedLevels.includes(l.id);
+      const isOpen = isLevelUnlocked(l.id, g.completedLevels);
+      const status = isDone ? t("completed") : isOpen ? t("available") : t("locked");
+      const stateCls = isDone ? "is-done" : isOpen ? "is-open" : "is-locked";
+      const restImg = isDone ? img.mapButtons.done : isOpen ? img.mapButtons.open : img.mapButtons.locked;
+      const pressImg = isDone
+        ? img.mapButtons.donePressed
+        : isOpen
+          ? img.mapButtons.openPressed
+          : img.mapButtons.lockedPressed;
+      const badgeInner = isDone ? icons.check("size-5") : isOpen ? l.id : icons.lock("size-4");
+
+      return `
+        <button
+          type="button"
+          data-level="${l.id}"
+          data-sfx="${isOpen ? "select" : "wrong"}"
+          aria-label="${esc(`${t("levelN", { n: l.id })}: ${tx(l.place)} — ${status}`)}"
+          aria-pressed="${selected === l.id}"
+          class="map-paw-btn ${stateCls} ${selected === l.id ? "is-selected" : ""}"
+          style="left:${spot.bx}%;top:${spot.by}%"
+        >
+          <span class="map-paw-sprite">
+            <img class="paw-img-rest" src="${esc(restImg)}" alt="" draggable="false" />
+            <img class="paw-img-press" src="${esc(pressImg)}" alt="" draggable="false" />
+            <span class="map-paw-overlay">${badgeInner}</span>
+          </span>
+          <span class="map-spot-tag">${l.id}. ${esc(tx(l.place))}</span>
+        </button>
+      `;
+    }).join("");
 
     const bodyHtml = `
       <div class="map-layout">
         <div style="align-self:start;overflow:hidden;border-radius:1.5rem;border:2px solid var(--border);background:var(--surface);box-shadow:var(--shadow-soft)">
           <div class="map-scroller" data-map-scroller>
-            ${[img.mapTrail1, img.mapTrail2]
-              .map(
-                (src, mi) => `
-              <div class="map-segment">
-                <img src="${src}" alt="" style="position:absolute;inset:0;width:100%;height:100%" draggable="false" />
-                ${LEVELS.filter((l) => SPOTS[l.id].map === mi)
-                  .map((l) => {
-                    const spot = SPOTS[l.id];
-                    const isDone = g.completedLevels.includes(l.id);
-                    const isOpen = isLevelUnlocked(l.id, g.completedLevels);
-                    const isCurrent = l.id === current && !isDone;
-                    const status = isDone ? t("completed") : isOpen ? t("available") : t("locked");
-                    const circleCls = isDone ? "is-done" : isOpen ? "is-open animate-pulse-ring" : "is-locked";
-                    return `
-                      <button
-                        type="button"
-                        data-level="${l.id}"
-                        aria-label="${esc(`${t("levelN", { n: l.id })}: ${tx(l.place)} — ${status}`)}"
-                        aria-pressed="${selected === l.id}"
-                        class="map-spot-btn"
-                        style="left:${spot.x}%;top:${spot.y}%"
-                      >
-                        ${isCurrent ? `<span class="animate-bob" style="margin-bottom:0.25rem;color:var(--heart-ink);display:flex">${icons.paw("size-7")}</span>` : ""}
-                        <span class="map-spot-circle ${circleCls} ${selected === l.id ? "is-selected" : ""}">
-                          ${isDone ? icons.check("size-6") : isOpen ? l.id : icons.lock("size-5")}
-                        </span>
-                        <span style="margin-top:0.25rem;white-space:nowrap;border-radius:9999px;background:color-mix(in oklab,var(--surface) 95%,transparent);padding:0.125rem 0.5rem;font-size:0.75rem;font-weight:700;color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,0.15)">
-                          ${l.id}. ${esc(tx(l.place))}
-                        </span>
-                      </button>
-                    `;
-                  })
-                  .join("")}
-              </div>
-            `,
-              )
-              .join("")}
+            <div class="map-segment">
+              <img class="map-bg-img" src="${esc(img.mapTrail)}" alt="" draggable="false" />
+              ${stagesHtml}
+              ${buttonsHtml}
+            </div>
           </div>
-          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1rem;background:var(--surface);padding:0.65rem 1rem;font-size:0.875rem;font-weight:600;color:var(--ink)">
-            <span style="display:flex;align-items:center;gap:0.375rem"><span style="display:flex;width:1.25rem;height:1.25rem;align-items:center;justify-content:center;border-radius:9999px;background:var(--success);color:var(--success-foreground)">${icons.check("size-3")}</span> ${esc(t("completed"))}</span>
-            <span style="display:flex;align-items:center;gap:0.375rem"><span style="width:1.25rem;height:1.25rem;border-radius:9999px;background:var(--heart)"></span> ${esc(t("available"))}</span>
-            <span style="display:flex;align-items:center;gap:0.375rem"><span style="display:flex;width:1.25rem;height:1.25rem;align-items:center;justify-content:center;border-radius:9999px;background:var(--cloud)">${icons.lock("size-3")}</span> ${esc(t("locked"))}</span>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1.15rem;background:var(--surface);padding:0.65rem 1rem;font-size:0.875rem;font-weight:600;color:var(--ink)">
+            <span style="display:flex;align-items:center;gap:0.375rem"><img src="${esc(img.mapButtons.done)}" alt="" style="width:1.45rem;height:1.45rem;object-fit:contain" /> ${esc(t("completed"))}</span>
+            <span style="display:flex;align-items:center;gap:0.375rem"><img src="${esc(img.mapButtons.open)}" alt="" style="width:1.45rem;height:1.45rem;object-fit:contain" /> ${esc(t("available"))}</span>
+            <span style="display:flex;align-items:center;gap:0.375rem"><img src="${esc(img.mapButtons.locked)}" alt="" style="width:1.45rem;height:1.45rem;object-fit:contain" /> ${esc(t("locked"))}</span>
           </div>
         </div>
 
         <aside class="card-surface" style="display:flex;flex-direction:column;justify-content:space-between">
           <div>
-            <div style="position:relative;overflow:hidden;border-radius:1rem;border:1px solid var(--border)">
-              <img src="${esc(unlocked ? level.scene : img.coverLocked)}" alt="" style="aspect-ratio:4/3;width:100%;object-fit:${unlocked ? "cover" : "contain"};background:var(--lavender-soft)" />
+            <div style="position:relative;overflow:hidden;border-radius:1rem;border:1px solid var(--border);background:var(--lavender-soft)">
+              <img src="${esc(stagePreviewImg)}" alt="" style="aspect-ratio:4/3;width:100%;max-height:11.5rem;object-fit:contain;padding:0.4rem" />
               <span style="position:absolute;left:0.625rem;top:0.625rem;border-radius:9999px;background:var(--butter);padding:0.25rem 0.75rem;font-size:0.75rem;font-weight:800;text-transform:uppercase;color:var(--ink)">
                 ${esc(t("dayOf", { day: level.day }))}
               </span>
@@ -119,14 +174,30 @@ export function mountMapPage(root) {
     bindAppShell(root, paint);
 
     root.querySelectorAll("[data-level]").forEach((btn) => {
+      btn.addEventListener("pointerdown", () => btn.classList.add("is-pressed"));
+      const release = () => btn.classList.remove("is-pressed");
+      btn.addEventListener("pointerup", release);
+      btn.addEventListener("pointerleave", release);
+      btn.addEventListener("pointercancel", release);
       btn.addEventListener("click", () => {
         selected = Number(btn.getAttribute("data-level"));
+        newlyUnlockedIds.clear();
         paint();
       });
     });
 
     const el = root.querySelector(`[data-map-scroller] [data-level="${selected}"]`);
-    el?.scrollIntoView({ inline: "center", block: "nearest" });
+    el?.scrollIntoView({
+      inline: "center",
+      block: "nearest",
+      behavior: initialScrollDone ? "smooth" : "auto",
+    });
+    initialScrollDone = true;
+
+    if (newlyUnlockedIds.size > 0 && !playedDropSound) {
+      playedDropSound = true;
+      window.setTimeout(() => sfx.peek(), 320);
+    }
   };
 
   paint();
