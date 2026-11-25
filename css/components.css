@@ -923,21 +923,40 @@
     border-radius: 0;
     box-shadow: none;
     overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* Seamless sky, rolling meadow, and shoreline continuation for wide laptop viewports */
+    background: linear-gradient(
+      180deg,
+      #60c8fb 0%,
+      #84dbfe 21%,
+      #64c58e 22%,
+      #5cc185 27%,
+      #b7ee6f 28%,
+      #aef067 89%,
+      #f2d79c 90%,
+      #1ec3f8 92%,
+      #1ec3f8 100%
+    );
   }
   .welcome-stage {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    width: max(100vw, calc(100dvh * 16 / 9));
-    height: max(100dvh, calc(100vw * 9 / 16));
+    position: relative;
+    left: auto;
+    top: auto;
+    transform: none;
+    width: min(100vw, calc(100dvh * 16 / 9));
+    height: min(100dvh, calc(100vw * 9 / 16));
     display: block;
+    flex-shrink: 0;
   }
   .welcome-video {
     width: 100%;
     height: 100%;
     aspect-ratio: auto;
     object-fit: cover;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%);
   }
   .welcome-paw-layer {
     position: absolute;
