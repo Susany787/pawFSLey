@@ -11,13 +11,8 @@ const INTRO_REVEAL_SECONDS = 8.3;
 
 function renderPawCtaButton({ kind, actionAttr, sfxCat, label }) {
   const isStart = kind === "start";
-  const gradId = isStart ? "pawStartGrad" : "pawAcctGrad";
-  const rimId = isStart ? "pawStartRim" : "pawAcctRim";
-  const fillTop = isStart ? "#9D5BFF" : "#EAD8FF";
-  const fillBot = isStart ? "#6F21E8" : "#C59BFF";
-  const rimFill = isStart ? "#5313B8" : "#9E6EE6";
-  const strokeCol = "#4D1988";
-  const textCol = isStart ? "#FFFFFF" : "#4A1880";
+  const restImg = isStart ? img.ui.welcomeStart : img.ui.welcomeAccount;
+  const pressImg = isStart ? img.ui.welcomeStartPressed : img.ui.welcomeAccountPressed;
 
   const lines = isStart
     ? label === "MAGSIMULA"
@@ -27,41 +22,11 @@ function renderPawCtaButton({ kind, actionAttr, sfxCat, label }) {
       ? ["MAY ACCOUNT", "NA AKO"]
       : ["I ALREADY", "HAVE AN", "ACCOUNT"];
 
-  const startY = lines.length === 1 ? 168 : lines.length === 2 ? 156 : 149;
-  const lineGap = lines.length === 3 ? 17.5 : 21;
-  const fontSize = lines.length === 3 ? 15.5 : 19;
-
-  const textSvg = lines
-    .map(
-      (ln, idx) =>
-        `<text x="130" y="${startY + idx * lineGap}" text-anchor="middle" font-family="'Fredoka','Nunito',sans-serif" font-weight="700" font-size="${fontSize}" letter-spacing="0.4" fill="${textCol}">${esc(ln)}</text>`,
-    )
-    .join("");
-
-  const raysLeft = isStart
-    ? `
-      <rect x="-18" y="88" width="22" height="8" rx="4" transform="rotate(24 -7 92)" fill="#FFE047" stroke="#FFF9D6" stroke-width="2" />
-      <rect x="-24" y="114" width="24" height="8" rx="4" transform="rotate(2 -12 118)" fill="#FFE047" stroke="#FFF9D6" stroke-width="2" />
-      <rect x="-17" y="140" width="22" height="8" rx="4" transform="rotate(-22 -6 144)" fill="#FFE047" stroke="#FFF9D6" stroke-width="2" />
-    `
-    : "";
-
-  const raysRight = !isStart
-    ? `
-      <rect x="256" y="88" width="22" height="8" rx="4" transform="rotate(-24 267 92)" fill="#FFE047" stroke="#FFF9D6" stroke-width="2" />
-      <rect x="260" y="114" width="24" height="8" rx="4" transform="rotate(-2 272 118)" fill="#FFE047" stroke="#FFF9D6" stroke-width="2" />
-      <rect x="255" y="140" width="22" height="8" rx="4" transform="rotate(22 266 144)" fill="#FFE047" stroke="#FFF9D6" stroke-width="2" />
-    `
-    : "";
-
   const iconSvg = isStart
-    ? `<polygon points="122,107 122,131 144,119" fill="#FFFFFF" stroke="#5313B8" stroke-width="2.5" stroke-linejoin="round" />`
-    : `
-      <g>
-        <circle cx="130" cy="111" r="7.5" fill="#FFFFFF" stroke="${strokeCol}" stroke-width="2.4" />
-        <path d="M 116 130 C 116 121.5 144 121.5 144 130 Z" fill="#FFFFFF" stroke="${strokeCol}" stroke-width="2.4" stroke-linejoin="round" />
-      </g>
-    `;
+    ? `<svg class="paw-cta-icon" viewBox="0 0 28 28" aria-hidden="true"><polygon points="6,3 6,25 24,14" fill="#FFFFFF" stroke="#5313B8" stroke-width="2.5" stroke-linejoin="round" /></svg>`
+    : `<svg class="paw-cta-icon" viewBox="0 0 32 30" aria-hidden="true"><circle cx="16" cy="9.5" r="5.5" fill="#FFFFFF" stroke="#4D1988" stroke-width="2.4" /><path d="M 5 26 C 5 18.5 27 18.5 27 26 Z" fill="#FFFFFF" stroke="#4D1988" stroke-width="2.4" stroke-linejoin="round" /></svg>`;
+
+  const labelHtml = lines.map((ln) => `<span>${esc(ln)}</span>`).join("");
 
   return `
     <button
@@ -71,55 +36,14 @@ function renderPawCtaButton({ kind, actionAttr, sfxCat, label }) {
       class="paw-cta paw-cta--${kind} is-waiting"
       aria-label="${esc(label)}"
     >
-      <svg viewBox="-26 0 312 216" aria-hidden="true">
-        <defs>
-          <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="${fillTop}" />
-            <stop offset="100%" stop-color="${fillBot}" />
-          </linearGradient>
-          <linearGradient id="${rimId}" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="${rimFill}" />
-            <stop offset="100%" stop-color="${rimFill}" />
-          </linearGradient>
-        </defs>
-
-        <g class="paw-cta-rays">
-          ${raysLeft}
-          ${raysRight}
-        </g>
-
-        <!-- Cozy UI chunky 3D bottom ledge -->
-        <ellipse cx="130" cy="154" rx="94" ry="52" fill="${rimFill}" />
-
-        <!-- Symmetrical connected 4-toe paw silhouette -->
-        <g stroke="${strokeCol}" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" fill="${strokeCol}">
-          <ellipse cx="52" cy="73" rx="23" ry="27" transform="rotate(-14 52 73)" />
-          <ellipse cx="97" cy="48" rx="24" ry="28" transform="rotate(-5 97 48)" />
-          <ellipse cx="163" cy="48" rx="24" ry="28" transform="rotate(5 163 48)" />
-          <ellipse cx="208" cy="73" rx="23" ry="27" transform="rotate(14 208 73)" />
-          <path d="M 38 138 C 38 94 74 75 130 75 C 186 75 222 94 222 138 C 222 180 183 200 130 200 C 77 200 38 180 38 138 Z" />
-        </g>
-
-        <!-- Seamless unified gradient fill across toes + palm -->
-        <g fill="url(#${gradId})">
-          <ellipse cx="52" cy="73" rx="23" ry="27" transform="rotate(-14 52 73)" />
-          <ellipse cx="97" cy="48" rx="24" ry="28" transform="rotate(-5 97 48)" />
-          <ellipse cx="163" cy="48" rx="24" ry="28" transform="rotate(5 163 48)" />
-          <ellipse cx="208" cy="73" rx="23" ry="27" transform="rotate(14 208 73)" />
-          <path d="M 38 138 C 38 94 74 75 130 75 C 186 75 222 94 222 138 C 222 180 183 200 130 200 C 77 200 38 180 38 138 Z" />
-        </g>
-
-        <!-- Cozy UI inner bottom shade + soft glossy top highlights -->
-        <path d="M 46 155 C 62 185 198 185 214 155 C 211 180 178 197 130 197 C 82 197 49 180 46 155 Z" fill="${rimFill}" opacity="0.45" />
-        <ellipse cx="44" cy="60" rx="6.5" ry="11" transform="rotate(-24 44 60)" fill="#FFFFFF" opacity="0.45" />
-        <ellipse cx="89" cy="34" rx="7" ry="11.5" transform="rotate(-14 89 34)" fill="#FFFFFF" opacity="0.48" />
-        <ellipse cx="155" cy="34" rx="7" ry="11.5" transform="rotate(-8 155 34)" fill="#FFFFFF" opacity="0.48" />
-        <ellipse cx="202" cy="59" rx="6.5" ry="11" transform="rotate(14 202 59)" fill="#FFFFFF" opacity="0.42" />
-        <path d="M 55 123 C 62 100 88 90 124 89" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity="0.4" />
-
-        ${iconSvg}
-        ${textSvg}
-      </svg>
+      <span class="paw-cta-sprite">
+        <img class="paw-cta-img-rest" src="${esc(restImg)}" alt="" draggable="false" />
+        <img class="paw-cta-img-press" src="${esc(pressImg)}" alt="" draggable="false" />
+        <span class="paw-cta-content">
+          ${iconSvg}
+          <span class="paw-cta-label ${lines.length === 3 ? "is-3line" : ""}">${labelHtml}</span>
+        </span>
+      </span>
     </button>
   `;
 }
@@ -388,6 +312,13 @@ export function mountWelcomePage(root, signal) {
       const replayBtn = root.querySelector("[data-welcome-replay]");
       const muteBtn = root.querySelector("[data-welcome-mute]");
       const pawBtns = root.querySelectorAll(".paw-cta");
+      pawBtns.forEach((b) => {
+        b.addEventListener("pointerdown", () => b.classList.add("is-pressed"));
+        const release = () => b.classList.remove("is-pressed");
+        b.addEventListener("pointerup", release);
+        b.addEventListener("pointerleave", release);
+        b.addEventListener("pointercancel", release);
+      });
 
       const showButtons = (withSound = false) => {
         window.clearTimeout(revealTimer);
