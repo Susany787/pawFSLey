@@ -726,27 +726,38 @@
 
 /* Interactive Welcome Video Stage & Cozy Paw Buttons */
 .landing-main.is-welcome-stage {
-  padding: 1rem;
-  justify-content: center;
-  gap: 0.875rem;
+  padding: 0;
+  min-height: 100dvh;
+  width: 100%;
+  justify-content: flex-start;
+  background: linear-gradient(180deg, #6ad1fb 0%, #99e266 56%, #f3e4c3 100%);
+  overflow: hidden;
 }
 
 .welcome-hero-shell {
+  position: relative;
   width: 100%;
-  max-width: 68rem;
+  min-height: 100dvh;
+  max-width: none;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 0.75rem;
 }
 
 .welcome-topbar {
-  width: 100%;
+  position: fixed;
+  top: 0.75rem;
+  left: 0.875rem;
+  right: 0.875rem;
+  z-index: 30;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
   flex-wrap: wrap;
+  pointer-events: none;
+}
+.welcome-topbar > * {
+  pointer-events: auto;
 }
 
 .welcome-topbar-actions {
@@ -767,7 +778,8 @@
   gap: 0.4rem;
   border-radius: 9999px;
   border: 2px solid var(--lavender);
-  background: var(--lavender-soft);
+  background: color-mix(in oklab, var(--lavender-soft) 92%, transparent);
+  backdrop-filter: blur(4px);
   padding: 0.3rem 0.85rem;
   font-size: 0.75rem;
   font-weight: 800;
@@ -779,29 +791,27 @@
 
 .welcome-stage-wrap {
   position: relative;
+  flex: 1;
   width: 100%;
-  border-radius: 1.75rem;
-  border: 4px solid color-mix(in oklab, var(--ink) 80%, transparent);
-  background: #f5efe3;
-  box-shadow: var(--shadow-chunky);
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 3.5rem;
   overflow: hidden;
-}
-.dark .welcome-stage-wrap {
-  border-color: var(--border);
 }
 
 .welcome-stage {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  background: #f5efe3;
+  display: flex;
+  flex-direction: column;
 }
 
 .welcome-video {
   display: block;
   width: 100%;
-  height: 100%;
+  aspect-ratio: 16 / 9;
   object-fit: cover;
 }
 
@@ -898,10 +908,36 @@
 
 @media (min-width: 640px) {
   .landing-main.is-welcome-stage {
-    padding: 1.25rem 1.5rem;
+    padding: 0;
   }
   .landing-main.is-welcome-stage .lang-toggle {
     position: static;
+  }
+  .welcome-stage-wrap {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    padding-top: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: hidden;
+  }
+  .welcome-stage {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: max(100vw, calc(100dvh * 16 / 9));
+    height: max(100dvh, calc(100vw * 9 / 16));
+    display: block;
+  }
+  .welcome-video {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    object-fit: cover;
   }
   .welcome-paw-layer {
     position: absolute;

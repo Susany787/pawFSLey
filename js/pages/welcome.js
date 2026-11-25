@@ -220,21 +220,21 @@ export function mountWelcomePage(root, signal) {
                   playsinline
                   preload="auto"
                 ></video>
-              </div>
 
-              <div class="welcome-paw-layer">
-                ${renderPawCtaButton({
-                  kind: "start",
-                  actionAttr: "data-go-signup",
-                  sfxCat: "primary",
-                  label: t("getStarted"),
-                })}
-                ${renderPawCtaButton({
-                  kind: "account",
-                  actionAttr: "data-go-login",
-                  sfxCat: "select",
-                  label: t("haveAccount"),
-                })}
+                <div class="welcome-paw-layer">
+                  ${renderPawCtaButton({
+                    kind: "start",
+                    actionAttr: "data-go-signup",
+                    sfxCat: "primary",
+                    label: t("getStarted"),
+                  })}
+                  ${renderPawCtaButton({
+                    kind: "account",
+                    actionAttr: "data-go-login",
+                    sfxCat: "select",
+                    label: t("haveAccount"),
+                  })}
+                </div>
               </div>
             </section>
           </div>
