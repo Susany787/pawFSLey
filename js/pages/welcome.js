@@ -34,7 +34,7 @@ function renderPawCtaButton({ kind, actionAttr, sfxCat, label }) {
   const textSvg = lines
     .map(
       (ln, idx) =>
-        `<text x="130" y="${startY + idx * lineGap}" text-anchor="middle" font-family="'Fredoka','Nunito',sans-serif" font-weight="800" font-size="${fontSize}" letter-spacing="0.4" fill="${textCol}">${esc(ln)}</text>`,
+        `<text x="130" y="${startY + idx * lineGap}" text-anchor="middle" font-family="'Fredoka','Nunito',sans-serif" font-weight="700" font-size="${fontSize}" letter-spacing="0.4" fill="${textCol}">${esc(ln)}</text>`,
     )
     .join("");
 

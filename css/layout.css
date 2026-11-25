@@ -57,17 +57,18 @@
 }
 .app-title {
   font-family: var(--font-display);
-  font-size: 1.5rem;
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.015em;
+  font-size: var(--text-display);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: 0.01em;
   text-transform: uppercase;
   color: var(--ink);
 }
 .app-subtitle {
   margin-top: 0.25rem;
-  font-size: 0.875rem;
-  font-weight: 500;
+  font-size: clamp(0.92rem, 1.1vw, 1rem);
+  font-weight: 600;
+  line-height: 1.45;
   color: var(--ink-soft);
 }
 
@@ -93,6 +94,7 @@
   min-width: 3.5rem;
   border-radius: 0.75rem;
   padding: 0.3rem 0.6rem;
+  font-family: var(--font-display);
   font-size: 0.75rem;
   font-weight: 600;
   color: color-mix(in oklab, var(--snow) 95%, transparent);
@@ -161,8 +163,10 @@
     gap: 0.75rem;
     border-radius: 0.75rem;
     padding: 0.625rem 0.875rem;
-    font-size: 1rem;
+    font-family: var(--font-display);
+    font-size: 1.02rem;
     font-weight: 600;
+    letter-spacing: 0.01em;
     color: color-mix(in oklab, var(--snow) 95%, transparent);
     transition: transform 0.14s ease, background-color 0.14s ease;
   }
@@ -209,12 +213,6 @@
     min-height: 0;
     border-radius: 2rem;
     padding: 1.5rem 2rem 2rem;
-  }
-  .app-title {
-    font-size: 2.25rem;
-  }
-  .app-subtitle {
-    font-size: 1rem;
   }
   .mobile-brand-logo,
   .mobile-nav {

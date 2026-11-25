@@ -4,8 +4,15 @@
  */
 
 :root {
-  --font-sans: "Lexend", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "League Spartan", "Lexend", ui-sans-serif, sans-serif;
+  --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fredoka", "Nunito", ui-sans-serif, sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.15rem;
+  --text-xl: 1.45rem;
+  --text-2xl: 1.85rem;
+  --text-display: clamp(1.6rem, 2.5vw, 2.35rem);
   --radius: 1rem;
 
   --sky: oklch(0.703 0.111 237.6);
