@@ -63,7 +63,7 @@ export const img = {
   ],
   scenes: [
     "./assets/prologue-1.jpg",
-    "./assets/cover-school.png",
+    "./assets/scene-school.jpg",
     "./assets/scene-playground.jpg",
     "./assets/scene-karinderya.jpg",
     "./assets/beach-scene.png",

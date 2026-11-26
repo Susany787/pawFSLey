@@ -65,7 +65,7 @@ export function mountMapPage(root) {
     const level = getLevel(selected);
     const done = g.completedLevels.includes(selected);
     const unlocked = isLevelUnlocked(selected, g.completedLevels);
-    const stagePreviewImg = unlocked ? img.mapPlaces[selected] || level.scene : img.coverLocked;
+    const stagePreviewImg = unlocked ? level.scene || img.mapPlaces[selected] : img.coverLocked;
 
     const stagesHtml = LEVELS.map((l) => {
       const isOpen = isLevelUnlocked(l.id, g.completedLevels);
@@ -137,26 +137,33 @@ export function mountMapPage(root) {
           </div>
         </div>
 
-        <aside class="card-surface" style="display:flex;flex-direction:column;justify-content:space-between">
+        <aside class="map-explorer-card">
+          <svg class="map-explorer-paw-watermark" viewBox="0 0 64 60" aria-hidden="true">
+            <ellipse cx="14" cy="24" rx="5.5" ry="7" transform="rotate(-20 14 24)" />
+            <ellipse cx="26" cy="14" rx="5.5" ry="7.2" transform="rotate(-8 26 14)" />
+            <ellipse cx="39" cy="14" rx="5.5" ry="7.2" transform="rotate(8 39 14)" />
+            <ellipse cx="50" cy="24" rx="5.5" ry="7" transform="rotate(20 50 24)" />
+            <path d="M17 41 C17 31 47 31 47 41 C49 49 41 54 32 52 C23 54 15 49 17 41 Z" />
+          </svg>
           <div>
-            <div style="position:relative;overflow:hidden;border-radius:1rem;border:1px solid var(--border);background:var(--lavender-soft)">
-              <img src="${esc(stagePreviewImg)}" alt="" style="aspect-ratio:4/3;width:100%;max-height:11.5rem;object-fit:contain;padding:0.4rem" />
-              <span style="position:absolute;left:0.625rem;top:0.625rem;border-radius:9999px;background:var(--butter);padding:0.25rem 0.75rem;font-size:0.75rem;font-weight:800;text-transform:uppercase;color:var(--ink)">
+            <div class="map-preview-window ${unlocked ? "" : "is-locked"}">
+              <img src="${esc(stagePreviewImg)}" alt="" draggable="false" />
+              <span class="map-preview-badge">
                 ${esc(t("dayOf", { day: level.day }))}
               </span>
             </div>
-            <p style="margin-top:1rem;font-size:0.75rem;font-weight:800;text-transform:uppercase;color:var(--heart-ink)">${esc(t("levelN", { n: level.id }))}</p>
-            <h2 class="font-display" style="margin-top:0.15rem;font-size:1.65rem;font-weight:800;color:var(--ink)">${esc(tx(level.place))}</h2>
-            <p style="margin-top:0.25rem;display:inline-block;border-radius:9999px;background:var(--lavender-soft);padding:0.15rem 0.75rem;font-size:0.75rem;font-weight:700;color:var(--brand)">${esc(tx(level.topic))}</p>
-            <p style="margin-top:0.75rem;font-size:0.875rem;line-height:1.55;color:var(--ink-soft)">${esc(unlocked ? tx(level.description) : t("lockedHint"))}</p>
-            ${unlocked ? renderHeartCooldownBanner(true, "margin-top:1rem") : ""}
+            <p class="map-explorer-eyebrow">${esc(t("levelN", { n: level.id }))}</p>
+            <h2 class="map-explorer-title">${esc(tx(level.place))}</h2>
+            <p class="map-explorer-topic">${esc(tx(level.topic))}</p>
+            <p class="map-explorer-desc">${esc(unlocked ? tx(level.description) : t("lockedHint"))}</p>
+            ${unlocked ? renderHeartCooldownBanner(true, "margin-top:0.85rem") : ""}
           </div>
           ${unlocked ? `
-            <a href="${hrefFor(`/level/${level.id}`)}" class="btn ${done ? "btn-soft" : "btn-brand"} btn-xl w-full" style="margin-top:1.25rem">
+            <a href="${hrefFor(`/level/${level.id}`)}" class="map-explorer-cta ${done ? "is-done" : ""}" data-sfx="primary">
               ${done ? icons.rotateCcw("size-5") : icons.play("size-5", true)} ${esc(done ? t("replay") : t("start"))}
             </a>
           ` : `
-            <button type="button" class="btn btn-soft btn-xl w-full" style="margin-top:1.25rem;opacity:0.75" disabled>
+            <button type="button" class="map-explorer-cta is-locked" disabled>
               ${icons.lock("size-5")} ${esc(t("locked"))}
             </button>
           `}
