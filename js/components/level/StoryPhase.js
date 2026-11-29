@@ -18,42 +18,44 @@ export function mountStoryPhase(container, level, onDone, signal) {
     const canSkip = !last && completedLevels.includes(level.id);
 
     container.innerHTML = `
-      <div class="gp-split gp-split--story">
-        <div class="gp-media-frame animate-pop">
-          <div class="gp-media-inner">
-            <img src="${esc(slide.image)}" alt="" draggable="false" />
-            ${slide.showParsley ? `<img src="${img.parsley}" alt="Parsley" class="gp-parsley-overlay animate-bob" draggable="false" />` : ""}
+      <div class="gp-split-wrap">
+        <div class="gp-split gp-split--story">
+          <div class="gp-media-frame animate-pop">
+            <div class="gp-media-inner">
+              <img src="${esc(slide.image)}" alt="" draggable="false" />
+              ${slide.showParsley ? `<img src="${img.parsley}" alt="Parsley" class="gp-parsley-overlay animate-bob" draggable="false" />` : ""}
+            </div>
           </div>
+
+          <article class="gp-cream-card gp-story-card">
+            <div class="gp-card-top gp-card-top--center">
+              <span class="gp-day-pill">${esc(t("dayOf", { day: level.day }).toUpperCase())}</span>
+              <p class="gp-eyebrow">${esc(t("levelN", { n: level.id }))} · ${esc(tx(level.place))}</p>
+              <h2 class="gp-heading">${esc(fill(tx(slide.pov), vars))}</h2>
+              <p class="gp-body gp-body--story" aria-live="polite">${esc(fill(tx(slide.text), vars))}</p>
+            </div>
+
+            <div class="gp-card-bottom">
+              <div class="gp-dots gp-dots--center" aria-hidden="true">
+                ${level.story
+                  .map((_, k) => `<span class="gp-dot ${k === i ? "is-active" : k < i ? "is-done" : ""}"></span>`)
+                  .join("")}
+              </div>
+
+              <div class="gp-nav-row">
+                <button type="button" data-story-prev class="gp-back-btn" ${i === 0 ? "disabled" : ""} aria-label="${esc(t("back"))}">
+                  ${icons.chevronLeft("size-6")}
+                </button>
+                <button type="button" data-story-next class="cel-btn cel-btn--purple gp-cta-btn" autofocus>
+                  <span>${esc(last ? t("continueBtn") : t("next"))}</span>
+                  ${icons.chevronRight("size-5")}
+                </button>
+              </div>
+
+              ${canSkip ? `<button type="button" data-story-skip class="gp-replay-skip">${esc(t("skipStory"))}</button>` : ""}
+            </div>
+          </article>
         </div>
-
-        <article class="gp-cream-card">
-          <div class="gp-card-top">
-            <span class="gp-day-pill">${esc(t("dayOf", { day: level.day }).toUpperCase())}</span>
-            <p class="gp-eyebrow">${esc(t("levelN", { n: level.id }))} · ${esc(tx(level.place))}</p>
-            <h2 class="gp-heading">${esc(fill(tx(slide.pov), vars))}</h2>
-            <p class="gp-body" aria-live="polite">${esc(fill(tx(slide.text), vars))}</p>
-          </div>
-
-          <div class="gp-card-bottom">
-            <div class="gp-dots" aria-hidden="true">
-              ${level.story
-                .map((_, k) => `<span class="gp-dot ${k === i ? "is-active" : k < i ? "is-done" : ""}"></span>`)
-                .join("")}
-            </div>
-
-            <div class="gp-nav-row">
-              <button type="button" data-story-prev class="gp-back-btn" ${i === 0 ? "disabled" : ""} aria-label="${esc(t("back"))}">
-                ${icons.chevronLeft("size-6")}
-              </button>
-              <button type="button" data-story-next class="cel-btn cel-btn--purple gp-cta-btn" autofocus>
-                <span>${esc(last ? t("continueBtn") : t("next"))}</span>
-                ${icons.chevronRight("size-5")}
-              </button>
-            </div>
-
-            ${canSkip ? `<button type="button" data-story-skip class="gp-replay-skip">${esc(t("skipStory"))}</button>` : ""}
-          </div>
-        </article>
       </div>
     `;
 

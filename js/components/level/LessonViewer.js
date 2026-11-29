@@ -23,48 +23,51 @@ export function mountLessonViewer(container, { signs, finishHtml = "", onFinish 
     const vars = { name: profile?.nickname ?? "", neighbor: neighborName(profile?.gender ?? "girl") };
 
     container.innerHTML = `
-      <div class="gp-split gp-split--lesson">
-        <div class="gp-lesson-video" data-lv-video></div>
+      <div class="gp-split-wrap">
+        <div class="gp-split gp-split--lesson">
+          <div class="gp-lesson-video" data-lv-video></div>
 
-        <article class="gp-cream-card gp-lesson-card">
-          <div class="gp-card-top">
-            <p class="gp-eyebrow">${esc(t("signOf", { i: i + 1, n: signs.length }))}</p>
-            <h2 class="gp-sign-title animate-pop">${esc(tx(sign.word))}</h2>
-            <span class="gp-trans-pill">${esc(other)}</span>
+          <article class="gp-cream-card gp-lesson-card">
+            <div class="gp-card-top gp-card-top--center">
+              <p class="gp-eyebrow">${esc(t("signOf", { i: i + 1, n: signs.length }))}</p>
+              <h2 class="gp-sign-title animate-pop">${esc(tx(sign.word))}</h2>
+              <span class="gp-trans-pill">${esc(other)}</span>
 
-            <div class="gp-tip-box">
-              <span class="gp-tip-emoji" aria-hidden="true">${esc(sign.emoji)}</span>
-              <p class="gp-tip-text">${esc(fill(tx(sign.example), vars))}</p>
-            </div>
-          </div>
-
-          <div class="gp-card-bottom">
-            <div class="gp-dots" aria-hidden="true">
-              ${signs
-                .map(
-                  (_, k) =>
-                    `<button type="button" data-lv-dot="${k}" tabindex="-1" class="gp-dot is-btn ${k === i ? "is-active" : k < i ? "is-done" : ""}"></button>`,
-                )
-                .join("")}
+              <div class="gp-tip-box">
+                <span class="gp-tip-emoji" aria-hidden="true">${esc(sign.emoji)}</span>
+                <span class="gp-tip-divider" aria-hidden="true"></span>
+                <p class="gp-tip-text">${esc(fill(tx(sign.example), vars))}</p>
+              </div>
             </div>
 
-            <div class="gp-nav-row">
-              <button type="button" data-lv-prev class="gp-back-btn" ${i === 0 ? "disabled" : ""} aria-label="${esc(t("back"))}">
-                ${icons.chevronLeft("size-6")}
-              </button>
-              ${
-                last && finishHtml
-                  ? finishHtml
-                  : `
-                <button type="button" data-lv-next class="cel-btn cel-btn--purple gp-cta-btn" ${last ? "disabled" : ""}>
-                  <span>${esc(t("next"))}</span>
-                  ${icons.chevronRight("size-5")}
+            <div class="gp-card-bottom">
+              <div class="gp-dots gp-dots--center" aria-hidden="true">
+                ${signs
+                  .map(
+                    (_, k) =>
+                      `<button type="button" data-lv-dot="${k}" tabindex="-1" class="gp-dot is-btn ${k === i ? "is-active" : k < i ? "is-done" : ""}"></button>`,
+                  )
+                  .join("")}
+              </div>
+
+              <div class="gp-nav-row">
+                <button type="button" data-lv-prev class="gp-back-btn" ${i === 0 ? "disabled" : ""} aria-label="${esc(t("back"))}">
+                  ${icons.chevronLeft("size-6")}
                 </button>
-              `
-              }
+                ${
+                  last && finishHtml
+                    ? finishHtml
+                    : `
+                  <button type="button" data-lv-next class="cel-btn cel-btn--purple gp-cta-btn" ${last ? "disabled" : ""}>
+                    <span>${esc(t("next"))}</span>
+                    ${icons.chevronRight("size-5")}
+                  </button>
+                `
+                }
+              </div>
             </div>
-          </div>
-        </article>
+          </article>
+        </div>
       </div>
     `;
 

@@ -1,78 +1,134 @@
 import { esc } from "../core/html.js";
 import { hrefFor } from "../core/router.js";
-import { MAX_HEARTS, formatCountdown } from "../core/rules.js";
+import { formatCountdown } from "../core/rules.js";
 import { t } from "../data/i18n.js";
-import { getHeartStatus, renderHeartMeter } from "./HeartPill.js";
+import { getHeartStatus } from "./HeartPill.js";
 import { icons } from "./icons.js";
 
-function renderRechargingEmblem(out) {
-  if (!out) {
-    return `
-      <div class="ooh-emblem is-ready" aria-hidden="true">
-        <svg viewBox="0 0 88 88" fill="none">
-          <circle cx="44" cy="44" r="40" fill="#E3FAF0" stroke="#4AC5B0" stroke-width="3.5" />
-          <path d="M44 63s-17-10.6-17-22.4c0-6.2 4.8-11 10.7-11 3.7 0 6.3 2 6.3 2s2.6-2 6.3-2C56.2 29.6 61 34.4 61 40.6 61 52.4 44 63 44 63Z" fill="#FF6B8B" stroke="#2D1C63" stroke-width="3" stroke-linejoin="round" />
-          <circle cx="62" cy="60" r="13" fill="#2EB67D" stroke="#FFFFFF" stroke-width="3" />
-          <path d="M56.5 60.2 60.2 63.8 67.8 56.2" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-      </div>
-    `;
-  }
+const RING_R = 63;
+const RING_CIRC = +(2 * Math.PI * RING_R).toFixed(2);
+
+function renderBandagedHeartRing({ out, cooldownProgress }) {
+  // Keep a small visible starter arc so kids clearly see the ring will fill clockwise
+  const visualProgress = out ? Math.max(0.08, Math.min(0.98, cooldownProgress || 0.16)) : 1;
+  const dashOffset = +(RING_CIRC * (1 - visualProgress)).toFixed(2);
+  const trackStroke = out ? "#F9C8D7" : "#BCEEE0";
+  const fillStroke = out ? "#FF567D" : "#22B883";
+
   return `
-    <div class="ooh-emblem" aria-hidden="true">
-      <svg viewBox="0 0 88 88" fill="none">
-        <circle cx="44" cy="44" r="40" fill="#EFE8FF" stroke="#C8B9EE" stroke-width="3.5" />
-        <path d="M44 63s-17-10.6-17-22.4c0-6.2 4.8-11 10.7-11 3.7 0 6.3 2 6.3 2s2.6-2 6.3-2C56.2 29.6 61 34.4 61 40.6 61 52.4 44 63 44 63Z" fill="#FF6B8B" stroke="#2D1C63" stroke-width="3" stroke-linejoin="round" />
-        <path d="M35 37.5c1.5-2.3 3.7-3.3 5.8-3.2" stroke="#FFB8C8" stroke-width="3" stroke-linecap="round" />
-        <circle cx="62" cy="60" r="13" fill="#FFE37A" stroke="#2D1C63" stroke-width="3" />
-        <path d="M62 53.5v6.8l4.4 2.6" stroke="#2D1C63" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+    <div class="ooh-ring-box" aria-hidden="true">
+      <svg class="ooh-ring-svg" viewBox="0 0 160 160" fill="none">
+        <!-- Soft white inner badge & blush/mint radial track -->
+        <circle cx="80" cy="80" r="${RING_R}" fill="#FFFFFF" stroke="${trackStroke}" stroke-width="11" />
+        <!-- Live animated radial progress arc -->
+        <circle
+          ${out ? `data-heart-ring data-ring-circ="${RING_CIRC}"` : ""}
+          cx="80"
+          cy="80"
+          r="${RING_R}"
+          fill="none"
+          stroke="${fillStroke}"
+          stroke-width="11"
+          stroke-linecap="round"
+          stroke-dasharray="${RING_CIRC}"
+          stroke-dashoffset="${dashOffset}"
+          transform="rotate(-90 80 80)"
+          class="ooh-ring-arc"
+        />
+
+        <!-- Matte 2-tone cel-shaded Smiling Heart character -->
+        <g transform="translate(80 84)">
+          <!-- Main plump heart fill -->
+          <path
+            d="M0 32 C-4 28 -36 8 -36 -13 C-36 -26 -26 -35 -14 -35 C-6 -35 -1 -30 0 -25 C1 -30 6 -35 14 -35 C26 -35 36 -26 36 -13 C36 8 4 28 0 32 Z"
+            fill="${out ? "#FF6487" : "#FF5A80"}"
+            stroke="#9B1D42"
+            stroke-width="3.2"
+            stroke-linejoin="round"
+          />
+          <!-- Lower 2-tone cel shadow rim -->
+          <path
+            d="M-31 -5 C-27 11 -5 25 0 29 C5 25 27 11 31 -5 C25 8 7 20 0 23 C-7 20 -25 8 -31 -5 Z"
+            fill="#E5436A"
+            opacity="0.55"
+          />
+          <!-- Soft matte specular arc on top-left lobe -->
+          <path
+            d="M-26 -14 C-26 -22 -20 -27 -13 -27"
+            stroke="#FFB5C6"
+            stroke-width="4.2"
+            stroke-linecap="round"
+          />
+          <!-- Rosy cheeks -->
+          <ellipse cx="-18" cy="-2" rx="4.6" ry="2.8" fill="#FF9BB2" opacity="0.85" />
+          <ellipse cx="18" cy="-2" rx="4.6" ry="2.8" fill="#FF9BB2" opacity="0.85" />
+          <!-- Happy curved eyes -->
+          <path d="M-18 -9 C-16 -14 -10 -14 -8 -9" stroke="#361335" stroke-width="3.4" stroke-linecap="round" fill="none" />
+          <path d="M8 -9 C10 -14 16 -14 18 -9" stroke="#361335" stroke-width="3.4" stroke-linecap="round" fill="none" />
+          <!-- Cheerful open smile -->
+          <path d="M-6 -2 Q0 0 6 -2 Q5 8 0 8 Q-5 8 -6 -2 Z" fill="#361335" />
+          <path d="M-3 4 Q0 7.2 3 4 Q0 2.5 -3 4 Z" fill="#FF8FA8" />
+
+          ${out ? `
+            <!-- Warm cream adhesive bandage on bottom-right cheek -->
+            <g transform="translate(18 9) rotate(-38)">
+              <rect x="-15" y="-7.5" width="30" height="15" rx="7.5" fill="#FDE1A3" stroke="#9B1D42" stroke-width="2.5" />
+              <rect x="-6.5" y="-5.5" width="13" height="11" rx="2.5" fill="#FFF6DE" stroke="#D79E3A" stroke-width="1.4" />
+              <circle cx="-10.5" cy="-2" r="1.15" fill="#C98926" />
+              <circle cx="-10.5" cy="2" r="1.15" fill="#C98926" />
+              <circle cx="10.5" cy="-2" r="1.15" fill="#C98926" />
+              <circle cx="10.5" cy="2" r="1.15" fill="#C98926" />
+            </g>
+          ` : `
+            <!-- Ready green check badge -->
+            <g transform="translate(23 18)">
+              <circle cx="0" cy="0" r="14" fill="#22B883" stroke="#FFFFFF" stroke-width="3.2" />
+              <path d="M-5.5 0.4 L-1.5 4.4 L6 -3.6" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+            </g>
+          `}
+        </g>
       </svg>
     </div>
   `;
 }
 
 export function renderOutOfHearts(hasRetry = true) {
-  const { hearts, out, msLeft, cooldownProgress } = getHeartStatus();
+  const { out, msLeft, cooldownProgress } = getHeartStatus();
   const formatted = formatCountdown(msLeft);
-  const pct = Math.max(4, Math.round(cooldownProgress * 100));
 
   return `
-    <div class="ooh-wrap">
-      <section role="${out ? "alert" : "status"}" class="ooh-card ${out ? "is-out" : "is-ready"} animate-pop">
-        ${renderRechargingEmblem(out)}
-
-        <h2 class="ooh-title">${esc(out ? t("outTitle") : t("heartsReadyTitle"))}</h2>
-        <p class="ooh-sub">${esc(out ? t("outBody") : t("heartsReadyBody"))}</p>
-
-        <div class="ooh-meter-box">
+    <div class="ooh-backdrop" role="presentation">
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="ooh-modal-title"
+        class="ooh-modal ${out ? "is-out" : "is-ready"} animate-pop"
+      >
+        <div class="ooh-left-panel">
+          ${renderBandagedHeartRing({ out, cooldownProgress })}
           ${out ? `
-            <div class="ooh-timer-row">
-              <p class="ooh-countdown tabular-nums" data-heart-countdown aria-live="polite">${esc(formatted)}</p>
-              <span class="ooh-divider" aria-hidden="true"></span>
-              <div class="ooh-hearts-inline">${renderHeartMeter(hearts)}</div>
-            </div>
-            <div class="ooh-track" aria-hidden="true">
-              <div class="ooh-fill" data-heart-bar style="width:${pct}%"></div>
-            </div>
-            <p class="ooh-hint">${esc(t("heartsRefillToMax"))}</p>
+            <div class="ooh-timer-pill tabular-nums" data-heart-countdown aria-live="polite">${esc(formatted)}</div>
           ` : `
-            <div class="ooh-hearts-inline">${renderHeartMeter(hearts)}</div>
+            <div class="ooh-timer-pill is-ready">5 / 5</div>
           `}
         </div>
 
-        ${out ? `
-          <a href="${hrefFor("/practice")}" class="cel-btn cel-btn--mint ooh-primary-btn">
-            ${icons.sparkles("size-5")} <span>${esc(t("practiceFreeBtn"))}</span>
-          </a>
-        ` : hasRetry ? `
-          <button type="button" data-out-retry class="cel-btn cel-btn--mint ooh-primary-btn" autofocus>
-            ${icons.rotateCcw("size-5")} <span>${esc(t("restartQuiz"))}</span>
-          </button>
-        ` : ""}
+        <div class="ooh-right-panel">
+          <h2 id="ooh-modal-title" class="ooh-title">${esc(out ? t("outTitle") : t("heartsReadyTitle"))}</h2>
+          <p class="ooh-sub">${esc(out ? t("outBody") : t("heartsReadyBody"))}</p>
 
-        <div class="ooh-secondary-row">
-          <a href="${hrefFor("/map")}" class="qv-btn-secondary ooh-sec-btn">${icons.map("size-4")} <span>${esc(t("backToMap"))}</span></a>
-          <a href="${hrefFor("/home")}" class="qv-btn-secondary ooh-sec-btn">${icons.home("size-4")} <span>${esc(t("goHome"))}</span></a>
+          <div class="ooh-actions">
+            ${out ? `
+              <a href="${hrefFor("/practice")}" class="cel-btn cel-btn--teal ooh-primary-btn" autofocus>
+                <span>${esc(t("practiceFreeBtn"))}</span>
+              </a>
+            ` : hasRetry ? `
+              <button type="button" data-out-retry class="cel-btn cel-btn--teal ooh-primary-btn" autofocus>
+                ${icons.rotateCcw("size-5")} <span>${esc(t("restartQuiz"))}</span>
+              </button>
+            ` : ""}
+            <a href="${hrefFor("/map")}" class="ooh-map-link">${esc(t("backToMap"))}</a>
+          </div>
         </div>
       </section>
     </div>

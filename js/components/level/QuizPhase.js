@@ -19,6 +19,22 @@ export function mountQuizPhase(container, { level, onPass, onProgress }, signal)
     paint();
   };
 
+  const showOverlay = () => {
+    // Keep the dimmed quiz visible underneath the floating 2-column pop-up!
+    const existing = container.querySelector(".ooh-backdrop");
+    if (existing) existing.remove();
+
+    const under = container.querySelector("[data-quiz-under]");
+    if (under) {
+      under.setAttribute("inert", "");
+      under.setAttribute("aria-hidden", "true");
+      under.classList.add("is-under-modal");
+    }
+
+    container.insertAdjacentHTML("beforeend", renderOutOfHearts(true));
+    container.querySelector("[data-out-retry]")?.addEventListener("click", restart);
+  };
+
   const paint = () => {
     qAc?.abort();
     qAc = new AbortController();
@@ -27,15 +43,14 @@ export function mountQuizPhase(container, { level, onPass, onProgress }, signal)
     const { out } = getHeartStatus();
     onProgress(i / questions.length, t("question", { i: i + 1, n: questions.length }));
 
-    if (failed || (out && i === 0)) {
-      container.innerHTML = renderOutOfHearts(true);
-      container.querySelector("[data-out-retry]")?.addEventListener("click", restart);
-      return;
-    }
-
+    const isBlocked = failed || (out && i === 0);
     const q = questions[i];
+
+    container.innerHTML = `<div class="gp-quiz-under ${isBlocked ? "is-under-modal" : ""}" data-quiz-under ${isBlocked ? 'inert aria-hidden="true"' : ""}></div>`;
+    const underEl = container.querySelector("[data-quiz-under]");
+
     mountQuestionView(
-      container,
+      underEl,
       {
         q,
         practice: false,
@@ -45,9 +60,9 @@ export function mountQuizPhase(container, { level, onPass, onProgress }, signal)
             window.setTimeout(() => {
               if (!signal?.aborted) {
                 failed = true;
-                paint();
+                showOverlay();
               }
-            }, 700);
+            }, 650);
           }
         },
         onCorrect: () => {},
@@ -62,9 +77,18 @@ export function mountQuizPhase(container, { level, onPass, onProgress }, signal)
       },
       mergedSignal,
     );
+
+    if (isBlocked) {
+      failed = true;
+      showOverlay();
+    }
   };
 
   paint();
   signal?.addEventListener("abort", () => qAc?.abort());
-  return { onHeartRefill: () => failed && paint() };
+  return {
+    onHeartRefill: () => {
+      if (failed) showOverlay();
+    },
+  };
 }

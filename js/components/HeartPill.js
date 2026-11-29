@@ -47,8 +47,8 @@ export function renderHeartPill(size = "md") {
         aria-label="${out && msLeft > 0 ? `${t("hearts")}: 0 / ${MAX_HEARTS}. ${t("heartsBack", { time: formatted })}` : `${t("hearts")}: ${hearts} / ${MAX_HEARTS}`}"
         title="${msLeft > 0 ? t("heartsBack", { time: formatted }) : t("hearts")}"
       >
-        <span style="color:var(--heart);display:flex">${out ? icons.heartCrack("size-5") : icons.heart("size-5", true)}</span>
-        <span class="tabular-nums">${hearts}<span style="font-size:0.72rem;opacity:0.7">/${MAX_HEARTS}</span></span>
+        <span class="heart-pill-ico" aria-hidden="true">${out ? icons.heartCrack("size-5") : icons.heart("size-5", true)}</span>
+        <span class="heart-pill-count tabular-nums">${hearts} <span class="heart-pill-sep">/</span> ${MAX_HEARTS}</span>
         ${out && msLeft > 0 ? `<span class="heart-timer-badge tabular-nums" data-heart-countdown>${icons.timer("size-3")}<span>${formatted}</span></span>` : ""}
         ${out && msLeft > 0 ? `<span class="heart-pill-bar" aria-hidden="true"><span class="heart-pill-bar-fill" data-heart-bar style="width:${pct}%"></span></span>` : ""}
       </button>
@@ -155,7 +155,8 @@ export function updateHeartCountdownInDom() {
   }
   const msLeft = Math.max(0, g.restoreAt - now);
   const formatted = formatCountdown(msLeft);
-  const pct = Math.max(4, Math.round(Math.max(0, Math.min(1, 1 - msLeft / COOLDOWN_MS)) * 100));
+  const ratio = Math.max(0, Math.min(1, 1 - msLeft / COOLDOWN_MS));
+  const pct = Math.max(4, Math.round(ratio * 100));
 
   document.querySelectorAll("[data-heart-countdown]").forEach((el) => {
     const innerSpan = el.querySelector("span");
@@ -164,6 +165,11 @@ export function updateHeartCountdownInDom() {
   });
   document.querySelectorAll("[data-heart-bar]").forEach((el) => {
     el.style.width = `${pct}%`;
+  });
+  document.querySelectorAll("[data-heart-ring]").forEach((el) => {
+    const circ = Number(el.getAttribute("data-ring-circ")) || 395.84;
+    const visualProgress = Math.max(0.06, ratio);
+    el.style.strokeDashoffset = String(circ * (1 - visualProgress));
   });
   return false;
 }
