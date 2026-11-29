@@ -25,22 +25,22 @@
 .app-header {
   display: flex;
   align-items: center;
-  gap: 0.875rem;
-  margin-bottom: 1.5rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid color-mix(in oklab, var(--ink) 12%, transparent);
+  gap: 0.9rem;
+  margin-bottom: 1.05rem;
+  padding-bottom: 0.72rem;
+  border-bottom: 2px solid color-mix(in oklab, var(--ink) 10%, transparent);
 }
 
 .mobile-brand-logo {
   display: block;
-  width: 3.25rem;
-  height: 3.25rem;
+  width: 3.1rem;
+  height: 3.1rem;
   flex-shrink: 0;
   border-radius: 9999px;
   border: 2px solid var(--snow);
-  background: var(--butter);
-  padding: 0.35rem;
-  box-shadow: var(--shadow-chunky-sm);
+  background: transparent;
+  padding: 0;
+  box-shadow: 0 3px 0 rgba(28, 68, 105, 0.22);
 }
 .dark .mobile-brand-logo {
   border-color: var(--border);
@@ -57,18 +57,18 @@
 }
 .app-title {
   font-family: var(--font-display);
-  font-size: var(--text-display);
+  font-size: clamp(1.5rem, 2.3vw, 2.25rem);
   font-weight: 700;
-  line-height: 1.08;
-  letter-spacing: 0.01em;
+  line-height: 1.06;
+  letter-spacing: 0.015em;
   text-transform: uppercase;
   color: var(--ink);
 }
 .app-subtitle {
-  margin-top: 0.25rem;
-  font-size: clamp(0.92rem, 1.1vw, 1rem);
-  font-weight: 600;
-  line-height: 1.45;
+  margin-top: 0.2rem;
+  font-size: clamp(0.88rem, 1.05vw, 0.98rem);
+  font-weight: 700;
+  line-height: 1.35;
   color: var(--ink-soft);
 }
 
@@ -116,28 +116,28 @@
 @media (min-width: 768px) {
   .app-shell {
     display: flex;
-    gap: 1.25rem;
-    padding: 1.25rem;
+    gap: 1rem;
+    padding: 1rem;
   }
   .app-sidebar {
     position: sticky;
-    top: 1.25rem;
+    top: 1rem;
     display: flex;
     flex-direction: column;
-    width: 12rem;
-    height: calc(100vh - 2.5rem);
+    width: 10.75rem;
+    height: calc(100vh - 2rem);
     flex-shrink: 0;
   }
   .sidebar-logo {
     display: block;
     margin: 0 auto;
-    width: 8rem;
-    height: 8rem;
+    width: 7.25rem;
+    height: 7.25rem;
     border-radius: 9999px;
-    border: 4px solid color-mix(in oklab, var(--snow) 80%, transparent);
-    background: var(--butter);
-    padding: 0.625rem;
-    box-shadow: var(--shadow-chunky-sm);
+    border: 0;
+    background: transparent;
+    padding: 0;
+    filter: drop-shadow(0 5px 8px rgba(20, 62, 102, 0.22));
     transition: transform 0.18s ease;
   }
   .dark .sidebar-logo {
@@ -210,9 +210,36 @@
     padding-top: 0.75rem;
   }
   .app-main {
-    min-height: 0;
-    border-radius: 2rem;
-    padding: 1.5rem 2rem 2rem;
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - 2rem);
+    border-radius: 1.85rem;
+    padding: 1.25rem 1.5rem 1.45rem;
+  }
+  @media (min-width: 1200px) {
+    .app-shell {
+      gap: 1.25rem;
+      padding: 1.2rem;
+    }
+    .app-sidebar {
+      top: 1.2rem;
+      width: 12rem;
+      height: calc(100vh - 2.4rem);
+    }
+    .sidebar-logo {
+      width: 7.8rem;
+      height: 7.8rem;
+    }
+    .app-main {
+      min-height: calc(100vh - 2.4rem);
+      border-radius: 2rem;
+      padding: 1.35rem 1.95rem 1.55rem;
+    }
+  }
+  .app-main > [data-shell-body] {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
   }
   .mobile-brand-logo,
   .mobile-nav {

@@ -36,39 +36,39 @@ const BADGE_ART = {
   "community": { wing: "#BFA9F8", pin: "#5E4AD4", icon: "" },
 };
 
-export function renderBadgeMedal({ id = "", earned, emoji = "", maxW = "7rem" }) {
-  const art = BADGE_ART[id];
-  const wingFill = earned ? (art?.wing || "var(--lavender)") : "var(--cloud)";
-  const pinFill = earned ? (art?.pin || "var(--brand)") : "color-mix(in oklab, var(--muted-foreground) 40%, transparent)";
-  const ribbonOutline = earned ? "#352768" : "rgba(53,39,104,0.28)";
-
+export function renderBadgeMedal({ id = "", earned, maxW = "5.25rem" }) {
+  const src = earned ? img.badges.byId[id] || img.badges.badgeEmpty : img.badges.badgeEmpty;
   return `
-    <div style="position:relative;margin:0 auto;aspect-ratio:1.4;width:100%;max-width:${maxW}" aria-hidden="true">
-      <svg viewBox="0 0 140 100" style="position:absolute;inset:0;width:100%;height:100%">
-        <path
-          d="M48 38 C20 20 6 30 4 44 C18 44 28 52 46 56 Z M92 38 C120 20 134 30 136 44 C122 44 112 52 94 56 Z"
-          fill="${wingFill}"
-          stroke="${ribbonOutline}"
-          stroke-width="2.5"
-          stroke-linejoin="round"
-        />
-        <path
-          d="M70 5 C50 5 36 20 36 39 C36 60 70 95 70 95 C70 95 104 60 104 39 C104 20 90 5 70 5 Z"
-          fill="${pinFill}"
-          stroke="${ribbonOutline}"
-          stroke-width="3"
-          stroke-linejoin="round"
-        />
-        ${earned ? `<path d="M51 20a18 18 0 0 1 19-9" stroke="rgba(255,255,255,0.45)" stroke-width="3" stroke-linecap="round" fill="none"/>` : ""}
-        ${earned && !emoji ? (art?.icon || `<polygon points="70 25 74 33.5 83 34.8 76.5 41 78 50 70 45.6 62 50 63.5 41 57 34.8 66 33.5" fill="#FFE066" stroke="#352768" stroke-width="1.8"/>`) : ""}
-      </svg>
-      ${!earned || emoji ? `
-        <div style="position:absolute;left:50%;top:16%;display:flex;width:38%;height:38%;transform:translateX(-50%);align-items:center;justify-content:center;color:var(--brand-foreground)">
-          ${!earned ? icons.lock("size-5") : `<span style="font-size:1.5rem;line-height:1">${emoji}</span>`}
-        </div>
-      ` : ""}
+    <div class="badge-medal-art ${earned ? "is-earned" : "is-locked"}" style="width:100%;max-width:${maxW}" aria-hidden="true">
+      <img src="${esc(src)}" alt="" draggable="false" />
     </div>
   `;
+}
+
+export function renderSpriteButton({ tag = "button", href = "", attrs = "", className = "", states, label, disabled = false }) {
+  const isDisabled = disabled && states.disabled;
+  const inner = isDisabled
+    ? `<img class="sprite-img-rest" src="${esc(states.disabled)}" alt="" draggable="false" />`
+    : `
+      <img class="sprite-img-rest" src="${esc(states.default)}" alt="" draggable="false" />
+      <img class="sprite-img-hover" src="${esc(states.hover || states.default)}" alt="" draggable="false" />
+      <img class="sprite-img-press" src="${esc(states.pressed || states.hover || states.default)}" alt="" draggable="false" />
+    `;
+  const sr = label ? `<span class="sr-only">${esc(label)}</span>` : "";
+  if (tag === "a" && !disabled) {
+    return `<a href="${href}" class="sprite-btn ${className}" ${attrs}>${inner}${sr}</a>`;
+  }
+  return `<button type="button" class="sprite-btn ${className} ${disabled ? "is-disabled" : ""}" ${disabled ? "disabled" : ""} ${attrs}>${inner}${sr}</button>`;
+}
+
+export function bindSpritePressStates(root) {
+  root.querySelectorAll(".sprite-btn:not([disabled])").forEach((el) => {
+    el.addEventListener("pointerdown", () => el.classList.add("is-pressed"));
+    const release = () => el.classList.remove("is-pressed");
+    el.addEventListener("pointerup", release);
+    el.addEventListener("pointerleave", release);
+    el.addEventListener("pointercancel", release);
+  });
 }
 
 export function renderSignsRing(compact = false) {
