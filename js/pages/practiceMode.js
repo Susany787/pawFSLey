@@ -10,7 +10,7 @@ import { shuffle } from "../core/rules.js";
 import { sfx } from "../core/sound.js";
 import { actions, getGame } from "../core/store.js";
 import { ALL_SIGNS, LEVELS, PRACTICE_MODES } from "../data/content.js";
-import { t } from "../data/i18n.js";
+import { currentLang, t } from "../data/i18n.js";
 
 const ROUNDS = 5;
 
@@ -55,15 +55,18 @@ export function mountPracticeModePage(root, mode, signal) {
         closeTo: "/practice",
         showHearts: false,
         bodyHtml: `
-          <div style="margin:0 auto;display:flex;max-width:28rem;flex-direction:column;align-items:center;padding:3rem 0;text-align:center">
-            <span class="animate-pop" style="color:var(--orange)">${icons.party("size-20")}</span>
-            <h1 class="font-display" style="margin-top:1rem;font-size:2.25rem;font-weight:800;color:var(--ink)">${esc(t("practiceDone"))}</h1>
-            <p style="margin-top:0.5rem;border-radius:9999px;background:var(--mint);padding:0.375rem 1rem;font-weight:600;color:var(--forest)">${esc(t("practiceSub"))}</p>
-            <div style="margin-top:2rem;display:flex;width:100%;flex-wrap:wrap;gap:0.75rem">
-              <button type="button" data-pm-again class="btn btn-soft btn-xl flex-1">${esc(t("practiceAgain"))}</button>
-              <a href="${hrefFor("/practice")}" class="btn btn-brand btn-xl flex-1">${esc(t("continueBtn"))}</a>
+          <section class="pm-done-wrap">
+            <div class="pm-done-card animate-pop">
+              <div class="pm-done-icon" aria-hidden="true">${icons.party("size-12")}</div>
+              <span class="pm-done-pill">${esc(t(MODE_LABEL[mode]))}</span>
+              <h1 class="pm-done-title">${esc(t("practiceDone"))}</h1>
+              <p class="pm-done-sub">${esc(t("practiceSub"))}</p>
+              <div class="pm-done-actions">
+                <button type="button" data-pm-again class="qv-btn-secondary">${icons.rotateCcw("size-4")} <span>${esc(t("practiceAgain"))}</span></button>
+                <a href="${hrefFor("/practice")}" class="cel-btn cel-btn--purple qv-cta-btn"><span>${esc(t("continueBtn"))}</span></a>
+              </div>
             </div>
-          </div>
+          </section>
         `,
       });
       root.querySelector("[data-pm-again]")?.addEventListener("click", () => {
@@ -74,15 +77,17 @@ export function mountPracticeModePage(root, mode, signal) {
     }
 
     const q = questions[i];
+    const tl = currentLang() === "tl";
+    const freeLabel = tl ? "Libreng Pagsasanay" : "Free Practice";
+    const freePill = `<span class="pm-free-pill" title="${esc(t("practiceSub"))}">${icons.heart("size-4", true)} <span>${esc(freeLabel)}</span></span>`;
+
     root.innerHTML = renderGameFrame({
       closeTo: "/practice",
       showHearts: false,
-      progress: i / questions.length,
-      progressLabel: `${t(MODE_LABEL[mode])} · ${i + 1}/${questions.length}`,
-      bodyHtml: `
-        <p style="margin:0 auto 0.75rem;max-width:64rem;font-size:0.875rem;font-weight:700;color:var(--forest)">💚 ${esc(t("practiceSub"))}</p>
-        <div data-pm-stage></div>
-      `,
+      modeTag: t(MODE_LABEL[mode]),
+      segments: { current: i, total: questions.length },
+      rightBadgeHtml: freePill,
+      bodyHtml: `<div class="pm-stage" data-pm-stage></div>`,
     });
 
     mountQuestionView(

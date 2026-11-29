@@ -59,7 +59,8 @@ pawfsley-fsl-adventure/
 | `feature/design-system` | Pure-CSS matte 2-tone cel-shaded UI & responsive layout system |
 | `feature/home-dashboard` | Home scrapbook postcard, badges pinboard, daily quest & sign of the day |
 | `feature/paw-trail-map` | Interactive Paw Trail map, Explorer Field Card & session goals |
-| `feature/practice-arcade` | Daily Quest clipboard, weekly streak calendar & 4 practice modes |
+| `feature/practice-arcade` | Daily Quest clipboard, weekly streak calendar, 5-segment HUD & 4 practice modes |
+| `feature/gameplay` | 4-pill Story/Lesson/Quiz/Clue stepper, no-skip first-play Story, Lesson flashcards, Clue, Hearts Recharging & Level Done |
 | `feature/storybook-library` | Wooden bookshelf, gold-rivet bookplates & stitched pagination |
 | `feature/badges-rewards` | Place Pins & Story Honors collection cabinet |
 | `feature/security-and-hosting` | OWASP security headers, state sanitization, server hardening, tests & hosting config |
