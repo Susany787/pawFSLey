@@ -1,6 +1,6 @@
 export const img = {
   logo: "./assets/logo.png",
-  welcomeVideo: "./assets/welcome-intro.mp4",
+  welcomeBg: "./assets/ui/welcome_meadow_bg.jpg",
   parsley: "./assets/parsley.jpg",
   parsleyWave: "./assets/parsley-wave.jpg",
   playerGirl: "./assets/ui/home/girl-avatar.png",
@@ -30,13 +30,6 @@ export const img = {
     8: "./assets/ui/places/08_klinika.png",
     9: "./assets/ui/places/09_plasa_ng_bayan.png",
     10: "./assets/ui/places/10_pasko_piyesta.png",
-  },
-
-  ui: {
-    welcomeStart: "./assets/ui/welcome_start.png",
-    welcomeStartPressed: "./assets/ui/welcome_start_pressed.png",
-    welcomeAccount: "./assets/ui/welcome_account.png",
-    welcomeAccountPressed: "./assets/ui/welcome_account_pressed.png",
   },
 
   home: {
