@@ -2,14 +2,12 @@ import { bindAppShell, renderAppShell } from "../components/AppShell.js";
 import { renderHeartCooldownBanner } from "../components/HeartPill.js";
 import { mountSignVideo } from "../components/SignVideo.js";
 import {
+  MODE_LABEL,
+  bindSpritePressStates,
   getQuestSummary,
   getSignOfDay,
-  renderBadgeMedal,
   renderPlayerAvatar,
-  renderQuestBar,
-  renderSignOfDayCard,
   renderSignsRing,
-  renderStreakChip,
 } from "../components/UiWidgets.js";
 import { icons } from "../components/icons.js";
 import { esc } from "../core/html.js";
@@ -20,6 +18,15 @@ import { img } from "../data/assets.js";
 import { BADGES, LEVELS, getLevel } from "../data/content.js";
 import { t, tx } from "../data/i18n.js";
 
+const PLAY_SVG =
+  '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.5 4.8c0-1 1.1-1.6 1.9-1l11.2 7.2c.7.5.7 1.5 0 2L8.4 20.2c-.8.6-1.9 0-1.9-1V4.8z"/></svg>';
+
+const PAPERCLIP_SVG = `
+  <svg class="cel-paperclip" viewBox="0 0 44 58" fill="none" aria-hidden="true">
+    <path d="M27 7.5 12.8 34.8c-2.6 5-.6 11.1 4.4 13.7s11.1.6 13.7-4.4L42 22.8c1.9-3.7.5-8.2-3.2-10.1-3.7-1.9-8.2-.5-10.1 3.2L18 36.4c-1.1 2.1-.3 4.6 1.8 5.7 2.1 1.1 4.6.3 5.7-1.8l8.8-16.9" stroke="#C08922" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M27 6 12.8 33.3c-2.6 5-.6 11.1 4.4 13.7s11.1.6 13.7-4.4L42 21.3c1.9-3.7.5-8.2-3.2-10.1-3.7-1.9-8.2-.5-10.1 3.2L18 34.9c-1.1 2.1-.3 4.6 1.8 5.7 2.1 1.1 4.6.3 5.7-1.8l8.8-16.9" stroke="#F8CE53" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`;
+
 export function mountHomePage(root, signal) {
   let modalOpen = false;
   let videoAc = null;
@@ -28,86 +35,131 @@ export function mountHomePage(root, signal) {
     videoAc?.abort();
     videoAc = null;
     const g = getGame();
-    const { count, streak } = getQuestSummary();
+    const { count, streak, next } = getQuestSummary();
     const allDone = g.completedLevels.length >= LEVELS.length;
     const level = getLevel(currentLevelId(g));
     const earned = BADGES.filter((b) => g.badges.includes(b.id));
     const shown = [...earned.slice(-4), ...BADGES.filter((b) => !g.badges.includes(b.id))].slice(0, 4);
+    const signOfDay = getSignOfDay();
+    const ctaText = g.completedLevels.length > 0 && !allDone ? t("continueBtn") : t("start");
 
     const bodyHtml = `
-      ${renderHeartCooldownBanner(false, "margin-bottom:1.25rem")}
-      <div class="home-grid">
-        <section class="card-hero" aria-labelledby="next-stop">
+      ${renderHeartCooldownBanner(false, "margin-bottom:0.95rem")}
+      <div class="home-scrapbook-grid">
+        <section class="home-postcard" aria-labelledby="next-stop">
+          <span class="postcard-tape postcard-tape--left" aria-hidden="true"></span>
+          <span class="postcard-tape postcard-tape--right" aria-hidden="true"></span>
+
           <div>
-            <div style="position:relative;overflow:hidden;border-radius:1rem;border:2px solid var(--surface);box-shadow:var(--shadow-soft)">
-              <img src="${esc(allDone ? img.scenes[8] : level.scene)}" alt="" style="aspect-ratio:16/8;width:100%;object-fit:cover" />
-              ${allDone ? `<img src="${img.parsley}" alt="Parsley" class="animate-bob" style="position:absolute;bottom:0.5rem;right:1rem;width:7rem" />` : ""}
-              <span style="position:absolute;left:0.75rem;top:0.75rem;border-radius:9999px;border:1px solid var(--lavender);background:color-mix(in oklab,var(--surface) 92%,transparent);padding:0.25rem 0.75rem;font-size:0.75rem;font-weight:800;text-transform:uppercase;color:var(--ink)">
-                ${esc(t("dayOf", { day: level.day }))}
+            <div class="home-postcard-photo">
+              <img class="home-scene-img" src="${esc(allDone ? img.scenes[8] : level.scene)}" alt="" draggable="false" />
+              ${allDone ? `<img src="${img.parsley}" alt="Parsley" class="animate-bob" style="position:absolute;bottom:0.5rem;right:1rem;width:6.2rem" />` : ""}
+              <span class="home-day-pill">🐾 ${esc(t("dayOf", { day: level.day }))}</span>
+            </div>
+
+            <div class="home-postcard-body">
+              <span class="home-paw-watermark" aria-hidden="true">${icons.paw("size-full")}</span>
+              <p id="next-stop" class="home-eyebrow">
+                ${allDone ? esc(t("completed")) : `${esc(t("nextStop").replace(/:\s*$/, ""))} · ${esc(t("levelN", { n: level.id }))}`}
+              </p>
+              <h2 class="home-level-heading">
+                ${allDone ? esc(t("allDone")) : esc(tx(level.place))}
+              </h2>
+              ${
+                !allDone
+                  ? `
+                    <div class="home-topic-wrap">
+                      <span class="cel-paw-pill cel-paw-pill--lavender">
+                        <span class="cel-paw-pill-icon" aria-hidden="true">${icons.paw("size-4")}</span>
+                        <span class="cel-paw-pill-inner">${esc(tx(level.topic))}</span>
+                      </span>
+                    </div>
+                  `
+                  : ""
+              }
+              <p class="home-level-desc">
+                ${esc(allDone ? t("replayAny") : tx(level.description))}
+              </p>
+            </div>
+          </div>
+
+          <div class="home-cta-wrap">
+            ${
+              allDone
+                ? `<a href="${hrefFor("/map")}" class="cel-btn cel-btn--purple" data-sfx="primary">${PLAY_SVG}<span>${esc(t("replayAny"))}</span></a>`
+                : `<a href="${hrefFor(`/level/${level.id}`)}" class="cel-btn cel-btn--purple" data-sfx="primary">${PLAY_SVG}<span>${esc(ctaText)}</span></a>`
+            }
+          </div>
+        </section>
+
+        <div class="home-right-stack">
+          <section class="home-pinboard" aria-labelledby="my-badges">
+            <span class="home-tack home-tack--l" aria-hidden="true"></span>
+            <span class="home-tack home-tack--r" aria-hidden="true"></span>
+            <div class="home-pinboard-inner">
+              <div class="home-pinboard-head">
+                <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap">
+                  <h2 id="my-badges" class="home-card-title">${esc(t("myBadges"))}</h2>
+                  <span class="ui-pill ui-pill--butter tabular-nums">${earned.length} / ${BADGES.length}</span>
+                </div>
+                <a href="${hrefFor("/badges")}" class="home-view-all">${esc(t("seeAll"))}</a>
+              </div>
+              <div class="home-badges-row">
+                ${shown
+                  .map((b) => {
+                    const has = g.badges.includes(b.id);
+                    const artSrc = has ? img.badges.byId[b.id] || img.badges.badgeEmpty : img.badges.badgeEmpty;
+                    return `
+                      <div class="home-badge-slot" title="${esc(tx(b.label))}">
+                        <img src="${esc(artSrc)}" alt="${esc(tx(b.label))}" draggable="false" />
+                      </div>
+                    `;
+                  })
+                  .join("")}
+              </div>
+            </div>
+          </section>
+
+          <a href="${hrefFor("/practice")}" class="home-notepad">
+            <div class="notepad-spirals" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="home-notepad-head">
+              <h2 class="home-notepad-title">
+                <img src="${esc(img.practice.targetIcon)}" alt="" draggable="false" />
+                ${esc(t("dailyQuest"))}
+              </h2>
+              <span class="home-streak-pill">
+                <img src="${esc(img.practice.flameIcon)}" alt="" draggable="false" />
+                ${streak > 0 ? esc(t("dayStreak", { n: streak })) : esc(t("noStreak"))}
               </span>
             </div>
-            <div style="margin-top:1rem;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0.5rem">
-              <p id="next-stop" style="font-size:0.75rem;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:var(--brown)">${allDone ? "" : esc(t("nextStop"))}</p>
-              ${!allDone ? `<span style="border-radius:9999px;background:color-mix(in oklab,var(--surface) 85%,transparent);border:1px solid var(--border);padding:0.15rem 0.65rem;font-size:0.75rem;font-weight:700;color:var(--ink)">${esc(tx(level.topic))}</span>` : ""}
-            </div>
-            <h2 class="font-display" style="margin-top:0.25rem;font-size:2rem;font-weight:800;line-height:1.1;color:var(--ink)">
-              ${allDone ? esc(t("allDone")) : `${esc(t("levelN", { n: level.id }))}: ${esc(tx(level.place))}`}
-            </h2>
-          </div>
-          ${allDone ? `
-            <a href="${hrefFor("/map")}" class="btn btn-brand btn-xl w-full" style="margin-top:1.25rem">${esc(t("replayAny"))}</a>
-          ` : `
-            <a href="${hrefFor(`/level/${level.id}`)}" class="btn btn-brand btn-xl w-full" style="margin-top:1.25rem;font-size:1.5rem">
-              ${icons.play("size-6", true)} ${esc(t("start"))}
-            </a>
-          `}
-        </section>
-
-        <section class="card-lavender" aria-labelledby="my-badges">
-          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:0.5rem;border-bottom:1px solid color-mix(in oklab,var(--lavender) 70%,transparent);padding-bottom:0.75rem">
-            <div>
-              <div style="display:flex;align-items:center;gap:0.5rem">
-                <h2 id="my-badges" class="font-display" style="font-size:1.25rem;font-weight:700;color:var(--ink)">${esc(t("myBadges"))}</h2>
-                <span style="border-radius:9999px;background:var(--surface);border:1px solid var(--border);padding:0.125rem 0.625rem;font-size:0.75rem;font-weight:800;color:var(--ink)">${earned.length} / ${BADGES.length}</span>
+            <p class="home-quest-sub">
+              ${next ? `${esc(t("next"))}: ${esc(t(MODE_LABEL[next]))}` : `✓ ${esc(t("completed"))}`}
+            </p>
+            <div class="home-quest-progress">
+              <div class="home-quest-segments" aria-hidden="true">
+                ${Array.from({ length: DAILY_QUEST_GOAL }, (_, i) => `<span class="home-quest-seg ${i < count ? "is-filled" : ""}"></span>`).join("")}
               </div>
-              <p style="margin-top:0.15rem;font-size:0.75rem;font-weight:500;color:var(--ink-soft)">${esc(t("badgesSub", { n: earned.length }))}</p>
+              <span class="home-quest-ratio tabular-nums">${count}/${DAILY_QUEST_GOAL}</span>
             </div>
-            <a href="${hrefFor("/badges")}" style="font-size:0.75rem;font-weight:800;text-transform:uppercase;color:var(--brand);text-decoration:underline">${esc(t("seeAll"))}</a>
-          </div>
-          <div style="margin-top:1rem;display:grid;flex:1;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.75rem">
-            ${shown
-              .map((b) => {
-                const has = g.badges.includes(b.id);
-                return `
-                  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:1rem;border:1px solid var(--border);background:color-mix(in oklab,var(--surface) 85%,transparent);padding:0.65rem;text-align:center">
-                    ${renderBadgeMedal({ id: b.id, earned: has, emoji: b.emoji, maxW: "5rem" })}
-                    <p style="margin-top:0.35rem;font-size:0.875rem;font-weight:700;color:var(--ink)">${esc(tx(b.label))}</p>
-                    <span style="font-size:0.7rem;font-weight:600;color:var(--ink-soft)">${esc(has ? t("completed") : t("locked"))}</span>
-                  </div>
-                `;
-              })
-              .join("")}
-          </div>
-        </section>
+          </a>
 
-        <a href="${hrefFor("/practice")}" class="card-mint card-mint-link">
-          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem">
-            <h2 class="font-display" style="display:flex;align-items:center;gap:0.5rem;font-size:1.25rem;font-weight:700;color:var(--forest)">
-              <span style="color:var(--teal-deep);display:flex">${icons.target("size-6")}</span> ${esc(t("dailyQuest"))}
-            </h2>
-            ${streak > 0 ? renderStreakChip(streak) : `<span style="font-size:0.75rem;font-weight:700;color:var(--forest)">${esc(t("noStreak"))}</span>`}
-          </div>
-          <p class="font-display" style="margin-top:0.625rem;font-size:1.05rem;font-weight:700;color:var(--teal-deep)">
-            ${esc(t("modeNameTheSign"))} · ${esc(t("modeSignSelection"))} · ${esc(t("modeMatchPairs"))}
-          </p>
-          <div style="margin-top:0.75rem;display:flex;align-items:center;gap:0.75rem">
-            ${renderQuestBar(count)}
-            <span class="font-display tabular-nums" style="font-size:1rem;font-weight:800;color:var(--forest)">${count}/${DAILY_QUEST_GOAL}</span>
-          </div>
-        </a>
+          <button type="button" data-open-sotd class="home-flashcard">
+            ${PAPERCLIP_SVG}
+            <span class="home-flashcard-head">
+              <img src="${esc(img.home.sparkles)}" alt="" draggable="false" />
+              ${esc(t("signOfDay"))}
+            </span>
+            <span class="home-flashcard-body">
+              <img class="home-video-icon" src="${esc(img.home.signVideoIcon)}" alt="" draggable="false" />
+              <span style="min-width:0">
+                <span class="home-sotd-word">${esc(tx(signOfDay.word))}</span>
+                <span class="home-watch-pill">${esc(t("tapToSee"))}</span>
+              </span>
+            </span>
+          </button>
 
-        <div class="home-subgrid">
-          ${renderSignOfDayCard()}
           <div class="mobile-only-ring">${renderSignsRing(true)}</div>
         </div>
       </div>
@@ -117,8 +169,8 @@ export function mountHomePage(root, signal) {
           <div class="dialog-card" style="background:var(--cream)" role="dialog" aria-modal="true" aria-labelledby="sotd-title">
             <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:0.75rem">
               <div>
-                <h2 id="sotd-title" class="font-display" style="font-size:1.875rem;font-weight:800;color:var(--brown)">${esc(tx(getSignOfDay().word))}</h2>
-                <p style="font-size:1rem;color:var(--brown)">${esc(tx(getSignOfDay().example))}</p>
+                <h2 id="sotd-title" class="font-display" style="font-size:1.875rem;font-weight:800;color:var(--brown)">${esc(tx(signOfDay.word))}</h2>
+                <p style="font-size:1rem;color:var(--brown)">${esc(tx(signOfDay.example))}</p>
               </div>
               <button type="button" data-close-sotd style="display:flex;width:2.25rem;height:2.25rem;align-items:center;justify-content:center;border-radius:9999px;border:1px solid var(--border);background:var(--surface);cursor:pointer" aria-label="Close">
                 ${icons.x("size-5")}
@@ -132,13 +184,14 @@ export function mountHomePage(root, signal) {
 
     root.innerHTML = renderAppShell({
       activeRoute: "/home",
-      title: esc(t("hi", { name: g.profile?.nickname ?? "" })),
+      title: `<span style="white-space:nowrap">${esc(t("hi", { name: g.profile?.nickname ?? "" }))}<img class="home-header-sparkles" src="${esc(img.home.sparkles)}" alt="" draggable="false" /></span>`,
       subtitle: t("homeSub"),
-      leadingHtml: `<div style="width:4.5rem;height:4.5rem;flex-shrink:0">${renderPlayerAvatar(undefined, "width:100%;height:100%")}</div>`,
+      leadingHtml: `<div style="width:4.2rem;height:4.2rem;flex-shrink:0">${renderPlayerAvatar(undefined, "width:100%;height:100%")}</div>`,
       bodyHtml,
     });
 
     bindAppShell(root, paint);
+    bindSpritePressStates(root);
 
     root.querySelector("[data-open-sotd]")?.addEventListener("click", () => {
       modalOpen = true;
@@ -148,7 +201,7 @@ export function mountHomePage(root, signal) {
     if (modalOpen) {
       videoAc = new AbortController();
       const merged = AbortSignal.any([signal, videoAc.signal]);
-      mountSignVideo(root.querySelector("[data-sotd-video]"), { sign: getSignOfDay(), hotkeys: true }, merged);
+      mountSignVideo(root.querySelector("[data-sotd-video]"), { sign: signOfDay, hotkeys: true }, merged);
       root.querySelector("[data-close-sotd]")?.addEventListener("click", () => {
         modalOpen = false;
         paint();
