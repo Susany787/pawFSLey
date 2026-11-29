@@ -2,18 +2,12 @@ import { renderPlayerAvatar } from "../components/UiWidgets.js";
 import { icons } from "../components/icons.js";
 import { esc } from "../core/html.js";
 import { navigate } from "../core/router.js";
-import { sfx } from "../core/sound.js";
 import { actions, getGame } from "../core/store.js";
 import { img } from "../data/assets.js";
 import { currentLang, t } from "../data/i18n.js";
 
-const INTRO_REVEAL_SECONDS = 8.3;
-
 function renderPawCtaButton({ kind, actionAttr, sfxCat, label }) {
   const isStart = kind === "start";
-  const restImg = isStart ? img.ui.welcomeStart : img.ui.welcomeAccount;
-  const pressImg = isStart ? img.ui.welcomeStartPressed : img.ui.welcomeAccountPressed;
-
   const lines = isStart
     ? label === "MAGSIMULA"
       ? ["MAGSIMULA"]
@@ -22,28 +16,66 @@ function renderPawCtaButton({ kind, actionAttr, sfxCat, label }) {
       ? ["MAY ACCOUNT", "NA AKO"]
       : ["I ALREADY", "HAVE AN", "ACCOUNT"];
 
-  const iconSvg = isStart
-    ? `<svg class="paw-cta-icon" viewBox="0 0 28 28" aria-hidden="true"><polygon points="6,3 6,25 24,14" fill="#FFFFFF" stroke="#5313B8" stroke-width="2.5" stroke-linejoin="round" /></svg>`
-    : `<svg class="paw-cta-icon" viewBox="0 0 32 30" aria-hidden="true"><circle cx="16" cy="9.5" r="5.5" fill="#FFFFFF" stroke="#4D1988" stroke-width="2.4" /><path d="M 5 26 C 5 18.5 27 18.5 27 26 Z" fill="#FFFFFF" stroke="#4D1988" stroke-width="2.4" stroke-linejoin="round" /></svg>`;
+  const mainPadPath =
+    "M 46 276 C 46 196, 128 138, 210 138 C 292 138, 374 196, 374 276 C 374 329, 333 360, 282 360 C 252 360, 232 347, 210 347 C 188 347, 168 360, 138 360 C 87 360, 46 329, 46 276 Z";
+  const innerCreamPath =
+    "M 62 276 C 62 206, 136 153, 210 153 C 284 153, 358 206, 358 276 C 358 320, 323 345, 280 345 C 253 345, 233 333, 210 333 C 187 333, 167 345, 140 345 C 97 345, 62 320, 62 276 Z";
+  const stitchPath =
+    "M 76 275 C 76 214, 142 167, 210 167 C 278 167, 344 214, 344 275 C 344 310, 314 332, 278 332 C 254 332, 234 321, 210 321 C 186 321, 166 332, 142 332 C 106 332, 76 310, 76 275 Z";
 
-  const labelHtml = lines.map((ln) => `<span>${esc(ln)}</span>`).join("");
+  const iconSvg = isStart
+    ? `<path class="paw-svg-icon" d="M 193 185 C 193 181 197.5 178.5 201 180.7 L 231 199.5 C 234.4 201.6 234.4 206.4 231 208.5 L 201 227.3 C 197.5 229.5 193 227 193 223 Z" />`
+    : `<g class="paw-svg-icon">
+         <circle cx="210" cy="193" r="15.5" />
+         <path d="M 183 226 C 183 211 195 207 210 207 C 225 207 237 211 237 226 C 237 229 234.5 231 231 231 L 189 231 C 185.5 231 183 229 183 226 Z" />
+       </g>`;
+
+  const labelSvg = isStart
+    ? lines.length === 1
+      ? `<text x="210" y="281" class="paw-svg-text is-lg">${esc(lines[0])}</text>`
+      : `<text x="210" y="266" class="paw-svg-text is-lg">${esc(lines[0])}</text>
+         <text x="210" y="305" class="paw-svg-text is-lg">${esc(lines[1])}</text>`
+    : lines.length === 2
+      ? `<text x="210" y="267" class="paw-svg-text is-md">${esc(lines[0])}</text>
+         <text x="210" y="298" class="paw-svg-text is-md">${esc(lines[1])}</text>`
+      : `<text x="210" y="256" class="paw-svg-text is-sm">${esc(lines[0])}</text>
+         <text x="210" y="284" class="paw-svg-text is-sm">${esc(lines[1])}</text>
+         <text x="210" y="312" class="paw-svg-text is-sm">${esc(lines[2])}</text>`;
 
   return `
     <button
       type="button"
       ${actionAttr}
       data-sfx="${sfxCat}"
-      class="paw-cta paw-cta--${kind} is-waiting"
+      class="paw-cta paw-cta--${kind}"
       aria-label="${esc(label)}"
     >
-      <span class="paw-cta-sprite">
-        <img class="paw-cta-img-rest" src="${esc(restImg)}" alt="" draggable="false" />
-        <img class="paw-cta-img-press" src="${esc(pressImg)}" alt="" draggable="false" />
-        <span class="paw-cta-content">
+      <svg class="paw-cta-svg" viewBox="0 0 420 398" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Grounded contact shadow on the sandy trail -->
+        <ellipse class="paw-ground-shadow" cx="210" cy="368" rx="158" ry="20" />
+
+        <!-- Fixed 3D Extruded Base Lip (Stays planted on the sandy pad!) -->
+        <g class="paw-base-group" transform="translate(0 18)">
+          <ellipse class="paw-lip" cx="72" cy="148" rx="45" ry="47" transform="rotate(-14 72 148)" />
+          <ellipse class="paw-lip" cx="154" cy="76" rx="49" ry="52" transform="rotate(-6 154 76)" />
+          <ellipse class="paw-lip" cx="266" cy="76" rx="49" ry="52" transform="rotate(6 266 76)" />
+          <ellipse class="paw-lip" cx="348" cy="148" rx="45" ry="47" transform="rotate(14 348 148)" />
+          <path class="paw-lip" d="${mainPadPath}" />
+        </g>
+
+        <!-- Moving Tactile Top Cap (Lifts on Hover, Squashes down on Press!) -->
+        <g class="paw-top-group">
+          <ellipse class="paw-top-fill" cx="72" cy="148" rx="45" ry="47" transform="rotate(-14 72 148)" />
+          <ellipse class="paw-top-fill" cx="154" cy="76" rx="49" ry="52" transform="rotate(-6 154 76)" />
+          <ellipse class="paw-top-fill" cx="266" cy="76" rx="49" ry="52" transform="rotate(6 266 76)" />
+          <ellipse class="paw-top-fill" cx="348" cy="148" rx="45" ry="47" transform="rotate(14 348 148)" />
+          <path class="paw-top-fill" d="${mainPadPath}" />
+          ${isStart ? "" : `<path class="paw-cream-pad" d="${innerCreamPath}" />`}
+          <path class="paw-stitch" d="${stitchPath}" />
           ${iconSvg}
-          <span class="paw-cta-label ${lines.length === 3 ? "is-3line" : ""}">${labelHtml}</span>
-        </span>
-      </span>
+          ${labelSvg}
+        </g>
+      </svg>
     </button>
   `;
 }
@@ -69,17 +101,6 @@ export function mountWelcomePage(root, signal) {
   let view = "welcome";
   let email = "";
   let password = "";
-  let introRevealed =
-    typeof window !== "undefined" &&
-    typeof window.matchMedia === "function" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let videoMuted = true;
-  let revealTimer = 0;
-
-  const paintDog = () => {
-    const slot = root.querySelector("[data-dog-slot]");
-    if (slot) slot.innerHTML = "";
-  };
 
   const startSignup = (chosenEmail, method) => {
     savePendingAuth(chosenEmail, method);
@@ -105,27 +126,16 @@ export function mountWelcomePage(root, signal) {
     root.innerHTML = `
       <main class="landing-main paw-pattern ${view === "welcome" ? "is-welcome-stage" : ""}">
         ${view === "welcome" ? `
-          <div class="welcome-hero-shell animate-pop">
+          <div class="welcome-hero-shell">
             <div class="welcome-topbar">
-              <span class="welcome-pill-tag">
-                🐾 Ages 7–11 · Filipino Sign Language
-              </span>
               <div class="welcome-topbar-actions">
                 ${returning && g.profile ? `
-                  <button type="button" data-go-returning style="display:inline-flex;align-items:center;gap:0.4rem;border-radius:9999px;border:2px solid var(--lavender);background:var(--lavender-soft);padding:0.32rem 0.85rem;font-size:0.8125rem;font-weight:700;color:var(--ink);cursor:pointer;box-shadow:var(--shadow-chunky-sm)">
-                    <span style="color:var(--brand);display:flex">${icons.sparkles("size-4")}</span>
-                    ${esc(t("welcomeBack", { name: g.profile.nickname }))} · <span style="font-weight:800;color:var(--brand);text-decoration:underline">${esc(t("continue"))}</span>
+                  <button type="button" data-go-returning class="welcome-returning-pill">
+                    <span class="welcome-returning-ico" aria-hidden="true">${icons.sparkles("size-4")}</span>
+                    <span>${esc(t("welcomeBack", { name: g.profile.nickname }))}</span>
+                    <span class="welcome-returning-cta">${esc(t("continue"))}</span>
                   </button>
                 ` : ""}
-                <button type="button" data-welcome-mute data-sfx="toggle" class="welcome-ctrl-btn">
-                  ${videoMuted ? (lang === "tl" ? "🔇 Naka-mute" : "🔇 Muted") : lang === "tl" ? "🔊 May Tunog" : "🔊 Sound On"}
-                </button>
-                <button type="button" data-welcome-skip data-sfx="nav" class="welcome-ctrl-btn" ${introRevealed ? 'style="display:none"' : ""}>
-                  ${esc(t("skipStory"))}
-                </button>
-                <button type="button" data-welcome-replay data-sfx="toggle" class="welcome-ctrl-btn" ${introRevealed ? "" : 'style="display:none"'}>
-                  ↻ ${esc(t("replay"))}
-                </button>
                 <button type="button" data-lang-toggle class="lang-toggle" aria-label="Language">
                   <span class="${lang === "en" ? "is-on" : ""}">ENG</span>
                   <span class="${lang === "tl" ? "is-on" : ""}">TAG</span>
@@ -135,15 +145,12 @@ export function mountWelcomePage(root, signal) {
 
             <section class="welcome-stage-wrap" aria-label="PawFSLey Welcome">
               <div class="welcome-stage">
-                <video
-                  data-welcome-video
-                  class="welcome-video"
-                  src="${img.welcomeVideo}"
-                  autoplay
-                  ${videoMuted ? "muted" : ""}
-                  playsinline
-                  preload="auto"
-                ></video>
+                <img
+                  class="welcome-bg-img"
+                  src="${img.welcomeBg}"
+                  alt="PawFSLey sunny meadow trail"
+                  draggable="false"
+                />
 
                 <div class="welcome-paw-layer">
                   ${renderPawCtaButton({
@@ -253,8 +260,6 @@ export function mountWelcomePage(root, signal) {
             </form>
           </section>
         ` : ""}
-
-        <div data-dog-slot></div>
       </main>
     `;
 
@@ -303,14 +308,7 @@ export function mountWelcomePage(root, signal) {
       finishLogin(email.trim(), "email");
     });
 
-    paintDog();
-
     if (view === "welcome") {
-      window.clearTimeout(revealTimer);
-      const vid = root.querySelector("[data-welcome-video]");
-      const skipBtn = root.querySelector("[data-welcome-skip]");
-      const replayBtn = root.querySelector("[data-welcome-replay]");
-      const muteBtn = root.querySelector("[data-welcome-mute]");
       const pawBtns = root.querySelectorAll(".paw-cta");
       pawBtns.forEach((b) => {
         b.addEventListener("pointerdown", () => b.classList.add("is-pressed"));
@@ -319,86 +317,9 @@ export function mountWelcomePage(root, signal) {
         b.addEventListener("pointerleave", release);
         b.addEventListener("pointercancel", release);
       });
-
-      const showButtons = (withSound = false) => {
-        window.clearTimeout(revealTimer);
-        if (!introRevealed && withSound) sfx.peek();
-        introRevealed = true;
-        pawBtns.forEach((b) => {
-          b.classList.remove("is-waiting");
-          b.classList.add("is-revealed");
-        });
-        if (skipBtn) skipBtn.style.display = "none";
-        if (replayBtn) replayBtn.style.display = "inline-flex";
-      };
-
-      if (introRevealed) {
-        showButtons(false);
-        const jumpToEnd = () => {
-          if (!vid || !Number.isFinite(vid.duration)) return;
-          vid.currentTime = Math.max(0, vid.duration - 0.1);
-          vid.pause();
-        };
-        if (vid && vid.readyState >= 1) jumpToEnd();
-        else vid?.addEventListener("loadedmetadata", jumpToEnd, { once: true });
-      } else {
-        // Fallback timer if browser pauses autoplay cleanly
-        revealTimer = window.setTimeout(() => showButtons(false), (INTRO_REVEAL_SECONDS + 1.2) * 1000);
-        vid?.play?.().catch(() => showButtons(false));
-      }
-
-      if (vid) {
-        vid.muted = videoMuted;
-        vid.addEventListener("timeupdate", () => {
-          if (!introRevealed && vid.currentTime >= INTRO_REVEAL_SECONDS) {
-            showButtons(true);
-          }
-        });
-        vid.addEventListener("ended", () => showButtons(true));
-        vid.addEventListener("error", () => showButtons(false));
-        vid.addEventListener("click", () => {
-          if (!introRevealed) {
-            if (vid.readyState >= 1) vid.currentTime = INTRO_REVEAL_SECONDS + 0.15;
-            showButtons(true);
-          }
-        });
-      }
-
-      muteBtn?.addEventListener("click", () => {
-        videoMuted = !videoMuted;
-        if (vid) vid.muted = videoMuted;
-        muteBtn.textContent = videoMuted
-          ? lang === "tl" ? "🔇 Naka-mute" : "🔇 Muted"
-          : lang === "tl" ? "🔊 May Tunog" : "🔊 Sound On";
-      });
-
-      skipBtn?.addEventListener("click", () => {
-        if (vid && vid.readyState >= 1) {
-          vid.currentTime = Number.isFinite(vid.duration) ? Math.max(0, vid.duration - 0.1) : INTRO_REVEAL_SECONDS + 0.2;
-        }
-        showButtons(true);
-      });
-
-      replayBtn?.addEventListener("click", () => {
-        introRevealed = false;
-        pawBtns.forEach((b) => {
-          b.classList.remove("is-revealed");
-          b.classList.add("is-waiting");
-        });
-        if (skipBtn) skipBtn.style.display = "inline-flex";
-        if (replayBtn) replayBtn.style.display = "none";
-        window.clearTimeout(revealTimer);
-        revealTimer = window.setTimeout(() => showButtons(false), (INTRO_REVEAL_SECONDS + 1.2) * 1000);
-        if (vid) {
-          vid.currentTime = 0;
-          vid.play?.().catch(() => showButtons(false));
-        }
-      });
     }
   };
 
   paint();
-  signal.addEventListener("abort", () => {
-    window.clearTimeout(revealTimer);
-  });
+  signal?.addEventListener("abort", () => {});
 }
