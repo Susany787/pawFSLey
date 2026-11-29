@@ -6,7 +6,6 @@ import { t, tx } from "../../data/i18n.js";
 import { getHeartStatus } from "../HeartPill.js";
 import { renderOutOfHearts } from "../OutOfHearts.js";
 import { mountSignVideo } from "../SignVideo.js";
-import { renderOptionButton } from "../UiWidgets.js";
 import { icons } from "../icons.js";
 
 export function mountCluePhase(container, { level, onSolved }, signal) {
@@ -39,42 +38,45 @@ export function mountCluePhase(container, { level, onSolved }, signal) {
 
     if (stage === "watch") {
       container.innerHTML = `
-        <div style="margin:0 auto;display:grid;max-width:72rem;gap:1.5rem;align-items:center" class="clue-watch-grid">
-          <div data-clue-video></div>
-          <div style="display:flex;flex-direction:column">
-            <span class="font-display" style="align-self:flex-start;border-radius:0.75rem;border:2px solid var(--orange);background:var(--butter);padding:0.375rem 1rem;font-size:1.2rem;font-weight:800;color:var(--ink)">
-              ${esc(t("dayOf", { day: level.day }).toUpperCase())}
-            </span>
-            <h2 class="font-display" style="margin-top:1rem;font-size:2rem;font-weight:800;text-transform:uppercase;color:var(--ink)">${esc(tx(clue.helper))}</h2>
-            <p class="font-display" style="margin-top:0.75rem;font-size:1.5rem;font-weight:700;color:var(--brand)">
-              ${esc(t("watchClue"))}. <em>${esc(t("whereNext"))}</em>
-            </p>
-            ${hint ? `
-              <p class="animate-pop" role="status" style="margin-top:1rem;display:flex;align-items:flex-start;gap:0.5rem;border-radius:1rem;background:var(--butter);padding:1rem;font-size:1.125rem;font-weight:600;color:var(--ink)">
-                <span style="color:var(--orange);display:flex;margin-top:0.15rem">${icons.lightbulb("size-5")}</span>
-                <span>${esc(tx(clue.hint))}</span>
-              </p>
-            ` : ""}
-            <div style="margin-top:1.5rem;display:flex;flex-direction:column;gap:0.75rem">
-              <button type="button" data-clue-hint class="btn btn-soft btn-lg" ${hint || hearts <= 1 ? "disabled" : ""}>
-                ${icons.lightbulb("size-5")} ${esc(t("hintCost"))}
+        <div class="gp-split gp-split--lesson">
+          <div class="gp-lesson-video" data-clue-video></div>
+
+          <article class="gp-cream-card">
+            <div class="gp-card-top">
+              <span class="gp-day-pill">${esc(t("dayOf", { day: level.day }).toUpperCase())}</span>
+              <p class="gp-eyebrow">${esc(t("clue"))}</p>
+              <h2 class="gp-heading">${esc(tx(clue.helper))}</h2>
+              <p class="gp-body">${esc(t("watchClue"))}. <strong>${esc(t("whereNext"))}</strong></p>
+
+              ${hint ? `
+                <div class="gp-hint-callout animate-pop" role="status">
+                  <span class="gp-hint-ico" aria-hidden="true">${icons.lightbulb("size-5")}</span>
+                  <span>${esc(tx(clue.hint))}</span>
+                </div>
+              ` : ""}
+            </div>
+
+            <div class="gp-card-bottom gp-clue-actions">
+              <button type="button" data-clue-hint class="qv-btn-secondary w-full" ${hint || hearts <= 1 ? "disabled" : ""}>
+                ${icons.lightbulb("size-5")} <span>${esc(t("hintCost"))}</span>
               </button>
-              <button type="button" data-clue-answer class="btn btn-brand btn-xl" autofocus>
-                ${icons.mapPin("size-6")} ${esc(t("iKnowWhere"))}
+              <button type="button" data-clue-answer class="cel-btn cel-btn--purple gp-cta-btn" autofocus>
+                ${icons.mapPin("size-5")} <span>${esc(t("iKnowWhere"))}</span>
               </button>
             </div>
-          </div>
+          </article>
         </div>
-        <style>@media(min-width:768px){.clue-watch-grid{grid-template-columns:1.3fr 1fr}}</style>
       `;
 
       mountSignVideo(container.querySelector("[data-clue-video]"), { image: level.scene, caption: tx(clue.signed) }, mergedSignal);
       container.querySelector("[data-clue-hint]")?.addEventListener("click", () => {
+        sfx.tap();
         actions.loseHeart();
         hint = true;
         paint();
       });
       container.querySelector("[data-clue-answer]")?.addEventListener("click", () => {
+        sfx.tap();
         stage = "answer";
         paint();
       });
@@ -84,39 +86,51 @@ export function mountCluePhase(container, { level, onSolved }, signal) {
     const stateOf = (id) => (id !== selected ? "idle" : status === "correct" ? "correct" : status === "wrong" ? "wrong" : "selected");
 
     container.innerHTML = `
-      <div style="margin:0 auto;max-width:64rem">
-        <h2 class="font-display" style="margin-bottom:1rem;font-size:1.75rem;font-weight:700;color:var(--ink)">${esc(t("whereNext"))}</h2>
-        <div data-clue-video></div>
-        <div style="margin-top:1.25rem;display:grid;gap:1.25rem;align-items:center" class="clue-ans-grid">
-          <div style="display:grid;gap:0.75rem" class="clue-opts-grid">
-            ${clue.options
-              .map((id, idx) => {
-                const l = getLevel(id);
-                return renderOptionButton({
-                  index: idx,
-                  state: stateOf(id),
-                  label: tx(l.place),
-                  disabled: status !== "idle",
-                  attr: `data-clue-opt="${id}"`,
-                });
-              })
-              .join("")}
-          </div>
-          <div style="display:flex;flex-direction:column;gap:0.5rem;align-items:stretch">
+      <div class="qv-shell qv-shell--name">
+        <header class="qv-head">
+          <h2 class="qv-title">${esc(t("whereNext"))}</h2>
+        </header>
+
+        <div class="qv-video-wrap" data-clue-video></div>
+
+        <div class="gp-clue-grid">
+          ${clue.options
+            .map((id, idx) => {
+              const l = getLevel(id);
+              const st = stateOf(id);
+              const stCls =
+                st === "selected"
+                  ? "is-selected"
+                  : st === "correct"
+                    ? "is-correct animate-pop"
+                    : st === "wrong"
+                      ? "is-wrong animate-shake"
+                      : "";
+              return `
+                <button type="button" data-clue-opt="${id}" ${status !== "idle" ? "disabled" : ""} aria-pressed="${st === "selected"}" class="qv-choice-card ${stCls}">
+                  <span class="qv-num-badge qv-num-badge--${idx % 4}" aria-hidden="true">
+                    ${st === "correct" ? icons.check("size-4") : st === "wrong" ? icons.x("size-4") : idx + 1}
+                  </span>
+                  <span class="qv-choice-label">${esc(tx(l.place))}</span>
+                  ${st === "selected" ? `<span class="qv-selected-mark" aria-hidden="true">${icons.check("size-4")}</span>` : ""}
+                </button>
+              `;
+            })
+            .join("")}
+        </div>
+
+        <div class="qv-footer">
+          ${status !== "idle" ? `<p role="status" class="qv-feedback ${status === "correct" ? "is-correct" : "is-wrong"}">${esc(status === "correct" ? `${t("correct")} 🎉` : t("wrong"))}</p>` : ""}
+          <div class="qv-action-row">
             ${status === "correct" ? `
-              <button type="button" data-clue-solved class="btn btn-teal btn-xl" autofocus>${esc(t("continueBtn"))}</button>
+              <button type="button" data-clue-solved class="cel-btn cel-btn--teal qv-cta-btn" autofocus><span>${esc(t("continueBtn"))}</span> ${icons.arrowRight("size-5")}</button>
             ` : status === "wrong" ? `
-              <button type="button" data-clue-retry class="btn btn-teal btn-xl" ${out ? "disabled" : ""}>${esc(t("tryAgain"))}</button>
+              <button type="button" data-clue-retry class="cel-btn cel-btn--purple qv-cta-btn" ${out ? "disabled" : ""}>${icons.rotateCcw("size-5")} <span>${esc(t("tryAgain"))}</span></button>
             ` : `
-              <button type="button" data-clue-check class="btn btn-teal btn-xl" ${selected === null ? "disabled" : ""}>${esc(t("check"))}</button>
+              <button type="button" data-clue-check class="cel-btn cel-btn--purple qv-cta-btn" ${selected === null ? "disabled" : ""}><span>${esc(t("check"))}</span></button>
             `}
-            ${status !== "idle" ? `<p role="status" style="text-align:center;font-weight:700;color:${status === "correct" ? "var(--success)" : "var(--danger)"}">${esc(status === "correct" ? t("correct") : t("wrong"))}</p>` : ""}
           </div>
         </div>
-        <style>
-          @media(min-width:640px){.clue-opts-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-          @media(min-width:768px){.clue-ans-grid{grid-template-columns:1fr auto}}
-        </style>
       </div>
     `;
 

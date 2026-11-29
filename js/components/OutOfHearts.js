@@ -1,9 +1,35 @@
+import { esc } from "../core/html.js";
 import { hrefFor } from "../core/router.js";
 import { MAX_HEARTS, formatCountdown } from "../core/rules.js";
 import { t } from "../data/i18n.js";
 import { getHeartStatus, renderHeartMeter } from "./HeartPill.js";
-import { renderStatusArt } from "./StatusArt.js";
 import { icons } from "./icons.js";
+
+function renderRechargingEmblem(out) {
+  if (!out) {
+    return `
+      <div class="ooh-emblem is-ready" aria-hidden="true">
+        <svg viewBox="0 0 88 88" fill="none">
+          <circle cx="44" cy="44" r="40" fill="#E3FAF0" stroke="#4AC5B0" stroke-width="3.5" />
+          <path d="M44 63s-17-10.6-17-22.4c0-6.2 4.8-11 10.7-11 3.7 0 6.3 2 6.3 2s2.6-2 6.3-2C56.2 29.6 61 34.4 61 40.6 61 52.4 44 63 44 63Z" fill="#FF6B8B" stroke="#2D1C63" stroke-width="3" stroke-linejoin="round" />
+          <circle cx="62" cy="60" r="13" fill="#2EB67D" stroke="#FFFFFF" stroke-width="3" />
+          <path d="M56.5 60.2 60.2 63.8 67.8 56.2" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+    `;
+  }
+  return `
+    <div class="ooh-emblem" aria-hidden="true">
+      <svg viewBox="0 0 88 88" fill="none">
+        <circle cx="44" cy="44" r="40" fill="#EFE8FF" stroke="#C8B9EE" stroke-width="3.5" />
+        <path d="M44 63s-17-10.6-17-22.4c0-6.2 4.8-11 10.7-11 3.7 0 6.3 2 6.3 2s2.6-2 6.3-2C56.2 29.6 61 34.4 61 40.6 61 52.4 44 63 44 63Z" fill="#FF6B8B" stroke="#2D1C63" stroke-width="3" stroke-linejoin="round" />
+        <path d="M35 37.5c1.5-2.3 3.7-3.3 5.8-3.2" stroke="#FFB8C8" stroke-width="3" stroke-linecap="round" />
+        <circle cx="62" cy="60" r="13" fill="#FFE37A" stroke="#2D1C63" stroke-width="3" />
+        <path d="M62 53.5v6.8l4.4 2.6" stroke="#2D1C63" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </div>
+  `;
+}
 
 export function renderOutOfHearts(hasRetry = true) {
   const { hearts, out, msLeft, cooldownProgress } = getHeartStatus();
@@ -11,55 +37,44 @@ export function renderOutOfHearts(hasRetry = true) {
   const pct = Math.max(4, Math.round(cooldownProgress * 100));
 
   return `
-    <section role="${out ? "alert" : "status"}" class="status-card">
-      <div style="margin:0 auto;display:flex;justify-content:center">
-        ${out ? renderStatusArt("cooldown") : renderStatusArt("2xx")}
-      </div>
+    <div class="ooh-wrap">
+      <section role="${out ? "alert" : "status"}" class="ooh-card ${out ? "is-out" : "is-ready"} animate-pop">
+        ${renderRechargingEmblem(out)}
 
-      <div style="margin-top:1rem;display:flex;justify-content:center">
-        <span class="status-badge ${out ? "tone-5xx" : "tone-2xx"}">
-          ${icons.timer("size-3")}
-          ${out ? t("cooldownBadge") : `${MAX_HEARTS} / ${MAX_HEARTS} ${t("hearts")}`}
-        </span>
-      </div>
+        <h2 class="ooh-title">${esc(out ? t("outTitle") : t("heartsReadyTitle"))}</h2>
+        <p class="ooh-sub">${esc(out ? t("outBody") : t("heartsReadyBody"))}</p>
 
-      <h2 class="font-display" style="margin-top:0.75rem;font-size:1.75rem;font-weight:800;line-height:1.15;color:var(--ink)">
-        ${out ? t("outTitle") : t("heartsReadyTitle")}
-      </h2>
-      <p style="margin-top:0.5rem;font-size:0.95rem;color:var(--ink-soft)">
-        ${out ? t("outBody") : t("heartsReadyBody")}
-      </p>
+        <div class="ooh-meter-box">
+          ${out ? `
+            <div class="ooh-timer-row">
+              <p class="ooh-countdown tabular-nums" data-heart-countdown aria-live="polite">${esc(formatted)}</p>
+              <span class="ooh-divider" aria-hidden="true"></span>
+              <div class="ooh-hearts-inline">${renderHeartMeter(hearts)}</div>
+            </div>
+            <div class="ooh-track" aria-hidden="true">
+              <div class="ooh-fill" data-heart-bar style="width:${pct}%"></div>
+            </div>
+            <p class="ooh-hint">${esc(t("heartsRefillToMax"))}</p>
+          ` : `
+            <div class="ooh-hearts-inline">${renderHeartMeter(hearts)}</div>
+          `}
+        </div>
 
-      <div style="margin-top:1.25rem;border-radius:1rem;border:1px solid var(--border);background:var(--panel);padding:1.25rem">
-        ${renderHeartMeter(hearts)}
         ${out ? `
-          <p class="font-display tabular-nums" data-heart-countdown style="margin-top:0.75rem;font-size:3.25rem;font-weight:800;line-height:1;color:var(--heart-ink)" aria-live="polite">
-            ${formatted}
-          </p>
-          <div class="cooldown-track" style="margin:0.75rem auto 0;max-width:20rem">
-            <div class="cooldown-fill" data-heart-bar style="width:${pct}%"></div>
-          </div>
-          <p style="margin-top:0.5rem;font-size:0.75rem;font-weight:600;color:var(--ink-soft)">${t("heartsRefillToMax")}</p>
+          <a href="${hrefFor("/practice")}" class="cel-btn cel-btn--mint ooh-primary-btn">
+            ${icons.sparkles("size-5")} <span>${esc(t("practiceFreeBtn"))}</span>
+          </a>
         ` : hasRetry ? `
-          <button type="button" data-out-retry class="btn btn-teal btn-xl w-full" style="margin-top:1rem" autofocus>
-            ${icons.rotateCcw("size-5")} ${t("restartQuiz")}
+          <button type="button" data-out-retry class="cel-btn cel-btn--mint ooh-primary-btn" autofocus>
+            ${icons.rotateCcw("size-5")} <span>${esc(t("restartQuiz"))}</span>
           </button>
         ` : ""}
-      </div>
 
-      ${out ? `
-        <div style="margin-top:1.25rem;border-radius:1rem;border:1px solid var(--mint-bar);background:color-mix(in oklab,var(--mint) 75%,transparent);padding:1rem">
-          <p style="font-size:0.75rem;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;color:var(--forest)">${t("outTip")}</p>
-          <a href="${hrefFor("/practice")}" class="btn btn-teal btn-lg w-full" style="margin-top:0.65rem">
-            ${icons.sparkles("size-4")} ${t("practiceFreeBtn")}
-          </a>
+        <div class="ooh-secondary-row">
+          <a href="${hrefFor("/map")}" class="qv-btn-secondary ooh-sec-btn">${icons.map("size-4")} <span>${esc(t("backToMap"))}</span></a>
+          <a href="${hrefFor("/home")}" class="qv-btn-secondary ooh-sec-btn">${icons.home("size-4")} <span>${esc(t("goHome"))}</span></a>
         </div>
-      ` : ""}
-
-      <div style="margin-top:1.25rem;display:flex;flex-wrap:wrap;gap:0.65rem">
-        <a href="${hrefFor("/map")}" class="btn btn-soft btn-lg flex-1">${icons.map("size-4")} ${t("backToMap")}</a>
-        <a href="${hrefFor("/home")}" class="btn ${out ? "btn-outline" : "btn-brand"} btn-lg flex-1">${icons.home("size-4")} ${t("goHome")}</a>
-      </div>
-    </section>
+      </section>
+    </div>
   `;
 }
