@@ -123,6 +123,18 @@ export const icons = {
       cls,
     ),
 
+  starOutline: (cls) =>
+    svg(
+      `<polygon points="12 2.8 14.9 8.6 21.2 9.5 16.6 14 17.7 20.3 12 17.3 6.3 20.3 7.4 14 2.8 9.5 9.1 8.6"/>`,
+      cls,
+    ),
+
+  search: (cls) =>
+    svg(
+      `<circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4.35-4.35"/>`,
+      cls,
+    ),
+
   users: (cls) =>
     svg(
       `<circle cx="9" cy="7.5" r="3.4" fill="var(--lavender-soft)"/>
