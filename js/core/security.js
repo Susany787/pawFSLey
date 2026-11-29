@@ -1,0 +1,231 @@
+const CONTROL_CHARS_RE = /[\u0000-\u001F\u007F]/g;
+const EMAIL_RE = /^[^\s@<>]{1,64}@[^\s@<>]{1,120}\.[^\s@<>]{2,24}$/;
+
+const ALLOWED_GENDERS = new Set(["girl", "boy"]);
+const ALLOWED_MODES = new Set(["together", "solo"]);
+const ALLOWED_AUTH_METHODS = new Set(["email", "google", "guest"]);
+const ALLOWED_THEMES = new Set(["light", "dark"]);
+const ALLOWED_LANGS = new Set(["en", "tl"]);
+const ALLOWED_PRACTICE_MODES = new Set([
+  "name-the-sign",
+  "sign-selection",
+  "match-pairs",
+  "build-conversation",
+]);
+
+const BLOCKED_TOP_FILES = new Set([
+  "server.js",
+  "package.json",
+  "package-lock.json",
+  "readme.md",
+  "security.md",
+  "_headers",
+  "netlify.toml",
+]);
+
+const BLOCKED_TOP_DIRS = new Set(["tests", "node_modules"]);
+
+export const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com",
+  "img-src 'self' data: blob:",
+  "media-src 'self' blob:",
+  "connect-src 'self'",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "object-src 'none'",
+].join("; ");
+
+export const SECURITY_HEADERS = Object.freeze({
+  "content-security-policy": CONTENT_SECURITY_POLICY,
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "DENY",
+  "referrer-policy": "strict-origin-when-cross-origin",
+  "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+  "cross-origin-opener-policy": "same-origin",
+  "x-permitted-cross-domain-policies": "none",
+});
+
+export function sanitizeText(value, maxLength = 64) {
+  if (typeof value !== "string") return "";
+  return value.replace(CONTROL_CHARS_RE, "").replace(/\s+/g, " ").trim().slice(0, maxLength);
+}
+
+export function sanitizeEmail(value) {
+  const clean = sanitizeText(value, 180).toLowerCase();
+  if (!clean) return undefined;
+  return EMAIL_RE.test(clean) ? clean : undefined;
+}
+
+export function sanitizeProfile(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const nickname = sanitizeText(raw.nickname, 16);
+  const gender = ALLOWED_GENDERS.has(raw.gender) ? raw.gender : null;
+  if (!nickname || !gender) return null;
+
+  const profile = {
+    mode: ALLOWED_MODES.has(raw.mode) ? raw.mode : "together",
+    gender,
+    nickname,
+  };
+  const email = sanitizeEmail(raw.email);
+  if (email) profile.email = email;
+  if (ALLOWED_AUTH_METHODS.has(raw.authMethod)) {
+    profile.authMethod = raw.authMethod;
+  }
+  return profile;
+}
+
+export function sanitizeSettings(raw, fallback = { sound: true, theme: "light", lang: "en" }) {
+  const src = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+  return {
+    sound: typeof src.sound === "boolean" ? src.sound : fallback.sound,
+    theme: ALLOWED_THEMES.has(src.theme) ? src.theme : fallback.theme,
+    lang: ALLOWED_LANGS.has(src.lang) ? src.lang : fallback.lang,
+  };
+}
+
+export function sanitizeStoredState(raw, defaults, limits = {}) {
+  const base = structuredClone(defaults);
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return base;
+
+  const maxLevels = Number.isInteger(limits.maxLevels) ? limits.maxLevels : 10;
+  const maxHearts = Number.isInteger(limits.maxHearts) ? limits.maxHearts : 5;
+  const validBadgeIds = limits.validBadgeIds instanceof Set ? limits.validBadgeIds : null;
+
+  const completedLevels = Array.isArray(raw.completedLevels)
+    ? Array.from(
+        new Set(
+          raw.completedLevels.filter((n) => Number.isInteger(n) && n >= 1 && n <= maxLevels),
+        ),
+      ).sort((a, b) => a - b)
+    : [];
+
+  const learnedSigns = Array.isArray(raw.learnedSigns)
+    ? Array.from(
+        new Set(
+          raw.learnedSigns
+            .map((id) => sanitizeText(id, 48))
+            .filter((id) => /^[a-z0-9_-]+$/i.test(id)),
+        ),
+      ).slice(0, 120)
+    : [];
+
+  const badges = Array.isArray(raw.badges)
+    ? Array.from(
+        new Set(
+          raw.badges
+            .map((id) => sanitizeText(id, 48))
+            .filter((id) => (validBadgeIds ? validBadgeIds.has(id) : /^[a-z0-9_-]+$/i.test(id))),
+        ),
+      )
+    : [];
+
+  const rawHearts = Number(raw.hearts);
+  const hearts = Number.isInteger(rawHearts)
+    ? Math.max(0, Math.min(maxHearts, rawHearts))
+    : maxHearts;
+
+  const restoreAt =
+    typeof raw.restoreAt === "number" && Number.isFinite(raw.restoreAt) && raw.restoreAt > 0
+      ? raw.restoreAt
+      : null;
+
+  const rawStreak = raw.streak && typeof raw.streak === "object" ? raw.streak : {};
+  const isoDayRe = /^\d{4}-\d{2}-\d{2}$/;
+  const streakCount =
+    Number.isInteger(rawStreak.count) && rawStreak.count >= 0 ? Math.min(rawStreak.count, 3650) : 0;
+  const lastDate =
+    typeof rawStreak.lastDate === "string" && isoDayRe.test(rawStreak.lastDate)
+      ? rawStreak.lastDate
+      : null;
+  const activeDays = Array.isArray(rawStreak.activeDays)
+    ? Array.from(
+        new Set(rawStreak.activeDays.filter((d) => typeof d === "string" && isoDayRe.test(d))),
+      ).slice(-60)
+    : [];
+
+  const rawQuest = raw.quest && typeof raw.quest === "object" ? raw.quest : {};
+  const questDate =
+    typeof rawQuest.date === "string" && isoDayRe.test(rawQuest.date) ? rawQuest.date : "";
+  const questDone = Array.isArray(rawQuest.done)
+    ? Array.from(new Set(rawQuest.done.filter((m) => ALLOWED_PRACTICE_MODES.has(m))))
+    : [];
+
+  return {
+    ...base,
+    profile: sanitizeProfile(raw.profile),
+    completedLevels,
+    learnedSigns,
+    badges,
+    hearts,
+    restoreAt,
+    streak: { count: streakCount, lastDate, activeDays },
+    quest: { date: questDate, done: questDone },
+    settings: sanitizeSettings(raw.settings, base.settings),
+  };
+}
+
+export function safeExternalUrl(rawUrl) {
+  if (typeof rawUrl !== "string") return null;
+  const trimmed = rawUrl.replace(CONTROL_CHARS_RE, "").trim();
+  if (!trimmed) return null;
+  if (trimmed.startsWith("/") || trimmed.startsWith("./") || trimmed.startsWith("#")) {
+    return trimmed.startsWith("//") ? null : trimmed;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+      return parsed.toString();
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function isBlockedPath(pathname) {
+  if (typeof pathname !== "string") return true;
+  if (pathname.includes("\0") || pathname.includes("\\")) return true;
+
+  const segments = pathname.split("/").filter(Boolean);
+  for (const seg of segments) {
+    if (seg === "." || seg === ".." || seg.startsWith(".")) {
+      return true;
+    }
+  }
+  if (segments.length === 0) return false;
+
+  const first = segments[0].toLowerCase();
+  if (BLOCKED_TOP_DIRS.has(first)) return true;
+  if (segments.length === 1 && BLOCKED_TOP_FILES.has(first)) return true;
+  return false;
+}
+
+export function createRateLimiter({ windowMs = 60_000, maxRequests = 60 } = {}) {
+  const buckets = new Map();
+
+  return function checkLimit(key, now = Date.now()) {
+    const id = String(key || "unknown");
+    let bucket = buckets.get(id);
+    if (!bucket || now - bucket.start >= windowMs) {
+      bucket = { count: 0, start: now };
+      buckets.set(id, bucket);
+    }
+    bucket.count += 1;
+
+    if (buckets.size > 1000) {
+      for (const [k, b] of buckets.entries()) {
+        if (now - b.start >= windowMs) buckets.delete(k);
+      }
+    }
+
+    const allowed = bucket.count <= maxRequests;
+    const remaining = Math.max(0, maxRequests - bucket.count);
+    const retryAfterSec = Math.max(1, Math.ceil((bucket.start + windowMs - now) / 1000));
+    return { allowed, remaining, retryAfterSec };
+  };
+}
