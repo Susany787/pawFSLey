@@ -1,27 +1,37 @@
 import { bindAppShell, renderAppShell } from "../components/AppShell.js";
-import { MODE_LABEL, getQuestSummary, renderQuestBar, renderQuestList } from "../components/UiWidgets.js";
-import { icons } from "../components/icons.js";
+import {
+  MODE_LABEL,
+  bindSpritePressStates,
+  getQuestSummary,
+  renderQuestBar,
+  renderSpriteButton,
+} from "../components/UiWidgets.js";
 import { esc } from "../core/html.js";
 import { hrefFor } from "../core/router.js";
 import { DAILY_QUEST_GOAL, dayKey } from "../core/rules.js";
 import { getGame } from "../core/store.js";
-import { PRACTICE_MODES } from "../data/content.js";
+import { img } from "../data/assets.js";
+import { DAILY_QUEST_MODES, PRACTICE_MODES } from "../data/content.js";
 import { currentLang, t } from "../data/i18n.js";
 
-const MODE_STYLE = {
-  "name-the-sign": { icon: "eye", tone: "var(--teal)", desc: "modeNameTheSignDesc" },
-  "sign-selection": { icon: "squarePlay", tone: "var(--orange)", desc: "modeSignSelectionDesc" },
-  "match-pairs": { icon: "puzzle", tone: "var(--heart)", desc: "modeMatchPairsDesc" },
-  "build-conversation": { icon: "arrowUpDown", tone: "var(--sky)", desc: "modeBuildConversationDesc" },
-};
-
 const WEEK = { en: ["M", "T", "W", "TH", "F", "S", "S"], tl: ["L", "M", "M", "H", "B", "S", "L"] };
+
+const PLAY_SVG =
+  '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.5 4.8c0-1 1.1-1.6 1.9-1l11.2 7.2c.7.5.7 1.5 0 2L8.4 20.2c-.8.6-1.9 0-1.9-1V4.8z"/></svg>';
+
+const CLIPBOARD_CLIP_SVG = `
+  <svg class="practice-clip-handle" viewBox="0 0 140 44" fill="none" aria-hidden="true">
+    <path d="M52 18a18 18 0 0 1 36 0v4H52v-4Z" fill="#D4DAE8" stroke="#7A86A3" stroke-width="3.5"/>
+    <circle cx="70" cy="14" r="5" fill="#F8E1EA" stroke="#7A86A3" stroke-width="2.5"/>
+    <rect x="8" y="18" width="124" height="22" rx="11" fill="#B9C2D6" stroke="#7A86A3" stroke-width="3.5"/>
+    <rect x="10" y="18" width="120" height="16" rx="8" fill="#E3E8F2"/>
+  </svg>`;
 
 export function mountPracticeIndexPage(root) {
   const paint = () => {
     const g = getGame();
     const lang = currentLang();
-    const { count, streak, next } = getQuestSummary();
+    const { done, count, streak, next } = getQuestSummary();
     const unlocked = g.completedLevels.length > 0;
 
     const today = new Date();
@@ -34,86 +44,126 @@ export function mountPracticeIndexPage(root) {
       return {
         key,
         active: g.streak.activeDays.includes(key),
-        future: d > today && key !== dayKey(today),
         isToday: key === dayKey(today),
       };
     });
 
-    const bodyHtml = `
-      ${!unlocked ? `<p class="font-display" role="status" style="margin-bottom:1.25rem;border-radius:1rem;background:var(--butter);padding:0.75rem 1.25rem;font-size:1.2rem;font-weight:700;color:var(--ink)">🔒 ${esc(t("needLevel1"))}</p>` : ""}
+    const questRowsHtml = DAILY_QUEST_MODES.map((m) => {
+      const isDone = done.includes(m);
+      const isNext = !isDone && m === next;
+      const cls = isDone ? "is-done" : isNext ? "is-next" : "";
+      const checkImg = isDone
+        ? img.practice.checkboxDone
+        : isNext
+          ? img.practice.checkboxNext
+          : img.practice.checkboxPending;
+      return `
+        <div class="practice-quest-row ${cls}">
+          <img class="practice-quest-check" src="${esc(checkImg)}" alt="" draggable="false" />
+          <span class="practice-quest-name">${esc(t(MODE_LABEL[m]))}</span>
+          ${isNext ? `<span class="practice-next-chip">${esc(t("next"))}</span>` : ""}
+        </div>
+      `;
+    }).join("");
 
-      <div class="practice-grid">
-        <section class="card-mint" aria-labelledby="quest">
+    const bodyHtml = `
+      ${
+        !unlocked
+          ? `
+            <div class="practice-lock-banner" role="status">
+              <span class="practice-lock-banner-text">🔒 ${esc(t("needLevel1"))}</span>
+              <a href="${hrefFor("/level/1")}" class="practice-lock-cta" data-sfx="primary">
+                ${lang === "tl" ? "Simulan ang Level 1 →" : "Start Level 1 →"}
+              </a>
+            </div>
+          `
+          : ""
+      }
+
+      <div class="practice-top-grid">
+        <section class="practice-quest-card" aria-labelledby="quest">
+          ${CLIPBOARD_CLIP_SVG}
           <div>
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem">
-              <h2 id="quest" class="font-display" style="display:flex;align-items:center;gap:0.5rem;font-size:1.75rem;font-weight:700;color:var(--forest)">
-                <span style="color:var(--teal-deep);display:flex">${icons.target("size-7")}</span> ${esc(t("dailyQuest"))}
+            <div class="practice-card-head">
+              <h2 id="quest" class="practice-quest-title">
+                <img src="${esc(img.practice.targetIcon)}" alt="" draggable="false" />
+                ${esc(t("dailyQuest"))}
               </h2>
-              <span class="font-display tabular-nums" style="border-radius:9999px;border:1px solid var(--border);background:var(--surface);padding:0.15rem 0.75rem;font-size:0.875rem;font-weight:800;color:var(--ink)">
-                ${count} / ${DAILY_QUEST_GOAL}
+              <span class="ui-pill ui-pill--lavender tabular-nums">${count} / ${DAILY_QUEST_GOAL}</span>
+            </div>
+            <div class="practice-quest-rows">${questRowsHtml}</div>
+          </div>
+
+          <div>
+            <div class="practice-reward-bar">
+              ${renderQuestBar(count)}
+              <span class="practice-reward-tag">
+                <img src="${esc(img.map.starIcon)}" alt="" draggable="false" />
+                +Reward
               </span>
             </div>
-            <div style="margin-top:1rem">${renderQuestList()}</div>
-          </div>
-          <div style="margin-top:1rem">
-            <div style="display:flex;align-items:center;gap:0.75rem">${renderQuestBar(count)}</div>
-            ${unlocked ? (
-              next
-                ? `<a href="${hrefFor(`/practice/${next}`)}" class="btn btn-brand btn-xl w-full" style="margin-top:1.25rem">${esc(t("continueBtn"))}: ${esc(t(MODE_LABEL[next]))}</a>`
-                : `<p class="font-display" role="status" style="margin-top:1.25rem;border-radius:1rem;border:1px solid var(--border);background:var(--surface);padding:0.75rem 1.25rem;text-align:center;font-size:1.125rem;font-weight:700;color:var(--forest)">✓ ${esc(t("completed"))}</p>`
-            ) : ""}
+            ${
+              unlocked
+                ? next
+                  ? `<a href="${hrefFor(`/practice/${next}`)}" class="cel-btn cel-btn--teal" data-sfx="primary">${PLAY_SVG}<span>${lang === "tl" ? "IPAGPATULOY ANG QUEST" : "CONTINUE QUEST"}</span></a>`
+                  : `<p class="font-display" role="status" style="border-radius:9999px;border:2.5px solid #8ee0c5;background:#e1f8f0;padding:0.75rem 1.25rem;text-align:center;font-size:1.05rem;font-weight:700;color:var(--forest)">✓ ${esc(t("completed"))}</p>`
+                : `<button type="button" class="cel-btn cel-btn--locked" disabled>🔒 ${esc(t("needLevel1"))}</button>`
+            }
           </div>
         </section>
 
-        <section class="card-cream" style="text-align:center;align-items:center" aria-labelledby="streak">
-          <div style="display:flex;width:100%;align-items:center;justify-content:space-between">
-            <h2 id="streak" class="font-display" style="font-size:1.25rem;font-weight:700;color:var(--brown)">${esc(t("myStreak"))}</h2>
-            <span style="border-radius:9999px;background:color-mix(in oklab,var(--flame) 15%,transparent);padding:0.15rem 0.625rem;font-size:0.75rem;font-weight:800;text-transform:uppercase;color:var(--flame)">
-              ${lang === "tl" ? "Lingguhan" : "Weekly"}
-            </span>
+        <section class="practice-streak-card" aria-labelledby="streak">
+          <div class="practice-cal-rings" aria-hidden="true"><span></span><span></span></div>
+          <div class="practice-card-head" style="width:100%">
+            <h2 id="streak" class="home-card-title">${esc(t("myStreak"))}</h2>
+            <span class="ui-pill ui-pill--peach">${lang === "tl" ? "Lingguhan" : "Weekly"}</span>
           </div>
-          <div style="margin:0.75rem 0;display:flex;flex-direction:column;align-items:center">
-            <span style="display:flex;width:5rem;height:5rem;align-items:center;justify-content:center;border-radius:9999px;border:4px solid var(--surface);background:var(--flame);color:var(--flame-foreground);box-shadow:var(--shadow-chunky-sm)">
-              ${icons.flame("size-9")}
-            </span>
-            <p class="font-display" style="margin-top:0.5rem;font-size:3.5rem;font-weight:800;line-height:1;color:var(--brown)">${streak}</p>
-            <p class="font-display" style="font-size:1.125rem;font-weight:700;color:var(--flame)">${lang === "tl" ? "ARAW" : streak === 1 ? "DAY" : "DAYS"}</p>
+
+          <div class="practice-flame-wrap">
+            <img class="practice-flame-icon" src="${esc(img.practice.flameIcon)}" alt="" draggable="false" />
+            <p class="practice-streak-count">
+              ${streak} ${lang === "tl" ? "ARAW" : streak === 1 ? "DAY" : "DAYS"}
+            </p>
           </div>
-          <div style="width:100%;border-radius:1rem;border:1px solid var(--border);background:color-mix(in oklab,var(--surface) 85%,transparent);padding:0.75rem">
-            <ol style="display:flex;justify-content:space-between;gap:0.375rem" aria-label="This week">
+
+          <div class="practice-week-pad">
+            <ol class="practice-week-list" aria-label="This week">
               ${week
-                .map(
-                  (d, i) => `
-                <li style="display:flex;flex-direction:column;align-items:center;gap:0.25rem">
-                  <span style="width:1.75rem;height:1.75rem;border-radius:9999px;border:2px ${d.future ? "dashed" : "solid"} ${d.active ? "var(--flame)" : "var(--border)"};background:${d.active ? "var(--flame)" : "var(--cream)"};${d.isToday ? "box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--orange)" : ""}" aria-label="${WEEK.en[i]}: ${d.active ? "played" : "not played"}"></span>
-                  <span style="font-size:0.75rem;font-weight:700;color:var(--ink-soft)">${WEEK[lang][i]}</span>
-                </li>
-              `,
-                )
+                .map((d, i) => {
+                  const iconSrc = d.isToday
+                    ? d.active
+                      ? img.practice.dayTodayDone
+                      : img.practice.dayTodayPending
+                    : d.active
+                      ? img.practice.dayDone
+                      : img.practice.dayEmpty;
+                  return `
+                    <li>
+                      <img class="practice-day-icon" src="${esc(iconSrc)}" alt="${WEEK.en[i]}: ${d.active ? "played" : "not played"}" draggable="false" />
+                      <span class="practice-day-letter">${WEEK[lang][i]}</span>
+                    </li>
+                  `;
+                })
                 .join("")}
             </ol>
           </div>
-          <p style="margin-top:0.75rem;font-size:0.75rem;font-weight:600;color:var(--ink-soft)">${esc(streak > 0 ? t("keepStreak") : t("noStreak"))}</p>
+          <p class="practice-streak-hint">${esc(streak > 0 ? t("keepStreak") : t("noStreak"))}</p>
         </section>
       </div>
 
-      <h2 class="font-display" style="margin-top:2rem;font-size:1.5rem;font-weight:700;color:var(--ink)">${lang === "tl" ? "Iba pang paraan!" : "More ways to practice!"}</h2>
-      <div class="practice-modes-grid">
-        ${PRACTICE_MODES.map((m) => {
-          const st = MODE_STYLE[m];
-          const inner = `
-            <span style="display:flex;width:3rem;height:3rem;align-items:center;justify-content:center;border-radius:1rem;background:${st.tone};color:var(--snow);box-shadow:0 2px 6px rgba(0,0,0,0.12)">
-              ${icons[st.icon]("size-6")}
-            </span>
-            <div>
-              <span class="font-display" style="display:block;font-size:1.125rem;font-weight:700;color:var(--ink)">${esc(t(MODE_LABEL[m]))}</span>
-              <span style="margin-top:0.15rem;display:block;font-size:0.75rem;font-weight:500;color:var(--ink-soft)">${esc(t(st.desc))}</span>
-            </div>
-          `;
-          return unlocked
-            ? `<a href="${hrefFor(`/practice/${m}`)}" class="card-surface" style="display:flex;flex-direction:column;justify-content:space-between;gap:0.75rem;text-align:left">${inner}</a>`
-            : `<div class="card-surface" style="display:flex;flex-direction:column;justify-content:space-between;gap:0.75rem;opacity:0.55" aria-disabled="true">${inner}</div>`;
-        }).join("")}
+      <h2 class="practice-modes-heading">${lang === "tl" ? "Iba pang paraan ng pagsasanay!" : "More ways to practice!"}</h2>
+      <div class="practice-arcade-grid">
+        ${PRACTICE_MODES.map((m) =>
+          renderSpriteButton({
+            tag: unlocked ? "a" : "button",
+            href: unlocked ? hrefFor(`/practice/${m}`) : "",
+            className: `practice-arcade-btn ${unlocked ? "" : "is-locked-mode"}`,
+            attrs: unlocked ? 'data-sfx="select"' : "",
+            states: img.practice.modes[m],
+            label: t(MODE_LABEL[m]),
+            disabled: !unlocked,
+          }),
+        ).join("")}
       </div>
     `;
 
@@ -124,6 +174,7 @@ export function mountPracticeIndexPage(root) {
       bodyHtml,
     });
     bindAppShell(root, paint);
+    bindSpritePressStates(root);
   };
   paint();
 }

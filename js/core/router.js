@@ -1,6 +1,14 @@
-/** Hash-first SPA router that also supports clean pathname navigation under HTTP servers. */
+/** Hash-first SPA router that also supports clean pathname & GitHub Pages subpath hosting. */
 
 const routeListeners = new Set();
+
+function safeDecode(segment) {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment;
+  }
+}
 
 export function currentRoute() {
   if (typeof window === "undefined") return "/";
@@ -9,8 +17,11 @@ export function currentRoute() {
     const cleaned = hash.slice(1).split("?")[0];
     return cleaned.startsWith("/") ? cleaned : `/${cleaned}`;
   }
-  const path = window.location.pathname || "/";
-  if (path === "/index.html") return "/";
+  let path = window.location.pathname || "/";
+  if (window.location.hostname.endsWith(".github.io")) {
+    path = path.replace(/^\/[^/]+/, "") || "/";
+  }
+  if (path === "/index.html" || path.endsWith("/index.html")) return "/";
   return path;
 }
 
@@ -57,13 +68,13 @@ export function matchRoute(path) {
   if (path === "/help") return { name: "help", params: {} };
 
   const levelMatch = /^\/level\/([^/]+)$/.exec(path);
-  if (levelMatch) return { name: "level", params: { levelId: decodeURIComponent(levelMatch[1]) } };
+  if (levelMatch) return { name: "level", params: { levelId: safeDecode(levelMatch[1]) } };
 
   const practiceMatch = /^\/practice\/([^/]+)$/.exec(path);
-  if (practiceMatch) return { name: "practiceMode", params: { mode: decodeURIComponent(practiceMatch[1]) } };
+  if (practiceMatch) return { name: "practiceMode", params: { mode: safeDecode(practiceMatch[1]) } };
 
   const libraryMatch = /^\/library\/([^/]+)$/.exec(path);
-  if (libraryMatch) return { name: "libraryBook", params: { levelId: decodeURIComponent(libraryMatch[1]) } };
+  if (libraryMatch) return { name: "libraryBook", params: { levelId: safeDecode(libraryMatch[1]) } };
 
   return { name: "notFound", params: { path } };
 }
