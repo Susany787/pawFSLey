@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { renderErrorPage } from "./js/core/error-page.js";
 import { buildStatusApiResponse } from "./js/core/http-status.js";
+import { SECURITY_HEADERS, createRateLimiter, isBlockedPath } from "./js/core/security.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 8080);
@@ -20,35 +21,153 @@ const MIME = {
   ".mp4": "video/mp4",
   ".webm": "video/webm",
   ".ico": "image/x-icon",
+  ".txt": "text/plain; charset=utf-8",
 };
 
-export function createServer() {
+const KNOWN_SPA_PATHS = new Set([
+  "/",
+  "/setup",
+  "/home",
+  "/map",
+  "/practice",
+  "/library",
+  "/badges",
+  "/settings",
+  "/help",
+]);
+
+function withSecurityHeaders(extra = {}) {
+  return { ...SECURITY_HEADERS, ...extra };
+}
+
+function sendPlain(res, status, statusText, body, extraHeaders = {}, isHead = false) {
+  res.writeHead(
+    status,
+    statusText,
+    withSecurityHeaders({ "content-type": "text/plain; charset=utf-8", ...extraHeaders }),
+  );
+  res.end(isHead ? undefined : body);
+}
+
+export function createServer(options = {}) {
+  const checkApiLimit = createRateLimiter({
+    windowMs: options.rateLimitWindowMs ?? 60_000,
+    maxRequests: options.rateLimitMax ?? 60,
+  });
+
   return http.createServer(async (req, res) => {
+    const method = (req.method || "GET").toUpperCase();
+    const isHead = method === "HEAD";
+
     try {
-      const url = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
+      const rawUrl = req.url || "/";
+      const url = new URL(rawUrl, `http://${req.headers.host || "localhost"}`);
 
-      // Real HTTP status endpoint (200, 201, 403, 404, 500)
-      if (url.pathname === "/api/status") {
-        const rawParam = url.searchParams.get("code");
-        const fallback = req.method === "POST" ? 201 : 200;
-        const requested = rawParam ? Number(rawParam) : fallback;
-        const code = Number.isFinite(requested) ? requested : 400;
-
-        const apiRes = buildStatusApiResponse(code, req.method || "GET", `${url.pathname}${url.search}`);
-        const body = await apiRes.text();
-        res.writeHead(apiRes.status, apiRes.statusText, {
-          "content-type": "application/json; charset=utf-8",
-          "cache-control": "no-store",
-        });
-        res.end(body);
+      // Reject raw traversal attempts before URL normalization hides them
+      const rawPathOnly = rawUrl.split(/[?#]/)[0];
+      let decodedRawPath;
+      try {
+        decodedRawPath = decodeURIComponent(rawPathOnly);
+      } catch {
+        sendPlain(res, 400, "Bad Request", "400 Bad Request", {}, isHead);
         return;
       }
 
-      const rel = url.pathname === "/" ? "index.html" : url.pathname.replace(/^\/+/, "");
+      if (decodedRawPath.includes("..") || decodedRawPath.includes("\0") || decodedRawPath.includes("\\")) {
+        sendPlain(res, 403, "Forbidden", "403 Forbidden", {}, isHead);
+        return;
+      }
+
+      // Real HTTP status endpoint (200, 201, 403, 404, 500) with method & rate-limit guards
+      if (url.pathname === "/api/status") {
+        if (!["GET", "HEAD", "POST"].includes(method)) {
+          sendPlain(
+            res,
+            405,
+            "Method Not Allowed",
+            "405 Method Not Allowed",
+            { allow: "GET, HEAD, POST" },
+            isHead,
+          );
+          return;
+        }
+
+        const clientIp = req.socket?.remoteAddress || "local";
+        const limit = checkApiLimit(clientIp);
+        if (!limit.allowed) {
+          res.writeHead(
+            429,
+            "Too Many Requests",
+            withSecurityHeaders({
+              "content-type": "application/json; charset=utf-8",
+              "cache-control": "no-store",
+              "retry-after": String(limit.retryAfterSec),
+            }),
+          );
+          res.end(
+            isHead
+              ? undefined
+              : JSON.stringify({
+                  status: 429,
+                  statusText: "Too Many Requests",
+                  message: "Rate limit exceeded for /api/status. Please retry shortly.",
+                }),
+          );
+          return;
+        }
+
+        const rawParam = url.searchParams.get("code");
+        const fallback = method === "POST" ? 201 : 200;
+        const requested = rawParam ? Number(rawParam) : fallback;
+        const code = Number.isFinite(requested) ? requested : 400;
+
+        const apiRes = buildStatusApiResponse(code, method, `${url.pathname}${url.search}`);
+        const body = await apiRes.text();
+        res.writeHead(
+          apiRes.status,
+          apiRes.statusText,
+          withSecurityHeaders({
+            "content-type": "application/json; charset=utf-8",
+            "cache-control": "no-store",
+            "x-ratelimit-remaining": String(limit.remaining),
+          }),
+        );
+        res.end(isHead ? undefined : body);
+        return;
+      }
+
+      // Static & SPA routes only permit GET and HEAD
+      if (method !== "GET" && method !== "HEAD") {
+        sendPlain(
+          res,
+          405,
+          "Method Not Allowed",
+          "405 Method Not Allowed",
+          { allow: "GET, HEAD" },
+          isHead,
+        );
+        return;
+      }
+
+      let decodedPathname;
+      try {
+        decodedPathname = decodeURIComponent(url.pathname);
+      } catch {
+        sendPlain(res, 400, "Bad Request", "400 Bad Request", {}, isHead);
+        return;
+      }
+
+      // Block dotfiles (.git, .env, .wrangler) and server/test source files
+      if (isBlockedPath(decodedPathname)) {
+        sendPlain(res, 403, "Forbidden", "403 Forbidden", {}, isHead);
+        return;
+      }
+
+      const rel = decodedPathname === "/" ? "index.html" : decodedPathname.replace(/^\/+/, "");
       const candidate = path.resolve(__dirname, rel);
-      if (!candidate.startsWith(__dirname)) {
-        res.writeHead(403, "Forbidden", { "content-type": "text/plain; charset=utf-8" });
-        res.end("403 Forbidden");
+      const rootPrefix = __dirname.endsWith(path.sep) ? __dirname : `${__dirname}${path.sep}`;
+      if (candidate !== __dirname && !candidate.startsWith(rootPrefix)) {
+        sendPlain(res, 403, "Forbidden", "403 Forbidden", {}, isHead);
         return;
       }
 
@@ -56,10 +175,15 @@ export function createServer() {
         const stat = fs.statSync(candidate);
         const ext = path.extname(candidate).toLowerCase();
         const type = MIME[ext] || "application/octet-stream";
-        const headers = { "content-type": type, "accept-ranges": "bytes" };
-        if (ext === ".html" || ext === ".css" || ext === ".js") {
-          headers["cache-control"] = "no-store";
-        }
+        const headers = withSecurityHeaders({
+          "content-type": type,
+          "accept-ranges": "bytes",
+          "cache-control":
+            ext === ".html" || ext === ".css" || ext === ".js"
+              ? "no-store"
+              : "public, max-age=86400",
+        });
+
         const rangeHeader = req.headers.range;
         if (rangeHeader && /^bytes=\d*-\d*$/.test(rangeHeader)) {
           const [rawStart, rawEnd] = rangeHeader.replace(/^bytes=/, "").split("-");
@@ -69,44 +193,55 @@ export function createServer() {
             headers["content-range"] = `bytes ${start}-${end}/${stat.size}`;
             headers["content-length"] = String(end - start + 1);
             res.writeHead(206, "Partial Content", headers);
+            if (isHead) {
+              res.end();
+              return;
+            }
             fs.createReadStream(candidate, { start, end }).pipe(res);
             return;
           }
         }
+
         headers["content-length"] = String(stat.size);
         res.writeHead(200, "OK", headers);
+        if (isHead) {
+          res.end();
+          return;
+        }
         fs.createReadStream(candidate).pipe(res);
         return;
       }
 
-      // Static SPA fallback for non-asset browser paths
-      const isAsset = url.pathname.includes(".");
-      if (isAsset) {
-        res.writeHead(404, "Not Found", { "content-type": "text/plain; charset=utf-8" });
-        res.end("404 Not Found");
+      // Missing static assets return strict 404
+      if (decodedPathname.includes(".")) {
+        sendPlain(res, 404, "Not Found", "404 Not Found", {}, isHead);
         return;
       }
 
+      // Static SPA fallback for browser routes
       const indexHtml = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
-      const knownPaths = new Set([
-        "/",
-        "/setup",
-        "/home",
-        "/map",
-        "/practice",
-        "/library",
-        "/badges",
-        "/settings",
-        "/help",
-      ]);
       const isDynamicKnown =
-        /^\/(level|library|practice)\/[^/]+$/.test(url.pathname) || knownPaths.has(url.pathname);
-      res.writeHead(isDynamicKnown ? 200 : 404, { "content-type": "text/html; charset=utf-8" });
-      res.end(indexHtml);
+        /^\/(level|library|practice)\/[^/]+$/.test(decodedPathname) ||
+        KNOWN_SPA_PATHS.has(decodedPathname);
+      res.writeHead(
+        isDynamicKnown ? 200 : 404,
+        withSecurityHeaders({
+          "content-type": "text/html; charset=utf-8",
+          "cache-control": "no-store",
+        }),
+      );
+      res.end(isHead ? undefined : indexHtml);
     } catch (err) {
       console.error(err);
-      res.writeHead(500, "Internal Server Error", { "content-type": "text/html; charset=utf-8" });
-      res.end(renderErrorPage(500, "Internal Server Error"));
+      res.writeHead(
+        500,
+        "Internal Server Error",
+        withSecurityHeaders({
+          "content-type": "text/html; charset=utf-8",
+          "cache-control": "no-store",
+        }),
+      );
+      res.end(isHead ? undefined : renderErrorPage(500, "Internal Server Error"));
     }
   });
 }
