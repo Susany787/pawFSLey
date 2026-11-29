@@ -1,7 +1,9 @@
 import { BADGES, LEVELS } from "../data/content.js";
 import { MAX_HEARTS, carryIntoClue, dayKey, loseHeart, recordActivityDay, settleHearts } from "./rules.js";
+import { sanitizeProfile, sanitizeSettings, sanitizeStoredState } from "./security.js";
 
 const KEY = "pawfsley:v1";
+const VALID_BADGE_IDS = new Set(BADGES.map((b) => b.id));
 
 export const DEFAULT_STATE = {
   hydrated: false,
@@ -31,13 +33,13 @@ export function load() {
   loaded = true;
   try {
     const raw = window.localStorage.getItem(KEY);
-    const saved = raw ? JSON.parse(raw) : {};
+    const saved = raw ? JSON.parse(raw) : null;
     state = {
-      ...structuredClone(DEFAULT_STATE),
-      ...saved,
-      settings: { ...DEFAULT_STATE.settings, ...(saved.settings ?? {}) },
-      streak: { ...DEFAULT_STATE.streak, ...(saved.streak ?? {}) },
-      quest: { ...DEFAULT_STATE.quest, ...(saved.quest ?? {}) },
+      ...sanitizeStoredState(saved, DEFAULT_STATE, {
+        maxLevels: LEVELS.length,
+        maxHearts: MAX_HEARTS,
+        validBadgeIds: VALID_BADGE_IDS,
+      }),
       hydrated: true,
     };
   } catch {
@@ -72,10 +74,12 @@ const today = () => dayKey(new Date());
 
 export const actions = {
   setProfile(profile) {
-    set((s) => ({ ...s, profile }));
+    const clean = sanitizeProfile(profile);
+    if (!clean) return;
+    set((s) => ({ ...s, profile: clean }));
   },
   setSettings(patch) {
-    set((s) => ({ ...s, settings: { ...s.settings, ...patch } }));
+    set((s) => ({ ...s, settings: sanitizeSettings({ ...s.settings, ...patch }, s.settings) }));
   },
   settleHearts() {
     const s = load();
@@ -94,9 +98,11 @@ export const actions = {
     set((s) => ({ ...s, streak: recordActivityDay(s.streak, today()) }));
   },
   learnSigns(ids) {
-    set((s) => ({ ...s, learnedSigns: Array.from(new Set([...s.learnedSigns, ...ids])) }));
+    const safeIds = Array.isArray(ids) ? ids.filter((id) => typeof id === "string" && id.length <= 48) : [];
+    set((s) => ({ ...s, learnedSigns: Array.from(new Set([...s.learnedSigns, ...safeIds])) }));
   },
   completeLevel(levelId) {
+    if (!Number.isInteger(levelId) || levelId < 1 || levelId > LEVELS.length) return;
     set((s) => {
       const completedLevels = Array.from(new Set([...s.completedLevels, levelId])).sort((a, b) => a - b);
       const badges = new Set([...s.badges, `level-${levelId}`]);

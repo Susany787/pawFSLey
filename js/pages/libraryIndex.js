@@ -8,95 +8,147 @@ import { img } from "../data/assets.js";
 import { LESSON_LEVELS } from "../data/content.js";
 import { currentLang, t, tx } from "../data/i18n.js";
 
+const PAGE_SIZE = 5;
+
 export function mountLibraryIndexPage(root) {
+  const gInit = getGame();
+  const nextIdx = LESSON_LEVELS.findIndex((l) => !gInit.completedLevels.includes(l.id));
+  let page = nextIdx >= PAGE_SIZE ? 1 : 0;
+
   const paint = () => {
     const g = getGame();
     const lang = currentLang();
     const doneCount = LESSON_LEVELS.filter((l) => g.completedLevels.includes(l.id)).length;
-    const pct = Math.round((doneCount / LESSON_LEVELS.length) * 100);
+    const totalPages = Math.ceil(LESSON_LEVELS.length / PAGE_SIZE);
+    const slice = LESSON_LEVELS.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
+
+    const stampsHtml = LESSON_LEVELS.map((l, idx) => {
+      const done = g.completedLevels.includes(l.id);
+      const src = done
+        ? idx % 2 === 0
+          ? img.library.stampGold
+          : img.library.stampPurple
+        : img.library.stampEmpty;
+      return `<img class="library-stamp-icon" src="${esc(src)}" alt="" draggable="false" />`;
+    }).join("");
+
+    const formatPlateText = (l, done, isNext) =>
+      done
+        ? `${t("levelN", { n: l.id })} · ${tx(l.place)}`
+        : isNext
+          ? `${t("levelN", { n: l.id })} · ${tx(l.place)}`
+          : `${t("levelN", { n: l.id })} · ${t("mystery")}`;
+
+    const booksHtml = slice
+      .map((l) => {
+        const done = g.completedLevels.includes(l.id);
+        const open = isLevelUnlocked(l.id, g.completedLevels);
+        const isNext = !done && open;
+        const label = `${t("levelN", { n: l.id })}: ${done || open ? tx(l.topic) : t("mystery")}`;
+        const coverSrc = done || open ? l.cover : img.coverLocked;
+        const plateText = formatPlateText(l, done, isNext);
+        const href = done ? hrefFor(`/library/${l.id}`) : isNext ? hrefFor(`/level/${l.id}`) : "";
+
+        const coverMarkup = `
+          ${done ? `<img class="shelf-bookmark-ribbon" src="${esc(img.library.bookmarkDone)}" alt="${esc(t("completed"))}" draggable="false" />` : ""}
+          ${isNext ? `<img class="shelf-next-tag" src="${esc(img.library.tagNext)}" alt="${esc(t("next"))}" draggable="false" />` : ""}
+          <img class="shelf-book-cover" src="${esc(coverSrc)}" alt="" draggable="false" />
+        `;
+
+        return `
+          <div class="shelf-book-slot ${isNext ? "is-next" : done ? "is-done" : "is-locked"}">
+            ${
+              href
+                ? `<a href="${href}" class="shelf-book-link" aria-label="${esc(label)}" data-sfx="${isNext ? "primary" : "select"}">${coverMarkup}</a>`
+                : `<div class="shelf-book-link" aria-label="${esc(label)}">${coverMarkup}</div>`
+            }
+            <div class="library-mobile-plate">
+              <div class="cel-bookplate ${isNext ? "is-purple" : ""}">
+                <span>${esc(plateText)}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+
+    const platesHtml = slice
+      .map((l) => {
+        const done = g.completedLevels.includes(l.id);
+        const open = isLevelUnlocked(l.id, g.completedLevels);
+        const isNext = !done && open;
+        const plateText = formatPlateText(l, done, isNext);
+        return `
+          <div class="cel-bookplate ${isNext ? "is-purple" : ""}">
+            <span>${esc(plateText)}</span>
+          </div>
+        `;
+      })
+      .join("");
 
     const bodyHtml = `
-      <div class="card-surface" style="margin-bottom:1.5rem;display:flex;flex-wrap:wrap;align-items:center;gap:1rem">
-        <span class="font-display" style="font-size:1rem;font-weight:700;color:var(--ink)">
-          ${lang === "tl" ? `${doneCount} sa ${LESSON_LEVELS.length} libro tapos na` : `${doneCount} of ${LESSON_LEVELS.length} books completed`}
-        </span>
-        <div style="height:0.875rem;min-width:9rem;flex:1;overflow:hidden;border-radius:9999px;background:var(--lavender-soft)" aria-hidden="true">
-          <div style="height:100%;border-radius:9999px;background:var(--brand);width:${pct}%;transition:width 0.5s ease"></div>
+      <div class="library-page-wrap">
+        <div class="library-wood-header">
+          <div class="library-wood-header-inner">
+            <div class="library-header-left">
+              <img class="library-header-book-icon" src="${esc(img.library.iconOpenBook)}" alt="" draggable="false" />
+              <span class="library-header-divider" aria-hidden="true"></span>
+              <span class="library-header-count tabular-nums">
+                ${doneCount} / ${LESSON_LEVELS.length} ${lang === "tl" ? "MGA LIBRO" : "STORYBOOKS"}
+              </span>
+            </div>
+            <div class="library-stamps-row" aria-hidden="true">${stampsHtml}</div>
+          </div>
         </div>
-        <span class="tabular-nums" style="border-radius:9999px;background:var(--lavender-soft);padding:0.15rem 0.75rem;font-size:0.75rem;font-weight:800;color:var(--ink)">${pct}%</span>
+
+        <section class="library-shelf-stage" aria-label="Storybook shelf">
+          <div class="library-shelf-books-row">
+            ${booksHtml}
+          </div>
+
+          <div class="library-plank-wrap">
+            <img class="library-prop library-prop--plant" src="${esc(img.library.propPlant)}" alt="" draggable="false" />
+            <img class="library-prop library-prop--lamp" src="${esc(img.library.propLamp)}" alt="" draggable="false" />
+            <img class="library-plank-img" src="${esc(img.library.woodShelf)}" alt="" draggable="false" />
+            <div class="library-bookplates-row">${platesHtml}</div>
+          </div>
+
+          <div class="library-nav-dock">
+            <button
+              type="button"
+              class="cel-arrow-btn"
+              data-shelf-prev
+              data-sfx="select"
+              aria-label="Previous books"
+              ${page <= 0 ? "disabled" : ""}
+            >${icons.chevronLeft("size-5")}</button>
+
+            <div class="library-dots-pill" role="tablist" aria-label="Bookshelf pages">
+              ${Array.from(
+                { length: totalPages },
+                (_, i) => `
+                  <button
+                    type="button"
+                    class="library-dot-btn ${page === i ? "is-active" : ""}"
+                    data-shelf-page="${i}"
+                    aria-label="Shelf page ${i + 1}"
+                    aria-selected="${page === i}"
+                  ></button>
+                `,
+              ).join("")}
+            </div>
+
+            <button
+              type="button"
+              class="cel-arrow-btn"
+              data-shelf-next
+              data-sfx="select"
+              aria-label="Next books"
+              ${page >= totalPages - 1 ? "disabled" : ""}
+            >${icons.chevronRight("size-5")}</button>
+          </div>
+        </section>
       </div>
-
-      <ul class="library-grid">
-        ${LESSON_LEVELS.map((l) => {
-          const done = g.completedLevels.includes(l.id);
-          const open = isLevelUnlocked(l.id, g.completedLevels);
-          const label = `${t("levelN", { n: l.id })}: ${done || open ? tx(l.topic) : t("mystery")}`;
-
-          if (done) {
-            return `
-              <li class="library-book-card">
-                <div class="library-book-top">
-                  <span class="library-status-pill is-done">${icons.check("size-3")} ${esc(t("completed"))}</span>
-                </div>
-                <a href="${hrefFor(`/library/${l.id}`)}" aria-label="${esc(label)}" class="library-book-link" data-sfx="select">
-                  <div class="library-book-art">
-                    <img src="${l.cover}" alt="" loading="lazy" draggable="false" />
-                  </div>
-                </a>
-                <div class="library-book-footer">
-                  <div class="library-plaque is-done">
-                    <img src="${esc(img.ui.labelDone)}" alt="" draggable="false" />
-                    <span class="library-plaque-text">${esc(t("levelN", { n: l.id }))} · ${esc(t("materials", { n: l.signs.length }))}</span>
-                  </div>
-                </div>
-              </li>
-            `;
-          }
-
-          if (open) {
-            return `
-              <li class="library-book-card">
-                <div class="library-book-top">
-                  <span class="library-status-pill is-next">${icons.sparkles("size-3")} ${esc(t("next"))}</span>
-                </div>
-                <a href="${hrefFor(`/level/${l.id}`)}" aria-label="${esc(label)}" class="library-book-link" data-sfx="primary">
-                  <div class="library-book-art is-next">
-                    <img src="${l.cover}" alt="" loading="lazy" draggable="false" />
-                  </div>
-                </a>
-                <div class="library-book-footer">
-                  <div class="library-plaque is-open">
-                    <img src="${esc(img.ui.labelOpen)}" alt="" draggable="false" />
-                    <span class="library-plaque-text">${esc(t("levelN", { n: l.id }))} · ${esc(tx(l.place))}</span>
-                  </div>
-                  <a href="${hrefFor(`/level/${l.id}`)}" class="library-start-pill" data-library-start data-sfx="primary">
-                    <img class="start-img-rest" src="${esc(img.ui.btnStart)}" alt="" draggable="false" />
-                    <img class="start-img-press" src="${esc(img.ui.btnStartPressed)}" alt="" draggable="false" />
-                    <span class="library-start-text">${icons.play("size-4", true)} ${esc(t("start"))}</span>
-                  </a>
-                </div>
-              </li>
-            `;
-          }
-
-          return `
-            <li class="library-book-card is-locked" aria-label="${esc(label)}">
-              <div class="library-book-top">
-                <span class="library-status-pill is-locked">${icons.lock("size-3")} ${esc(t("locked"))}</span>
-              </div>
-              <div class="library-book-art is-locked" style="width:100%">
-                <img src="${img.coverLocked}" alt="" loading="lazy" draggable="false" />
-              </div>
-              <div class="library-book-footer">
-                <div class="library-plaque is-locked">
-                  <img src="${esc(img.ui.labelLocked)}" alt="" draggable="false" />
-                  <span class="library-plaque-text">${esc(t("levelN", { n: l.id }))} · ${esc(t("mystery"))}</span>
-                </div>
-              </div>
-            </li>
-          `;
-        }).join("")}
-      </ul>
     `;
 
     root.innerHTML = renderAppShell({
@@ -107,12 +159,23 @@ export function mountLibraryIndexPage(root) {
     });
     bindAppShell(root, paint);
 
-    root.querySelectorAll("[data-library-start]").forEach((btn) => {
-      btn.addEventListener("pointerdown", () => btn.classList.add("is-pressed"));
-      const release = () => btn.classList.remove("is-pressed");
-      btn.addEventListener("pointerup", release);
-      btn.addEventListener("pointerleave", release);
-      btn.addEventListener("pointercancel", release);
+    root.querySelector("[data-shelf-prev]")?.addEventListener("click", () => {
+      if (page > 0) {
+        page -= 1;
+        paint();
+      }
+    });
+    root.querySelector("[data-shelf-next]")?.addEventListener("click", () => {
+      if (page < totalPages - 1) {
+        page += 1;
+        paint();
+      }
+    });
+    root.querySelectorAll("[data-shelf-page]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        page = Number(btn.getAttribute("data-shelf-page"));
+        paint();
+      });
     });
   };
   paint();
