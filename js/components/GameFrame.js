@@ -3,8 +3,7 @@ import { hrefFor } from "../core/router.js";
 import { bindHeartPill, renderHeartPill } from "./HeartPill.js";
 import { icons } from "./icons.js";
 
-function stepperIcon(key, isActive, isDone) {
-  if (isDone) return icons.check("size-4");
+function stepperIcon(key, isActive) {
   if (key === "story") return icons.bookOpen("size-4");
   if (key === "lesson") return icons.play("size-4", isActive);
   if (key === "quiz") return icons.starOutline("size-4");
@@ -36,15 +35,17 @@ export function renderGameFrame({
             const label = stepper.labels?.[step] || step;
             const cls = isActive ? "is-active" : isDone ? "is-done" : "is-upcoming";
             const sub = isActive && stepper.sub ? `<span class="gp-step-sub" data-stepper-sub>${esc(stepper.sub)}</span>` : "";
+            const doneBadge = isDone ? `<span class="gp-step-check" aria-hidden="true">${icons.check("size-3")}</span>` : "";
             const connector =
               idx < stepper.steps.length - 1
-                ? `<span class="gp-step-link ${isDone ? "is-done" : ""}" aria-hidden="true"><span class="gp-step-bead"></span></span>`
+                ? `<span class="gp-step-link ${isDone ? "is-done" : ""}" aria-hidden="true"></span>`
                 : "";
             return `
               <span class="gp-step-pill ${cls}" ${isActive ? 'aria-current="step"' : ""}>
-                <span class="gp-step-ico" aria-hidden="true">${stepperIcon(step, isActive, isDone)}</span>
+                <span class="gp-step-ico" aria-hidden="true">${stepperIcon(step, isActive)}</span>
                 <span class="gp-step-lbl">${esc(label)}</span>
                 ${sub}
+                ${doneBadge}
               </span>
               ${connector}
             `;
