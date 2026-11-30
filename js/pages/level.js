@@ -99,7 +99,7 @@ export function mountLevelPage(root, levelIdParam, signal) {
         stage,
         {
           signs: level.signs,
-          finishHtml: `<button type="button" data-lv-finish class="cel-btn cel-btn--teal gp-cta-btn"><span>${esc(t("startQuiz"))}</span></button>`,
+          finishHtml: `<button type="button" data-lv-finish class="cel-btn cel-btn--teal qv-dock-cta"><span>${esc(t("startQuiz"))}</span></button>`,
           onFinish: () => {
             quizSub = "1/5";
             phase = "quiz";

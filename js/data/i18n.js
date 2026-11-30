@@ -103,6 +103,7 @@ export const dict = {
   quiz: { en: "Quiz", tl: "Pagsusulit" },
   clue: { en: "Clue", tl: "Clue" },
   skipStory: { en: "Skip", tl: "Laktawan" },
+  pageOf: { en: "Page {i} of {n}", tl: "Pahina {i} ng {n}" },
   signOf: { en: "Sign {i} of {n}", tl: "Senyas {i} ng {n}" },
   startQuiz: { en: "START QUIZ", tl: "SIMULAN ANG QUIZ" },
   question: { en: "Question {i} of {n}", tl: "Tanong {i} ng {n}" },
