@@ -4593,6 +4593,20 @@
   color: #ffffff;
   box-shadow: 0 5px 0 0 #422291;
 }
+.qv-choice-card.is-correct,
+.qv-choice-card.is-correct:hover {
+  border-color: #1f8d5f;
+  background: #2eb67d;
+  color: #ffffff;
+  box-shadow: 0 5px 0 0 #18734d;
+}
+.qv-choice-card.is-wrong,
+.qv-choice-card.is-wrong:hover {
+  border-color: #c83e57;
+  background: #ea5b74;
+  color: #ffffff;
+  box-shadow: 0 5px 0 0 #ad2e45;
+}
 .qv-choice-card.is-selected .qv-num-badge {
   background: #d7cbff;
   color: #4a269c;
@@ -5833,11 +5847,11 @@
 }
 
 .gp-comic-frame {
-  width: 100%;
-  max-width: 68rem;
-  flex: 1;
-  min-height: 0;
-  display: flex;
+  width: fit-content;
+  max-width: min(68rem, 100%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border-radius: 1.75rem;
   border: 4px solid #48cfe2;
   background: #ffffff;
@@ -5851,8 +5865,6 @@
 }
 .gp-comic-inner {
   position: relative;
-  width: 100%;
-  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -5863,16 +5875,37 @@
 .dark .gp-comic-inner {
   background: var(--stage);
 }
-.gp-comic-inner img {
+.gp-comic-inner.is-comic-art img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: calc(100vh - 15.6rem);
+  object-fit: contain;
+}
+@media (max-width: 767px) {
+  .gp-comic-frame {
+    width: 100%;
+  }
+  .gp-comic-inner.is-comic-art {
+    width: 100%;
+  }
+  .gp-comic-inner.is-comic-art img {
+    width: 100%;
+    height: auto;
+    max-height: calc(100vh - 17rem);
+  }
+}
+.gp-comic-inner.is-scene-art {
+  width: min(65rem, calc(100vw - 5rem));
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: calc(100vh - 15.6rem);
+}
+.gp-comic-inner.is-scene-art img {
   display: block;
   width: 100%;
   height: 100%;
-  max-height: calc(100vh - 15.8rem);
-}
-.gp-comic-inner.is-comic-art img {
-  object-fit: contain;
-}
-.gp-comic-inner.is-scene-art img {
   object-fit: cover;
 }
 .gp-comic-caption-box {
@@ -5921,7 +5954,8 @@
     gap: 0.5rem;
     padding: 0.05rem 1.85rem 0.7rem;
   }
-  .gp-comic-inner img {
-    max-height: calc(100vh - 13.6rem);
+  .gp-comic-inner.is-comic-art img,
+  .gp-comic-inner.is-scene-art {
+    max-height: calc(100vh - 13.8rem);
   }
 }
