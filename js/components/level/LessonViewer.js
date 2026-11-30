@@ -23,24 +23,36 @@ export function mountLessonViewer(container, { signs, finishHtml = "", onFinish 
     const vars = { name: profile?.nickname ?? "", neighbor: neighborName(profile?.gender ?? "girl") };
 
     container.innerHTML = `
-      <div class="gp-split-wrap">
-        <div class="gp-split gp-split--lesson">
-          <div class="gp-lesson-video" data-lv-video></div>
+      <section class="gp-docked-phase">
+        <div class="gp-split-wrap">
+          <div class="gp-split gp-split--lesson">
+            <div class="gp-lesson-video" data-lv-video></div>
 
-          <article class="gp-cream-card gp-lesson-card">
-            <div class="gp-card-top gp-card-top--center">
-              <p class="gp-eyebrow">${esc(t("signOf", { i: i + 1, n: signs.length }))}</p>
-              <h2 class="gp-sign-title animate-pop">${esc(tx(sign.word))}</h2>
-              <span class="gp-trans-pill">${esc(other)}</span>
+            <article class="gp-cream-card gp-lesson-card gp-lesson-card--docked">
+              <div class="gp-card-top gp-card-top--center">
+                <p class="gp-eyebrow">${esc(t("signOf", { i: i + 1, n: signs.length }))}</p>
+                <h2 class="gp-sign-title animate-pop">${esc(tx(sign.word))}</h2>
+                <span class="gp-trans-pill">${esc(other)}</span>
 
-              <div class="gp-tip-box">
-                <span class="gp-tip-emoji" aria-hidden="true">${esc(sign.emoji)}</span>
-                <span class="gp-tip-divider" aria-hidden="true"></span>
-                <p class="gp-tip-text">${esc(fill(tx(sign.example), vars))}</p>
+                <div class="gp-tip-box">
+                  <span class="gp-tip-emoji" aria-hidden="true">${esc(sign.emoji)}</span>
+                  <span class="gp-tip-divider" aria-hidden="true"></span>
+                  <p class="gp-tip-text">${esc(fill(tx(sign.example), vars))}</p>
+                </div>
               </div>
+            </article>
+          </div>
+        </div>
+
+        <footer class="qv-dock-bar is-idle">
+          <div class="qv-dock-inner qv-dock-inner--3col">
+            <div class="qv-dock-left">
+              <button type="button" data-lv-prev class="qv-btn-secondary gp-dock-back" ${i === 0 ? "disabled" : ""}>
+                ${icons.chevronLeft("size-5")} <span>${esc(t("back"))}</span>
+              </button>
             </div>
 
-            <div class="gp-card-bottom">
+            <div class="qv-dock-center">
               <div class="gp-dots gp-dots--center" aria-hidden="true">
                 ${signs
                   .map(
@@ -49,26 +61,24 @@ export function mountLessonViewer(container, { signs, finishHtml = "", onFinish 
                   )
                   .join("")}
               </div>
-
-              <div class="gp-nav-row">
-                <button type="button" data-lv-prev class="gp-back-btn" ${i === 0 ? "disabled" : ""} aria-label="${esc(t("back"))}">
-                  ${icons.chevronLeft("size-6")}
-                </button>
-                ${
-                  last && finishHtml
-                    ? finishHtml
-                    : `
-                  <button type="button" data-lv-next class="cel-btn cel-btn--purple gp-cta-btn" ${last ? "disabled" : ""}>
-                    <span>${esc(t("next"))}</span>
-                    ${icons.chevronRight("size-5")}
-                  </button>
-                `
-                }
-              </div>
+              <span class="gp-dock-page-lbl tabular-nums">${esc(t("signOf", { i: i + 1, n: signs.length }))}</span>
             </div>
-          </article>
-        </div>
-      </div>
+
+            <div class="qv-dock-right">
+              ${
+                last && finishHtml
+                  ? finishHtml
+                  : `
+                <button type="button" data-lv-next class="cel-btn cel-btn--purple qv-dock-cta" ${last ? "disabled" : ""}>
+                  <span>${esc(t("next"))}</span>
+                  ${icons.chevronRight("size-5")}
+                </button>
+              `
+              }
+            </div>
+          </div>
+        </footer>
+      </section>
     `;
 
     mountSignVideo(container.querySelector("[data-lv-video]"), { sign, hotkeys: true }, mergedSignal);

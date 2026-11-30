@@ -73,36 +73,44 @@ export function mountCluePhase(container, { level, onSolved }, signal) {
 
     if (stage === "watch") {
       container.innerHTML = `
-        <div class="gp-split-wrap" ${failed ? 'aria-hidden="true"' : ""}>
-          <div class="gp-split gp-split--lesson">
-            <div class="gp-lesson-video" data-clue-video></div>
+        <section class="gp-docked-phase ${failed ? "is-under-modal" : ""}" ${failed ? 'aria-hidden="true"' : ""}>
+          <div class="gp-split-wrap">
+            <div class="gp-split gp-split--lesson">
+              <div class="gp-lesson-video" data-clue-video></div>
 
-            <article class="gp-cream-card gp-story-card">
-              <div class="gp-card-top">
-                <span class="gp-day-pill">${esc(t("dayOf", { day: level.day }).toUpperCase())}</span>
-                <p class="gp-eyebrow">${esc(t("clue"))}</p>
-                <h2 class="gp-heading">${esc(tx(clue.helper))}</h2>
-                <p class="gp-body">${esc(t("watchClue"))}. <strong>${esc(t("whereNext"))}</strong></p>
+              <article class="gp-cream-card gp-lesson-card--docked">
+                <div class="gp-card-top gp-card-top--center">
+                  <span class="gp-day-pill">${esc(t("dayOf", { day: level.day }).toUpperCase())}</span>
+                  <p class="gp-eyebrow">${esc(t("clue"))}</p>
+                  <h2 class="gp-heading">${esc(tx(clue.helper))}</h2>
+                  <p class="gp-body gp-body--story">${esc(t("watchClue"))}. <strong>${esc(t("whereNext"))}</strong></p>
 
-                ${hint ? `
-                  <div class="gp-hint-callout animate-pop" role="status">
-                    <span class="gp-hint-ico" aria-hidden="true">${icons.lightbulb("size-5")}</span>
-                    <span>${esc(tx(clue.hint))}</span>
-                  </div>
-                ` : ""}
-              </div>
+                  ${hint ? `
+                    <div class="gp-hint-callout animate-pop" role="status">
+                      <span class="gp-hint-ico" aria-hidden="true">${icons.lightbulb("size-5")}</span>
+                      <span>${esc(tx(clue.hint))}</span>
+                    </div>
+                  ` : ""}
+                </div>
+              </article>
+            </div>
+          </div>
 
-              <div class="gp-card-bottom gp-clue-actions">
-                <button type="button" data-clue-hint class="qv-btn-secondary w-full" ${hint || hearts <= 1 ? "disabled" : ""}>
+          <footer class="qv-dock-bar is-idle">
+            <div class="qv-dock-inner">
+              <div class="qv-dock-left">
+                <button type="button" data-clue-hint class="qv-btn-secondary" ${hint || hearts <= 1 ? "disabled" : ""}>
                   ${icons.lightbulb("size-5")} <span>${esc(t("hintCost"))}</span>
                 </button>
-                <button type="button" data-clue-answer class="cel-btn cel-btn--purple gp-cta-btn" autofocus>
+              </div>
+              <div class="qv-dock-right">
+                <button type="button" data-clue-answer class="cel-btn cel-btn--purple qv-dock-cta" autofocus>
                   ${icons.mapPin("size-5")} <span>${esc(t("iKnowWhere"))}</span>
                 </button>
               </div>
-            </article>
-          </div>
-        </div>
+            </div>
+          </footer>
+        </section>
         ${overlayHtml}
       `;
 
