@@ -732,12 +732,15 @@ export function mountWelcomePage(root, signal) {
         const msg = avail.reason === "short" ? t("usernameShort") : t("usernameChars");
         fb.innerHTML = `<p class="pp-hint-warn">${esc(msg)}</p>`;
       } else if (!avail.available) {
+        const takenShort = currentLang() === "tl" ? "May gumagamit na — subukan:" : "Already taken — try:";
         fb.innerHTML = `
-          <p class="pp-hint-warn">${esc(t("usernameTaken"))}</p>
-          <div class="pp-sugg-row">
-            ${avail.suggestions
-              .map((s) => `<button type="button" data-pick-sugg="${esc(s)}" class="pp-sugg-chip">${esc(s)}</button>`)
-              .join("")}
+          <div class="pp-taken-bar">
+            <span class="pp-hint-warn">${esc(takenShort)}</span>
+            <div class="pp-sugg-row">
+              ${avail.suggestions
+                .map((s) => `<button type="button" data-pick-sugg="${esc(s)}" class="pp-sugg-chip">${esc(s)}</button>`)
+                .join("")}
+            </div>
           </div>
         `;
         fb.querySelectorAll("[data-pick-sugg]").forEach((chip) => {
