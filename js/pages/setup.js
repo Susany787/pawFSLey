@@ -323,10 +323,20 @@ export function mountSetupPage(root, signal) {
                     <h1 class="ob-title ob-title--xl">${esc(t("areYouA"))}</h1>
                   </header>
 
-                  <div class="ob-char-grid">
+                  <div class="ob-char-grid ${gender ? "has-selection" : ""}">
                     ${["girl", "boy"]
                       .map((gd) => {
                         const isSel = gender === gd;
+                        const pickedLabel = tl ? "AKO 'TO!" : "THAT'S ME!";
+                        const starSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.4l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.3l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 2.4z"/></svg>`;
+                        const sparklesSvg = `<svg class="ob-char-sparkles" viewBox="0 0 260 180" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                          <path d="M34 42l3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7z" fill="#FFC947"/>
+                          <circle cx="48" cy="116" r="5" fill="#FF9EB5"/>
+                          <path d="M226 36l3.5 8 8 3.5-8 3.5-3.5 8-3.5-8-8-3.5 8-3.5 3.5-8z" fill="#FFC947"/>
+                          <circle cx="218" cy="122" r="5.5" fill="#7CE0C3"/>
+                          <circle cx="26" cy="82" r="3.5" fill="#B99CF6"/>
+                          <circle cx="236" cy="82" r="3.5" fill="#FFC947"/>
+                        </svg>`;
                         return `
                           <button
                             type="button"
@@ -334,13 +344,18 @@ export function mountSetupPage(root, signal) {
                             aria-pressed="${isSel}"
                             class="ob-char-card ob-char-card--${gd} ${isSel ? "is-selected" : ""}"
                           >
-                            <span class="ob-char-check" aria-hidden="true">${icons.check("size-5")}</span>
-                            <div class="ob-char-art-area">
-                              <span class="ob-char-arch" aria-hidden="true"></span>
-                              ${renderPlayerAvatar(gd, "position:relative;z-index:2;width:100%;height:100%")}
-                            </div>
-                            <div class="ob-char-label-band">
-                              <span class="ob-char-name">${esc(t(gd))}</span>
+                            <span class="ob-char-picked-ribbon" aria-hidden="true">${starSvg} <span>${esc(pickedLabel)}</span></span>
+                            <div class="ob-char-inner">
+                              <div class="ob-char-art-area">
+                                <span class="ob-char-arch" aria-hidden="true"></span>
+                                ${sparklesSvg}
+                                <span class="ob-char-avatar-wrap">
+                                  ${renderPlayerAvatar(gd, "position:relative;z-index:2;width:100%;height:100%")}
+                                </span>
+                              </div>
+                              <div class="ob-char-label-band">
+                                <span class="ob-char-name">${esc(t(gd))}</span>
+                              </div>
                             </div>
                           </button>
                         `;
