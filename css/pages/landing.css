@@ -1566,19 +1566,18 @@
   padding: 1.2rem 1.35rem 1.25rem;
 }
 
-/* Playful Explorer Identity Banner with Peeking Parsley */
+/* Playful Explorer Identity Banner with Cozy Wagging Parsley */
 .pp-pass-identity-banner {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.75rem 1.15rem;
+  padding: 0.72rem 1.25rem;
   border-radius: 1.15rem;
   border: 2.5px solid #ddd0f7;
   background: #f6f2ff;
-  overflow: hidden;
-  min-height: 4.9rem;
+  min-height: 5.15rem;
 }
 .pp-pass-identity-copy {
   display: flex;
@@ -1604,13 +1603,12 @@
   word-break: break-word;
 }
 .pp-banner-parsley {
-  width: 6.4rem;
+  width: 7.4rem;
   height: auto;
   object-fit: contain;
-  align-self: flex-end;
-  margin-bottom: -0.92rem;
-  margin-right: -0.15rem;
+  align-self: center;
   flex-shrink: 0;
+  filter: drop-shadow(0 2px 0 rgba(70, 38, 150, 0.08));
 }
 
 /* Side-by-Side Equal-Height Credential Trays */
@@ -1988,7 +1986,7 @@
     gap: 0.75rem;
   }
   .pp-banner-parsley {
-    width: 5.2rem;
+    width: 5.8rem;
   }
   .pp-ticket-stamp-img {
     width: 5.8rem;
@@ -2094,12 +2092,11 @@
     gap: 0.75rem;
   }
   .pp-pass-identity-banner {
-    min-height: 4.25rem;
-    padding: 0.6rem 1rem;
+    min-height: 4.45rem;
+    padding: 0.55rem 1.05rem;
   }
   .pp-banner-parsley {
-    width: 5.5rem;
-    margin-bottom: -0.78rem;
+    width: 6.5rem;
   }
   .pp-pass-username {
     font-size: 1.55rem;

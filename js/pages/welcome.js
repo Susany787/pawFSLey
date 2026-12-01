@@ -447,7 +447,7 @@ export function mountWelcomePage(root, signal) {
                           <span class="pp-pass-label">${lang === "tl" ? "PANGALAN NG EXPLORER" : "EXPLORER NAME"}</span>
                           <span class="pp-pass-username">${esc(createdPass.username)}</span>
                         </div>
-                        <img src="${img.parsleyPeeking}" alt="Parsley" class="pp-banner-parsley" draggable="false" />
+                        <img src="${img.parsleyBanner}" alt="Parsley" class="pp-banner-parsley" draggable="false" />
                       </div>
 
                       <div class="pp-pass-trays">
@@ -946,7 +946,7 @@ export function mountWelcomePage(root, signal) {
           pin: createdPass.pin,
           stickers: createdPass.stickers,
           backupCode: createdPass.backupCode,
-          parsleySrc: img.parsleyPeeking,
+          parsleySrc: img.parsleyBanner,
           stampSrc: img.pawpassStamp,
           logoSrc: img.logo,
         });

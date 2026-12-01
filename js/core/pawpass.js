@@ -393,7 +393,7 @@ export async function downloadPawPassPng({
   pin,
   stickers,
   backupCode,
-  parsleySrc = "./assets/ui/parsley_peeking.png",
+  parsleySrc = "./assets/ui/parsley_banner.png",
   stampSrc = "./assets/ui/pawpass_stamp.png",
   logoSrc = "./assets/logo.png",
 }) {
@@ -564,9 +564,9 @@ export async function downloadPawPassPng({
   ctx.fillStyle = "#F6F2FF";
   ctx.fillRect(bxMain, byBanner, bwMain, bhBanner);
   if (parsleyImg) {
-    const pw = 148;
+    const pw = 166;
     const ph = (parsleyImg.height / parsleyImg.width) * pw;
-    ctx.drawImage(parsleyImg, bxMain + bwMain - pw - 16, byBanner + bhBanner - ph + 14, pw, ph);
+    ctx.drawImage(parsleyImg, bxMain + bwMain - pw - 22, byBanner + (bhBanner - ph) / 2, pw, ph);
   }
   ctx.restore();
 
