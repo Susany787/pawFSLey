@@ -946,16 +946,20 @@ export const LEVELS = [
     id: 10,
     day: 3,
     place: { en: "Christmas Fiesta", tl: "Pasko Piyesta" },
-    topic: { en: "The Big Reunion", tl: "Ang Malaking Pagkikita" },
-    description: {
-      en: "The final stop! Use everything you learned to follow the story at the fiesta.",
-      tl: "Ang huling hintuan! Gamitin ang lahat ng natutunan mo para sundan ang kuwento sa piyesta.",
+    topic: { en: "The Reunion", tl: "Ang Muling Pagkikita" },
+    description: { 
+      en: "Find Parsley and celebrate Christmas with the friends you met throughout your journey.", 
+      tl: "Muling makita si Parsley at ipagdiwang ang Pasko kasama ang mga kaibigang nakilala sa paglalakbay." 
     },
     spine: "border-heart",
     cover: null,
     scene: img.scenes[8],
     signs: [],
     conversation: null,
+    flow: [
+      { type: "story", slides: comicStory(10, ["p1-1", "p1-2", "p2-1", "p3-1", "p3-2", "p4-1", "p4-2", "p4-3"]) },
+      { type: "done" },
+    ],
     story: [
       {
         image: img.scenes[8],
