@@ -265,6 +265,35 @@ const farmProduceGroups = [
   { label: "Vegetables 2", start: 15, end: 19 },
 ];
 
+const clinicVideo = (group, filename) => `./assets/videos/Level_08_Klinika/Educational_Video_8.${group}/${filename}.mp4`;
+
+const clinicEmergencies = [
+  s("clinic", "Clinic", "Klinika", "🏥", "Let's go to the clinic.", "Pumunta tayo sa klinika.", clinicVideo(1, "L08_V01_01_KLINIKA")),
+  s("hospital", "Hospital", "Ospital", "🏥", "The hospital is nearby.", "Malapit ang ospital.", clinicVideo(1, "L08_V01_02_OSPITAL")),
+  s("pharmacy", "Pharmacy", "Botika", "💊", "We went to the pharmacy.", "Pumunta kami sa botika.", clinicVideo(1, "L08_V01_03_BOTIKA")),
+  s("ambulance", "Ambulance", "Ambulansya", "🚑", "The ambulance has arrived.", "Dumating na ang ambulansya.", clinicVideo(1, "L08_V01_04_AMBULANSYA")),
+  s("accident", "Accident", "Aksidente", "⚠️", "There was an accident.", "May nangyaring aksidente.", clinicVideo(1, "L08_V01_05_AKSIDENTE")),
+  s("injured", "Injured", "Nasaktan", "🩹", "Someone got hurt.", "May nasaktan.", clinicVideo(1, "L08_V01_05_NASAKTAN")),
+];
+
+const clinicSymptoms = [
+  s("fever", "Fever", "Lagnat", "🤒", "I have a fever.", "May lagnat ako.", clinicVideo(2, "L08_V02_01_LAGNAT")),
+  s("headache", "Headache", "Sakit ng ulo", "🤕", "I have a headache.", "Masakit ang ulo ko.", clinicVideo(2, "L08_V02_02_SAKIT_NG_ULO")),
+  s("cough", "Cough", "Ubo", "😷", "I have a cough.", "May ubo ako.", clinicVideo(2, "L08_V02_03_UBO")),
+  s("cold", "Cold", "Sipon", "🤧", "I have a cold.", "May sipon ako.", clinicVideo(2, "L08_V02_04_SIPON")),
+  s("sore-throat", "Sore throat", "Masakit na lalamunan", "😣", "My throat hurts.", "Masakit ang lalamunan ko.", clinicVideo(2, "L08_V02_05_MASAKIT_NA_LALAMUNAN")),
+  s("flu", "Flu", "Trangkaso", "🤒", "My friend has the flu.", "May trangkaso ang kaibigan ko.", clinicVideo(2, "L08_V02_06_TRANGKASO")),
+  s("asthma", "Asthma", "Hika", "🫁", "My friend has asthma.", "May hika ang kaibigan ko.", clinicVideo(2, "L08_V02_07_HIKA")),
+  s("allergy", "Allergy", "Allergy", "🤧", "I have an allergy.", "May allergy ako.", clinicVideo(2, "L08_V02_08_ALLERGY")),
+];
+
+const clinicTreatment = [
+  s("medicine", "Medicine", "Mga gamot", "💊", "These are medicines.", "Mga gamot ang mga ito.", clinicVideo(3, "L08_V03_01_MGA_GAMOT")),
+  s("prescription", "Prescription", "Reseta", "📋", "The doctor gave a prescription.", "Nagbigay ng reseta ang doktor.", clinicVideo(3, "L08_V03_02_RESETA")),
+  s("injection", "Injection", "Iniksyon / Turok", "💉", "The nurse prepared an injection.", "Naghanda ang nurse ng iniksyon.", clinicVideo(3, "L08_V03_03_TUROK")),
+  s("thermometer", "Thermometer", "Termometro", "🌡️", "This is a thermometer.", "Ito ay termometro.", clinicVideo(3, "L08_V03_04_TERMOMETRO")),
+];
+
 export const LEVELS = [
   {
     id: 1,
@@ -780,25 +809,41 @@ export const LEVELS = [
     id: 8,
     day: 3,
     place: { en: "Clinic", tl: "Klinika" },
-    topic: { en: "At the Clinic", tl: "Sa Klinika" },
+    topic: { en: "Health and Medical Signs", tl: "Mga Senyas tungkol sa Kalusugan" },
     description: {
-      en: "Nurse Joy learned FSL to help Deaf patients. Learn signs for when you're not feeling well.",
-      tl: "Nag-aral ng FSL si Nurse Joy para makatulong sa mga pasyenteng Bingi. Alamin ang senyas kapag masama ang pakiramdam.",
+      en: "Visit the clinic, learn medical and health-related FSL signs, and discover how to communicate when someone needs help.",
+      tl: "Bumisita sa klinika, matuto ng mga senyas tungkol sa kalusugan, at alamin kung paano makipag-ugnayan kapag may nangangailangan ng tulong.",
     },
     spine: "border-sky",
     cover: img.covers[7],
     scene: img.scenes[7],
-    signs: [
-      s("doctor", "Doctor", "Doktor", "🩺", "The doctor will check you.", "Titingnan ka ng doktor."),
-      s("nurse", "Nurse", "Nars", "👩‍⚕️", "The nurse is kind.", "Mabait ang nars."),
-      s("sick", "Sick", "May sakit", "🤒", "I feel sick today.", "May sakit ako ngayon."),
-      s("medicine", "Medicine", "Gamot", "💊", "Take your medicine.", "Inumin mo ang gamot mo."),
-      s("hurt", "Hurt", "Masakit", "🤕", "My paw hurts!", "Masakit ang paa ko!"),
+    signs: [...clinicEmergencies, ...clinicSymptoms, ...clinicTreatment],
+    conversation: null,
+    libraryGroups: [
+      { label: "Places & Emergencies", start: 0, end: 5 },
+      { label: "Symptoms & Illnesses", start: 6, end: 13 },
+      { label: "Treatment & Medical Tools", start: 14, end: 17 },
     ],
-    conversation: {
-      signIds: ["nurse", "hurt", "medicine"],
-      meaning: { en: "Nurse, it hurts. Medicine, please.", tl: "Nars, masakit. Gamot po." },
-    },
+    quizGroups: [
+      { kind: "name-the-sign", signIds: clinicEmergencies.slice(0, 4).map(sign => sign.id) },
+      { kind: "sign-selection", signIds: clinicEmergencies.slice(4).map(sign => sign.id) },
+      { kind: "match-pairs", signIds: clinicSymptoms.slice(0, 4).map(sign => sign.id) },
+      { kind: "name-the-sign", signIds: clinicSymptoms.slice(4).map(sign => sign.id) },
+      { kind: "sign-selection", signIds: clinicSymptoms.map(sign => sign.id) },
+      { kind: "match-pairs", signIds: clinicTreatment.map(sign => sign.id) },
+      { kind: "name-the-sign", signIds: clinicTreatment.map(sign => sign.id) },
+    ],
+    flow: [
+      { type: "story", slides: comicStory(8, ["p1-1", "p1-2"]) },
+      { type: "lesson", signIds: clinicEmergencies.map(sign => sign.id) },
+      { type: "story", slides: comicStory(8, ["p2"]) },
+      { type: "lesson", signIds: clinicSymptoms.map(sign => sign.id) },
+      { type: "story", slides: comicStory(8, ["p3"]) },
+      { type: "lesson", signIds: clinicTreatment.map(sign => sign.id) },
+      { type: "quiz" },
+      { type: "story", slides: comicStory(8, ["p4-1", "p4-2"]) },
+      { type: "done" },
+    ],
     story: [
       {
         image: img.scenes[7],
@@ -817,16 +862,7 @@ export const LEVELS = [
         },
       },
     ],
-    clue: {
-      helper: { en: "Clue from Nurse Joy", tl: "Clue mula kay Nurse Joy" },
-      signed: {
-        en: "Nurse Joy signs: \"After I bandaged it, the puppy followed the parol lights to the town center.\"",
-        tl: "Senyas ni Nurse Joy: \"Pagkatapos kong bendahan, sinundan ng tuta ang ilaw ng parol papunta sa bayan.\"",
-      },
-      hint: { en: "A gazebo, a fountain, and the church…", tl: "Gazebo, fountain, at simbahan…" },
-      options: [9, 5, 1],
-      answer: 9,
-    },
+    clue: null,
   },
   {
     id: 9,
