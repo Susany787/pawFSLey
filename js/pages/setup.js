@@ -180,6 +180,20 @@ export function mountSetupPage(root, signal) {
       return;
     }
 
+    const renderLoadingPaw = (colorClass) => `
+      <span class="ob-cloud-paw ${colorClass}">
+        <svg viewBox="0 0 56 52" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <g fill="currentColor" stroke="#FFFFFF" stroke-width="5.5" stroke-linejoin="round" paint-order="stroke">
+            <ellipse cx="10.5" cy="21" rx="5.2" ry="6.8" transform="rotate(-22 10.5 21)" />
+            <ellipse cx="21.5" cy="12" rx="5.6" ry="7.4" transform="rotate(-7 21.5 12)" />
+            <ellipse cx="34.5" cy="12" rx="5.6" ry="7.4" transform="rotate(7 34.5 12)" />
+            <ellipse cx="45.5" cy="21" rx="5.2" ry="6.8" transform="rotate(22 45.5 21)" />
+            <path d="M13 35.8C13 28.5 19.6 22.8 28 22.8C36.4 22.8 43 28.5 43 35.8C43 41.2 38.6 44.6 33.8 44.6C31.2 44.6 29.6 43.3 28 43.3C26.4 43.3 24.8 44.6 22.2 44.6C17.4 44.6 13 41.2 13 35.8Z" />
+          </g>
+        </svg>
+      </span>
+    `;
+
     slot.innerHTML = `
       <div class="ob-cloud-overlay is-${cloudPhase}" role="status" aria-live="polite">
         <svg class="ob-cloud-bg-svg" viewBox="0 0 1366 768" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
@@ -197,21 +211,6 @@ export function mountSetupPage(root, signal) {
           <g class="ob-cloud-bottom">
             <path d="M-40 480 C30 430 135 455 165 530 C230 490 325 515 350 585 C425 555 515 585 545 655 C625 620 740 620 820 655 C850 585 940 555 1015 585 C1045 510 1155 480 1225 525 C1260 445 1355 430 1406 470 L1406 790 L-40 790 Z" fill="#DFE8FA" />
             <path d="M-40 510 C30 465 128 490 158 560 C225 522 315 548 342 615 C420 585 508 615 540 682 C622 650 744 650 826 682 C858 615 948 585 1022 615 C1055 542 1160 515 1228 558 C1265 482 1355 468 1406 502 L1406 790 L-40 790 Z" fill="#FFFDF8" />
-            <!-- 3 cute brown paw prints tucked cleanly on the lower-right cloud rim -->
-            <g fill="#C69C72" opacity="0.88">
-              <g transform="translate(1110 685) rotate(-14) scale(0.78)">
-                <ellipse cx="0" cy="10" rx="14" ry="11" />
-                <circle cx="-15" cy="-5" r="5.5" /><circle cx="-5" cy="-12" r="6" /><circle cx="6" cy="-12" r="6" /><circle cx="15" cy="-4" r="5.5" />
-              </g>
-              <g transform="translate(1192 652) rotate(-10) scale(0.78)">
-                <ellipse cx="0" cy="10" rx="14" ry="11" />
-                <circle cx="-15" cy="-5" r="5.5" /><circle cx="-5" cy="-12" r="6" /><circle cx="6" cy="-12" r="6" /><circle cx="15" cy="-4" r="5.5" />
-              </g>
-              <g transform="translate(1272 622) rotate(-8) scale(0.78)">
-                <ellipse cx="0" cy="10" rx="14" ry="11" />
-                <circle cx="-15" cy="-5" r="5.5" /><circle cx="-5" cy="-12" r="6" /><circle cx="6" cy="-12" r="6" /><circle cx="15" cy="-4" r="5.5" />
-              </g>
-            </g>
           </g>
         </svg>
 
@@ -219,9 +218,9 @@ export function mountSetupPage(root, signal) {
           <img src="${img.logo}" alt="PawFSLey" class="ob-cloud-logo animate-bob" draggable="false" />
           <p class="ob-cloud-text">${esc(t("cloudLoading"))}</p>
           <div class="ob-cloud-dots" aria-hidden="true">
-            <span class="ob-cloud-dot is-purple"></span>
-            <span class="ob-cloud-dot is-coral"></span>
-            <span class="ob-cloud-dot is-mint"></span>
+            ${renderLoadingPaw("is-purple")}
+            ${renderLoadingPaw("is-coral")}
+            ${renderLoadingPaw("is-mint")}
           </div>
         </div>
       </div>
