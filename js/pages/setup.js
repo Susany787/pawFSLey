@@ -129,7 +129,7 @@ const InfoCircleIcon = `
 export function mountSetupPage(root, signal) {
   const initialDraft = readDraftAuth();
   let step = 0;
-  let gender = "girl";
+  let gender = null;
   let shotIdx = 0;
   let wideView = false;
   let nickname = initialDraft.username ? String(initialDraft.username).slice(0, 16) : "";

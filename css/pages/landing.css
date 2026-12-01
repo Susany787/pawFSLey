@@ -439,16 +439,10 @@
   justify-content: center;
   padding: 0.9rem 1.25rem;
   overflow: hidden;
-  background-color: #fffdf8;
-  background-image: radial-gradient(#e7dcf9 1.6px, transparent 1.6px);
-  background-size: 18px 18px;
-}
-.ob-char-card--girl .ob-char-art-area {
-  background-image: radial-gradient(#f8d6e1 1.6px, transparent 1.6px);
+  background-color: #ffffff;
 }
 .dark .ob-char-art-area {
   background-color: var(--surface);
-  background-image: radial-gradient(color-mix(in oklab, var(--border) 65%, transparent) 1.5px, transparent 1.5px);
 }
 
 /* Playful Flat-Matte Storybook Pinwheel Sunburst (Blooms on Selected Card) */
