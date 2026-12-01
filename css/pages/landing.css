@@ -1339,7 +1339,7 @@
 }
 .pp-slot-tile.is-slot-1.is-filled { border-color: #7750d6; box-shadow: 0 3px 0 0 #5531ae; }
 .pp-slot-tile.is-slot-2.is-filled { border-color: #1db88f; box-shadow: 0 3px 0 0 #128c6c; }
-.pp-slot-tile.is-slot-3.is-filled { border-color: #f07692; box-shadow: 0 3px 0 0 #cc4d6b; }
+.pp-slot-tile.is-slot-3.is-filled { border-color: #36a8e8; box-shadow: 0 3px 0 0 #1d86c4; }
 .pp-slot-num {
   position: absolute;
   top: -0.55rem;
@@ -1359,7 +1359,7 @@
 }
 .pp-slot-num.is-slot-1 { background: #7750d6; }
 .pp-slot-num.is-slot-2 { background: #1db88f; }
-.pp-slot-num.is-slot-3 { background: #f07692; }
+.pp-slot-num.is-slot-3 { background: #36a8e8; }
 .pp-slot-q {
   font-family: var(--font-display);
   font-size: 1.45rem;
@@ -1405,7 +1405,7 @@
 }
 .pp-sticker-btn.is-picked-1 { border-color: #7750d6; background: #f6f1ff; box-shadow: 0 4px 0 0 #5531ae; }
 .pp-sticker-btn.is-picked-2 { border-color: #1db88f; background: #eefcf7; box-shadow: 0 4px 0 0 #128c6c; }
-.pp-sticker-btn.is-picked-3 { border-color: #f07692; background: #fff3f6; box-shadow: 0 4px 0 0 #cc4d6b; }
+.pp-sticker-btn.is-picked-3 { border-color: #36a8e8; background: #eef8ff; box-shadow: 0 4px 0 0 #1d86c4; }
 .pp-sticker-badge {
   position: absolute;
   top: -0.52rem;
@@ -1426,7 +1426,7 @@
 }
 .pp-sticker-badge.is-picked-1 { background: #7750d6; }
 .pp-sticker-badge.is-picked-2 { background: #1db88f; }
-.pp-sticker-badge.is-picked-3 { background: #f07692; }
+.pp-sticker-badge.is-picked-3 { background: #36a8e8; }
 .pp-sticker-svg {
   width: 100%;
   height: 100%;
