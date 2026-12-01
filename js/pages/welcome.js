@@ -401,30 +401,6 @@ export function mountWelcomePage(root, signal) {
     } else if (view === "pass-ready" && createdPass) {
       const checkSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`;
       const scissorSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>`;
-      const barcodeSvg = `<svg class="pp-stub-barcode-svg" viewBox="0 0 180 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <rect x="0" y="2" width="4" height="30" rx="2" fill="#3a2378"/>
-        <rect x="8" y="2" width="2.5" height="30" rx="1.25" fill="#3a2378"/>
-        <rect x="14" y="2" width="6" height="30" rx="2" fill="#3a2378"/>
-        <rect x="24" y="2" width="3" height="30" rx="1.5" fill="#3a2378"/>
-        <rect x="31" y="2" width="5" height="30" rx="2" fill="#3a2378"/>
-        <rect x="40" y="2" width="2.5" height="30" rx="1.25" fill="#3a2378"/>
-        <rect x="47" y="2" width="6.5" height="30" rx="2" fill="#3a2378"/>
-        <rect x="58" y="2" width="3" height="30" rx="1.5" fill="#3a2378"/>
-        <rect x="65" y="2" width="4" height="30" rx="2" fill="#3a2378"/>
-        <rect x="74" y="2" width="2.5" height="30" rx="1.25" fill="#3a2378"/>
-        <rect x="81" y="2" width="5.5" height="30" rx="2" fill="#3a2378"/>
-        <rect x="91" y="2" width="3" height="30" rx="1.5" fill="#3a2378"/>
-        <rect x="98" y="2" width="6" height="30" rx="2" fill="#3a2378"/>
-        <rect x="108" y="2" width="2.5" height="30" rx="1.25" fill="#3a2378"/>
-        <rect x="115" y="2" width="4.5" height="30" rx="2" fill="#3a2378"/>
-        <rect x="124" y="2" width="6" height="30" rx="2" fill="#3a2378"/>
-        <rect x="134" y="2" width="3" height="30" rx="1.5" fill="#3a2378"/>
-        <rect x="141" y="2" width="5" height="30" rx="2" fill="#3a2378"/>
-        <rect x="150" y="2" width="2.5" height="30" rx="1.25" fill="#3a2378"/>
-        <rect x="157" y="2" width="6.5" height="30" rx="2" fill="#3a2378"/>
-        <rect x="168" y="2" width="3" height="30" rx="1.5" fill="#3a2378"/>
-        <rect x="175" y="2" width="5" height="30" rx="2" fill="#3a2378"/>
-      </svg>`;
 
       root.innerHTML = `
         <main class="ob-shell">
@@ -449,47 +425,47 @@ export function mountWelcomePage(root, signal) {
 
                   <div class="pp-ticket-main">
                     <div class="pp-ticket-header">
-                      <img src="${img.logo}" alt="" class="pp-ticket-logo" draggable="false" />
-                      <span class="pp-ticket-brand">${esc(t("passCardHeader"))}</span>
+                      <div class="pp-ticket-brand-group">
+                        <img src="${img.logo}" alt="" class="pp-ticket-logo" draggable="false" />
+                        <span class="pp-ticket-brand">${esc(t("passCardHeader"))}</span>
+                      </div>
+                      <span class="pp-ticket-pass-no">PASS #001</span>
                     </div>
 
                     <div class="pp-ticket-body">
-                      <div class="pp-ticket-stamp-slot">
-                        <img src="${img.pawpassStamp}" alt="Official Paw Pass Explorer Club Stamp" class="pp-ticket-stamp-img" draggable="false" />
-                      </div>
-
-                      <div class="pp-ticket-details">
-                        <div class="pp-pass-identity">
+                      <div class="pp-pass-identity-banner">
+                        <div class="pp-pass-identity-copy">
                           <span class="pp-pass-label">${lang === "tl" ? "PANGALAN NG EXPLORER" : "EXPLORER NAME"}</span>
                           <span class="pp-pass-username">${esc(createdPass.username)}</span>
                         </div>
+                        <img src="${img.parsleyPeeking}" alt="Parsley" class="pp-banner-parsley" draggable="false" />
+                      </div>
 
-                        <div class="pp-pass-creds">
-                          <div class="pp-cred-block">
-                            <span class="pp-pass-label">${lang === "tl" ? "4-DIGIT NA CODE" : "4-DIGIT CODE"}</span>
-                            <div class="pp-ticket-digits">
-                              ${createdPass.pin
-                                .split("")
-                                .map((d) => `<span class="pp-mini-digit">${esc(d)}</span>`)
-                                .join("")}
-                            </div>
+                      <div class="pp-pass-trays">
+                        <div class="pp-cred-tray">
+                          <span class="pp-pass-label">${lang === "tl" ? "4-DIGIT NA CODE" : "4-DIGIT SECRET CODE"}</span>
+                          <div class="pp-ticket-digits">
+                            ${createdPass.pin
+                              .split("")
+                              .map((d) => `<span class="pp-mini-digit">${esc(d)}</span>`)
+                              .join("")}
                           </div>
+                        </div>
 
-                          <div class="pp-cred-block">
-                            <span class="pp-pass-label">${lang === "tl" ? "SIKRETONG STICKERS" : "SECRET STICKERS"}</span>
-                            <div class="pp-ticket-stickers">
-                              ${createdPass.stickers
-                                .map((id, idx) => {
-                                  const st = getStickerById(id);
-                                  const pickNum = idx + 1;
-                                  return `${
-                                    st
-                                      ? `<span class="pp-mini-sticker-badge is-pick-${pickNum}"><span class="pp-mini-sticker-num">${pickNum}</span><span class="pp-mini-sticker">${st.svg}</span></span>`
-                                      : ""
-                                  }`;
-                                })
-                                .join("")}
-                            </div>
+                        <div class="pp-cred-tray">
+                          <span class="pp-pass-label">${lang === "tl" ? "3 SIKRETONG STICKERS" : "3 SECRET STICKERS"}</span>
+                          <div class="pp-ticket-stickers">
+                            ${createdPass.stickers
+                              .map((id, idx) => {
+                                const st = getStickerById(id);
+                                const pickNum = idx + 1;
+                                return `${
+                                  st
+                                    ? `<span class="pp-mini-sticker-badge is-pick-${pickNum}"><span class="pp-mini-sticker-num">${pickNum}</span><span class="pp-mini-sticker">${st.svg}</span></span>`
+                                    : ""
+                                }`;
+                              })
+                              .join("")}
                           </div>
                         </div>
                       </div>
@@ -503,14 +479,11 @@ export function mountWelcomePage(root, signal) {
                     </div>
 
                     <div class="pp-stub-body">
+                      <img src="${img.pawpassStamp}" alt="Official Paw Pass Explorer Club Stamp" class="pp-ticket-stamp-img" draggable="false" />
+
                       <div class="pp-stub-code-group">
                         <span class="pp-stub-label">${lang === "tl" ? "BACKUP CODE" : "BACKUP CODE"}</span>
                         <div class="pp-ticket-backup">${esc(createdPass.backupCode)}</div>
-                      </div>
-
-                      <div class="pp-stub-barcode">
-                        ${barcodeSvg}
-                        <span class="pp-stub-serial">PAW • FSL • 001</span>
                       </div>
 
                       <p class="pp-stub-note">${lang === "tl" ? "Itago kasama ang magulang!" : "Keep safe with a grown-up!"}</p>
@@ -964,6 +937,7 @@ export function mountWelcomePage(root, signal) {
           pin: createdPass.pin,
           stickers: createdPass.stickers,
           backupCode: createdPass.backupCode,
+          parsleySrc: img.parsleyPeeking,
           stampSrc: img.pawpassStamp,
           logoSrc: img.logo,
         });
