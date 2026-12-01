@@ -395,10 +395,9 @@ export async function downloadPawPassPng({
   backupCode,
   parsleySrc,
   logoSrc = "./assets/logo.png",
-  stampSrc = "./assets/ui/library/stamp_gold.png",
 }) {
   const W = 1200;
-  const H = 640;
+  const H = 560;
   const canvas = document.createElement("canvas");
   canvas.width = W;
   canvas.height = H;
@@ -410,51 +409,39 @@ export async function downloadPawPassPng({
   ctx.fillRect(0, 0, W, H);
 
   const tx = 56;
-  const ty = 54;
+  const ty = 52;
   const tw = W - 112;
-  const th = H - 108;
-  const stubW = 318;
+  const th = H - 104;
+  const stubW = 288;
   const seamX = tx + tw - stubW;
-  const headH = 104;
+  const headH = 88;
 
   // Flat-matte 2-tone outer drop lip
-  roundRectPath(ctx, tx, ty + 10, tw, th, 38);
+  roundRectPath(ctx, tx, ty + 10, tw, th, 36);
   ctx.fillStyle = "#D1A35D";
   ctx.fill();
 
   // Clip inside main ticket shell
   ctx.save();
-  roundRectPath(ctx, tx, ty, tw, th, 38);
+  roundRectPath(ctx, tx, ty, tw, th, 36);
   ctx.clip();
 
-  // Main paper + golden stub paper
-  ctx.fillStyle = "#FFFDF6";
+  // Main paper + butter-gold stub paper
+  ctx.fillStyle = "#FFFDF7";
   ctx.fillRect(tx, ty, tw - stubW, th);
-  ctx.fillStyle = "#FFF6D8";
+  ctx.fillStyle = "#FFF8DF";
   ctx.fillRect(seamX, ty, stubW, th);
 
-  // Header bands (royal purple main + golden stub)
-  ctx.fillStyle = "#6A42C8";
+  // Clean solid header bands
+  ctx.fillStyle = "#7750D6";
   ctx.fillRect(tx, ty, tw - stubW, headH);
-  ctx.fillStyle = "#4D2BA3";
-  ctx.fillRect(tx, ty + headH - 7, tw - stubW, 7);
+  ctx.fillStyle = "#5B37B5";
+  ctx.fillRect(tx, ty + headH - 6, tw - stubW, 6);
 
-  ctx.fillStyle = "#F3BA3F";
+  ctx.fillStyle = "#F6D472";
   ctx.fillRect(seamX, ty, stubW, headH);
-  ctx.fillStyle = "#D4961A";
-  ctx.fillRect(seamX, ty + headH - 7, stubW, 7);
-
-  // Subtle diagonal stripes on header bands
-  ctx.save();
-  ctx.strokeStyle = "rgba(255,255,255,0.08)";
-  ctx.lineWidth = 10;
-  for (let sx = tx - headH; sx < tx + tw + headH; sx += 28) {
-    ctx.beginPath();
-    ctx.moveTo(sx, ty + headH);
-    ctx.lineTo(sx + headH, ty);
-    ctx.stroke();
-  }
-  ctx.restore();
+  ctx.fillStyle = "#DFAF3D";
+  ctx.fillRect(seamX, ty + headH - 6, stubW, 6);
 
   // Vertical dashed perforation seam
   ctx.save();
@@ -462,15 +449,15 @@ export async function downloadPawPassPng({
   ctx.lineWidth = 5;
   ctx.strokeStyle = "#D8B272";
   ctx.beginPath();
-  ctx.moveTo(seamX, ty + 20);
-  ctx.lineTo(seamX, ty + th - 20);
+  ctx.moveTo(seamX, ty + 18);
+  ctx.lineTo(seamX, ty + th - 18);
   ctx.stroke();
   ctx.restore();
 
   ctx.restore(); // end clip
 
   // Outer warm tan border
-  roundRectPath(ctx, tx, ty, tw, th, 38);
+  roundRectPath(ctx, tx, ty, tw, th, 36);
   ctx.lineWidth = 9;
   ctx.strokeStyle = "#E2BC84";
   ctx.stroke();
@@ -479,7 +466,7 @@ export async function downloadPawPassPng({
   const drawNotch = (cx, cy, startA, endA) => {
     ctx.save();
     ctx.beginPath();
-    ctx.arc(cx, cy, 22, startA, endA);
+    ctx.arc(cx, cy, 20, startA, endA);
     ctx.fillStyle = "#FFF0F6";
     ctx.fill();
     ctx.lineWidth = 8;
@@ -491,10 +478,9 @@ export async function downloadPawPassPng({
   drawNotch(seamX, ty + th, Math.PI, Math.PI * 2);
 
   // Load images in parallel
-  const [parsleyImg, logoImg, stampImg, ...stickerImgs] = await Promise.all([
+  const [parsleyImg, logoImg, ...stickerImgs] = await Promise.all([
     loadImage(parsleySrc),
     loadImage(logoSrc),
-    loadImage(stampSrc),
     ...(stickers || []).map(async (id) => {
       const item = getStickerById(id);
       if (!item) return null;
@@ -504,221 +490,166 @@ export async function downloadPawPassPng({
 
   // Header Logo + Brand Title
   if (logoImg) {
-    ctx.drawImage(logoImg, tx + 28, ty + 18, 66, 66);
+    ctx.drawImage(logoImg, tx + 28, ty + 16, 54, 54);
   }
   ctx.fillStyle = "#FFFFFF";
   ctx.font = "800 30px Fredoka, Nunito, sans-serif";
   ctx.textBaseline = "middle";
   ctx.textAlign = "left";
-  ctx.fillText("PAWFSLEY EXPLORER PASS", tx + 110, ty + 42);
-  ctx.fillStyle = "#E3D6FF";
-  ctx.font = "700 16px Fredoka, Nunito, sans-serif";
-  ctx.fillText("FSL STORYBOOK • CLUB ID", tx + 110, ty + 73);
-
-  // Verified pill in main header
-  roundRectPath(ctx, seamX - 134, ty + 32, 108, 36, 18);
-  ctx.fillStyle = "#1DB88F";
-  ctx.fill();
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = "#FFFFFF";
-  ctx.stroke();
-  ctx.fillStyle = "#FFFFFF";
-  ctx.font = "800 15px Fredoka, Nunito, sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText("VERIFIED", seamX - 80, ty + 51);
+  ctx.fillText("PAWFSLEY EXPLORER PASS", tx + 98, ty + 43);
 
   // Stub Header
-  ctx.fillStyle = "#422500";
+  ctx.fillStyle = "#4A2D00";
   ctx.font = "800 22px Fredoka, Nunito, sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText("BACKUP STUB", seamX + stubW / 2, ty + 50);
+  ctx.fillText("BACKUP STUB", seamX + stubW / 2, ty + 43);
 
-  // Left Sky-Window Portrait Box
-  const px = tx + 38;
-  const py = ty + headH + 40;
-  const pw = 232;
+  // Clean Portrait Frame
+  const px = tx + 40;
+  const py = ty + headH + 54;
+  const pw = 224;
   const ph = 224;
   ctx.save();
   roundRectPath(ctx, px, py, pw, ph, 28);
   ctx.clip();
-  ctx.fillStyle = "#D8F1FF";
+  ctx.fillStyle = "#F6F2FF";
   ctx.fillRect(px, py, pw, ph);
-  // Soft clouds + sun + meadow hill
-  ctx.fillStyle = "#FFFFFF";
-  ctx.beginPath();
-  ctx.arc(px + 52, py + 54, 34, 0, Math.PI * 2);
-  ctx.arc(px + 86, py + 58, 26, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = "#FFF4B8";
-  ctx.beginPath();
-  ctx.arc(px + 184, py + 46, 26, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = "#B9E8A8";
-  ctx.beginPath();
-  ctx.ellipse(px + pw / 2, py + ph + 16, 130, 62, 0, 0, Math.PI * 2);
-  ctx.fill();
   if (parsleyImg) {
-    const scale = Math.min((pw - 18) / parsleyImg.width, (ph - 16) / parsleyImg.height);
+    const scale = Math.min((pw - 24) / parsleyImg.width, (ph - 24) / parsleyImg.height);
     const dw = parsleyImg.width * scale;
     const dh = parsleyImg.height * scale;
-    ctx.drawImage(parsleyImg, px + (pw - dw) / 2, py + ph - dh + 4, dw, dh);
+    ctx.drawImage(parsleyImg, px + (pw - dw) / 2, py + ph - dh - 8, dw, dh);
   }
   ctx.restore();
 
   roundRectPath(ctx, px, py, pw, ph, 28);
-  ctx.lineWidth = 7;
-  ctx.strokeStyle = "#9AD3F5";
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = "#D5C5F5";
   ctx.stroke();
 
-  // Portrait tag pill
-  roundRectPath(ctx, px + 26, py + ph + 16, pw - 52, 34, 17);
-  ctx.fillStyle = "#EEF9F4";
-  ctx.fill();
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = "#96DFC3";
-  ctx.stroke();
-  ctx.fillStyle = "#137052";
-  ctx.font = "800 15px Fredoka, Nunito, sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText("PARSLEY'S BUDDY", px + pw / 2, py + ph + 34);
-
-  // Main Pass Right Column — Typographic Hierarchy
-  const rx = px + pw + 38;
+  // Main Pass Right Column — Clean 2-Row Layout
+  const rx = px + pw + 40;
   ctx.textAlign = "left";
 
-  // 1. Explorer Name
-  ctx.fillStyle = "#6B569E";
+  // Row 1: Explorer Name
+  ctx.fillStyle = "#7460A3";
   ctx.font = "800 16px Fredoka, Nunito, sans-serif";
-  ctx.fillText("EXPLORER NAME", rx, py + 12);
+  ctx.fillText("EXPLORER NAME", rx, py + 18);
   ctx.fillStyle = "#24125F";
   ctx.font = "800 44px Fredoka, Nunito, sans-serif";
-  ctx.fillText(String(username), rx, py + 56);
+  ctx.fillText(String(username), rx, py + 62);
 
   ctx.save();
   ctx.setLineDash([8, 6]);
-  ctx.strokeStyle = "#DFD1F8";
+  ctx.strokeStyle = "#E3D7FA";
   ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.moveTo(rx, py + 92);
-  ctx.lineTo(seamX - 36, py + 92);
+  ctx.moveTo(rx, py + 100);
+  ctx.lineTo(seamX - 36, py + 100);
   ctx.stroke();
   ctx.restore();
 
-  // 2. 4-Digit Secret Code
-  ctx.fillStyle = "#6B569E";
+  // Row 2 Left: 4-Digit Code
+  ctx.fillStyle = "#7460A3";
   ctx.font = "800 15px Fredoka, Nunito, sans-serif";
-  ctx.fillText("4-DIGIT SECRET CODE", rx, py + 122);
+  ctx.fillText("4-DIGIT CODE", rx, py + 132);
   const digits = String(pin).padEnd(4, "•").slice(0, 4).split("");
   digits.forEach((d, idx) => {
-    const dx = rx + idx * 78;
-    const dy = py + 140;
-    roundRectPath(ctx, dx, dy + 4, 64, 60, 16);
-    ctx.fillStyle = "#D5C7F5";
+    const dx = rx + idx * 60;
+    const dy = py + 152;
+    roundRectPath(ctx, dx, dy + 4, 52, 54, 14);
+    ctx.fillStyle = "#D9CDF7";
     ctx.fill();
-    roundRectPath(ctx, dx, dy, 64, 60, 16);
+    roundRectPath(ctx, dx, dy, 52, 54, 14);
     ctx.fillStyle = "#FFFFFF";
     ctx.fill();
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = "#BFAEF0";
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = "#C5B4EF";
     ctx.stroke();
     ctx.fillStyle = "#261569";
-    ctx.font = "800 32px Fredoka, Nunito, sans-serif";
+    ctx.font = "800 28px Fredoka, Nunito, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(d, dx + 32, dy + 32);
+    ctx.fillText(d, dx + 26, dy + 28);
     ctx.textAlign = "left";
   });
 
-  // 3. 3 Secret Stickers (Color-coded: #1 Purple, #2 Mint, #3 Sky-Blue)
+  // Row 2 Right: Secret Stickers (Side-by-Side)
+  const stStartX = rx + 268;
   const pickPalette = [
     { border: "#7750D6", bg: "#F6F1FF", lip: "#5B37B5" },
     { border: "#1DB88F", bg: "#EEFCF7", lip: "#128C6C" },
     { border: "#36A8E8", bg: "#EEF8FF", lip: "#1D86C4" },
   ];
-  ctx.fillStyle = "#6B569E";
+  ctx.fillStyle = "#7460A3";
   ctx.font = "800 15px Fredoka, Nunito, sans-serif";
-  ctx.fillText("3 SECRET STICKERS", rx, py + 230);
+  ctx.fillText("SECRET STICKERS", stStartX, py + 132);
   stickerImgs.forEach((sim, idx) => {
     const pal = pickPalette[idx % pickPalette.length];
-    const sx = rx + idx * 106;
-    const sy = py + 248;
-    roundRectPath(ctx, sx, sy + 4, 72, 66, 18);
+    const sx = stStartX + idx * 68;
+    const sy = py + 152;
+    roundRectPath(ctx, sx, sy + 4, 56, 54, 14);
     ctx.fillStyle = pal.lip;
     ctx.fill();
-    roundRectPath(ctx, sx, sy, 72, 66, 18);
+    roundRectPath(ctx, sx, sy, 56, 54, 14);
     ctx.fillStyle = pal.bg;
     ctx.fill();
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 3.5;
     ctx.strokeStyle = pal.border;
     ctx.stroke();
-    if (sim) ctx.drawImage(sim, sx + 13, sy + 10, 46, 46);
-    // Number badge dot
+    if (sim) ctx.drawImage(sim, sx + 10, sy + 9, 36, 36);
     ctx.beginPath();
-    ctx.arc(sx + 68, sy + 4, 14, 0, Math.PI * 2);
+    ctx.arc(sx + 52, sy + 3, 12, 0, Math.PI * 2);
     ctx.fillStyle = pal.border;
     ctx.fill();
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 2.5;
     ctx.strokeStyle = "#FFFFFF";
     ctx.stroke();
     ctx.fillStyle = "#FFFFFF";
-    ctx.font = "800 15px Fredoka, Nunito, sans-serif";
+    ctx.font = "800 13px Fredoka, Nunito, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(String(idx + 1), sx + 68, sy + 5);
+    ctx.fillText(String(idx + 1), sx + 52, sy + 4);
     ctx.textAlign = "left";
-    if (idx < stickerImgs.length - 1) {
-      ctx.fillStyle = "#8262CF";
-      ctx.font = "800 26px Fredoka, Nunito, sans-serif";
-      ctx.fillText("+", sx + 82, sy + 35);
-    }
   });
 
   // Right Backup Stub Content
   const stubCx = seamX + stubW / 2;
-  if (stampImg) {
-    ctx.save();
-    ctx.globalAlpha = 0.24;
-    ctx.translate(seamX + stubW - 58, ty + th - 148);
-    ctx.rotate(-0.24);
-    ctx.drawImage(stampImg, -48, -48, 96, 96);
-    ctx.restore();
-  }
-
   ctx.textAlign = "center";
   ctx.fillStyle = "#7C5812";
   ctx.font = "800 16px Fredoka, Nunito, sans-serif";
-  ctx.fillText("BACKUP CODE", stubCx, py + 46);
+  ctx.fillText("BACKUP CODE", stubCx, py + 32);
 
-  const bx = seamX + 32;
-  const by = py + 68;
-  const bw = stubW - 64;
-  roundRectPath(ctx, bx, by + 5, bw, 66, 18);
-  ctx.fillStyle = "#DEB150";
+  const bx = seamX + 28;
+  const by = py + 54;
+  const bw = stubW - 56;
+  roundRectPath(ctx, bx, by + 5, bw, 60, 16);
+  ctx.fillStyle = "#E2BA60";
   ctx.fill();
-  roundRectPath(ctx, bx, by, bw, 66, 18);
+  roundRectPath(ctx, bx, by, bw, 60, 16);
   ctx.fillStyle = "#FFFFFF";
   ctx.fill();
   ctx.lineWidth = 4;
   ctx.strokeStyle = "#E0AD38";
   ctx.stroke();
   ctx.fillStyle = "#261569";
-  ctx.font = "800 30px Fredoka, Nunito, sans-serif";
-  ctx.fillText(String(backupCode || ""), stubCx, by + 35);
+  ctx.font = "800 28px Fredoka, Nunito, sans-serif";
+  ctx.fillText(String(backupCode || ""), stubCx, by + 32);
 
   // Barcode decoration
-  const bars = [6, 3, 9, 4, 7, 3, 10, 4, 6, 3, 8, 4, 9, 3, 7, 9, 4, 7, 3, 10];
-  let barX = seamX + 54;
-  const barY = by + 108;
-  ctx.fillStyle = "rgba(58, 35, 120, 0.78)";
+  const bars = [5, 3, 8, 4, 6, 3, 9, 4, 5, 3, 7, 4, 8, 3, 6, 8, 4, 6, 3, 9];
+  let barX = seamX + 46;
+  const barY = by + 94;
+  ctx.fillStyle = "rgba(58, 35, 120, 0.72)";
   bars.forEach((w) => {
-    ctx.fillRect(barX, barY, w, 40);
-    barX += w + 5;
+    ctx.fillRect(barX, barY, w, 34);
+    barX += w + 4.5;
   });
-  ctx.fillStyle = "#6B5324";
+  ctx.fillStyle = "#775D2A";
   ctx.font = "800 14px Fredoka, Nunito, sans-serif";
-  ctx.fillText("PAW • FSL • 001", stubCx, barY + 60);
+  ctx.fillText("PAW • FSL • 001", stubCx, barY + 54);
 
   ctx.fillStyle = "#6A4D19";
   ctx.font = "700 17px Nunito, sans-serif";
-  ctx.fillText("Keep safe with a grown-up!", stubCx, ty + th - 40);
+  ctx.fillText("Keep safe with a grown-up!", stubCx, ty + th - 36);
 
   const link = document.createElement("a");
   link.download = `pawfsley-pass-${String(username).toLowerCase().replace(/[^a-z0-9_-]/g, "") || "explorer"}.png`;

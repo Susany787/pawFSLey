@@ -439,7 +439,6 @@ export function mountWelcomePage(root, signal) {
             <div class="ob-auth-stage pp-ready-stage">
               <section class="pp-ready-wrap animate-pop">
                 <header class="pp-ready-head">
-                  <span class="pp-ready-kicker">${lang === "tl" ? "OPISYAL NA EXPLORER PASS" : "OFFICIAL EXPLORER PASS"}</span>
                   <h1 class="pp-ready-title">${esc(t("passReadyTitle"))}</h1>
                   <p class="ob-auth-sub">${esc(t("passReadySub"))}</p>
                 </header>
@@ -450,36 +449,26 @@ export function mountWelcomePage(root, signal) {
 
                   <div class="pp-ticket-main">
                     <div class="pp-ticket-header">
-                      <div class="pp-ticket-brand-group">
-                        <img src="${img.logo}" alt="" class="pp-ticket-logo" draggable="false" />
-                        <div class="pp-ticket-brand-copy">
-                          <span class="pp-ticket-brand">${esc(t("passCardHeader"))}</span>
-                          <span class="pp-ticket-edition">${lang === "tl" ? "KUWENTONG FSL • CLUB ID" : "FSL STORYBOOK • CLUB ID"}</span>
-                        </div>
-                      </div>
-                      <span class="pp-ticket-status-pill">${lang === "tl" ? "OPISYAL" : "VERIFIED"}</span>
+                      <img src="${img.logo}" alt="" class="pp-ticket-logo" draggable="false" />
+                      <span class="pp-ticket-brand">${esc(t("passCardHeader"))}</span>
                     </div>
 
                     <div class="pp-ticket-body">
                       <div class="pp-ticket-portrait">
                         <div class="pp-portrait-window">
-                          <div class="pp-portrait-clouds" aria-hidden="true"></div>
                           <img src="${img.parsleyPeeking}" alt="Parsley" class="pp-ticket-parsley" draggable="false" />
                         </div>
-                        <span class="pp-portrait-tag">${lang === "tl" ? "KASAMA SI PARSLEY" : "PARSLEY'S BUDDY"}</span>
                       </div>
 
                       <div class="pp-ticket-details">
                         <div class="pp-pass-identity">
                           <span class="pp-pass-label">${lang === "tl" ? "PANGALAN NG EXPLORER" : "EXPLORER NAME"}</span>
-                          <div class="pp-pass-name-row">
-                            <span class="pp-pass-username">${esc(createdPass.username)}</span>
-                          </div>
+                          <span class="pp-pass-username">${esc(createdPass.username)}</span>
                         </div>
 
                         <div class="pp-pass-creds">
                           <div class="pp-cred-block">
-                            <span class="pp-pass-label">${lang === "tl" ? "4-DIGIT NA CODE" : "4-DIGIT SECRET CODE"}</span>
+                            <span class="pp-pass-label">${lang === "tl" ? "4-DIGIT NA CODE" : "4-DIGIT CODE"}</span>
                             <div class="pp-ticket-digits">
                               ${createdPass.pin
                                 .split("")
@@ -489,7 +478,7 @@ export function mountWelcomePage(root, signal) {
                           </div>
 
                           <div class="pp-cred-block">
-                            <span class="pp-pass-label">${lang === "tl" ? "3 SIKRETONG STICKER" : "3 SECRET STICKERS"}</span>
+                            <span class="pp-pass-label">${lang === "tl" ? "SIKRETONG STICKERS" : "SECRET STICKERS"}</span>
                             <div class="pp-ticket-stickers">
                               ${createdPass.stickers
                                 .map((id, idx) => {
@@ -499,7 +488,7 @@ export function mountWelcomePage(root, signal) {
                                     st
                                       ? `<span class="pp-mini-sticker-badge is-pick-${pickNum}"><span class="pp-mini-sticker-num">${pickNum}</span><span class="pp-mini-sticker">${st.svg}</span></span>`
                                       : ""
-                                  }${idx < createdPass.stickers.length - 1 ? `<span class="pp-mini-plus" aria-hidden="true">+</span>` : ""}`;
+                                  }`;
                                 })
                                 .join("")}
                             </div>
@@ -516,11 +505,9 @@ export function mountWelcomePage(root, signal) {
                     </div>
 
                     <div class="pp-stub-body">
-                      <span class="pp-stub-label">${lang === "tl" ? "BACKUP CODE" : "BACKUP CODE"}</span>
-                      <div class="pp-ticket-backup">${esc(createdPass.backupCode)}</div>
-
-                      <div class="pp-stub-stamp" aria-hidden="true">
-                        <img src="${img.library.stampGold}" alt="" class="pp-stub-stamp-img" draggable="false" />
+                      <div class="pp-stub-code-group">
+                        <span class="pp-stub-label">${lang === "tl" ? "BACKUP CODE" : "BACKUP CODE"}</span>
+                        <div class="pp-ticket-backup">${esc(createdPass.backupCode)}</div>
                       </div>
 
                       <div class="pp-stub-barcode">
@@ -528,7 +515,7 @@ export function mountWelcomePage(root, signal) {
                         <span class="pp-stub-serial">PAW • FSL • 001</span>
                       </div>
 
-                      <p class="pp-stub-note">${lang === "tl" ? "Itago kasama ang magulang o guro!" : "Keep safe with a grown-up!"}</p>
+                      <p class="pp-stub-note">${lang === "tl" ? "Itago kasama ang magulang!" : "Keep safe with a grown-up!"}</p>
                     </div>
                   </aside>
                 </article>
