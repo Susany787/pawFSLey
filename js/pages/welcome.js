@@ -80,6 +80,40 @@ function renderPawCtaButton({ kind, actionAttr, sfxCat, label }) {
   `;
 }
 
+const PeekingParsleySvg = `
+  <svg class="ob-parsley-peek" viewBox="0 0 260 128" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <!-- Left floppy fluffy ear -->
+    <path d="M52 54 C26 58 18 82 28 97 C36 109 56 106 66 94" fill="#FFFDF7" stroke="#A68263" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+    <!-- Right floppy fluffy ear -->
+    <path d="M208 54 C234 58 242 82 232 97 C224 109 204 106 194 94" fill="#FFFDF7" stroke="#A68263" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+    <!-- Fluffy cloud-like head -->
+    <path d="M54 102 C46 86 48 64 62 50 C66 36 82 28 96 31 C106 16 122 12 130 12 C138 12 154 16 164 31 C178 28 194 36 198 50 C212 64 214 86 206 102 Z" fill="#FFFDF7" stroke="#A68263" stroke-width="4" stroke-linejoin="round" />
+    <!-- Soft warm-cream cel shading along cheeks -->
+    <path d="M58 96 C66 104 94 108 130 108 C166 108 194 104 202 96 C192 98 168 100 130 100 C92 100 68 98 58 96 Z" fill="#F3E7D4" />
+    <!-- Rosy cheeks -->
+    <ellipse cx="90" cy="79" rx="9" ry="5.5" fill="#FFBFD0" opacity="0.72" />
+    <ellipse cx="170" cy="79" rx="9" ry="5.5" fill="#FFBFD0" opacity="0.72" />
+    <!-- Happy curved squinting eyes (^ ^) -->
+    <path d="M96 67 C99 59 109 59 112 67" stroke="#2D1C42" stroke-width="4.5" stroke-linecap="round" />
+    <path d="M148 67 C151 59 161 59 164 67" stroke="#2D1C42" stroke-width="4.5" stroke-linecap="round" />
+    <!-- Cute dark nose -->
+    <ellipse cx="130" cy="74" rx="7.5" ry="5.2" fill="#2D1C42" />
+    <!-- Smiling mouth & pink tongue -->
+    <path d="M117 82 C121 88 127 87 130 82 C133 87 139 88 143 82" stroke="#2D1C42" stroke-width="3.6" stroke-linecap="round" fill="none" />
+    <path d="M121 85 C121 98 139 98 139 85 Z" fill="#F25C78" stroke="#2D1C42" stroke-width="3.2" stroke-linejoin="round" />
+    <!-- Left front paw gripping card rim -->
+    <g>
+      <path d="M56 102 C56 88 70 81 84 83 C98 85 106 94 105 106 C104 116 94 121 80 121 C64 121 56 114 56 102 Z" fill="#FFFDF7" stroke="#A68263" stroke-width="3.8" />
+      <path d="M72 119 V109 M87 119 V109" stroke="#C5A383" stroke-width="3" stroke-linecap="round" />
+    </g>
+    <!-- Right front paw gripping card rim -->
+    <g>
+      <path d="M204 102 C204 88 190 81 176 83 C162 85 154 94 155 106 C156 116 166 121 180 121 C196 121 204 114 204 102 Z" fill="#FFFDF7" stroke="#A68263" stroke-width="3.8" />
+      <path d="M188 119 V109 M173 119 V109" stroke="#C5A383" stroke-width="3" stroke-linecap="round" />
+    </g>
+  </svg>
+`;
+
 const GoogleLogo = `
   <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
     <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.8-5.5 3.8-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.7-2.6C16.9 3.2 14.7 2.2 12 2.2 6.6 2.2 2.2 6.6 2.2 12s4.4 9.8 9.8 9.8c5.7 0 9.4-4 9.4-9.6 0-.6-.1-1.1-.2-1.6H12z" />
@@ -181,96 +215,99 @@ export function mountWelcomePage(root, signal) {
             </section>
           </div>
         ` : `
-          <button type="button" data-lang-toggle class="lang-toggle" aria-label="Language">
-            <span class="${lang === "en" ? "is-on" : ""}">ENG</span>
-            <span class="${lang === "tl" ? "is-on" : ""}">TAG</span>
-          </button>
+          <div class="ob-shell">
+            <div class="ob-panel paw-pattern">
+              <div class="ob-topbar">
+                <button type="button" data-go-welcome class="qv-btn-secondary ob-back-pill">
+                  ${icons.arrowLeft("size-5")} <span>${esc(t("back"))}</span>
+                </button>
+                <button type="button" data-lang-toggle class="lang-toggle ob-lang-toggle" aria-label="Language">
+                  <span class="${lang === "en" ? "is-on" : ""}">ENG</span>
+                  <span class="${lang === "tl" ? "is-on" : ""}">TAG</span>
+                </button>
+              </div>
+
+              <div class="ob-auth-stage">
+                ${view === "signup" ? `
+                  <section class="ob-auth-card animate-pop">
+                    <div class="ob-parsley-wrap">${PeekingParsleySvg}</div>
+                    <h1 class="ob-auth-title">${esc(t("signUpTitle"))}</h1>
+                    <p class="ob-auth-sub">${esc(t("signUpSub"))}</p>
+
+                    <button type="button" data-google-signup class="ob-google-btn">
+                      ${GoogleLogo} <span>${esc(t("continueGoogle"))}</span>
+                    </button>
+
+                    <div class="ob-auth-divider"><span>${esc(t("orWithEmail"))}</span></div>
+
+                    <form data-signup-form class="ob-auth-form">
+                      <div class="ob-field">
+                        <label for="su-email" class="ob-field-label">${esc(t("emailLabel"))}</label>
+                        <input id="su-email" type="email" required value="${esc(email)}" placeholder="name@example.com" class="ob-input" />
+                      </div>
+                      <div class="ob-field">
+                        <label for="su-pass" class="ob-field-label">${esc(t("passwordLabel"))}</label>
+                        <input id="su-pass" type="password" required minlength="4" value="${esc(password)}" placeholder="••••••" class="ob-input" />
+                      </div>
+                      <button type="submit" class="cel-btn cel-btn--purple ob-submit-btn">
+                        <span>${esc(t("createPassBtn"))}</span> ${icons.arrowRight("size-5")}
+                      </button>
+                    </form>
+
+                    <p class="ob-auth-switch">
+                      ${esc(t("alreadyHaveAccountPrompt"))}
+                      <button type="button" data-switch-login class="ob-inline-link">${esc(t("logInLink"))}</button>
+                    </p>
+                  </section>
+                ` : `
+                  <section class="ob-auth-card animate-pop">
+                    <div class="ob-parsley-wrap">${PeekingParsleySvg}</div>
+                    <h1 class="ob-auth-title">${esc(t("logInTitle"))}</h1>
+                    <p class="ob-auth-sub">${esc(t("logInSub"))}</p>
+
+                    ${returning && g.profile ? `
+                      <button type="button" data-quick-login class="ob-quick-ticket">
+                        <div class="ob-quick-avatar">
+                          ${renderPlayerAvatar(undefined, "width:100%;height:100%")}
+                        </div>
+                        <div class="ob-quick-copy">
+                          <strong class="ob-quick-name">${esc(g.profile.nickname)}</strong>
+                          <span class="ob-quick-email">${esc(g.profile.email || t("welcomeBack", { name: g.profile.nickname }))}</span>
+                        </div>
+                        <span class="ob-quick-go">${esc(t("continue"))} ${icons.arrowRight("size-4")}</span>
+                      </button>
+                    ` : ""}
+
+                    <button type="button" data-google-login class="ob-google-btn">
+                      ${GoogleLogo} <span>${esc(t("continueGoogle"))}</span>
+                    </button>
+
+                    <div class="ob-auth-divider"><span>${esc(t("orWithEmail"))}</span></div>
+
+                    <form data-login-form class="ob-auth-form">
+                      <div class="ob-field">
+                        <label for="li-email" class="ob-field-label">${esc(t("emailLabel"))}</label>
+                        <input id="li-email" type="email" required value="${esc(email)}" placeholder="name@example.com" class="ob-input" />
+                      </div>
+                      <div class="ob-field">
+                        <label for="li-pass" class="ob-field-label">${esc(t("passwordLabel"))}</label>
+                        <input id="li-pass" type="password" required minlength="4" value="${esc(password)}" placeholder="••••••" class="ob-input" />
+                      </div>
+                      <button type="submit" class="cel-btn cel-btn--purple ob-submit-btn">
+                        <span>${esc(t("logInBtn"))}</span> ${icons.arrowRight("size-5")}
+                      </button>
+                    </form>
+
+                    <p class="ob-auth-switch">
+                      ${esc(t("newHerePrompt"))}
+                      <button type="button" data-switch-signup class="ob-inline-link">${esc(t("signUpLink"))}</button>
+                    </p>
+                  </section>
+                `}
+              </div>
+            </div>
+          </div>
         `}
-
-        ${view === "signup" ? `
-          <section class="auth-card animate-pop">
-            <div style="margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between">
-              <button type="button" data-go-welcome style="display:inline-flex;align-items:center;gap:0.35rem;border-radius:9999px;border:1px solid var(--lavender);background:var(--lavender-soft);padding:0.25rem 0.75rem;font-size:0.875rem;font-weight:700;color:var(--ink);cursor:pointer">
-                ${icons.arrowLeft("size-4")} ${esc(t("back"))}
-              </button>
-              <span style="display:inline-flex;align-items:center;gap:0.25rem;border-radius:9999px;background:var(--butter);padding:0.25rem 0.75rem;font-size:0.75rem;font-weight:800;text-transform:uppercase;color:var(--ink)">
-                ${icons.userPlus("size-3")} ${esc(t("getStarted"))}
-              </span>
-            </div>
-            <h1 class="font-display" style="font-size:1.75rem;font-weight:800;color:var(--ink)">${esc(t("signUpTitle"))}</h1>
-            <p style="margin-top:0.25rem;font-size:0.875rem;color:var(--ink-soft)">${esc(t("signUpSub"))}</p>
-
-            <button type="button" data-google-signup class="btn btn-outline btn-lg w-full" style="margin-top:1.25rem">
-              ${GoogleLogo} ${esc(t("continueGoogle"))}
-            </button>
-            <div style="margin:1rem 0;display:flex;align-items:center;gap:0.75rem;font-size:0.75rem;font-weight:700;text-transform:uppercase;color:var(--ink-soft)">
-              <span style="height:1px;flex:1;background:var(--border)"></span>${esc(t("orWithEmail"))}<span style="height:1px;flex:1;background:var(--border)"></span>
-            </div>
-
-            <form data-signup-form style="display:flex;flex-direction:column;gap:0.75rem">
-              <div>
-                <label for="su-email" style="display:block;margin-bottom:0.25rem;font-size:0.75rem;font-weight:800;text-transform:uppercase;color:var(--ink)">${esc(t("emailLabel"))}</label>
-                <input id="su-email" type="email" required value="${esc(email)}" placeholder="name@example.com" class="auth-input" />
-              </div>
-              <div>
-                <label for="su-pass" style="display:block;margin-bottom:0.25rem;font-size:0.75rem;font-weight:800;text-transform:uppercase;color:var(--ink)">${esc(t("passwordLabel"))}</label>
-                <input id="su-pass" type="password" required minlength="4" value="${esc(password)}" placeholder="••••••" class="auth-input" />
-              </div>
-              <button type="submit" class="btn btn-brand btn-xl w-full" style="margin-top:0.5rem">
-                ${icons.mail("size-5")} ${esc(t("createPassBtn"))}
-              </button>
-            </form>
-          </section>
-        ` : ""}
-
-        ${view === "login" ? `
-          <section class="auth-card animate-pop">
-            <div style="margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between">
-              <button type="button" data-go-welcome style="display:inline-flex;align-items:center;gap:0.35rem;border-radius:9999px;border:1px solid var(--lavender);background:var(--lavender-soft);padding:0.25rem 0.75rem;font-size:0.875rem;font-weight:700;color:var(--ink);cursor:pointer">
-                ${icons.arrowLeft("size-4")} ${esc(t("back"))}
-              </button>
-              <span style="border-radius:9999px;background:var(--mint);padding:0.25rem 0.75rem;font-size:0.75rem;font-weight:800;text-transform:uppercase;color:var(--forest)">
-                ${esc(t("haveAccount"))}
-              </span>
-            </div>
-            <h1 class="font-display" style="font-size:1.75rem;font-weight:800;color:var(--ink)">${esc(t("logInTitle"))}</h1>
-            <p style="margin-top:0.25rem;font-size:0.875rem;color:var(--ink-soft)">${esc(t("logInSub"))}</p>
-
-            ${returning && g.profile ? `
-              <button type="button" data-quick-login style="margin-top:1rem;display:flex;width:100%;align-items:center;gap:0.75rem;border-radius:1rem;border:2px solid color-mix(in oklab,var(--orange) 45%,transparent);background:var(--butter);padding:0.75rem;text-align:left;box-shadow:var(--shadow-chunky-sm);cursor:pointer">
-                <div style="width:3rem;height:3rem;flex-shrink:0;border-radius:9999px;border:2px solid var(--snow);background:var(--surface);overflow:hidden">
-                  ${renderPlayerAvatar(undefined, "width:100%;height:100%")}
-                </div>
-                <div style="min-width:0;flex:1">
-                  <p class="font-display" style="font-size:1.125rem;font-weight:800;color:var(--ink)">${esc(g.profile.nickname)}</p>
-                  <p style="font-size:0.75rem;font-weight:600;color:var(--brown)">${esc(g.profile.email || t("welcomeBack", { name: g.profile.nickname }))}</p>
-                </div>
-                <span style="border-radius:0.75rem;background:var(--brand);padding:0.375rem 0.75rem;font-size:0.75rem;font-weight:800;text-transform:uppercase;color:var(--brand-foreground)">${esc(t("continue"))}</span>
-              </button>
-            ` : ""}
-
-            <button type="button" data-google-login class="btn btn-outline btn-lg w-full" style="margin-top:1rem">
-              ${GoogleLogo} ${esc(t("continueGoogle"))}
-            </button>
-            <div style="margin:1rem 0;display:flex;align-items:center;gap:0.75rem;font-size:0.75rem;font-weight:700;text-transform:uppercase;color:var(--ink-soft)">
-              <span style="height:1px;flex:1;background:var(--border)"></span>${esc(t("orWithEmail"))}<span style="height:1px;flex:1;background:var(--border)"></span>
-            </div>
-
-            <form data-login-form style="display:flex;flex-direction:column;gap:0.75rem">
-              <div>
-                <label for="li-email" style="display:block;margin-bottom:0.25rem;font-size:0.75rem;font-weight:800;text-transform:uppercase;color:var(--ink)">${esc(t("emailLabel"))}</label>
-                <input id="li-email" type="email" required value="${esc(email)}" placeholder="name@example.com" class="auth-input" />
-              </div>
-              <div>
-                <label for="li-pass" style="display:block;margin-bottom:0.25rem;font-size:0.75rem;font-weight:800;text-transform:uppercase;color:var(--ink)">${esc(t("passwordLabel"))}</label>
-                <input id="li-pass" type="password" required minlength="4" value="${esc(password)}" placeholder="••••••" class="auth-input" />
-              </div>
-              <button type="submit" class="btn btn-brand btn-xl w-full" style="margin-top:0.5rem">
-                ${icons.play("size-5", true)} ${esc(t("logInBtn"))}
-              </button>
-            </form>
-          </section>
-        ` : ""}
       </main>
     `;
 
@@ -285,6 +322,15 @@ export function mountWelcomePage(root, signal) {
     root.querySelector("[data-go-login]")?.addEventListener("click", () => {
       if (g.profile?.email) email = g.profile.email;
       view = "login";
+      paint();
+    });
+    root.querySelector("[data-switch-login]")?.addEventListener("click", () => {
+      if (g.profile?.email) email = g.profile.email;
+      view = "login";
+      paint();
+    });
+    root.querySelector("[data-switch-signup]")?.addEventListener("click", () => {
+      view = "signup";
       paint();
     });
     root.querySelector("[data-go-welcome]")?.addEventListener("click", () => {

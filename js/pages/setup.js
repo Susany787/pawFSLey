@@ -2,6 +2,7 @@ import { renderPlayerAvatar } from "../components/UiWidgets.js";
 import { icons } from "../components/icons.js";
 import { esc } from "../core/html.js";
 import { hrefFor, navigate } from "../core/router.js";
+import { sfx } from "../core/sound.js";
 import { actions, getGame } from "../core/store.js";
 import { img } from "../data/assets.js";
 import { neighborName } from "../data/content.js";
@@ -16,12 +17,6 @@ function readDraftAuth() {
   }
 }
 
-const cloudShape = (style, cls) => `
-  <svg viewBox="0 0 260 150" style="position:absolute;${style}" class="${cls}" aria-hidden="true">
-    <path d="M44 128 C18 128 4 110 8 88 C12 70 28 60 44 62 C52 34 80 18 112 24 C132 10 168 12 186 36 C214 34 242 54 246 82 C254 106 236 128 210 128 Z" fill="currentColor" />
-  </svg>
-`;
-
 const PROLOGUE_SHOTS = [
   { page: 1, src: img.prologueP1, aspect: "637 / 503", panelLabel: "Panel 1", cx: 35, cy: 27, zoom: 1.56 },
   { page: 1, src: img.prologueP1, aspect: "637 / 503", panelLabel: "Panel 2", cx: 81, cy: 27, zoom: 2.15 },
@@ -34,6 +29,8 @@ const PROLOGUE_SHOTS = [
   { page: 3, src: img.prologueP3, aspect: "640 / 492", panelLabel: "Panel 9", cx: 52, cy: 36, zoom: 1.18 },
 ];
 
+const STARTER_NAMES = ["Pip", "Mochi", "Bituin", "Sunny"];
+
 function cameraTransform(cx, cy, zoom, wideView) {
   if (wideView || zoom <= 1) return "translate(0%, 0%) scale(1)";
   const limit = (zoom - 1) * 50;
@@ -42,11 +39,96 @@ function cameraTransform(cx, cy, zoom, wideView) {
   return `translate(${tx.toFixed(2)}%, ${ty.toFixed(2)}%) scale(${zoom})`;
 }
 
-const STARTER_NAMES = ["Pip", "Mochi", "Bituin", "Sunny"];
+function renderOnboardingStepper(step, shotIdx) {
+  const tl = currentLang() === "tl";
+  const items = [
+    { key: "reminder", label: tl ? "Paalala" : "Reminder", ico: `<svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>` },
+    { key: "explorer", label: tl ? "Explorer" : "Explorer", ico: `<svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>` },
+    { key: "story", label: t("story"), ico: icons.bookOpen("size-4"), sub: step === 2 ? `${shotIdx + 1}/${PROLOGUE_SHOTS.length}` : "" },
+    { key: "nickname", label: tl ? "Palayaw" : "Nickname", ico: `<svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>` },
+  ];
+  const doneAll = step >= 4;
+
+  return `
+    <nav class="gp-stepper ob-stepper" aria-label="Onboarding progress">
+      ${items
+        .map((item, idx) => {
+          const isDone = doneAll || idx < step;
+          const isActive = !doneAll && idx === step;
+          const cls = isActive ? "is-active" : isDone ? "is-done" : "is-upcoming";
+          const subHtml = isActive && item.sub ? `<span class="gp-step-sub">${esc(item.sub)}</span>` : "";
+          const checkHtml = isDone ? `<span class="gp-step-check" aria-hidden="true">${icons.check("size-3")}</span>` : "";
+          const linkHtml =
+            idx < items.length - 1
+              ? `<span class="gp-step-link ${isDone ? "is-done" : ""}" aria-hidden="true"></span>`
+              : "";
+          return `
+            <span class="gp-step-pill ${cls}" ${isActive ? 'aria-current="step"' : ""}>
+              ${!isDone ? `<span class="gp-step-ico" aria-hidden="true">${item.ico}</span>` : ""}
+              <span class="gp-step-lbl">${esc(item.label)}</span>
+              ${subHtml}
+              ${checkHtml}
+            </span>
+            ${linkHtml}
+          `;
+        })
+        .join("")}
+    </nav>
+  `;
+}
+
+const ReminderPawsArt = `
+  <svg class="ob-rem-art" viewBox="0 0 220 118" fill="none" aria-hidden="true">
+    <!-- Soft curved sandy trail -->
+    <path d="M12 102 C65 72, 145 72, 208 98" stroke="#FCE7BD" stroke-width="26" stroke-linecap="round" />
+    <!-- Big purple paw (Parent / Teacher) -->
+    <g transform="translate(82 62) rotate(-14)">
+      <ellipse cx="0" cy="11" rx="20" ry="16" fill="#7D54D6" />
+      <circle cx="-21" cy="-8" r="8.2" fill="#7D54D6" />
+      <circle cx="-7" cy="-19" r="9" fill="#7D54D6" />
+      <circle cx="9" cy="-19" r="9" fill="#7D54D6" />
+      <circle cx="22" cy="-7" r="8.2" fill="#7D54D6" />
+    </g>
+    <!-- Little coral paw (Kid aged 7-11) -->
+    <g transform="translate(148 69) rotate(12)">
+      <ellipse cx="0" cy="8" rx="14" ry="11.5" fill="#FF6687" />
+      <circle cx="-15" cy="-6" r="5.8" fill="#FF6687" />
+      <circle cx="-5" cy="-14" r="6.4" fill="#FF6687" />
+      <circle cx="6" cy="-14" r="6.4" fill="#FF6687" />
+      <circle cx="16" cy="-5" r="5.8" fill="#FF6687" />
+    </g>
+  </svg>
+`;
+
+const ReminderKindnessArt = `
+  <svg class="ob-rem-art" viewBox="0 0 220 118" fill="none" aria-hidden="true">
+    <!-- Sunny butter speech bubble (FSL waving hand) -->
+    <g transform="translate(16 14)">
+      <rect x="0" y="0" width="96" height="68" rx="22" fill="#FFE78C" stroke="#E0AD2B" stroke-width="3.2" />
+      <path d="M26 68 L18 84 L42 68 Z" fill="#FFE78C" stroke="#E0AD2B" stroke-width="3.2" stroke-linejoin="round" />
+      <rect x="20" y="64" width="24" height="6" fill="#FFE78C" />
+      <!-- Friendly flat matte waving hand -->
+      <g transform="translate(48 36)">
+        <path d="M-12 6 V-11 C-12 -14 -8 -14 -8 -11 V-3 C-8 -16 -3 -16 -3 -12 V-4 C-3 -17 2 -17 2 -12 V-4 C2 -14 7 -14 7 -10 V3 C10 -1 15 0 14 5 C12 13 6 19 -2 19 C-10 19 -12 13 -12 6 Z" fill="#FFCCB0" stroke="#7A422E" stroke-width="2.6" stroke-linejoin="round" />
+      </g>
+    </g>
+    <!-- Soft lavender speech bubble (Warm coral heart) -->
+    <g transform="translate(110 26)">
+      <rect x="0" y="0" width="94" height="66" rx="22" fill="#EFE8FF" stroke="#A68EEB" stroke-width="3.2" />
+      <path d="M68 66 L76 82 L52 66 Z" fill="#EFE8FF" stroke="#A68EEB" stroke-width="3.2" stroke-linejoin="round" />
+      <rect x="50" y="62" width="24" height="6" fill="#EFE8FF" />
+      <path d="M47 49 C47 49 28 38 28 26 C28 19.5 33 15 39 15 C43 15 46 17.5 47 20 C48 17.5 51 15 55 15 C61 15 66 19.5 66 26 C66 38 47 49 47 49 Z" fill="#FF6184" stroke="#B6294B" stroke-width="2.6" stroke-linejoin="round" />
+    </g>
+  </svg>
+`;
+
+const InfoCircleIcon = `
+  <span class="ob-info-ico" aria-hidden="true">i</span>
+`;
 
 export function mountSetupPage(root, signal) {
   let step = 0;
-  let gender = null;
+  let gender = "girl";
   let shotIdx = 0;
   let wideView = false;
   let nickname = "";
@@ -77,10 +159,16 @@ export function mountSetupPage(root, signal) {
           if (comicImg && shot) {
             comicImg.style.transform = cameraTransform(shot.cx, shot.cy, shot.zoom, false);
           }
+          const toggleBtn = root.querySelector("[data-toggle-wide]");
+          if (toggleBtn) {
+            toggleBtn.classList.remove("is-active");
+            const labelSpan = toggleBtn.querySelector("span");
+            if (labelSpan) labelSpan.textContent = currentLang() === "tl" ? "Buong Pahina" : "Full Page";
+          }
           paintCloud();
-        }, 780);
-      }, 1200);
-    }, 760);
+        }, 760);
+      }, 1150);
+    }, 680);
   };
 
   const paintCloud = () => {
@@ -90,27 +178,49 @@ export function mountSetupPage(root, signal) {
       slot.innerHTML = "";
       return;
     }
-    const tl = currentLang() === "tl";
+
     slot.innerHTML = `
-      <div class="cloud-overlay" role="status" aria-live="polite">
-        <div class="cloud-half left ${cloudPhase === "in" ? "cloud-in-left" : cloudPhase === "out" ? "cloud-out-left" : ""}">
-          ${cloudShape("left:-2.5rem;top:6%;width:85%;color:var(--snow)", "")}
-          ${cloudShape("left:10%;top:28%;width:95%;color:var(--lavender-soft)", "")}
-          ${cloudShape("left:-1.5rem;bottom:8%;width:90%;color:var(--snow)", "")}
-        </div>
-        <div class="cloud-half right ${cloudPhase === "in" ? "cloud-in-right" : cloudPhase === "out" ? "cloud-out-right" : ""}">
-          ${cloudShape("right:-2.5rem;top:10%;width:85%;color:var(--snow)", "")}
-          ${cloudShape("right:10%;top:30%;width:95%;color:var(--cream)", "")}
-          ${cloudShape("right:-1.5rem;bottom:6%;width:90%;color:var(--snow)", "")}
-        </div>
-        <div class="cloud-card" style="transform:scale(${cloudPhase === "hold" ? 1 : 0.9});opacity:${cloudPhase === "hold" ? 1 : 0}">
-          <img src="${img.logo}" alt="" class="animate-bob" style="width:5rem;height:5rem;border-radius:9999px;background:var(--butter);padding:0.5rem" />
-          <p class="font-display" style="font-size:1.5rem;font-weight:800;color:var(--ink)">${tl ? "Naglo-load..." : "Loading..."}</p>
-          <p style="font-size:0.875rem;font-weight:600;color:var(--ink-soft)">${esc(t("cloudLoading"))}</p>
-          <div style="display:flex;gap:0.5rem">
-            <span style="width:0.625rem;height:0.625rem;border-radius:9999px;background:var(--brand);animation:bounceDot 1s infinite 0ms"></span>
-            <span style="width:0.625rem;height:0.625rem;border-radius:9999px;background:var(--heart);animation:bounceDot 1s infinite 150ms"></span>
-            <span style="width:0.625rem;height:0.625rem;border-radius:9999px;background:var(--teal);animation:bounceDot 1s infinite 300ms"></span>
+      <div class="ob-cloud-overlay is-${cloudPhase}" role="status" aria-live="polite">
+        <svg class="ob-cloud-bg-svg" viewBox="0 0 1366 768" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
+          <!-- Upper left drifting cloud -->
+          <g class="ob-cloud-left">
+            <path d="M-40 230 C10 155 110 140 165 185 C215 115 335 125 365 210 C420 220 435 280 390 315 L-40 315 Z" fill="#E6EBF9" />
+            <path d="M-40 212 C15 135 115 120 170 168 C218 98 335 110 362 195 C415 205 425 262 382 292 L-40 292 Z" fill="#FFFDF8" />
+          </g>
+          <!-- Upper right drifting cloud -->
+          <g class="ob-cloud-right">
+            <path d="M1406 250 C1340 160 1220 150 1165 205 C1105 140 995 160 975 245 C930 260 925 320 975 340 L1406 340 Z" fill="#E6EBF9" />
+            <path d="M1406 232 C1340 145 1225 136 1170 190 C1110 125 1002 145 982 230 C940 244 935 300 982 318 L1406 318 Z" fill="#FFFDF8" />
+          </g>
+          <!-- Lower sweeping storybook cloud banks -->
+          <g class="ob-cloud-bottom">
+            <path d="M-40 480 C30 430 135 455 165 530 C230 490 325 515 350 585 C425 555 515 585 545 655 C625 620 740 620 820 655 C850 585 940 555 1015 585 C1045 510 1155 480 1225 525 C1260 445 1355 430 1406 470 L1406 790 L-40 790 Z" fill="#DFE8FA" />
+            <path d="M-40 510 C30 465 128 490 158 560 C225 522 315 548 342 615 C420 585 508 615 540 682 C622 650 744 650 826 682 C858 615 948 585 1022 615 C1055 542 1160 515 1228 558 C1265 482 1355 468 1406 502 L1406 790 L-40 790 Z" fill="#FFFDF8" />
+            <!-- 3 cute brown paw prints tucked cleanly on the lower-right cloud rim -->
+            <g fill="#C69C72" opacity="0.88">
+              <g transform="translate(1110 685) rotate(-14) scale(0.78)">
+                <ellipse cx="0" cy="10" rx="14" ry="11" />
+                <circle cx="-15" cy="-5" r="5.5" /><circle cx="-5" cy="-12" r="6" /><circle cx="6" cy="-12" r="6" /><circle cx="15" cy="-4" r="5.5" />
+              </g>
+              <g transform="translate(1192 652) rotate(-10) scale(0.78)">
+                <ellipse cx="0" cy="10" rx="14" ry="11" />
+                <circle cx="-15" cy="-5" r="5.5" /><circle cx="-5" cy="-12" r="6" /><circle cx="6" cy="-12" r="6" /><circle cx="15" cy="-4" r="5.5" />
+              </g>
+              <g transform="translate(1272 622) rotate(-8) scale(0.78)">
+                <ellipse cx="0" cy="10" rx="14" ry="11" />
+                <circle cx="-15" cy="-5" r="5.5" /><circle cx="-5" cy="-12" r="6" /><circle cx="6" cy="-12" r="6" /><circle cx="15" cy="-4" r="5.5" />
+              </g>
+            </g>
+          </g>
+        </svg>
+
+        <div class="ob-cloud-center">
+          <img src="${img.logo}" alt="PawFSLey" class="ob-cloud-logo animate-bob" draggable="false" />
+          <p class="ob-cloud-text">${esc(t("cloudLoading"))}</p>
+          <div class="ob-cloud-dots" aria-hidden="true">
+            <span class="ob-cloud-dot is-purple"></span>
+            <span class="ob-cloud-dot is-coral"></span>
+            <span class="ob-cloud-dot is-mint"></span>
           </div>
         </div>
       </div>
@@ -139,212 +249,297 @@ export function mountSetupPage(root, signal) {
     const neighbor = neighborName(chosenGender);
     const neighborAvatar = chosenGender === "girl" ? img.kuyaLeo : img.ateMina;
     const shot = PROLOGUE_SHOTS[shotIdx];
+    const replyCtaLabel = tl
+      ? `SABIHIN: “AKO SI ${(clean || "...").toUpperCase()}!”`
+      : `SAY “AKO SI ${(clean || "...").toUpperCase()}!”`;
 
     root.innerHTML = `
-      <main class="setup-main paw-pattern">
-        <div class="setup-topbar">
-          ${step === 0 ? `
-            <a href="${hrefFor("/")}" style="display:flex;width:2.75rem;height:2.75rem;align-items:center;justify-content:center;border-radius:9999px;border:1px solid var(--lavender);background:var(--lavender-soft);color:var(--ink);box-shadow:var(--shadow-chunky-sm)" aria-label="${esc(t("back"))}">
-              ${icons.arrowLeft("size-5")}
-            </a>
-          ` : `
-            <button type="button" data-setup-back style="display:flex;width:2.75rem;height:2.75rem;align-items:center;justify-content:center;border-radius:9999px;border:1px solid var(--lavender);background:var(--lavender-soft);color:var(--ink);box-shadow:var(--shadow-chunky-sm);cursor:pointer" aria-label="${esc(t("back"))}">
-              ${icons.arrowLeft("size-5")}
-            </button>
-          `}
-
-          <img src="${img.logo}" alt="PawFSLey" style="width:3.25rem;height:3.25rem;border-radius:9999px;border:2px solid var(--snow);background:var(--butter);padding:0.25rem;box-shadow:var(--shadow-chunky-sm)" />
-
-          <div style="display:flex;align-items:center;gap:0.375rem" aria-label="Step ${step + 1} of 5">
-            ${[0, 1, 2, 3, 4]
-              .map(
-                (i) =>
-                  `<span style="height:0.625rem;border-radius:9999px;transition:all 0.2s ease;width:${i === step ? "2rem" : i < step ? "0.75rem" : "0.625rem"};background:${i === step ? "var(--brand)" : i < step ? "var(--teal)" : "var(--cloud)"}"></span>`,
-              )
-              .join("")}
-          </div>
-        </div>
-
-        <section class="setup-stage animate-pop">
-          ${step === 0 ? `
-            <div class="card-hero" style="margin:0 auto;width:100%;max-width:36rem;padding:2rem;text-align:center">
-              <div style="margin:0 auto;width:6rem;height:6rem;overflow:hidden;border-radius:9999px;border:4px solid var(--snow);background:var(--cream);box-shadow:var(--shadow-chunky-sm)">
-                <img src="${img.parsleyWave}" alt="Parsley smiling" style="width:100%;height:100%;object-fit:cover" />
-              </div>
-              <span style="margin:1rem auto 0;display:inline-flex;align-items:center;gap:0.375rem;border-radius:9999px;background:var(--surface);padding:0.25rem 0.875rem;font-size:0.75rem;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:var(--brown)">
-                ${icons.users("size-3")} ${esc(t("reminderTag"))}
-              </span>
-              <h1 class="font-display" style="margin-top:0.75rem;font-size:2rem;font-weight:800;line-height:1.15;color:var(--ink)">${esc(t("reminderTitle"))}</h1>
-              <p style="margin-top:0.75rem;font-size:1rem;font-weight:500;line-height:1.6;color:var(--ink)">${esc(t("reminderBody"))}</p>
-              <p style="margin-top:1rem;border-top:1px solid color-mix(in oklab,var(--brown) 20%,transparent);padding-top:1rem;font-size:0.875rem;font-weight:600;color:var(--brown)">${esc(t("reminderRespect"))}</p>
-              <button type="button" data-step0-next class="btn btn-brand btn-xl w-full" style="margin-top:1.5rem" autofocus>
-                ${esc(t("continue"))} ${icons.arrowRight("size-5")}
+      <main class="ob-shell">
+        <div class="ob-panel paw-pattern">
+          <div class="game-topbar ob-setup-topbar">
+            ${step === 0 ? `
+              <a href="${hrefFor("/")}" class="game-close-btn" aria-label="${esc(t("back"))}">
+                ${icons.arrowLeft("size-5")}
+              </a>
+            ` : `
+              <button type="button" data-setup-back class="game-close-btn" aria-label="${esc(t("back"))}">
+                ${icons.arrowLeft("size-5")}
               </button>
-            </div>
-          ` : ""}
+            `}
 
-          ${step === 1 ? `
-            <div style="margin:0 auto;width:100%;max-width:42rem;text-align:center">
-              <span style="display:inline-flex;align-items:center;gap:0.375rem;border-radius:9999px;border:1px solid var(--lavender);background:var(--lavender-soft);padding:0.25rem 0.875rem;font-size:0.75rem;font-weight:800;text-transform:uppercase;color:var(--ink)">
-                <span style="color:var(--brand);display:flex">${icons.sparkles("size-3")}</span> ${tl ? "Hakbang 2" : "Step 2"}
-              </span>
-              <h1 class="font-display" style="margin-top:0.5rem;font-size:2.5rem;font-weight:800;color:var(--ink)">${esc(t("selectGender"))}</h1>
-              <p style="margin-top:0.35rem;font-size:0.95rem;font-weight:500;color:var(--ink-soft)">
-                ${tl ? "Itatakda nito ang iyong karakter at ang iyong bagong kaibigang kapitbahay (Leo o Mia)." : "Sets your explorer character and your neighbor friend (Leo or Mia)."}
-              </p>
-              <div style="margin-top:1.75rem;display:grid;gap:1.25rem" class="gender-grid">
-                ${[
-                  { gd: "girl", guide: "Leo", border: "var(--heart)" },
-                  { gd: "boy", guide: "Mia", border: "var(--sky)" },
-                ]
-                  .map(
-                    ({ gd, guide, border }) => `
-                  <button type="button" data-pick-gender="${gd}" aria-pressed="${gender === gd}" style="display:flex;flex-direction:column;align-items:center;gap:0.5rem;border-radius:1.5rem;border:4px solid ${border};background:var(--surface);padding:1.5rem;box-shadow:var(--shadow-chunky);cursor:pointer">
-                    ${renderPlayerAvatar(gd, "width:9.5rem;height:9.5rem")}
-                    <span class="font-display" style="margin-top:0.25rem;font-size:1.75rem;font-weight:800;color:var(--ink)">${esc(t(gd))}</span>
-                    <span style="border-radius:9999px;background:var(--lavender-soft);padding:0.15rem 0.75rem;font-size:0.75rem;font-weight:700;color:var(--ink-soft)">
-                      ${tl ? `Kaibigan: ${guide}` : `Friend: ${guide}`}
+            ${renderOnboardingStepper(step, shotIdx)}
+
+            <img src="${img.logo}" alt="PawFSLey" class="ob-mini-logo" draggable="false" />
+          </div>
+
+          <div class="game-frame-body">
+            ${step === 0 ? `
+              <section class="gp-docked-phase animate-pop">
+                <div class="ob-center-stage">
+                  <header class="ob-head">
+                    <h1 class="ob-title">${esc(t("reminderTitle"))}</h1>
+                    <p class="ob-sub">${esc(t("reminderSub"))}</p>
+                  </header>
+
+                  <div class="ob-rem-grid">
+                    <article class="ob-rem-card is-mint">
+                      <div class="ob-rem-art-band">${ReminderPawsArt}</div>
+                      <div class="ob-rem-copy">
+                        <h2 class="ob-rem-card-title">${esc(t("reminderCard1Title"))}</h2>
+                        <p class="ob-rem-card-body">${esc(t("reminderBody"))}</p>
+                      </div>
+                    </article>
+
+                    <article class="ob-rem-card is-coral">
+                      <div class="ob-rem-art-band">${ReminderKindnessArt}</div>
+                      <div class="ob-rem-copy">
+                        <h2 class="ob-rem-card-title">${esc(t("reminderCard2Title"))}</h2>
+                        <p class="ob-rem-card-body">${esc(t("reminderRespect"))}</p>
+                      </div>
+                    </article>
+                  </div>
+                </div>
+
+                <footer class="qv-dock-bar is-idle">
+                  <div class="qv-dock-inner">
+                    <div class="qv-dock-left">
+                      <span class="qv-dock-hint">${tl ? "Hakbang 1 ng 4" : "Step 1 of 4"}</span>
+                    </div>
+                    <div class="qv-dock-right">
+                      <button type="button" data-step0-next class="cel-btn cel-btn--purple qv-dock-cta" autofocus>
+                        <span>${esc(t("continueBtn"))}</span> ${icons.arrowRight("size-5")}
+                      </button>
+                    </div>
+                  </div>
+                </footer>
+              </section>
+            ` : ""}
+
+            ${step === 1 ? `
+              <section class="gp-docked-phase animate-pop">
+                <div class="ob-center-stage ob-explorer-stage">
+                  <header class="ob-head">
+                    <h1 class="ob-title ob-title--xl">${esc(t("areYouA"))}</h1>
+                  </header>
+
+                  <div class="ob-char-grid">
+                    ${["girl", "boy"]
+                      .map((gd) => {
+                        const isSel = gender === gd;
+                        return `
+                          <button
+                            type="button"
+                            data-pick-gender="${gd}"
+                            aria-pressed="${isSel}"
+                            class="ob-char-card ob-char-card--${gd} ${isSel ? "is-selected" : ""}"
+                          >
+                            ${isSel ? `<span class="ob-char-check" aria-hidden="true">${icons.check("size-5")}</span>` : ""}
+                            <div class="ob-char-art-area">
+                              <span class="ob-char-arch" aria-hidden="true"></span>
+                              ${renderPlayerAvatar(gd, "position:relative;z-index:2;width:100%;height:100%")}
+                            </div>
+                            <div class="ob-char-label-band">
+                              <span class="ob-char-name">${esc(t(gd))}</span>
+                            </div>
+                          </button>
+                        `;
+                      })
+                      .join("")}
+                  </div>
+                </div>
+
+                <footer class="qv-dock-bar is-idle">
+                  <div class="qv-dock-inner">
+                    <div class="qv-dock-left">
+                      <span class="ob-dock-info">${InfoCircleIcon} <span>${esc(t("tapCharacterHint"))}</span></span>
+                    </div>
+                    <div class="qv-dock-right">
+                      <button type="button" data-start-story class="cel-btn cel-btn--teal qv-dock-cta" ${!gender ? "disabled" : ""} autofocus>
+                        <span>${esc(t("startStoryBtn"))}</span> ${icons.arrowRight("size-5")}
+                      </button>
+                    </div>
+                  </div>
+                </footer>
+              </section>
+            ` : ""}
+
+            ${step === 2 ? `
+              <section class="gp-docked-phase">
+                <div class="ob-comic-stage">
+                  <div class="ob-comic-meta-bar">
+                    <span class="gp-day-pill">
+                      ${esc(tl ? `PROLOGO KOMIKS · KAHON ${shotIdx + 1} NG ${PROLOGUE_SHOTS.length}` : `PROLOGUE COMIC · PANEL ${shotIdx + 1} OF ${PROLOGUE_SHOTS.length}`)}
                     </span>
-                  </button>
-                `,
-                  )
-                  .join("")}
-              </div>
-              <style>@media(min-width:640px){.gender-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
-            </div>
-          ` : ""}
+                    <button type="button" data-toggle-wide class="qv-btn-secondary ob-wide-toggle ${wideView ? "is-active" : ""}">
+                      ${icons.maximize("size-4")}
+                      <span>${esc(wideView ? (tl ? "I-zoom ang Kahon" : "Focus Panel") : tl ? "Buong Pahina" : "Full Page")}</span>
+                    </button>
+                  </div>
 
-          ${step === 2 ? `
-            <div style="margin:0 auto;width:100%;max-width:48rem;display:flex;flex-direction:column;gap:0.75rem">
-              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem">
-                <div style="display:flex;align-items:center;gap:0.5rem">
-                  <span style="display:inline-flex;align-items:center;gap:0.35rem;border-radius:9999px;border:1px solid var(--lavender);background:var(--lavender-soft);padding:0.25rem 0.75rem;font-size:0.75rem;font-weight:800;text-transform:uppercase;color:var(--ink)">
-                    <span style="color:var(--brand);display:flex">${icons.bookOpen("size-3")}</span> ${tl ? "Prologo Komiks" : "Prologue Comic"}
-                  </span>
-                  <span class="font-display" style="border-radius:9999px;background:var(--butter);padding:0.15rem 0.65rem;font-size:0.75rem;font-weight:800;color:var(--ink)">
-                    ${shot.panelLabel} · ${shotIdx + 1} / ${PROLOGUE_SHOTS.length}
-                  </span>
-                </div>
-                <button type="button" data-toggle-wide style="display:inline-flex;align-items:center;gap:0.25rem;border-radius:9999px;border:1px solid ${wideView ? "var(--brand)" : "var(--lavender)"};background:${wideView ? "var(--brand)" : "var(--surface)"};color:${wideView ? "var(--brand-foreground)" : "var(--ink)"};padding:0.25rem 0.75rem;font-size:0.75rem;font-weight:700;cursor:pointer">
-                  ${icons.maximize("size-3")} ${wideView ? (tl ? "I-zoom ang Kahon" : "Focus Panel") : tl ? "Buong Pahina" : "Full Page"}
-                </button>
-              </div>
-
-              <div class="comic-viewport" style="aspect-ratio:${shot.aspect}">
-                <img data-comic-img src="${shot.src}" alt="Prologue comic ${shot.panelLabel}" draggable="false" style="transform:${cameraTransform(shot.cx, shot.cy, shot.zoom, wideView)}" />
-              </div>
-
-              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;padding-top:0.25rem">
-                <div style="display:flex;align-items:center;gap:0.375rem" aria-label="Comic panel progress">
-                  ${PROLOGUE_SHOTS.map(
-                    (p, idx) =>
-                      `<button type="button" data-jump-shot="${idx}" aria-label="Jump to ${p.panelLabel}" style="height:0.625rem;border:0;border-radius:9999px;cursor:pointer;width:${idx === shotIdx ? "1.75rem" : "0.625rem"};background:${idx === shotIdx ? "var(--brand)" : idx < shotIdx ? "var(--teal)" : "var(--cloud)"}"></button>`,
-                  ).join("")}
-                </div>
-                <button type="button" data-next-shot class="btn btn-brand btn-xl" style="min-width:14rem" autofocus>
-                  ${shotIdx === PROLOGUE_SHOTS.length - 1 ? (tl ? `Sagutin si ${neighbor}!` : `Answer ${neighbor}!`) : tl ? "Susunod na Kahon" : "Next Panel"}
-                  ${icons.arrowRight("size-5")}
-                </button>
-              </div>
-            </div>
-          ` : ""}
-
-          ${step === 3 ? `
-            <div style="margin:0 auto;width:100%;max-width:42rem">
-              <form data-nick-form style="border-radius:1.5rem;border:4px solid color-mix(in oklab,var(--ink) 85%,transparent);background:var(--cream);padding:1.75rem;box-shadow:var(--shadow-chunky)">
-                <div style="display:flex;align-items:center;gap:0.875rem;border-radius:1rem;border:2px solid var(--border);background:var(--surface);padding:0.875rem">
-                  <img src="${neighborAvatar}" alt="${esc(neighbor)}" style="width:4rem;height:4rem;flex-shrink:0;border-radius:9999px;border:2px solid var(--border);background:var(--butter);padding:0.15rem" />
-                  <div style="text-align:left">
-                    <span style="font-size:0.7rem;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:var(--brand)">${esc(neighbor)}</span>
-                    <p class="font-display" style="font-size:1.2rem;font-weight:700;line-height:1.3;color:var(--ink)">“Hindi pa pala kita natatanong, ano’ng pangalan mo?”</p>
+                  <div class="ob-prologue-frame">
+                    <div class="comic-viewport ob-prologue-viewport" style="aspect-ratio:${shot.aspect}">
+                      <img data-comic-img src="${shot.src}" alt="Prologue comic ${shot.panelLabel}" draggable="false" style="transform:${cameraTransform(shot.cx, shot.cy, shot.zoom, wideView)}" />
+                    </div>
                   </div>
                 </div>
 
-                <div style="margin-top:1.25rem;display:flex;flex-wrap:wrap;align-items:center;gap:1.25rem">
-                  <div style="display:flex;flex-direction:column;align-items:center;margin:0 auto">
-                    <div style="display:flex;width:7rem;height:7rem;align-items:center;justify-content:center;border-radius:9999px;border:4px solid var(--snow);background:var(--butter);padding:0.375rem;box-shadow:var(--shadow-chunky-sm)">
-                      ${renderPlayerAvatar(chosenGender, "width:100%;height:100%")}
+                <footer class="qv-dock-bar is-idle">
+                  <div class="qv-dock-inner qv-dock-inner--3col">
+                    <div class="qv-dock-left">
+                      <button type="button" data-prev-shot class="gp-back-btn ob-dock-sq-back" ${shotIdx === 0 ? "disabled" : ""} aria-label="${esc(t("back"))}">
+                        ${icons.chevronLeft("size-6")}
+                      </button>
                     </div>
-                    <span style="margin-top:0.5rem;border-radius:9999px;background:var(--surface);padding:0.15rem 0.75rem;font-size:0.75rem;font-weight:800;text-transform:uppercase;color:var(--ink)">${esc(t(chosenGender))}</span>
+
+                    <div class="qv-dock-center">
+                      <div class="gp-dots gp-dots--center" aria-label="Comic panel progress">
+                        ${PROLOGUE_SHOTS.map(
+                          (p, idx) =>
+                            `<button type="button" data-jump-shot="${idx}" aria-label="Jump to ${p.panelLabel}" class="gp-dot is-btn ${idx === shotIdx ? "is-active" : idx < shotIdx ? "is-done" : ""}"></button>`,
+                        ).join("")}
+                      </div>
+                    </div>
+
+                    <div class="qv-dock-right">
+                      <button type="button" data-next-shot class="cel-btn cel-btn--purple qv-dock-cta" autofocus>
+                        <span>${esc(shotIdx === PROLOGUE_SHOTS.length - 1 ? (tl ? `SAGUTIN SI ${neighbor.toUpperCase()}!` : `ANSWER ${neighbor.toUpperCase()}!`) : tl ? "SUSUNOD NA KAHON" : "NEXT PANEL")}</span>
+                        ${icons.arrowRight("size-5")}
+                      </button>
+                    </div>
+                  </div>
+                </footer>
+              </section>
+            ` : ""}
+
+            ${step === 3 ? `
+              <form data-nick-form class="gp-docked-phase animate-pop">
+                <div class="ob-center-stage ob-nick-stage">
+                  <!-- Top Row: Neighbor Question Comic Bubble -->
+                  <div class="ob-nick-row ob-nick-row--neighbor">
+                    <div class="ob-nick-avatar ob-nick-avatar--sm">
+                      <img src="${neighborAvatar}" alt="${esc(neighbor)}" draggable="false" />
+                    </div>
+                    <div class="ob-speech ob-speech--neighbor">
+                      <span class="ob-speech-tag is-coral">${esc(tl ? `TANONG NI ${neighbor.toUpperCase()}` : `${neighbor.toUpperCase()} ASKS`)}</span>
+                      <p class="ob-speech-quote">“Hindi pa pala kita natatanong, ano’ng pangalan mo?”</p>
+                    </div>
                   </div>
 
-                  <div style="flex:1;min-width:15rem;border-radius:1.5rem;border:3px solid color-mix(in oklab,var(--ink) 80%,transparent);background:var(--surface);padding:1.25rem;text-align:left;box-shadow:var(--shadow-chunky-sm)">
-                    <label for="nickname" class="font-display" style="display:block;font-size:0.875rem;font-weight:800;text-transform:uppercase;color:var(--brown)">
-                      ${tl ? "Ang Iyong Sagot sa Komiks" : "Your Comic Reply"}
-                    </label>
-                    <div style="margin-top:0.5rem;display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem">
-                      <span class="font-display" style="font-size:1.75rem;font-weight:800;color:var(--ink)">“Ako si</span>
-                      <input id="nickname" value="${esc(nickname)}" maxlength="16" autocomplete="off" autofocus placeholder="${esc(t("nicknamePlaceholder"))}" class="font-display" style="min-width:10rem;flex:1;border-radius:0.75rem;border:2px solid color-mix(in oklab,var(--brand) 60%,transparent);background:color-mix(in oklab,var(--lavender-soft) 60%,transparent);padding:0.5rem 0.875rem;font-size:1.6rem;font-weight:800;color:var(--ink);outline:none" />
-                      <span class="font-display" style="font-size:1.75rem;font-weight:800;color:var(--ink)">!”</span>
+                  <!-- Bottom Hero Row: Your Interactive Comic Reply Bubble -->
+                  <div class="ob-nick-row ob-nick-row--player">
+                    <div class="ob-nick-player-col">
+                      <div class="ob-nick-avatar ob-nick-avatar--lg">
+                        ${renderPlayerAvatar(chosenGender, "width:100%;height:100%")}
+                      </div>
+                      <span class="ob-nick-gender-tag ob-nick-gender-tag--${chosenGender}">${esc(t(chosenGender))}</span>
                     </div>
-                    <div style="margin-top:0.75rem;display:flex;flex-wrap:wrap;align-items:center;gap:0.375rem">
-                      <span style="font-size:0.75rem;font-weight:600;color:var(--ink-soft)">${tl ? "Halimbawa:" : "Ideas:"}</span>
-                      ${STARTER_NAMES.map(
-                        (idea) =>
-                          `<button type="button" data-nick-chip="${idea}" style="border-radius:9999px;border:1px solid var(--lavender);background:var(--lavender-soft);padding:0.15rem 0.65rem;font-size:0.75rem;font-weight:700;color:var(--ink);cursor:pointer">${idea}</button>`,
-                      ).join("")}
+
+                    <div class="ob-speech ob-speech--reply">
+                      <span class="ob-speech-tag is-lavender">${esc(tl ? "ANG IYONG SAGOT SA KOMIKS" : "YOUR COMIC REPLY")}</span>
+
+                      <div class="ob-nick-sentence">
+                        <span class="ob-nick-static">“Ako si</span>
+                        <input
+                          id="nickname"
+                          value="${esc(nickname)}"
+                          maxlength="16"
+                          autocomplete="off"
+                          autofocus
+                          placeholder="${esc(t("nicknamePlaceholder"))}"
+                          class="ob-nick-input"
+                        />
+                        <span class="ob-nick-static">!”</span>
+                      </div>
+
+                      <div class="ob-nick-chips" role="group" aria-label="${esc(tl ? "Halimbawa ng palayaw" : "Nickname ideas")}">
+                        ${STARTER_NAMES.map(
+                          (idea, idx) =>
+                            `<button type="button" data-nick-chip="${idea}" class="ob-nick-chip ob-nick-chip--${idx} ${clean.toLowerCase() === idea.toLowerCase() ? "is-active" : ""}">${idea}</button>`,
+                        ).join("")}
+                      </div>
+
+                      <p class="ob-nick-help">${esc(t("nicknameHelp"))}</p>
                     </div>
-                    <p style="margin-top:0.65rem;font-size:0.75rem;font-weight:500;color:var(--ink-soft)">${esc(t("nicknameHelp"))}</p>
                   </div>
                 </div>
 
-                <button type="submit" data-nick-submit class="btn btn-brand btn-xl w-full" style="margin-top:1.5rem" ${!clean ? "disabled" : ""}>
-                  <span data-nick-btn-text>${tl ? `Sabihin: “Ako si ${esc(clean || "...")}!”` : `Reply: “Ako si ${esc(clean || "...")}!”`}</span> ${icons.arrowRight("size-5")}
-                </button>
+                <footer class="qv-dock-bar is-idle">
+                  <div class="qv-dock-inner">
+                    <div class="qv-dock-left">
+                      <span class="ob-dock-info">${InfoCircleIcon} <span>${esc(t("nickDockHint"))}</span></span>
+                    </div>
+                    <div class="qv-dock-right">
+                      <button type="submit" data-nick-submit class="cel-btn cel-btn--teal qv-dock-cta ob-nick-cta" ${!clean ? "disabled" : ""}>
+                        <span data-nick-btn-text>${esc(replyCtaLabel)}</span> ${icons.arrowRight("size-5")}
+                      </button>
+                    </div>
+                  </div>
+                </footer>
               </form>
-            </div>
-          ` : ""}
+            ` : ""}
 
-          ${step === 4 ? `
-            <div style="margin:0 auto;width:100%;max-width:48rem;display:flex;flex-direction:column;gap:1rem">
-              <div style="display:flex;align-items:center;justify-content:space-between">
-                <span style="display:inline-flex;align-items:center;gap:0.35rem;border-radius:9999px;border:1px solid var(--lavender);background:var(--lavender-soft);padding:0.25rem 0.75rem;font-size:0.75rem;font-weight:800;text-transform:uppercase;color:var(--ink)">
-                  <span style="color:var(--brand);display:flex">${icons.paw("size-3")}</span> ${tl ? "Prologo Komiks · Pagtatapos" : "Prologue Comic · Finale"}
-                </span>
-                <span style="font-size:0.75rem;font-weight:700;color:var(--ink-soft)">Panel 10</span>
-              </div>
+            ${step === 4 ? `
+              <section class="gp-docked-phase animate-pop">
+                <div class="ob-comic-stage ob-finale-stage">
+                  <div class="ob-finale-glow" aria-hidden="true"></div>
+                  <span class="gp-day-pill ob-finale-pill">
+                    ${esc(tl ? "PROLOGO KOMIKS · PAGTATAPOS (PANEL 10)" : "PROLOGUE FINALE · PANEL 10")}
+                  </span>
 
-              <div class="comic-viewport" style="aspect-ratio:615 / 425">
-                <img src="${img.prologueP4}" alt="Comic scene with ${esc(clean)} and ${esc(neighbor)}" draggable="false" />
-                <div class="comic-overlay animate-pop" style="left:18.8%;top:6%;width:22.5%;height:21%;padding:0.25rem">
-                  <p class="font-display" style="font-size:clamp(10px,1.9vw,18px);font-weight:800;line-height:1.15;color:#1F1A36">Ako si ${esc(clean)}!</p>
+                  <div class="ob-prologue-frame ob-finale-frame">
+                    <div class="comic-viewport ob-prologue-viewport ob-finale-viewport" style="aspect-ratio:615 / 425">
+                      <img src="${img.prologueP4}" alt="Comic scene with ${esc(clean)} and ${esc(neighbor)}" draggable="false" />
+                      <div class="comic-overlay animate-pop" style="left:18.8%;top:6%;width:22.5%;height:21%;padding:0.25rem">
+                        <p class="font-display" style="font-size:clamp(10px,1.9vw,18px);font-weight:800;line-height:1.15;color:#1F1A36">Ako si ${esc(clean)}!</p>
+                      </div>
+                      <div class="comic-overlay animate-pop" style="left:50%;top:21%;width:24.5%;height:21.5%;padding:0.35rem">
+                        <p style="font-size:clamp(8px,1.38vw,13px);font-weight:700;line-height:1.3;color:#1F1A36">
+                          Masaya akong makilala ka, ${esc(clean)}! Ako naman si ${esc(neighbor)}. Tara na!
+                        </p>
+                      </div>
+                      <div class="comic-overlay" style="left:62%;top:78%;width:32.4%;height:9.4%;padding:0 0.5rem">
+                        <p style="font-size:clamp(7.5px,1.2vw,11.5px);font-weight:800;line-height:1.2;color:#1F1A36">
+                          Sa wakas, makikilala mo na ang pamilya ni ${esc(neighbor)}!
+                        </p>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <div class="comic-overlay animate-pop" style="left:50%;top:21%;width:24.5%;height:21.5%;padding:0.35rem">
-                  <p style="font-size:clamp(8px,1.38vw,13px);font-weight:700;line-height:1.3;color:#1F1A36">
-                    Masaya akong makilala ka, ${esc(clean)}! Ako naman si ${esc(neighbor)}. Tara na!
-                  </p>
-                </div>
-                <div class="comic-overlay" style="left:62%;top:78%;width:32.4%;height:9.4%;padding:0 0.5rem">
-                  <p style="font-size:clamp(7.5px,1.2vw,11.5px);font-weight:800;line-height:1.2;color:#1F1A36">
-                    Sa wakas, makikilala mo na ang pamilya ni ${esc(neighbor)}!
-                  </p>
-                </div>
-              </div>
 
-              <div class="card-surface" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem">
-                <div style="text-align:left">
-                  <p class="font-display" style="font-size:1.125rem;font-weight:800;color:var(--ink)">
-                    ${tl ? `Handa na ang paglalakbay, ${esc(clean)}!` : `Your adventure starts now, ${esc(clean)}!`}
-                  </p>
-                  <p style="font-size:0.75rem;font-weight:500;color:var(--ink-soft)">
-                    ${tl ? "Pumunta sa Homepage upang makita ang mapa, mga badge, at Antas 1." : "Go to your Homepage to explore the trail, badges, and Level 1."}
-                  </p>
-                </div>
-                <div style="display:flex;flex-wrap:wrap;gap:0.5rem">
-                  <button type="button" data-go-level1 class="btn btn-soft btn-lg">${tl ? "Diretso sa Antas 1" : "Jump to Level 1"}</button>
-                  <button type="button" data-go-home class="btn btn-brand btn-xl" autofocus>${icons.home("size-5")} ${esc(t("goToHome"))}</button>
-                </div>
-              </div>
-            </div>
-          ` : ""}
-        </section>
-        <div data-cloud-slot></div>
+                <footer class="qv-dock-bar is-idle ob-finale-dock">
+                  <div class="qv-dock-inner">
+                    <div class="qv-dock-left">
+                      <div class="ob-finale-copy">
+                        <strong class="ob-finale-title">
+                          ${esc(tl ? `Handa na ang paglalakbay, ${clean}!` : `Your adventure starts now, ${clean}!`)}
+                        </strong>
+                        <span class="ob-finale-sub">
+                          ${esc(tl ? "Tuklasin ang Paw Trail, mga badge, at Antas 1." : "Explore the Paw Trail, badges, and Level 1.")}
+                        </span>
+                      </div>
+                    </div>
+                    <div class="qv-dock-right ob-finale-actions">
+                      <button type="button" data-go-level1 class="qv-btn-secondary">
+                        <span>${esc(tl ? "Diretso sa Antas 1" : "Jump to Level 1")}</span>
+                      </button>
+                      <button type="button" data-go-home class="cel-btn cel-btn--purple qv-dock-cta" autofocus>
+                        <span>${esc(t("goToHome"))}</span> ${icons.arrowRight("size-5")}
+                      </button>
+                    </div>
+                  </div>
+                </footer>
+              </section>
+            ` : ""}
+          </div>
+          <div data-cloud-slot></div>
+        </div>
       </main>
     `;
 
     paintCloud();
 
     root.querySelector("[data-setup-back]")?.addEventListener("click", () => {
+      sfx.tap();
       if (step === 1) step = 0;
       else if (step === 2) {
         if (shotIdx > 0) {
@@ -361,27 +556,45 @@ export function mountSetupPage(root, signal) {
       paint();
     });
     root.querySelector("[data-step0-next]")?.addEventListener("click", () => {
+      sfx.tap();
       step = 1;
       paint();
     });
     root.querySelectorAll("[data-pick-gender]").forEach((btn) => {
       btn.addEventListener("click", () => {
+        sfx.tap();
         gender = btn.getAttribute("data-pick-gender");
-        triggerCloudTransition();
+        paint();
       });
     });
+    root.querySelector("[data-start-story]")?.addEventListener("click", () => {
+      if (!gender) return;
+      sfx.tap();
+      triggerCloudTransition();
+    });
     root.querySelector("[data-toggle-wide]")?.addEventListener("click", () => {
+      sfx.tap();
       wideView = !wideView;
       paint();
     });
+    root.querySelector("[data-prev-shot]")?.addEventListener("click", () => {
+      if (shotIdx > 0) {
+        sfx.tap();
+        wideView = false;
+        shotIdx -= 1;
+        paint();
+      }
+    });
     root.querySelectorAll("[data-jump-shot]").forEach((btn) => {
       btn.addEventListener("click", () => {
+        sfx.tap();
         wideView = false;
         shotIdx = Number(btn.getAttribute("data-jump-shot"));
         paint();
       });
     });
     root.querySelector("[data-next-shot]")?.addEventListener("click", () => {
+      sfx.tap();
       wideView = false;
       if (shotIdx < PROLOGUE_SHOTS.length - 1) shotIdx += 1;
       else step = 3;
@@ -396,11 +609,17 @@ export function mountSetupPage(root, signal) {
       const submitText = root.querySelector("[data-nick-btn-text]");
       if (submitBtn) submitBtn.disabled = !curClean;
       if (submitText) {
-        submitText.textContent = tl ? `Sabihin: “Ako si ${curClean || "..."}!”` : `Reply: “Ako si ${curClean || "..."}!”`;
+        submitText.textContent = tl
+          ? `SABIHIN: “AKO SI ${(curClean || "...").toUpperCase()}!”`
+          : `SAY “AKO SI ${(curClean || "...").toUpperCase()}!”`;
       }
+      root.querySelectorAll("[data-nick-chip]").forEach((chip) => {
+        chip.classList.toggle("is-active", curClean.toLowerCase() === (chip.getAttribute("data-nick-chip") || "").toLowerCase());
+      });
     });
     root.querySelectorAll("[data-nick-chip]").forEach((btn) => {
       btn.addEventListener("click", () => {
+        sfx.tap();
         nickname = btn.getAttribute("data-nick-chip") || "";
         paint();
       });
@@ -408,6 +627,7 @@ export function mountSetupPage(root, signal) {
     root.querySelector("[data-nick-form]")?.addEventListener("submit", (e) => {
       e.preventDefault();
       if (nickname.trim().slice(0, 16)) {
+        sfx.correct();
         step = 4;
         paint();
       }
