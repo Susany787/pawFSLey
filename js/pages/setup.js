@@ -387,8 +387,9 @@ export function mountSetupPage(root, signal) {
                 <footer class="qv-dock-bar is-idle">
                   <div class="qv-dock-inner qv-dock-inner--3col">
                     <div class="qv-dock-left">
-                      <button type="button" data-prev-shot class="gp-back-btn ob-dock-sq-back" ${shotIdx === 0 ? "disabled" : ""} aria-label="${esc(t("back"))}">
-                        ${icons.chevronLeft("size-6")}
+                      <button type="button" data-prev-shot class="cel-btn cel-btn--purple qv-dock-cta ob-dock-back-btn" ${shotIdx === 0 ? "disabled" : ""}>
+                        ${icons.arrowLeft("size-5")}
+                        <span>${esc(t("back").toUpperCase())}</span>
                       </button>
                     </div>
 
