@@ -6,6 +6,10 @@ import { fill, neighborName } from "../../data/content.js";
 import { t, tx } from "../../data/i18n.js";
 import { icons } from "../icons.js";
 
+function isEmbeddedComicArt(src) {
+  return typeof src === "string" && (src.includes("prologue-") || src.includes("comic"));
+}
+
 export function mountStoryPhase(container, level, onDone, signal) {
   let i = 0;
 
@@ -16,49 +20,71 @@ export function mountStoryPhase(container, level, onDone, signal) {
     const last = i === level.story.length - 1;
     // Kids must read the story on their first playthrough; Skip only unlocks on replay!
     const canSkip = !last && completedLevels.includes(level.id);
+    const hasEmbeddedComic = slide.hasEmbeddedText || isEmbeddedComicArt(slide.image);
+    const captionPov = fill(tx(slide.pov), vars);
+    const captionText = fill(tx(slide.text), vars);
 
     container.innerHTML = `
-      <div class="gp-split-wrap">
-        <div class="gp-split gp-split--story">
-          <div class="gp-media-frame animate-pop">
-            <div class="gp-media-inner">
-              <img src="${esc(slide.image)}" alt="" draggable="false" />
-              ${slide.showParsley ? `<img src="${img.parsley}" alt="Parsley" class="gp-parsley-overlay animate-bob" draggable="false" />` : ""}
-            </div>
+      <section class="gp-story-open">
+        <div class="gp-story-stage">
+          <div class="gp-story-meta">
+            <span class="gp-day-pill">${esc(t("dayOf", { day: level.day }).toUpperCase())}</span>
+            <span class="gp-story-place">${esc(t("levelN", { n: level.id }))} · ${esc(tx(level.place))}</span>
           </div>
 
-          <article class="gp-cream-card gp-story-card">
-            <div class="gp-card-top gp-card-top--center">
-              <span class="gp-day-pill">${esc(t("dayOf", { day: level.day }).toUpperCase())}</span>
-              <p class="gp-eyebrow">${esc(t("levelN", { n: level.id }))} · ${esc(tx(level.place))}</p>
-              <h2 class="gp-heading">${esc(fill(tx(slide.pov), vars))}</h2>
-              <p class="gp-body gp-body--story" aria-live="polite">${esc(fill(tx(slide.text), vars))}</p>
+          <div class="gp-comic-frame animate-pop">
+            <div class="gp-comic-inner ${hasEmbeddedComic ? "is-comic-art" : "is-scene-art"}">
+              <img src="${esc(slide.image)}" alt="${esc(captionText)}" draggable="false" />
+              ${slide.showParsley ? `<img src="${img.parsley}" alt="Parsley" class="gp-parsley-overlay animate-bob" draggable="false" />` : ""}
+              ${!hasEmbeddedComic && captionText ? `
+                <div class="gp-comic-caption-box" aria-live="polite">
+                  ${captionPov ? `<span class="gp-comic-caption-pov">${esc(captionPov)}</span>` : ""}
+                  <p class="gp-comic-caption-text">${esc(captionText)}</p>
+                </div>
+              ` : ""}
+            </div>
+          </div>
+        </div>
+
+        <footer class="qv-dock-bar is-idle">
+          <div class="qv-dock-inner qv-dock-inner--3col">
+            <div class="qv-dock-left">
+              <button type="button" data-story-prev class="qv-btn-secondary gp-dock-back" ${i === 0 ? "disabled" : ""}>
+                ${icons.chevronLeft("size-5")} <span>${esc(t("back"))}</span>
+              </button>
             </div>
 
-            <div class="gp-card-bottom">
+            <div class="qv-dock-center">
               <div class="gp-dots gp-dots--center" aria-hidden="true">
                 ${level.story
-                  .map((_, k) => `<span class="gp-dot ${k === i ? "is-active" : k < i ? "is-done" : ""}"></span>`)
+                  .map(
+                    (_, k) =>
+                      `<button type="button" data-story-dot="${k}" tabindex="-1" class="gp-dot is-btn ${k === i ? "is-active" : k < i ? "is-done" : ""}"></button>`,
+                  )
                   .join("")}
               </div>
-
-              <div class="gp-nav-row">
-                <button type="button" data-story-prev class="gp-back-btn" ${i === 0 ? "disabled" : ""} aria-label="${esc(t("back"))}">
-                  ${icons.chevronLeft("size-6")}
-                </button>
-                <button type="button" data-story-next class="cel-btn cel-btn--purple gp-cta-btn" autofocus>
-                  <span>${esc(last ? t("continueBtn") : t("next"))}</span>
-                  ${icons.chevronRight("size-5")}
-                </button>
-              </div>
-
+              <span class="gp-dock-page-lbl tabular-nums">${esc(t("pageOf", { i: i + 1, n: level.story.length }))}</span>
               ${canSkip ? `<button type="button" data-story-skip class="gp-replay-skip">${esc(t("skipStory"))}</button>` : ""}
             </div>
-          </article>
-        </div>
-      </div>
+
+            <div class="qv-dock-right">
+              <button type="button" data-story-next class="cel-btn cel-btn--purple qv-dock-cta" autofocus>
+                <span>${esc(last ? t("continueBtn") : t("next"))}</span>
+                ${icons.chevronRight("size-5")}
+              </button>
+            </div>
+          </div>
+        </footer>
+      </section>
     `;
 
+    container.querySelectorAll("[data-story-dot]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        sfx.tap();
+        i = Number(btn.getAttribute("data-story-dot"));
+        paint();
+      });
+    });
     container.querySelector("[data-story-prev]")?.addEventListener("click", () => {
       if (i > 0) {
         sfx.tap();
@@ -81,5 +107,26 @@ export function mountStoryPhase(container, level, onDone, signal) {
   };
 
   paint();
-  signal?.addEventListener("abort", () => {});
+  if (typeof window !== "undefined") {
+    window.addEventListener(
+      "keydown",
+      (e) => {
+        if (e.target instanceof HTMLInputElement || e.target instanceof HTMLButtonElement) return;
+        if (e.key === "ArrowRight") {
+          sfx.tap();
+          if (i < level.story.length - 1) {
+            i += 1;
+            paint();
+          } else {
+            onDone();
+          }
+        } else if (e.key === "ArrowLeft" && i > 0) {
+          sfx.tap();
+          i -= 1;
+          paint();
+        }
+      },
+      { signal },
+    );
+  }
 }
