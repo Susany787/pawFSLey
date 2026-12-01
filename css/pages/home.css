@@ -814,11 +814,12 @@
 
   .home-right-stack {
     justify-content: flex-start;
-    gap: 1.5rem;
+    gap: 1rem;
   }
 
   .home-right-stack > * {
-    flex: 0 0 auto;
+    flex: 1 1 auto;
+    min-height: 0;
   }
 
   .home-pinboard {
@@ -927,7 +928,7 @@
 @media (min-width: 1024px) and (max-width: 1199px) {
   .home-scrapbook-grid {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    gap: 0.85rem;
+    gap: 1rem;
   }
 
   .home-notepad-head {
