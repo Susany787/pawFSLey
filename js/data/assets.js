@@ -11,12 +11,12 @@ export const img = {
   mapTrail: "./assets/ui/places/map_trail.png",
 
   mapButtons: {
-    open: "./assets/map/buttons/paw_open.png",
-    openPressed: "./assets/map/buttons/paw_open_pressed.png",
-    done: "./assets/map/buttons/paw_done.png",
-    donePressed: "./assets/map/buttons/paw_done_pressed.png",
-    locked: "./assets/map/buttons/paw_locked.png",
-    lockedPressed: "./assets/map/buttons/paw_locked_pressed.png",
+    open: "./assets/ui/map/buttons/paw_open.png",
+    openPressed: "./assets/ui/map/buttons/paw_open_pressed.png",
+    done: "./assets/ui/map/buttons/paw_done.png",
+    donePressed: "./assets/ui/map/buttons/paw_done_pressed.png",
+    locked: "./assets/ui/map/buttons/paw_locked.png",
+    lockedPressed: "./assets/ui/map/buttons/paw_locked_pressed.png",
   },
 
   mapPlaces: {
