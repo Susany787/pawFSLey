@@ -90,6 +90,7 @@ const EyeIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" str
 const EyeOffIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>`;
 const KeyIcon = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#E0A11B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5" fill="#FFE27A"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>`;
 const DownloadIcon = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>`;
+const ClearUndoIcon = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>`;
 const YellowPawBadge = `<svg width="40" height="36" viewBox="0 0 64 58" fill="none" aria-hidden="true"><ellipse cx="32" cy="39" rx="15" ry="12" fill="#FFE15A" stroke="#7A4B12" stroke-width="3.4"/><circle cx="15" cy="25" r="6" fill="#FFE15A" stroke="#7A4B12" stroke-width="3.2"/><circle cx="26" cy="16" r="6.5" fill="#FFE15A" stroke="#7A4B12" stroke-width="3.2"/><circle cx="38" cy="16" r="6.5" fill="#FFE15A" stroke="#7A4B12" stroke-width="3.2"/><circle cx="49" cy="25" r="6" fill="#FFE15A" stroke="#7A4B12" stroke-width="3.2"/></svg>`;
 
 function renderLangPill(lang) {
@@ -146,10 +147,14 @@ function renderStickerTray(selectedStickers, lang) {
         type="button"
         data-remove-slot="${i}"
         class="pp-slot-tile ${sticker ? `is-filled ${toneCls}` : "is-empty"}"
+        title="${sticker ? (lang === "tl" ? "I-tap para alisin" : "Tap to remove") : ""}"
         aria-label="${sticker ? `Remove ${lang === "tl" ? sticker.labelTl : sticker.labelEn}` : `Slot ${i + 1}`}"
         ${!sticker ? "disabled" : ""}
       >
-        <span class="pp-slot-num ${toneCls}">${i + 1}</span>
+        <span class="pp-slot-num ${toneCls}">
+          <span class="pp-slot-idx">${i + 1}</span>
+          ${sticker ? `<span class="pp-slot-x" aria-hidden="true">×</span>` : ""}
+        </span>
         ${sticker ? `<span class="pp-sticker-svg">${sticker.svg}</span>` : `<span class="pp-slot-q">?</span>`}
       </button>
     `);
@@ -157,7 +162,23 @@ function renderStickerTray(selectedStickers, lang) {
       slots.push(`<span class="pp-slot-plus" aria-hidden="true">+</span>`);
     }
   }
-  return `<div class="pp-sticker-tray" data-sticker-tray>${slots.join("")}</div>`;
+  const hasAny = selectedStickers.length > 0;
+  const clearLabel = lang === "tl" ? "Burahin" : "Clear";
+  return `
+    <div class="pp-sticker-tray" data-sticker-tray>
+      <div class="pp-slot-group">${slots.join("")}</div>
+      <button
+        type="button"
+        data-clear-stickers
+        class="pp-clear-btn"
+        aria-label="${esc(clearLabel)}"
+        ${!hasAny ? "disabled" : ""}
+      >
+        ${ClearUndoIcon}
+        <span>${esc(clearLabel)}</span>
+      </button>
+    </div>
+  `;
 }
 
 function renderStickerGrid(selectedStickers, lang) {
@@ -709,6 +730,15 @@ export function mountWelcomePage(root, signal) {
             bindZone();
           }
         });
+      });
+      zone.querySelector("[data-clear-stickers]")?.addEventListener("click", () => {
+        if (targetArr.length === 0) return;
+        sfx.tap();
+        targetArr.length = 0;
+        zone.innerHTML = `${renderStickerTray(targetArr, lang)}${renderStickerGrid(targetArr, lang)}`;
+        const submitBtn = root.querySelector(submitSelector);
+        if (submitBtn) submitBtn.disabled = true;
+        bindZone();
       });
     };
     bindZone();
