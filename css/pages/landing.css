@@ -76,7 +76,15 @@
 }
 @media (min-width: 768px) {
   .ob-topbar {
-    padding: 1.2rem 2rem 0.5rem;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: 1.25rem 2rem 0.5rem;
+    pointer-events: none;
+  }
+  .ob-topbar > * {
+    pointer-events: auto;
   }
 }
 .ob-mini-logo {
@@ -906,39 +914,42 @@
    Exact ENG | TAG Split Pill, Tactile 3-State Buttons & Peeking Parsley PNG
    ═══════════════════════════════════════════════════════════════════════════ */
 
-/* Exact ENG | TAG Split-Pill Toggle (Matching Approved Landing Mockup) */
+/* Exact ENG | TAG Split-Pill Toggle (Matching Flat-Matte 2-Tone Purple CTA Shading) */
 .pp-lang-pill {
   display: inline-flex;
   align-items: stretch;
   border-radius: 9999px;
-  border: 3px solid #c3aef4;
-  background: #ece2ff;
-  box-shadow: 0 4px 0 0 #b19ae8;
+  border: 3px solid #cbb6f5;
+  background: #eee6ff;
+  box-shadow: 0 5px 0 0 var(--cel-purple-cta-lip);
   overflow: hidden;
   flex-shrink: 0;
 }
 .pp-lang-seg {
   border: 0;
   background: transparent;
-  padding: 0.44rem 1.05rem;
+  padding: 0.48rem 1.1rem;
   font-family: var(--font-display);
   font-size: 0.98rem;
   font-weight: 800;
   letter-spacing: 0.03em;
-  color: #6b46c6;
+  color: var(--cel-purple-cta);
   cursor: pointer;
-  transition: background-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
+  transition: background-color 0.12s ease, color 0.12s ease, transform 0.1s ease;
 }
 .pp-lang-seg:hover:not(.is-active) {
-  background: #e1d2ff;
-  color: #4f2da8;
+  background: #e2d5ff;
+  color: var(--cel-purple-cta-press);
 }
 .pp-lang-seg:active {
   transform: translateY(1px);
 }
 .pp-lang-seg.is-active {
-  background: linear-gradient(180deg, #8b63e6 0%, #7348cf 100%);
+  background: var(--cel-purple-cta);
   color: #ffffff;
+}
+.pp-lang-seg.is-active:hover {
+  background: var(--cel-purple-cta-hover);
 }
 .pp-lang-sep {
   width: 2.5px;
@@ -948,33 +959,34 @@
   flex-shrink: 0;
 }
 
-/* Purple Tactile Back Pill (Matching Paw Pass Mockups) */
+/* Purple Tactile Back Pill (Exact Flat-Matte 2-Tone Shading Matching Primary CTA) */
 .pp-back-pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.42rem;
-  min-height: 2.85rem;
-  padding: 0 1.25rem;
+  gap: 0.45rem;
+  min-height: 2.95rem;
+  padding: 0 1.35rem;
   border-radius: 9999px;
-  border: 2.5px solid #6b42c7;
-  background: linear-gradient(180deg, #8e67e8 0%, #7449d1 100%);
+  border: 0;
+  background: var(--cel-purple-cta);
   color: #ffffff;
   font-family: var(--font-display);
   font-size: 1.02rem;
   font-weight: 700;
-  box-shadow: 0 4px 0 0 #522ca8;
+  box-shadow: 0 5px 0 0 var(--cel-purple-cta-lip);
   cursor: pointer;
-  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.14s ease;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.12s ease;
 }
 .pp-back-pill:hover {
+  background: var(--cel-purple-cta-hover);
   transform: translateY(-2px);
-  box-shadow: 0 6px 0 0 #522ca8;
-  filter: brightness(1.04);
+  box-shadow: 0 7px 0 0 var(--cel-purple-cta-lip);
 }
 .pp-back-pill:active {
-  transform: translateY(2px);
-  box-shadow: 0 2px 0 0 #522ca8;
+  background: var(--cel-purple-cta-press);
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 0 var(--cel-purple-cta-lip);
 }
 .pp-back-pill:focus-visible {
   outline: 3px solid var(--cel-gold);
@@ -1715,11 +1727,14 @@
 /* Compact Laptop Viewport (e.g. 1366x615 with browser toolbars) — Keep Spacious Card Zero-Scroll */
 @media (min-width: 1024px) and (max-height: 680px) {
   .ob-auth-stage {
-    margin-top: -2.6rem;
-    padding: 4.2rem 1.25rem 0.65rem;
+    padding: 5.1rem 1.25rem 0.75rem;
+  }
+  .ob-parsley-wrap {
+    width: 12.2rem;
+    top: -5.45rem;
   }
   .pp-auth-card {
-    padding: 2.05rem 2.35rem 1.35rem;
+    padding: 1.85rem 2.35rem 1.2rem;
   }
   .pp-form {
     margin-top: 0.9rem;
