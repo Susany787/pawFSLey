@@ -127,11 +127,12 @@ const InfoCircleIcon = `
 `;
 
 export function mountSetupPage(root, signal) {
+  const initialDraft = readDraftAuth();
   let step = 0;
   let gender = "girl";
   let shotIdx = 0;
   let wideView = false;
-  let nickname = "";
+  let nickname = initialDraft.username ? String(initialDraft.username).slice(0, 16) : "";
   let cloudPhase = "idle";
   let timerId = 0;
 
@@ -236,8 +237,8 @@ export function mountSetupPage(root, signal) {
       mode: "together",
       gender,
       nickname: clean,
-      email: draft.email,
-      authMethod: draft.authMethod,
+      username: draft.username || clean,
+      authMethod: draft.authMethod || "pawpass",
     });
     navigate(dest);
   };

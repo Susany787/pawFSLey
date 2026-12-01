@@ -734,15 +734,6 @@
   overflow: hidden;
 }
 
-.welcome-hero-shell {
-  position: relative;
-  width: 100%;
-  min-height: 100dvh;
-  max-width: none;
-  display: flex;
-  flex-direction: column;
-}
-
 .welcome-topbar {
   position: fixed;
   top: 0.85rem;
@@ -758,14 +749,6 @@
 }
 .welcome-topbar > * {
   pointer-events: auto;
-}
-
-.welcome-topbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  flex-wrap: wrap;
-  margin-left: auto;
 }
 
 .welcome-returning-pill {
@@ -807,15 +790,6 @@
   position: static;
   border: 2.5px solid #c5b1f0;
   box-shadow: 0 3px 0 0 #b19ce4;
-}
-
-.welcome-stage-wrap {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100dvh;
-  overflow: hidden;
-  background: #42bdff;
 }
 
 .welcome-stage {
