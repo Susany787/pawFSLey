@@ -1573,11 +1573,12 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.72rem 1.25rem;
+  padding: 0.75rem 11.2rem 0.75rem 1.25rem;
   border-radius: 1.15rem;
   border: 2.5px solid #ddd0f7;
   background: #f6f2ff;
   min-height: 5.15rem;
+  overflow: visible;
 }
 .pp-pass-identity-copy {
   display: flex;
@@ -1603,12 +1604,15 @@
   word-break: break-word;
 }
 .pp-banner-parsley {
-  width: 7.4rem;
+  position: absolute;
+  right: 0.65rem;
+  bottom: -0.32rem;
+  width: 10.25rem;
   height: auto;
   object-fit: contain;
-  align-self: center;
-  flex-shrink: 0;
-  filter: drop-shadow(0 2px 0 rgba(70, 38, 150, 0.08));
+  z-index: 3;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 0 rgba(70, 38, 150, 0.1));
 }
 
 /* Side-by-Side Equal-Height Credential Trays */
@@ -1985,8 +1989,13 @@
     grid-template-columns: 1fr;
     gap: 0.75rem;
   }
+  .pp-pass-identity-banner {
+    padding: 0.65rem 8.2rem 0.65rem 1rem;
+  }
   .pp-banner-parsley {
-    width: 5.8rem;
+    width: 7.4rem;
+    right: 0.45rem;
+    bottom: -0.25rem;
   }
   .pp-ticket-stamp-img {
     width: 5.8rem;
@@ -2092,11 +2101,13 @@
     gap: 0.75rem;
   }
   .pp-pass-identity-banner {
-    min-height: 4.45rem;
-    padding: 0.55rem 1.05rem;
+    min-height: 4.55rem;
+    padding: 0.55rem 9.8rem 0.55rem 1.05rem;
   }
   .pp-banner-parsley {
-    width: 6.5rem;
+    width: 8.95rem;
+    right: 0.55rem;
+    bottom: -0.28rem;
   }
   .pp-pass-username {
     font-size: 1.55rem;

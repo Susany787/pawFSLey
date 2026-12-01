@@ -558,22 +558,18 @@ export async function downloadPawPassPng({
   const bwMain = seamX - tx - 68;
   const bhBanner = 114;
 
-  ctx.save();
   roundRectPath(ctx, bxMain, byBanner, bwMain, bhBanner, 24);
-  ctx.clip();
   ctx.fillStyle = "#F6F2FF";
-  ctx.fillRect(bxMain, byBanner, bwMain, bhBanner);
-  if (parsleyImg) {
-    const pw = 166;
-    const ph = (parsleyImg.height / parsleyImg.width) * pw;
-    ctx.drawImage(parsleyImg, bxMain + bwMain - pw - 22, byBanner + (bhBanner - ph) / 2, pw, ph);
-  }
-  ctx.restore();
-
-  roundRectPath(ctx, bxMain, byBanner, bwMain, bhBanner, 24);
+  ctx.fill();
   ctx.lineWidth = 4;
   ctx.strokeStyle = "#DDD0F7";
   ctx.stroke();
+
+  if (parsleyImg) {
+    const pw = 228;
+    const ph = (parsleyImg.height / parsleyImg.width) * pw;
+    ctx.drawImage(parsleyImg, bxMain + bwMain - pw - 16, byBanner + bhBanner - ph + 7, pw, ph);
+  }
 
   ctx.textAlign = "left";
   ctx.fillStyle = "#7460A3";
