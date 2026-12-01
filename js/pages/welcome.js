@@ -152,19 +152,30 @@ export function mountWelcomePage(root, signal) {
                   draggable="false"
                 />
 
-                <div class="welcome-paw-layer">
-                  ${renderPawCtaButton({
-                    kind: "start",
-                    actionAttr: "data-go-signup",
-                    sfxCat: "primary",
-                    label: t("getStarted"),
-                  })}
-                  ${renderPawCtaButton({
-                    kind: "account",
-                    actionAttr: "data-go-login",
-                    sfxCat: "select",
-                    label: t("haveAccount"),
-                  })}
+                <div class="welcome-hero-overlay">
+                  <div class="welcome-logo-slot">
+                    <img
+                      class="welcome-hero-logo"
+                      src="${img.logo}"
+                      alt="PawFSLey"
+                      draggable="false"
+                    />
+                  </div>
+
+                  <div class="welcome-paw-layer">
+                    ${renderPawCtaButton({
+                      kind: "start",
+                      actionAttr: "data-go-signup",
+                      sfxCat: "primary",
+                      label: t("getStarted"),
+                    })}
+                    ${renderPawCtaButton({
+                      kind: "account",
+                      actionAttr: "data-go-login",
+                      sfxCat: "select",
+                      label: t("haveAccount"),
+                    })}
+                  </div>
                 </div>
               </div>
             </section>
