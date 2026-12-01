@@ -1,10 +1,35 @@
 import { ALL_SIGNS, LEVELS, getSign } from "../data/content.js";
 import { QUIZ_BANK_SIZE, shuffle, pickQuiz } from "./rules.js";
 
+const similarSignGroups = [
+  ["hi", "hello", "hi-hello"],
+  ["fine", "ok"],
+  ["not-fine", "not-ok"],
+  ["good-evening", "good-night"],
+  ["yes", "yes-polite"],
+];
+
+function areSimilarSigns(a, b) {
+  return a.id === b.id ||
+    a.word.en.toLowerCase() === b.word.en.toLowerCase() ||
+    a.word.tl.toLowerCase() === b.word.tl.toLowerCase() ||
+    similarSignGroups.some((group) => group.includes(a.id) && group.includes(b.id));
+}
+
 function distractors(target, pool, n, rng) {
-  const fromPool = shuffle(pool.filter((s) => s.id !== target.id), rng);
-  const extra = shuffle(ALL_SIGNS.filter((s) => s.id !== target.id && !fromPool.includes(s)), rng);
-  return [...fromPool, ...extra].slice(0, n);
+  const selected = [];
+  const candidates = [...shuffle(pool, rng), ...shuffle(ALL_SIGNS, rng)];
+
+  for (const sign of candidates) {
+    if (areSimilarSigns(target, sign)) continue;
+    if (selected.some((item) => areSimilarSigns(item, sign))) continue;
+
+    selected.push(sign);
+
+    if (selected.length >= n) break;
+  }
+
+  return selected;
 }
 
 export function getAvailableConversations(game) {
@@ -111,9 +136,7 @@ export function buildLevelQuiz(level, rng = Math.random) {
       throw new Error("Quiz group has no valid signs.");
     }
 
-    const pool = candidates.length >= 4
-      ? candidates
-      : taughtSigns;
+    const pool = [...candidates, ...taughtSigns.filter((sign) => !candidates.includes(sign))];
 
     return makeQuestion(group.kind, target, pool, rng, level);
   });

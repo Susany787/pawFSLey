@@ -53,6 +53,54 @@ const comicStory = (levelId, pages) => {
   }));
 };
 
+const schoolVideo = (group, filename) => `./assets/videos/Level_02_Paaralan/Educational_Video_2.${group}/${filename}.mp4`;
+
+const schoolGreetings = [
+  s("hi", "Hi", "Hi", "👋", "Hi, Leo!", "Hi, Leo!", schoolVideo(1, "L02_V01_01_HI")),
+  s("hello", "Hello", "Hello", "👋", "Hello, Teacher Ana!", "Hello, Teacher Ana!", schoolVideo(1, "L02_V01_02_HELLO")),
+  s("hi-hello", "Hi / Hello", "Hi / Hello", "🙋", "Hello, my friend!", "Hello, kaibigan!", schoolVideo(1, "L02_V01_03_HI_HELLO")),
+  s("hi-all", "Hi all", "Kumusta sa lahat", "👋", "Hi, everyone!", "Kumusta sa lahat!", schoolVideo(1, "L02_V01_04_HI_ALL")),
+  s("good-morning", "Good morning", "Magandang umaga", "🌅", "Good morning, Teacher!", "Magandang umaga, Guro!", schoolVideo(1, "L02_V01_05_GOOD_MORNING")),
+  s("good-afternoon", "Good afternoon", "Magandang hapon", "☀️", "Good afternoon!", "Magandang hapon!", schoolVideo(1, "L02_V01_06_GOOD_AFTERNOON")),
+  s("good-evening", "Good evening", "Magandang gabi", "🌆", "Good evening!", "Magandang gabi!", schoolVideo(1, "L02_V01_07_GOOD_EVENING")),
+  s("good-night", "Good night", "Magandang gabi", "🌙", "Good night, Mama!", "Magandang gabi, Mama!", schoolVideo(1, "L02_V01_08_GOOD_NIGHT")),
+  s("good-midnight", "Good midnight", "Magandang hatinggabi", "🕛", "Good midnight!", "Magandang hatinggabi!", schoolVideo(1, "L02_V01_09_GOOD_MIDNIGHT")),
+  {
+    ...s("how-are-you", "How are you?", "Kumusta ka?", "🤗", "How are you today?", "Kumusta ka ngayon?", schoolVideo(1, "L02_V01_10_HOW_ARE_YOU_1")),
+    videos: [
+      schoolVideo(1, "L02_V01_10_HOW_ARE_YOU_1"),
+      schoolVideo(1, "L02_V01_10_HOW_ARE_YOU_2"),
+    ],
+  },
+  s("fine", "Fine", "Mabuti", "😊", "I am fine!", "Mabuti naman ako!", schoolVideo(1, "L02_V01_11_FINE")),
+  s("not-fine", "Not fine", "Hindi mabuti", "😟", "I am not fine.", "Hindi mabuti ang pakiramdam ko.", schoolVideo(1, "L02_V01_12_NOT_FINE")),
+  s("ok", "OK", "Ayos", "👌", "I am OK!", "Ayos lang ako!", schoolVideo(1, "L02_V01_13_OK")),
+  s("not-ok", "Not OK", "Hindi ayos", "😕", "I am not OK.", "Hindi ako ayos.", schoolVideo(1, "L02_V01_14_NOT_OK")),
+  s("what-is-your-name", "What is your name?", "Ano ang pangalan mo?", "❓", "What is your name?", "Ano ang pangalan mo?", schoolVideo(1, "L02_V01_15_WHAT_IS_YOUR_NAME")),
+  s("my-name-is", "My name is", "Ang pangalan ko ay", "🙂", "My name is {name}.", "Ang pangalan ko ay {name}.", schoolVideo(1, "L02_V01_16_MY_NAME_IS")),
+];
+
+const schoolPolite = [
+  s("excuse-me", "Excuse me", "Excuse me", "🙋", "Excuse me, Teacher!", "Excuse me po, Guro!", schoolVideo(2, "L02_V02_01_EXCUSE_ME")),
+  s("thank-you", "Thank you", "Salamat", "🙏", "Thank you for helping me!", "Salamat sa pagtulong sa akin!", schoolVideo(2, "L02_V02_02_SALAMAT")),
+  s("where", "Where?", "Saan?", "📍", "Where is Parsley?", "Nasaan si Parsley?", schoolVideo(2, "L02_V02_03_SAAN")),
+  s("teacher", "Teacher", "Guro", "👩‍🏫", "Thank you, Teacher!", "Salamat po, Guro!", schoolVideo(2, "L02_V02_04_GURO")),
+];
+
+const schoolResponses = [
+  s("yes", "Yes", "Oo", "👍", "Yes, I understand!", "Oo, naiintindihan ko!", schoolVideo(3, "L02_V03_01_OO")),
+  s("no", "No", "Hindi", "👎", "No, I haven't seen Parsley.", "Hindi ko pa nakita si Parsley.", schoolVideo(3, "L02_V03_02_HINDI")),
+  s("take-care", "Take care", "Ingat", "💛", "Take care, {neighbor}!", "Ingat, {neighbor}!", schoolVideo(3, "L02_V03_03_INGAT")),
+  s("yes-polite", "Yes (polite)", "Opo", "😊", "Yes, Teacher!", "Opo, Guro!", schoolVideo(3, "L02_V03_04_OPO")),
+];
+
+const schoolGreetingGroups = [
+  { label: "Greetings", start: 0, end: 3 },
+  { label: "Time Greetings", start: 4, end: 8 },
+  { label: "Responses", start: 9, end: 13 },
+  { label: "Introductions", start: 14, end: 15 },
+];
+
 export const LEVELS = [
   {
     id: 1,
@@ -72,13 +120,13 @@ export const LEVELS = [
     ],
     conversation: null,
     libraryGroups: [
-  { label: "DOG", start: 0, end: 0 },
-  ...alphabetGroups.map((group) => ({
-    label: group.label,
-    start: group.start + 1,
-    end: group.end + 1,
-  })),
-],
+      { label: "DOG", start: 0, end: 0 },
+      ...alphabetGroups.map((group) => ({
+        label: group.label,
+        start: group.start + 1,
+        end: group.end + 1,
+      })),
+    ],
     quizGroups: [
       {
         kind: "name-the-sign",
@@ -166,25 +214,49 @@ export const LEVELS = [
     id: 2,
     day: 1,
     place: { en: "School", tl: "Paaralan" },
-    topic: { en: "Greetings and Introductions", tl: "Pagbati at Pagpapakilala" },
+    topic: { en: "Greetings and Polite Questions", tl: "Pagbati at Magalang na Pagtatanong" },
     description: {
-      en: "Meet Ana, a Deaf classmate making a parol. Say hi and introduce yourself in FSL!",
-      tl: "Kilalanin si Ana, isang Bingi na kaklase na gumagawa ng parol. Bumati at magpakilala sa FSL!",
+      en: "Meet Teacher Ana, learn greetings, introduce yourself, and ask polite questions to help find Parsley!",
+      tl: "Kilalanin si Teacher Ana, matutong bumati, magpakilala, at magtanong nang magalang upang mahanap si Parsley!",
     },
     spine: "border-teal",
     cover: img.covers[1],
     scene: img.scenes[1],
     signs: [
-      s("good-morning", "Good morning", "Magandang umaga", "🌅", "Good morning, Ana!", "Magandang umaga, Ana!"),
-      s("goodbye", "Goodbye", "Paalam", "🙋", "Goodbye! See you later!", "Paalam! Kita tayo mamaya!"),
-      s("my-name-is", "My name is", "Ang pangalan ko ay", "🙂", "My name is {name}.", "Ang pangalan ko ay {name}."),
-      s("how-are-you", "How are you?", "Kumusta ka?", "🤗", "How are you today?", "Kumusta ka ngayon?"),
-      s("friend", "Friend", "Kaibigan", "🧑‍🤝‍🧑", "You are my friend!", "Kaibigan kita!"),
+      ...schoolGreetings,
+      ...schoolPolite,
+      ...schoolResponses,
     ],
     conversation: {
-      signIds: ["good-morning", "how-are-you", "friend"],
-      meaning: { en: "Good morning! How are you, friend?", tl: "Magandang umaga! Kumusta ka, kaibigan?" },
+      signIds: ["hello", "good-morning", "how-are-you"],
+      meaning: { en: "Hello! Good morning! How are you?", tl: "Hello! Magandang umaga! Kumusta ka?" },
     },
+    libraryGroups: [
+      ...schoolGreetingGroups,
+      { label: "Polite Questions", start: 16, end: 19 },
+      { label: "Yes, No & Ingat", start: 20, end: 23 },
+    ],
+    quizGroups: [
+      { kind: "name-the-sign", signIds: schoolGreetings.slice(0, 4).map((sign) => sign.id) },
+      { kind: "sign-selection", signIds: schoolGreetings.slice(4, 9).map((sign) => sign.id) },
+      { kind: "match-pairs", signIds: schoolGreetings.slice(9, 14).map((sign) => sign.id) },
+      { kind: "name-the-sign", signIds: schoolGreetings.slice(14, 16).map((sign) => sign.id) },
+      { kind: "match-pairs", signIds: schoolPolite.map((sign) => sign.id) },
+      { kind: "sign-selection", signIds: ["yes", "no"] },
+      { kind: "name-the-sign", signIds: ["take-care", "yes-polite"] },
+      { kind: "build-conversation", signIds: ["hello", "good-morning", "how-are-you"] },
+    ],
+    flow: [
+      { type: "story", slides: comicStory(2, ["p1-1", "p1-2"]) },
+      { type: "lesson", signIds: schoolGreetings.map((sign) => sign.id), groups: schoolGreetingGroups },
+      { type: "story", slides: comicStory(2, ["p2-1"]) },
+      { type: "lesson", signIds: schoolPolite.map((sign) => sign.id) },
+      { type: "story", slides: comicStory(2, ["p2-2"]) },
+      { type: "lesson", signIds: schoolResponses.map((sign) => sign.id) },
+      { type: "quiz" },
+      { type: "clue" },
+      { type: "done" },
+    ],
     story: [
       {
         image: img.scenes[1],
@@ -204,12 +276,16 @@ export const LEVELS = [
       },
     ],
     clue: {
-      helper: { en: "Clue from Ana", tl: "Clue mula kay Ana" },
+      video: "./assets/clues/level-02.mp4",
+      helper: { en: "Clue from Teacher Ana", tl: "Clue mula kay Teacher Ana" },
       signed: {
-        en: "Ana signs: \"I saw a little dog run past the swings and slides!\"",
-        tl: "Senyas ni Ana: \"May nakita akong maliit na aso na tumakbo sa may duyan at padulasan!\"",
+        en: "Teacher Ana heard a dog barking somewhere behind the school. Look at her clue!",
+        tl: "May narinig na tahol ng aso si Teacher Ana sa likod ng paaralan. Tingnan ang kanyang clue!",
       },
-      hint: { en: "Where do kids go to swing and slide?", tl: "Saan pumupunta ang mga bata para magduyan at magpadulas?" },
+      hint: {
+        en: "It's just behind the school. Children play there during recess.",
+        tl: "Sa likod lang ng paaralan. Doon naglalaro ang mga bata tuwing recess.",
+      },
       options: [3, 5, 8],
       answer: 3,
     },

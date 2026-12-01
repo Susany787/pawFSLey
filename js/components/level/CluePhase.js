@@ -114,7 +114,7 @@ export function mountCluePhase(container, { level, onSolved }, signal) {
         ${overlayHtml}
       `;
 
-      mountSignVideo(container.querySelector("[data-clue-video]"), { image: level.scene, caption: tx(clue.signed) }, mergedSignal);
+      mountSignVideo(container.querySelector("[data-clue-video]"), { sign: clue.video ? { video: clue.video } : undefined, image: level.scene, caption: tx(clue.signed) }, mergedSignal);
       container.querySelector("[data-clue-hint]")?.addEventListener("click", () => {
         sfx.tap();
         actions.loseHeart();
@@ -178,8 +178,8 @@ export function mountCluePhase(container, { level, onSolved }, signal) {
       ${overlayHtml}
     `;
 
-    mountSignVideo(container.querySelector("[data-clue-video]"), { image: level.scene, caption: tx(clue.signed) }, mergedSignal);
-
+    mountSignVideo(container.querySelector("[data-clue-video]"), { sign: clue.video ? { video: clue.video } : undefined, image: level.scene, caption: tx(clue.signed) }, mergedSignal);
+    
     if (failed) {
       container.querySelector("[data-out-retry]")?.addEventListener("click", () => {
         failed = false;
