@@ -48,6 +48,7 @@ export function mountSetupPage(root, signal) {
   let step = 0;
   let gender = null;
   let shotIdx = 0;
+  let furthestVisited = 0;
   let wideView = false;
   let nickname = "";
   let cloudPhase = "idle";
@@ -64,6 +65,7 @@ export function mountSetupPage(root, signal) {
       timerId = window.setTimeout(() => {
         if (signal.aborted) return;
         shotIdx = 0;
+        furthestVisited = 0;
         wideView = true;
         step = 2;
         cloudPhase = "out";
@@ -133,6 +135,10 @@ export function mountSetupPage(root, signal) {
   };
 
   const paint = () => {
+    if (step === 2) {
+      furthestVisited = Math.max(furthestVisited, shotIdx);
+    }
+
     const tl = currentLang() === "tl";
     const clean = nickname.trim().slice(0, 16);
     const chosenGender = gender ?? "girl";
@@ -238,7 +244,10 @@ export function mountSetupPage(root, signal) {
                 <div style="display:flex;align-items:center;gap:0.375rem" aria-label="Comic panel progress">
                   ${PROLOGUE_SHOTS.map(
                     (p, idx) =>
-                      `<button type="button" data-jump-shot="${idx}" aria-label="Jump to ${p.panelLabel}" style="height:0.625rem;border:0;border-radius:9999px;cursor:pointer;width:${idx === shotIdx ? "1.75rem" : "0.625rem"};background:${idx === shotIdx ? "var(--brand)" : idx < shotIdx ? "var(--teal)" : "var(--cloud)"}"></button>`,
+                      `<button type="button" data-jump-shot="${idx}"
+                        aria-label="Jump to ${p.panelLabel}"
+                        ${idx > furthestVisited ? "disabled" : ""}
+                        style="height:0.625rem;border:0;border-radius:9999px;cursor:${idx > furthestVisited ? "not-allowed" : "pointer"};width:${idx === shotIdx ? "1.75rem" : "0.625rem"};background:${idx === shotIdx ? "var(--brand)" : idx <= furthestVisited ? "var(--teal)" : "var(--cloud)"}"></button>`,
                   ).join("")}
                 </div>
                 <button type="button" data-next-shot class="btn btn-brand btn-xl" style="min-width:14rem" autofocus>
@@ -376,8 +385,13 @@ export function mountSetupPage(root, signal) {
     });
     root.querySelectorAll("[data-jump-shot]").forEach((btn) => {
       btn.addEventListener("click", () => {
+        const target = Number(btn.getAttribute("data-jump-shot"));
+
+        if (!Number.isInteger(target) || target < 0 || target >= PROLOGUE_SHOTS.length) return;
+        if (target > furthestVisited) return;
+
         wideView = false;
-        shotIdx = Number(btn.getAttribute("data-jump-shot"));
+        shotIdx = target;
         paint();
       });
     });

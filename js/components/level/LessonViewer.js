@@ -6,11 +6,14 @@ import { currentLang, t, tx } from "../../data/i18n.js";
 import { mountSignVideo } from "../SignVideo.js";
 import { icons } from "../icons.js";
 
-export function mountLessonViewer(container, { signs, finishHtml = "", onFinish }, signal) {
+export function mountLessonViewer(container, { signs, finishHtml = "", onFinish, restrictNavigation = false }, signal) {
   let i = 0;
+  let furthestVisited = 0;
   let videoAc = null;
 
   const paint = () => {
+    furthestVisited = Math.max(furthestVisited, i);
+
     videoAc?.abort();
     videoAc = new AbortController();
     const mergedSignal = signal ? AbortSignal.any([signal, videoAc.signal]) : videoAc.signal;
@@ -57,7 +60,10 @@ export function mountLessonViewer(container, { signs, finishHtml = "", onFinish 
                 ${signs
                   .map(
                     (_, k) =>
-                      `<button type="button" data-lv-dot="${k}" tabindex="-1" class="gp-dot is-btn ${k === i ? "is-active" : k < i ? "is-done" : ""}"></button>`,
+                      `<button type="button" data-lv-dot="${k}" tabindex="-1"
+                        ${restrictNavigation && k > furthestVisited ? "disabled" : ""}
+                        class="gp-dot is-btn ${k === i ? "is-active" : k <= furthestVisited ? "is-done" : ""}">
+                      </button>`,
                   )
                   .join("")}
               </div>
@@ -85,8 +91,13 @@ export function mountLessonViewer(container, { signs, finishHtml = "", onFinish 
 
     container.querySelectorAll("[data-lv-dot]").forEach((btn) => {
       btn.addEventListener("click", () => {
+        const target = Number(btn.getAttribute("data-lv-dot"));
+
+        if (!Number.isInteger(target) || target < 0 || target >= signs.length) return;
+        if (restrictNavigation && target > furthestVisited) return;
+
         sfx.tap();
-        i = Number(btn.getAttribute("data-lv-dot"));
+        i = target;
         paint();
       });
     });
