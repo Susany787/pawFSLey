@@ -186,6 +186,25 @@ const weatherDescriptionSigns = [
   s("rainbow", "Rainbow", "Bahaghari", "🌈", "Look at the beautiful rainbow!", "Tingnan mo ang magandang bahaghari!", weatherVideo(2, "L05_V02_06_BAHAGHARI")),
 ];
 
+const zooVideo = (group, filename) => `./assets/videos/Level_06_Zoo/Educational_Video_6.${group}/${filename}.mp4`;
+
+const zooAnimalSigns = [
+  s("animal", "Animal", "Hayop", "🐾", "There are many animals here!", "Ang daming hayop dito!", zooVideo(1, "L06_V01_01_HAYOP")),
+  s("bird", "Bird", "Ibon", "🐦", "The bird is flying.", "Lumilipad ang ibon.", zooVideo(1, "L06_V01_02_IBON")),
+  s("crocodile", "Crocodile", "Buwaya", "🐊", "Look at the crocodile!", "Tingnan mo ang buwaya!", zooVideo(1, "L06_V01_03_BUWAYA")),
+  s("zebra", "Zebra", "Sebra", "🦓", "The zebra has stripes.", "May mga guhit ang sebra.", zooVideo(1, "L06_V01_04_SEBRA")),
+  s("turtle", "Turtle", "Pagong", "🐢", "The turtle moves slowly.", "Mabagal gumalaw ang pagong.", zooVideo(1, "L06_V01_05_PAGONG")),
+  s("monkey", "Monkey", "Unggoy", "🐒", "The monkey is climbing.", "Umaakyat ang unggoy.", zooVideo(1, "L06_V01_06_UNGGOY")),
+];
+
+const moreAnimalSigns = [
+  s("lion", "Lion", "Leon", "🦁", "The lion is resting.", "Nagpapahinga ang leon.", zooVideo(2, "L06_V02_01_LEON")),
+  s("giraffe", "Giraffe", "Dyirap", "🦒", "The giraffe has a long neck.", "Mahaba ang leeg ng dyirap.", zooVideo(2, "L06_V02_02_DYIRAP")),
+  s("elephant", "Elephant", "Elepante", "🐘", "The elephant is big!", "Malaki ang elepante!", zooVideo(2, "L06_V02_03_ELEPANTE")),
+  s("snake", "Snake", "Ahas", "🐍", "There is a snake.", "May ahas doon.", zooVideo(2, "L06_V02_04_AHAS")),
+  s("fish", "Fish", "Isda", "🐟", "The fish is swimming.", "Lumalangoy ang isda.", zooVideo(2, "L06_V02_05_ISDA")),
+];
+
 export const LEVELS = [
   {
     id: 1,
@@ -585,22 +604,37 @@ export const LEVELS = [
     id: 6,
     day: 2,
     place: { en: "Zoo", tl: "Zoo" },
-    topic: { en: "Animals", tl: "Mga Hayop" },
+    topic: { en: "Animals at the Zoo", tl: "Mga Hayop sa Zoo" },
     description: {
-      en: "Mang Tonyo the zookeeper signs with his Deaf daughter Lia. Learn animal signs!",
-      tl: "Nagsesenyas ang zookeeper na si Mang Tonyo kasama ang anak niyang Bingi na si Lia. Alamin ang senyas ng hayop!",
+      en: "Explore the zoo and learn the FSL signs for different animals.",
+      tl: "Maglibot sa zoo at matutuhan ang iba't ibang senyas para sa mga hayop.",
     },
     spine: "border-sky",
     cover: img.covers[5],
     scene: img.scenes[5],
-    signs: [
-      s("dog", "Dog", "Aso", "🐶", "Have you seen my dog?", "Nakita mo ba ang aso ko?"),
-      s("cat", "Cat", "Pusa", "🐱", "The cat is sleeping.", "Natutulog ang pusa."),
-      s("bird", "Bird", "Ibon", "🐦", "The bird is singing.", "Kumakanta ang ibon."),
-      s("monkey", "Monkey", "Unggoy", "🐒", "The monkey is swinging!", "Nagduduyan ang unggoy!"),
-      s("elephant", "Elephant", "Elepante", "🐘", "The elephant is so big!", "Ang laki ng elepante!"),
-    ],
+    signs: [...zooAnimalSigns, ...moreAnimalSigns],
     conversation: null,
+    libraryGroups: [
+      { label: "Zoo Animals", start: 0, end: 5 },
+      { label: "More Animals", start: 6, end: 10 },
+    ],
+    quizGroups: [
+      { kind: "name-the-sign", signIds: ["animal", "bird"] },
+      { kind: "match-pairs", signIds: ["crocodile", "zebra", "turtle", "monkey"] },
+      { kind: "sign-selection", signIds: zooAnimalSigns.map(sign => sign.id) },
+      { kind: "name-the-sign", signIds: ["lion", "giraffe", "elephant"] },
+      { kind: "sign-selection", signIds: ["snake", "fish"] },
+      { kind: "match-pairs", signIds: moreAnimalSigns.map(sign => sign.id) },
+    ],
+    flow: [
+      { type: "story", slides: comicStory(6, ["p1"]) },
+      { type: "lesson", signIds: zooAnimalSigns.map(sign => sign.id) },
+      { type: "story", slides: comicStory(6, ["p2"]) },
+      { type: "lesson", signIds: moreAnimalSigns.map(sign => sign.id) },
+      { type: "quiz" },
+      { type: "story", slides: comicStory(6, ["p3-1", "p3-2"]) },
+      { type: "done" },
+    ],
     story: [
       {
         image: img.scenes[5],
@@ -619,16 +653,7 @@ export const LEVELS = [
         },
       },
     ],
-    clue: {
-      helper: { en: "Clue from Lia", tl: "Clue mula kay Lia" },
-      signed: {
-        en: "Lia signs: \"A puppy jumped onto a truck full of hay. It's going to Lolo Noel's place!\"",
-        tl: "Senyas ni Lia: \"Tumalon ang tuta sa trak na puno ng dayami. Papunta ito kina Lolo Noel!\"",
-      },
-      hint: { en: "Hay, carabao, and rice fields…", tl: "Dayami, kalabaw, at palayan…" },
-      options: [7, 9, 4],
-      answer: 7,
-    },
+    clue: null,
   },
   {
     id: 7,
