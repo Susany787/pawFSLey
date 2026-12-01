@@ -257,13 +257,17 @@ export function mountWelcomePage(root, signal) {
       root.innerHTML = `
         <main class="landing-main is-welcome-stage">
           <section class="welcome-stage">
-            <img
-              src="${img.welcomeBg}"
-              alt=""
-              class="welcome-bg-img"
-              aria-hidden="true"
-              draggable="false"
-            />
+            <picture class="welcome-bg-picture" aria-hidden="true">
+              <source media="(max-width: 639px)" srcset="${img.welcomeBgMobile}" />
+              <source media="(max-width: 1024px) and (orientation: portrait)" srcset="${img.welcomeBgTablet}" />
+              <img
+                src="${img.welcomeBg}"
+                alt=""
+                class="welcome-bg-img"
+                aria-hidden="true"
+                draggable="false"
+              />
+            </picture>
 
             <div class="welcome-topbar">
               ${renderLangPill(lang)}

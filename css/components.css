@@ -765,6 +765,15 @@
   overflow: hidden;
 }
 
+.welcome-bg-picture {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 .welcome-bg-img {
   position: absolute;
   inset: 0;
@@ -827,22 +836,23 @@
 }
 @media (max-width: 639px) {
   .welcome-bg-img {
-    object-position: center 55%;
+    object-position: center center;
   }
   .welcome-hero-overlay {
-    justify-content: space-evenly;
-    padding: 3.75rem 0.85rem 3.25rem;
+    justify-content: space-between;
+    padding: 18dvh 0.85rem 15dvh;
   }
   .welcome-hero-logo {
-    width: clamp(12.5rem, 58vw, 16.5rem);
+    width: clamp(11.5rem, 52vw, 15.5rem);
   }
   .welcome-paw-layer {
+    width: 96%;
     gap: 0.75rem;
     transform: none;
   }
   .welcome-paw-layer .paw-cta {
     width: 100%;
-    max-width: 11.5rem;
+    max-width: 11.25rem;
   }
   .welcome-topbar {
     top: 0.65rem;
@@ -1002,6 +1012,27 @@
   }
   .welcome-hero-overlay {
     padding: clamp(2rem, 5.5dvh, 3.6rem) clamp(1.5rem, 4vw, 3.5rem) clamp(2.8rem, 8.5dvh, 5.25rem);
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1024px) and (orientation: portrait) {
+  .welcome-bg-img {
+    object-position: center center;
+  }
+  .welcome-hero-overlay {
+    justify-content: space-between;
+    padding: 18dvh 2rem 17.5dvh;
+  }
+  .welcome-hero-logo {
+    width: clamp(16rem, 38vw, 21.5rem);
+  }
+  .welcome-paw-layer {
+    width: 94%;
+    gap: clamp(1.75rem, 8vw, 5.5rem);
+    transform: none;
+  }
+  .welcome-paw-layer .paw-cta {
+    width: min(100%, 34vw, 18rem);
   }
 }
 

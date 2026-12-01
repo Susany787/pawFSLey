@@ -1,6 +1,8 @@
 export const img = {
   logo: "./assets/logo.png",
   welcomeBg: "./assets/ui/welcome_meadow_bg.jpg",
+  welcomeBgTablet: "./assets/ui/welcome_meadow_bg_tablet.jpg",
+  welcomeBgMobile: "./assets/ui/welcome_meadow_bg_mobile.jpg",
   parsleyPeeking: "./assets/ui/parsley_peeking.png",
   parsleyBanner: "./assets/ui/parsley_banner.png",
   pawpassStamp: "./assets/ui/pawpass_stamp.png",
