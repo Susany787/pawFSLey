@@ -294,6 +294,33 @@ const clinicTreatment = [
   s("thermometer", "Thermometer", "Termometro", "🌡️", "This is a thermometer.", "Ito ay termometro.", clinicVideo(3, "L08_V03_04_TERMOMETRO")),
 ];
 
+const plazaVideo = (filename) => `./assets/videos/Level_09_Plasa/${filename}.mp4`;
+
+const plazaChristmas = [
+  s("merry-christmas", "Merry Christmas", "Maligayang Pasko", "🎄", "Merry Christmas to everyone!", "Maligayang Pasko sa lahat!", plazaVideo("L09_V01_01_MALIGAYANG_PASKO")),
+  {
+    ...s("peace", "Peace", "Kapayapaan", "🕊️", "Let us share peace.", "Magbahagi tayo ng kapayapaan.", plazaVideo("L09_V01_02_KAPAYAPAAN_1")),
+    videos: [plazaVideo("L09_V01_02_KAPAYAPAAN_1"), plazaVideo("L09_V01_02_KAPAYAPAAN_2")],
+  },
+  s("love", "Love", "Pag-ibig", "❤️", "Christmas is a time for love.", "Ang Pasko ay panahon ng pag-ibig.", plazaVideo("L09_V01_03_PAG_IBIG")),
+  s("decoration", "Decoration", "Dekorasyon", "🎀", "Let's arrange the decorations.", "Ayusin natin ang mga dekorasyon.", plazaVideo("L09_V01_04_DEKORASYON")),
+  s("christmas-tree", "Christmas Tree", "Christmas Tree", "🎄", "Let's decorate the Christmas tree.", "Palamutian natin ang Christmas tree.", plazaVideo("L09_V01_05_CHRISTMAS_TREE")),
+  s("family", "Family", "Pamilya", "👨‍👩‍👧‍👦", "I celebrate Christmas with my family.", "Ipinagdiriwang ko ang Pasko kasama ang pamilya ko.", plazaVideo("L09_V01_06_PAMILYA")),
+  s("dinner", "Dinner", "Hapunan", "🍽️", "Let's eat dinner together.", "Sabay-sabay tayong maghapunan.", plazaVideo("L09_V01_07_HAPUNAN")),
+  s("star", "Star", "Bituin", "⭐", "The star is beautiful.", "Maganda ang bituin.", plazaVideo("L09_V01_08_BITUIN")),
+  s("gift", "Gift", "Regalo", "🎁", "This gift is for you.", "Para sa iyo ang regalong ito.", plazaVideo("L09_V01_09_REGALO")),
+  s("gift-exchange", "Gift Exchange", "Palitan ng Regalo", "🎁", "Let's have a gift exchange.", "Magkaroon tayo ng palitan ng regalo.", plazaVideo("L09_V01_10_PALITAN_NG_REGALO")),
+  s("christmas-carols", "Christmas Carols", "Mga Awit ng Pasko", "🎶", "We enjoy Christmas carols.", "Masaya kaming nakikinig sa mga awit ng Pasko.", plazaVideo("L09_V01_11_MGA_AWIT_NG_PASKO")),
+  s("christmas-light-show", "Christmas Light Show", "Christmas Light Show", "✨", "Let's watch the Christmas light show.", "Panoorin natin ang Christmas light show.", plazaVideo("L09_V01_12_CHRISTMAS_LIGHT_SHOW")),
+  s("noche-buena", "Noche Buena", "Noche Buena", "🍲", "Our family celebrates Noche Buena.", "Nagsasalo-salo ang aming pamilya sa Noche Buena.", plazaVideo("L09_V01_13_NOCHE_BUENA")),
+];
+
+const plazaGroups = [
+  { label: "Christmas & Values", start: 0, end: 3 },
+  { label: "Family & Decorations", start: 4, end: 7 },
+  { label: "Christmas Traditions", start: 8, end: 12 },
+];
+
 export const LEVELS = [
   {
     id: 1,
@@ -867,26 +894,34 @@ export const LEVELS = [
   {
     id: 9,
     day: 3,
-    place: { en: "Town Plaza", tl: "Plasa ng Bayan" },
+    topic: { en: "Christmas and Community Celebrations", tl: "Pasko at mga Pagdiriwang sa Komunidad" },
     topic: { en: "Christmas Celebrations", tl: "Pagdiriwang ng Pasko" },
     description: {
-      en: "Mang Ben, a Deaf parol maker, is getting ready for the fiesta. Learn Christmas signs!",
-      tl: "Naghahanda si Mang Ben, isang Bingi na gumagawa ng parol, para sa piyesta. Alamin ang senyas ng Pasko!",
+      en: "Help prepare the town plaza for Christmas, learn festive FSL signs, and discover a new trail leading to Parsley.",
+      tl: "Tumulong sa paghahanda ng plasa para sa Pasko, matuto ng mga bagong senyas sa FSL, at sundan ang mga bakas patungo kay Parsley.",
     },
     spine: "border-danger",
     cover: img.covers[8],
     scene: img.scenes[8],
-    signs: [
-      s("merry-christmas", "Merry Christmas", "Maligayang Pasko", "🎄", "Merry Christmas, everyone!", "Maligayang Pasko sa lahat!"),
-      s("parol", "Star lantern", "Parol", "⭐", "Look at the bright parol!", "Tingnan mo ang maliwanag na parol!"),
-      s("gift", "Gift", "Regalo", "🎁", "This gift is for you.", "Para sa iyo ang regalong ito."),
-      s("family", "Family", "Pamilya", "👨‍👩‍👧", "I love my family.", "Mahal ko ang pamilya ko."),
-      s("celebrate", "Celebrate", "Pagdiriwang", "🎉", "Let's celebrate together!", "Magdiwang tayo nang sama-sama!"),
+    signs: plazaChristmas,
+    conversation: null,
+    libraryGroups: plazaGroups,
+    quizGroups: [
+      { kind: "name-the-sign", signIds: ["merry-christmas", "peace", "love"] },
+      { kind: "sign-selection", signIds: ["decoration", "christmas-tree", "star"] },
+      { kind: "match-pairs", signIds: ["decoration", "christmas-tree", "family", "star"] },
+      { kind: "name-the-sign", signIds: ["family", "dinner", "noche-buena"] },
+      { kind: "sign-selection", signIds: ["gift", "gift-exchange", "christmas-carols"] },
+      { kind: "name-the-sign", signIds: ["christmas-carols", "christmas-light-show", "noche-buena"] },
     ],
-    conversation: {
-      signIds: ["merry-christmas", "family", "gift"],
-      meaning: { en: "Merry Christmas, family! A gift!", tl: "Maligayang Pasko, pamilya! May regalo!" },
-    },
+    flow: [
+      { type: "story", slides: comicStory(9, ["p1-1", "p1-2", "p2"]) },
+      { type: "lesson", signIds: plazaChristmas.map(sign => sign.id), groups: plazaGroups },
+      { type: "story", slides: comicStory(9, ["p3-1"]) },
+      { type: "quiz" },
+      { type: "story", slides: comicStory(9, ["p3-2", "p3-3"]) },
+      { type: "done" },
+    ],
     story: [
       {
         image: img.scenes[8],
@@ -905,16 +940,7 @@ export const LEVELS = [
         },
       },
     ],
-    clue: {
-      helper: { en: "Clue from Mang Ben", tl: "Clue mula kay Mang Ben" },
-      signed: {
-        en: "Mang Ben signs: \"Everyone is gathering for the big Christmas fiesta tonight — I think your friend went there!\"",
-        tl: "Senyas ni Mang Ben: \"Nagtitipon ang lahat para sa malaking piyesta ng Pasko ngayong gabi — baka nandoon ang kaibigan mo!\"",
-      },
-      hint: { en: "Lights, music, and a giant Christmas tree…", tl: "Ilaw, musika, at higanteng Christmas tree…" },
-      options: [10, 6, 3],
-      answer: 10,
-    },
+    clue: null,
   },
   {
     id: 10,
