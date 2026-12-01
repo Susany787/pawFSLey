@@ -326,8 +326,6 @@ export function mountSetupPage(root, signal) {
                     ${["girl", "boy"]
                       .map((gd) => {
                         const isSel = gender === gd;
-                        const pickedLabel = tl ? "AKO 'TO!" : "THAT'S ME!";
-                        const starSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.4l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.3l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 2.4z"/></svg>`;
                         const sparklesSvg = `<svg class="ob-char-sparkles" viewBox="0 0 260 180" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                           <path d="M34 42l3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7z" fill="#FFC947"/>
                           <circle cx="48" cy="116" r="5" fill="#FF9EB5"/>
@@ -343,7 +341,6 @@ export function mountSetupPage(root, signal) {
                             aria-pressed="${isSel}"
                             class="ob-char-card ob-char-card--${gd} ${isSel ? "is-selected" : ""}"
                           >
-                            <span class="ob-char-picked-ribbon" aria-hidden="true">${starSvg} <span>${esc(pickedLabel)}</span></span>
                             <div class="ob-char-inner">
                               <div class="ob-char-art-area">
                                 <span class="ob-char-arch" aria-hidden="true"></span>

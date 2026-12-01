@@ -416,47 +416,6 @@
   background: var(--surface);
 }
 
-/* Floating "★ THAT'S ME!" Ribbon Badge perched on top of the selected card */
-.ob-char-picked-ribbon {
-  position: absolute;
-  top: -1.05rem;
-  left: 50%;
-  z-index: 8;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
-  padding: 0.32rem 0.95rem;
-  border-radius: 9999px;
-  border: 3px solid #ffffff;
-  font-family: var(--font-display);
-  font-size: 0.8rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  color: #ffffff;
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  transform: translateX(-50%) translateY(8px) scale(0.72);
-  transition: opacity 0.16s ease, transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-.ob-char-card--girl .ob-char-picked-ribbon {
-  background: #e8567a;
-  box-shadow: 0 4px 0 0 #bd3557, 0 6px 14px rgba(232, 86, 122, 0.28);
-}
-.ob-char-card--boy .ob-char-picked-ribbon {
-  background: #7750d6;
-  box-shadow: 0 4px 0 0 #532fa9, 0 6px 14px rgba(119, 80, 214, 0.28);
-}
-.ob-char-picked-ribbon svg {
-  color: #ffe36e;
-  flex-shrink: 0;
-}
-.ob-char-card.is-selected .ob-char-picked-ribbon {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0) scale(1);
-}
-
 .ob-char-art-area {
   position: relative;
   width: 100%;
