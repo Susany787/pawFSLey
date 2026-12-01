@@ -123,6 +123,38 @@ const playgroundFriendship = [
   s("sorry", "Sorry", "Pasensya na", "😔", "I'm sorry.", "Pasensya na.", playgroundVideo(3, "L03_V03_03_SORRY")),
 ];
 
+const foodVideo = (group, filename) => `./assets/videos/Level_04_Karinderya/Educational_Video_4.${group}/${filename}.mp4`;
+
+const foodSigns = [
+  s("hungry", "Hungry", "Gutom", "😋", "Are you hungry?", "Gutom ka ba?", foodVideo(1, "L04_V01_01_GUTOM")),
+  {
+    ...s("i-am-hungry", "I am hungry", "Gutom ako", "🍽️", "I am hungry!", "Gutom ako!", foodVideo(1, "L04_V01_02_GUTOM_AKO_1")),
+    videos: [
+      foodVideo(1, "L04_V01_02_GUTOM_AKO_1"),
+      foodVideo(1, "L04_V01_02_GUTOM_AKO_2"),
+    ],
+  },
+  s("eat", "Eat", "Kumain", "🍴", "Let's eat!", "Kumain tayo!", foodVideo(1, "L04_V01_03_KUMAIN")),
+  s("do-you-want-to-eat", "Do you want to eat?", "Gusto mo kumain?", "🍛", "Do you want to eat?", "Gusto mo kumain?", foodVideo(1, "L04_V01_04_GUSTO_MO_KUMAIN")),
+  s("food", "Food", "Pagkain", "🍲", "There is a lot of food.", "Maraming pagkain.", foodVideo(1, "L04_V01_05_PAGKAIN")),
+  s("rice", "Rice", "Kanin", "🍚", "I want rice.", "Gusto ko ng kanin.", foodVideo(1, "L04_V01_06_KANIN")),
+  s("viand", "Viand", "Ulam", "🍗", "The viand looks delicious!", "Mukhang masarap ang ulam!", foodVideo(1, "L04_V01_07_ULAM")),
+];
+
+const utensilSigns = [
+  s("plate", "Plate", "Plato", "🍽️", "Here is your plate.", "Heto ang plato mo.", foodVideo(2, "L04_V02_01_PLATO")),
+  s("spoon", "Spoon", "Kutsara", "🥄", "I need a spoon.", "Kailangan ko ng kutsara.", foodVideo(2, "L04_V02_02_KUTSARA")),
+  s("fork", "Fork", "Tinidor", "🍴", "Here is your fork.", "Heto ang tinidor mo.", foodVideo(2, "L04_V02_03_TINIDOR")),
+];
+
+const drinkSigns = [
+  s("beverage", "Beverage", "Inumin", "🥤", "What drink do you want?", "Anong inumin ang gusto mo?", foodVideo(3, "L04_V03_01_INUMIN")),
+  s("drink-water", "Drink water", "Uminom ng tubig", "💧", "Let's drink water.", "Uminom tayo ng tubig.", foodVideo(3, "L04_V03_02_UMINOM_NG_TUBIG")),
+  s("drink-milk", "Drink milk", "Uminom ng gatas", "🥛", "I drink milk every morning.", "Umiinom ako ng gatas tuwing umaga.", foodVideo(3, "L04_V03_03_UMINOM_NG_GATAS")),
+  s("coffee", "Coffee", "Kape", "☕", "There is coffee on the table.", "May kape sa mesa.", foodVideo(3, "L04_V03_04_KAPE")),
+  s("juice", "Juice", "Dyus", "🧃", "I want juice.", "Gusto ko ng dyus.", foodVideo(3, "L04_V03_05_DYUS")),
+];
+
 export const LEVELS = [
   {
     id: 1,
@@ -396,25 +428,47 @@ export const LEVELS = [
     id: 4,
     day: 2,
     place: { en: "Karinderya", tl: "Karinderya" },
-    topic: { en: "Food, Drinks, and Dining", tl: "Pagkain, Inumin, at Kainan" },
+    topic: { en: "Food, Drinks, and Dining", tl: "Pagkain, Inumin, at Hapag-Kainan" },
     description: {
-      en: "Aling Rosa, who is Deaf, runs the karinderya. Order your food in FSL!",
-      tl: "Si Aling Rosa, isang Bingi, ang may-ari ng karinderya. Umorder gamit ang FSL!",
+      en: "Meet Mang Nestor and learn how to order food and drinks using FSL.",
+      tl: "Kilalanin si Mang Nestor at matutong umorder ng pagkain at inumin gamit ang FSL.",
     },
     spine: "border-heart",
     cover: img.covers[3],
     scene: img.scenes[3],
-    signs: [
-      s("eat", "Eat", "Kain", "🍽️", "Let's eat lunch!", "Kain na tayo ng tanghalian!"),
-      s("drink", "Drink", "Inom", "🥤", "I want to drink juice.", "Gusto kong uminom ng juice."),
-      s("rice", "Rice", "Kanin", "🍚", "One cup of rice, please.", "Isang tasang kanin, pakiusap."),
-      s("water", "Water", "Tubig", "💧", "May I have water?", "Puwede po ba ng tubig?"),
-      s("delicious", "Delicious", "Masarap", "😋", "The adobo is delicious!", "Masarap ang adobo!"),
-    ],
+    signs: [...foodSigns, ...utensilSigns, ...drinkSigns],
     conversation: {
-      signIds: ["eat", "rice", "delicious"],
-      meaning: { en: "Eat rice — delicious!", tl: "Kain ng kanin — masarap!" },
+      signIds: ["i-am-hungry", "rice", "viand"],
+      meaning: {
+        en: "I am hungry! Rice and viand, please.",
+        tl: "Gutom ako! Kanin at ulam.",
+      },
     },
+    libraryGroups: [
+      { label: "Food & Hunger", start: 0, end: 6 },
+      { label: "Dining Utensils", start: 7, end: 9 },
+      { label: "Drinks", start: 10, end: 14 },
+    ],
+    quizGroups: [
+      { kind: "name-the-sign", signIds: ["hungry", "i-am-hungry"] },
+      { kind: "sign-selection", signIds: ["eat", "do-you-want-to-eat"] },
+      { kind: "match-pairs", signIds: ["food", "rice", "viand"] },
+      { kind: "sign-selection", signIds: utensilSigns.map(sign => sign.id) },
+      { kind: "name-the-sign", signIds: ["beverage", "drink-water", "drink-milk"] },
+      { kind: "sign-selection", signIds: ["coffee", "juice"] },
+      { kind: "build-conversation", signIds: ["i-am-hungry", "rice", "viand"] },
+    ],
+    flow: [
+      { type: "story", slides: comicStory(4, ["p1"]) },
+      { type: "lesson", signIds: foodSigns.map(sign => sign.id) },
+      { type: "story", slides: comicStory(4, ["p2-1"]) },
+      { type: "lesson", signIds: utensilSigns.map(sign => sign.id) },
+      { type: "story", slides: comicStory(4, ["p2-2"]) },
+      { type: "lesson", signIds: drinkSigns.map(sign => sign.id) },
+      { type: "quiz" },
+      { type: "story", slides: comicStory(4, ["p3-1", "p3-2"]) },
+      { type: "done" },
+    ],
     story: [
       {
         image: img.scenes[3],
@@ -433,16 +487,7 @@ export const LEVELS = [
         },
       },
     ],
-    clue: {
-      helper: { en: "Clue from Aling Rosa", tl: "Clue mula kay Aling Rosa" },
-      signed: {
-        en: "Aling Rosa signs: \"A puppy ate some fish scraps, then ran toward the sand and waves!\"",
-        tl: "Senyas ni Aling Rosa: \"May tutang kumain ng tirang isda, tapos tumakbo papunta sa buhangin at alon!\"",
-      },
-      hint: { en: "Sand, waves, and sun…", tl: "Buhangin, alon, at araw…" },
-      options: [5, 7, 9],
-      answer: 5,
-    },
+    clue: null,
   },
   {
     id: 5,
