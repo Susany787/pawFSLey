@@ -101,6 +101,28 @@ const schoolGreetingGroups = [
   { label: "Introductions", start: 14, end: 15 },
 ];
 
+const playgroundVideo = (group, filename) => `./assets/videos/Level_03_Palaruan/Educational_Video_3.${group}/${filename}.mp4`;
+
+const playgroundPlay = [
+  s("play", "Play", "Laro", "⚽", "Let's play!", "Laro tayo!", playgroundVideo(1, "L03_V01_01_LARO")),
+  s("wait", "Wait a moment", "Sandali", "✋", "Wait a moment!", "Sandali lang!", playgroundVideo(1, "L03_V01_02_SANDALI")),
+  s("help", "Help", "Tulong", "🤝", "I need help.", "Kailangan ko ng tulong.", playgroundVideo(1, "L03_V01_03_TULONG")),
+  s("can-you-help-me", "Can you help me?", "Pwede mo ba akong tulungan?", "🙋", "Can you help me draw?", "Pwede mo ba akong tulungan sa pagguhit?", playgroundVideo(1, "L03_V01_04_PWEDE_MO_BA_AKONG_TULUNGAN")),
+];
+
+const playgroundFeelings = [
+  s("happy", "Happy", "Masaya", "😊", "I am happy!", "Masaya ako!", playgroundVideo(2, "L03_V02_01_MASAYA")),
+  s("sad", "Sad", "Malungkot", "😢", "Tala is sad.", "Malungkot si Tala.", playgroundVideo(2, "L03_V02_02_MALUNGKOT")),
+  s("angry", "Angry", "Galit", "😠", "I am angry.", "Galit ako.", playgroundVideo(2, "L03_V02_03_GALIT")),
+  s("crying", "Crying", "Umiiyak", "😭", "Tala is crying.", "Umiiyak si Tala.", playgroundVideo(2, "L03_V02_04_UMIIYAK")),
+];
+
+const playgroundFriendship = [
+  s("are-you-okay", "Are you okay?", "Ayos ka lang ba?", "🥺", "Are you okay?", "Ayos ka lang ba?", playgroundVideo(3, "L03_V03_01_KAMUSTA_KA_NA")),
+  s("friend", "Friend", "Kaibigan", "🫂", "Tala is my friend.", "Kaibigan ko si Tala.", playgroundVideo(3, "L03_V03_02_KAIBIGAN")),
+  s("sorry", "Sorry", "Pasensya na", "😔", "I'm sorry.", "Pasensya na.", playgroundVideo(3, "L03_V03_03_SORRY")),
+];
+
 export const LEVELS = [
   {
     id: 1,
@@ -294,25 +316,49 @@ export const LEVELS = [
     id: 3,
     day: 1,
     place: { en: "Playground", tl: "Palaruan" },
-    topic: { en: "Feelings and Emotions", tl: "Damdamin at Emosyon" },
+    topic: { en: "Play, Feelings, and Friendship", tl: "Laro, Damdamin, at Pakikipagkaibigan" },
     description: {
-      en: "Kids feel all kinds of things at the playground. Learn to sign how you feel!",
-      tl: "Iba-iba ang nararamdaman ng mga bata sa palaruan. Alamin ang senyas ng damdamin!",
+      en: "Meet Tala, play together, learn to express feelings, and discover the importance of friendship.",
+      tl: "Kilalanin si Tala, maglaro, matutong magpahayag ng damdamin, at tuklasin ang kahalagahan ng pagkakaibigan.",
     },
     spine: "border-orange",
     cover: img.covers[2],
     scene: img.scenes[2],
-    signs: [
-      s("happy", "Happy", "Masaya", "😄", "I am happy to see you!", "Masaya akong makita ka!"),
-      s("sad", "Sad", "Malungkot", "😢", "Ben is sad. He lost his ball.", "Malungkot si Ben. Nawala ang bola niya."),
-      s("angry", "Angry", "Galit", "😠", "It's okay to feel angry sometimes.", "Okay lang magalit paminsan-minsan."),
-      s("scared", "Scared", "Takot", "😨", "Parsley might be scared.", "Baka takot si Parsley."),
-      s("tired", "Tired", "Pagod", "🥱", "I'm tired after running.", "Pagod ako pagkatapos tumakbo."),
-    ],
+    signs: [...playgroundPlay, ...playgroundFeelings, ...playgroundFriendship],
     conversation: {
-      signIds: ["sad", "scared", "happy"],
-      meaning: { en: "I was sad and scared — now I'm happy!", tl: "Malungkot at takot ako kanina — masaya na ako ngayon!" },
+      signIds: ["are-you-okay", "sorry"],
+      meaning: {
+        en: "Are you okay? I'm sorry.",
+        tl: "Ayos ka lang ba? Pasensya na.",
+      },
     },
+    libraryGroups: [
+      { label: "Play & Help", start: 0, end: 3 },
+      { label: "Feelings", start: 4, end: 7 },
+      { label: "Friendship", start: 8, end: 10 },
+    ],
+    quizGroups: [
+      { kind: "name-the-sign", signIds: ["play", "wait"] },
+      { kind: "sign-selection", signIds: ["help", "can-you-help-me"] },
+      { kind: "match-pairs", signIds: playgroundFeelings.map(sign => sign.id) },
+      { kind: "sign-selection", signIds: playgroundFeelings.map(sign => sign.id) },
+      { kind: "name-the-sign", signIds: playgroundFriendship.map(sign => sign.id) },
+      { kind: "build-conversation", signIds: ["are-you-okay", "sorry"] },
+    ],
+    flow: [
+      { type: "story", slides: comicStory(3, ["p1"]) },
+      { type: "lesson", signIds: playgroundPlay.map(sign => sign.id) },
+      { type: "story", slides: comicStory(3, ["p2"]) },
+      { type: "lesson", signIds: playgroundFeelings.map(sign => sign.id) },
+      { type: "story", slides: comicStory(3, ["p3-1"]) },
+      { type: "lesson", signIds: playgroundFriendship.map(sign => sign.id) },
+      { type: "story", slides: comicStory(3, ["p3-2"]) },
+      { type: "quiz" },
+      { type: "story", slides: comicStory(3, ["p5-1"]) },
+      { type: "clue" },
+      { type: "story", slides: comicStory(3, ["p5-2"]) },
+      { type: "done" },
+    ],
     story: [
       {
         image: img.scenes[2],
@@ -332,13 +378,17 @@ export const LEVELS = [
       },
     ],
     clue: {
-      helper: { en: "Clue from Ben", tl: "Clue mula kay Ben" },
+      video: "./assets/clues/level-03.mp4",
+      helper: { en: "Clue from Tala", tl: "Clue mula kay Tala" },
       signed: {
-        en: "Ben points to a bowl of rice and a spoon on his picture board, then points down the street.",
-        tl: "Itinuro ni Ben ang larawan ng kanin at kutsara sa kanyang board, tapos itinuro ang daan.",
+        en: "Tala saw a hungry dog wandering near a small eatery. Look at her clue!",
+        tl: "May nakitang gutom na asong gumagala si Tala malapit sa karinderya. Tingnan ang kanyang clue!",
       },
-      hint: { en: "Where can a hungry puppy smell yummy food?", tl: "Saan maaamoy ng gutom na tuta ang masarap na pagkain?" },
-      options: [6, 4, 2],
+      hint: {
+        en: "People eat their lunch here.",
+        tl: "Dito kumakain ang mga tao tuwing tanghali.",
+      },
+      options: [4, 6, 8],
       answer: 4,
     },
   },
