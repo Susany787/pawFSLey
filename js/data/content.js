@@ -155,6 +155,37 @@ const drinkSigns = [
   s("juice", "Juice", "Dyus", "🧃", "I want juice.", "Gusto ko ng dyus.", foodVideo(3, "L04_V03_05_DYUS")),
 ];
 
+const weatherVideo = (group, filename) => `./assets/videos/Level_05_Dalampasigan/Educational_Video_5.${group}/${filename}.mp4`;
+
+const weatherSigns = [
+  {
+    ...s("weather", "Weather", "Panahon", "🌤️", "The weather is nice today.", "Maganda ang panahon ngayon.", weatherVideo(1, "L05_V01_01_PANAHON_1")),
+    videos: [
+      weatherVideo(1, "L05_V01_01_PANAHON_1"),
+      weatherVideo(1, "L05_V01_01_PANAHON_2"),
+    ],
+  },
+  s("how-is-the-weather", "How is the weather today?", "Kamusta ang panahon ngayon?", "🌦️", "How is the weather today?", "Kamusta ang panahon ngayon?", weatherVideo(1, "L05_V01_02_KAMUSTA_ANG_PANAHON_NGAYON")),
+  s("sunny", "Sunny", "Maaraw na", "☀️", "It is sunny today.", "Maaraw ngayon.", weatherVideo(1, "L05_V01_03_MAARAW_NA")),
+  s("hot", "Hot", "Mainit", "🥵", "It is hot today!", "Mainit ngayon!", weatherVideo(1, "L05_V01_04_MAINIT")),
+  s("humid", "Humid", "Maalinsangan", "💦", "The weather is humid.", "Maalinsangan ang panahon.", weatherVideo(1, "L05_V01_05_MAALINSANGAN")),
+];
+
+const weatherDescriptionSigns = [
+  s("cloud", "Cloud", "Ulap", "☁️", "Look at the clouds!", "Tingnan mo ang mga ulap!", weatherVideo(2, "L05_V02_01_ULAP")),
+  s("cold", "Cold", "Malamig", "🥶", "The wind is cold.", "Malamig ang hangin.", weatherVideo(2, "L05_V02_02_MALAMIG")),
+  s("overcast", "Overcast", "Makulimlim", "🌥️", "The sky is overcast.", "Makulimlim ang langit.", weatherVideo(2, "L05_V02_03_MAKULIMLIM")),
+  s("wind", "Wind", "Hangin", "💨", "The wind is strong.", "Malakas ang hangin.", weatherVideo(2, "L05_V02_04_HANGIN")),
+  {
+    ...s("rain", "Rain", "Ulan", "🌧️", "Here comes the rain!", "Heto na ang ulan!", weatherVideo(2, "L05_V02_05_ULAN_1")),
+    videos: [
+      weatherVideo(2, "L05_V02_05_ULAN_1"),
+      weatherVideo(2, "L05_V02_05_ULAN_2"),
+    ],
+  },
+  s("rainbow", "Rainbow", "Bahaghari", "🌈", "Look at the beautiful rainbow!", "Tingnan mo ang magandang bahaghari!", weatherVideo(2, "L05_V02_06_BAHAGHARI")),
+];
+
 export const LEVELS = [
   {
     id: 1,
@@ -493,25 +524,43 @@ export const LEVELS = [
     id: 5,
     day: 2,
     place: { en: "Beach", tl: "Dalampasigan" },
-    topic: { en: "Actions and Play", tl: "Kilos at Laro" },
+    topic: { en: "Weather and Temperature", tl: "Panahon at Temperatura" },
     description: {
-      en: "Meet Kai at the beach! Learn action signs like swim, play, and join.",
-      tl: "Kilalanin si Kai sa dalampasigan! Alamin ang senyas ng kilos tulad ng langoy, laro, at sali.",
+      en: "Meet Nico at the beach and learn how to describe the weather using FSL.",
+      tl: "Kilalanin si Nico sa dalampasigan at matutong ilarawan ang panahon gamit ang FSL.",
     },
     spine: "border-success",
     cover: img.covers[4],
     scene: img.scenes[4],
-    signs: [
-      s("swim", "Swim", "Langoy", "🏊", "Hi! I am going to swim in the water!", "Hi! Lalangoy ako sa tubig!"),
-      s("play", "Play", "Laro", "⚽", "Let's play in the sand!", "Maglaro tayo sa buhangin!"),
-      s("run", "Run", "Takbo", "🏃", "Parsley loves to run!", "Mahilig tumakbo si Parsley!"),
-      s("join", "Join", "Sali", "🤝", "Can I join you?", "Puwede ba akong sumali?"),
-      s("look", "Look", "Tingin", "👀", "Look! Footprints in the sand!", "Tingnan mo! May bakas sa buhangin!"),
-    ],
+    signs: [...weatherSigns, ...weatherDescriptionSigns],
     conversation: {
-      signIds: ["join", "play", "swim"],
-      meaning: { en: "Join us! Let's play and swim!", tl: "Sali ka! Maglaro at lumangoy tayo!" },
+      signIds: ["how-is-the-weather", "sunny", "hot"],
+      meaning: {
+        en: "How is the weather today? It's sunny and hot.",
+        tl: "Kamusta ang panahon ngayon? Maaraw at mainit.",
+      },
     },
+    libraryGroups: [
+      { label: "Weather", start: 0, end: 4 },
+      { label: "Weather & Temperature", start: 5, end: 10 },
+    ],
+    quizGroups: [
+      { kind: "name-the-sign", signIds: ["weather", "how-is-the-weather"] },
+      { kind: "sign-selection", signIds: ["sunny", "hot", "humid"] },
+      { kind: "match-pairs", signIds: ["cloud", "cold", "wind", "rainbow"] },
+      { kind: "name-the-sign", signIds: ["overcast", "rain"] },
+      { kind: "sign-selection", signIds: weatherDescriptionSigns.map(sign => sign.id) },
+      { kind: "build-conversation", signIds: ["how-is-the-weather", "sunny", "hot"] },
+    ],
+    flow: [
+      { type: "story", slides: comicStory(5, ["p1-1", "p1-2"]) },
+      { type: "lesson", signIds: weatherSigns.map(sign => sign.id) },
+      { type: "story", slides: comicStory(5, ["p2-1", "p2-2"]) },
+      { type: "lesson", signIds: weatherDescriptionSigns.map(sign => sign.id) },
+      { type: "quiz" },
+      { type: "story", slides: comicStory(5, ["p3-1", "p3-2"]) },
+      { type: "done" },
+    ],
     story: [
       {
         image: img.storyMeetNeighbor,
@@ -530,16 +579,7 @@ export const LEVELS = [
         },
       },
     ],
-    clue: {
-      helper: { en: "Clue from Kai", tl: "Clue mula kay Kai" },
-      signed: {
-        en: "Kai signs: \"Your dog followed a bus full of kids going to see lions and elephants!\"",
-        tl: "Senyas ni Kai: \"Sumunod ang aso mo sa bus ng mga batang manonood ng leon at elepante!\"",
-      },
-      hint: { en: "Lions, elephants, giraffes…", tl: "Leon, elepante, dyirap…" },
-      options: [8, 6, 3],
-      answer: 6,
-    },
+    clue: null,
   },
   {
     id: 6,
