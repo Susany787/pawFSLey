@@ -1844,14 +1844,14 @@
 /* Compact Laptop Viewport (e.g. 1366x615 with browser toolbars) — Keep Spacious Card Zero-Scroll */
 @media (min-width: 1024px) and (max-height: 680px) {
   .ob-auth-stage {
-    padding: 5.35rem 1.25rem 0.55rem;
+    padding: 5.65rem 1.25rem 0.65rem;
   }
   .ob-parsley-wrap {
-    width: 10.8rem;
-    top: -4.68rem;
+    width: 9.8rem;
+    top: -4.25rem;
   }
   .pp-auth-card {
-    padding: 1.45rem 2.25rem 1rem;
+    padding: 1.35rem 2.25rem 0.95rem;
   }
   .pp-step-pill {
     margin-bottom: 0.2rem;
