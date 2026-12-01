@@ -6187,3 +6187,815 @@
   .ob-nick-avatar--lg { width: 7.5rem; height: 7.5rem; }
   .ob-speech--reply { padding: 1rem 1.45rem 0.95rem; }
 }
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PAW PASS — Username + 4-Digit Code + 3 Secret Stickers + Explorer Pass Ticket
+   Exact ENG | TAG Split Pill, Tactile 3-State Buttons & Peeking Parsley PNG
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Exact ENG | TAG Split-Pill Toggle (Matching Approved Landing Mockup) */
+.pp-lang-pill {
+  display: inline-flex;
+  align-items: stretch;
+  border-radius: 9999px;
+  border: 3px solid #c3aef4;
+  background: #ece2ff;
+  box-shadow: 0 4px 0 0 #b19ae8;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.pp-lang-seg {
+  border: 0;
+  background: transparent;
+  padding: 0.44rem 1.05rem;
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: #6b46c6;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
+}
+.pp-lang-seg:hover:not(.is-active) {
+  background: #e1d2ff;
+  color: #4f2da8;
+}
+.pp-lang-seg:active {
+  transform: translateY(1px);
+}
+.pp-lang-seg.is-active {
+  background: linear-gradient(180deg, #8b63e6 0%, #7348cf 100%);
+  color: #ffffff;
+}
+.pp-lang-sep {
+  width: 2.5px;
+  background: #ffffff;
+  margin: 0.36rem 0;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
+/* Purple Tactile Back Pill (Matching Paw Pass Mockups) */
+.pp-back-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  min-height: 2.85rem;
+  padding: 0 1.25rem;
+  border-radius: 9999px;
+  border: 2.5px solid #6b42c7;
+  background: linear-gradient(180deg, #8e67e8 0%, #7449d1 100%);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 700;
+  box-shadow: 0 4px 0 0 #522ca8;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.14s ease;
+}
+.pp-back-pill:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 0 #522ca8;
+  filter: brightness(1.04);
+}
+.pp-back-pill:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 0 #522ca8;
+}
+.pp-back-pill:focus-visible {
+  outline: 3px solid var(--cel-gold);
+  outline-offset: 3px;
+}
+
+/* Transparent Peeking Parsley PNG resting cleanly over the tan card rim */
+.ob-parsley-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 4px 8px rgba(72, 46, 26, 0.14));
+  user-select: none;
+}
+
+.pp-auth-card {
+  max-width: 32.5rem;
+  padding: 2.35rem 2.1rem 1.55rem;
+}
+.pp-stickers-card {
+  max-width: 34.5rem;
+}
+
+.pp-step-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.24rem 0.95rem;
+  margin-bottom: 0.35rem;
+  border-radius: 9999px;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.pp-step-pill.is-lavender {
+  background: #e6dcff;
+  color: #4f2da8;
+}
+.pp-step-pill.is-mint {
+  background: #d7f7eb;
+  color: #157a57;
+}
+
+.pp-form {
+  margin-top: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+  text-align: left;
+}
+.pp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+}
+.pp-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.pp-label-row .ob-field-label {
+  margin-bottom: 0;
+}
+
+/* Username input + inline green Available pill + friendly suggestions */
+.pp-user-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.pp-user-input {
+  padding-right: 7.4rem;
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  font-weight: 700;
+}
+.pp-avail-pill {
+  position: absolute;
+  right: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.28rem 0.72rem;
+  border-radius: 9999px;
+  background: #b7f5cf;
+  color: #146c43;
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 800;
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.pp-avail-pill.is-hidden {
+  opacity: 0;
+  transform: scale(0.9);
+}
+.pp-user-feedback {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+.pp-hint-warn {
+  margin: 0.1rem 0 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #b54728;
+}
+.pp-sugg-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.pp-sugg-chip {
+  min-height: 2.1rem;
+  padding: 0 0.85rem;
+  border-radius: 9999px;
+  border: 2px solid #96dcbe;
+  background: #ecfcf4;
+  color: #166c47;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  box-shadow: 0 2px 0 0 #6cc9a2;
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.12s ease;
+}
+.pp-sugg-chip:hover {
+  transform: translateY(-2px);
+  background: #d8f8e8;
+}
+.pp-sugg-chip:active {
+  transform: translateY(1px);
+}
+
+/* Eye Show/Hide Pill */
+.pp-eye-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.24rem 0.75rem;
+  border-radius: 9999px;
+  border: 2px solid #cfc0f5;
+  background: #ece4ff;
+  color: #462696;
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.12s ease, transform 0.1s ease;
+}
+.pp-eye-pill:hover {
+  background: #dfd2ff;
+  transform: translateY(-1px);
+}
+.pp-eye-pill:active {
+  transform: translateY(1px);
+}
+
+/* 4 Chunky Tactile 4-Digit Secret Code Boxes */
+.pp-pin-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  max-width: 22rem;
+  margin: 0.15rem auto 0;
+  width: 100%;
+}
+.pp-pin-box {
+  width: 100%;
+  height: 3.75rem;
+  border-radius: 1.05rem;
+  border: 3px solid #c9baf0;
+  background: #ffffff;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 1.95rem;
+  font-weight: 800;
+  color: #261569;
+  box-shadow: 0 4px 0 0 #ddd2f8;
+  outline: none;
+  transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.12s ease, box-shadow 0.14s ease;
+}
+.pp-pin-box:hover {
+  border-color: #9e82e6;
+}
+.pp-pin-box:focus {
+  border-color: #7750d6;
+  background: #f1e9ff;
+  box-shadow: 0 4px 0 0 #b79ef0, 0 0 0 4px rgba(119, 80, 214, 0.15);
+  transform: translateY(-2px);
+}
+.pp-pin-box.is-filled {
+  border-color: #9d80e6;
+}
+.dark .pp-pin-box {
+  background: var(--stage);
+  border-color: var(--border);
+  color: var(--ink);
+  box-shadow: none;
+}
+
+/* Step 2 — 3 Secret Stickers Tray & 4x2 Storybook Grid */
+.pp-sticker-tray {
+  margin: 0.95rem auto 0.9rem;
+  padding: 0.65rem 1rem;
+  border-radius: 1.35rem;
+  background: #fff4cc;
+  border: 2.5px solid #f0d784;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+}
+.pp-slot-tile {
+  position: relative;
+  width: 4.25rem;
+  height: 4.25rem;
+  border-radius: 1.05rem;
+  border: 3px dashed #cbb8f0;
+  background: rgba(255, 255, 255, 0.85);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.45rem;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.pp-slot-tile:disabled {
+  cursor: default;
+}
+.pp-slot-tile.is-filled {
+  border-style: solid;
+  background: #ffffff;
+}
+.pp-slot-tile.is-filled:hover {
+  transform: translateY(-2px);
+}
+.pp-slot-tile.is-slot-1.is-filled { border-color: #7750d6; box-shadow: 0 3px 0 0 #5531ae; }
+.pp-slot-tile.is-slot-2.is-filled { border-color: #1db88f; box-shadow: 0 3px 0 0 #128c6c; }
+.pp-slot-tile.is-slot-3.is-filled { border-color: #f07692; box-shadow: 0 3px 0 0 #cc4d6b; }
+.pp-slot-num {
+  position: absolute;
+  top: -0.55rem;
+  right: -0.5rem;
+  width: 1.55rem;
+  height: 1.55rem;
+  border-radius: 9999px;
+  border: 2.5px solid #ffffff;
+  background: #b5a3e6;
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.pp-slot-num.is-slot-1 { background: #7750d6; }
+.pp-slot-num.is-slot-2 { background: #1db88f; }
+.pp-slot-num.is-slot-3 { background: #f07692; }
+.pp-slot-q {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: #b7a4e6;
+}
+.pp-slot-plus {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #462696;
+}
+
+.pp-sticker-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.72rem;
+  margin-bottom: 0.75rem;
+}
+.pp-sticker-btn {
+  position: relative;
+  aspect-ratio: 1 / 0.92;
+  border-radius: 1.1rem;
+  border: 3px solid #cbbcf2;
+  background: #ffffff;
+  padding: 0.45rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 0 0 #bfb0e8;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.14s ease, background-color 0.14s ease;
+}
+.pp-sticker-btn:hover {
+  transform: translateY(-3px);
+  border-color: #8c69e2;
+  background: #faf7ff;
+  box-shadow: 0 7px 0 0 #b19ee6;
+}
+.pp-sticker-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 0 #bfb0e8;
+}
+.pp-sticker-btn.is-picked-1 { border-color: #7750d6; background: #f6f1ff; box-shadow: 0 4px 0 0 #5531ae; }
+.pp-sticker-btn.is-picked-2 { border-color: #1db88f; background: #eefcf7; box-shadow: 0 4px 0 0 #128c6c; }
+.pp-sticker-btn.is-picked-3 { border-color: #f07692; background: #fff3f6; box-shadow: 0 4px 0 0 #cc4d6b; }
+.pp-sticker-badge {
+  position: absolute;
+  top: -0.52rem;
+  right: -0.46rem;
+  min-width: 1.65rem;
+  height: 1.65rem;
+  padding: 0 0.3rem;
+  border-radius: 9999px;
+  border: 2.5px solid #ffffff;
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(45, 28, 99, 0.2);
+}
+.pp-sticker-badge.is-picked-1 { background: #7750d6; }
+.pp-sticker-badge.is-picked-2 { background: #1db88f; }
+.pp-sticker-badge.is-picked-3 { background: #f07692; }
+.pp-sticker-svg {
+  width: 100%;
+  height: 100%;
+  max-width: 3.35rem;
+  max-height: 3.35rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.pp-sticker-svg svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Collectible Notched Paw Pass Ticket (Success Screen) */
+.pp-ready-stage {
+  padding: 0.35rem 1.25rem 1.25rem;
+}
+.pp-ready-wrap {
+  width: 100%;
+  max-width: 48rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.05rem;
+}
+.pp-ready-head {
+  text-align: center;
+}
+.pp-ready-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.85rem, 3.2vw, 2.5rem);
+  font-weight: 800;
+  color: #261569;
+  line-height: 1.1;
+}
+.pp-ticket {
+  position: relative;
+  width: 100%;
+  border-radius: 2rem;
+  border: 5px solid #e2bc84;
+  background: #fffdf4;
+  padding: 1.25rem 1.65rem 1.1rem;
+  box-shadow: 0 7px 0 0 #d1a35d, 0 16px 34px rgba(45, 28, 99, 0.12);
+}
+.pp-ticket-notch {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1.5rem;
+  height: 3rem;
+  background: var(--panel);
+  border: 5px solid #e2bc84;
+}
+.pp-ticket-notch.is-left {
+  left: -5px;
+  border-left: 0;
+  border-radius: 0 9999px 9999px 0;
+}
+.pp-ticket-notch.is-right {
+  right: -5px;
+  border-right: 0;
+  border-radius: 9999px 0 0 9999px;
+}
+.pp-ticket-ribbon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.45rem 1.15rem;
+  border-radius: 9999px;
+  background: #ece3ff;
+  margin-bottom: 1rem;
+}
+.pp-ticket-brand {
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 2.2vw, 1.65rem);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: #261569;
+}
+.pp-ticket-body {
+  display: grid;
+  grid-template-columns: 12.5rem minmax(0, 1fr);
+  gap: 1.45rem;
+  align-items: center;
+}
+.pp-ticket-avatar-box {
+  aspect-ratio: 1 / 0.94;
+  border-radius: 1.45rem;
+  border: 3.5px solid #c4aef0;
+  background: #f0e6ff;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0.75rem 0.65rem 0.35rem;
+  overflow: hidden;
+}
+.pp-ticket-parsley {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+.pp-ticket-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.62rem;
+}
+.pp-ticket-row {
+  display: grid;
+  grid-template-columns: 9.2rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.65rem;
+}
+.pp-ticket-key {
+  padding: 0.36rem 0.72rem;
+  border-radius: 0.85rem;
+  background: #ece3ff;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #261569;
+  text-align: center;
+}
+.pp-ticket-val {
+  padding: 0.38rem 0.85rem;
+  border-radius: 0.85rem;
+  border: 2.5px solid #c5b4ef;
+  background: #ffffff;
+  font-family: var(--font-display);
+  font-size: 1.32rem;
+  font-weight: 800;
+  color: #261569;
+}
+.pp-ticket-digits {
+  display: flex;
+  gap: 0.5rem;
+}
+.pp-mini-digit {
+  width: 2.75rem;
+  height: 2.65rem;
+  border-radius: 0.75rem;
+  border: 2.5px solid #c5b4ef;
+  background: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 1.38rem;
+  font-weight: 800;
+  color: #261569;
+}
+.pp-ticket-stickers {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.85rem;
+  border-radius: 0.9rem;
+  border: 2.5px solid #c5b4ef;
+  background: #ffffff;
+}
+.pp-mini-sticker {
+  width: 2.25rem;
+  height: 2.25rem;
+  display: inline-flex;
+}
+.pp-mini-sticker svg { width: 100%; height: 100%; }
+.pp-mini-plus {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #6e49c9;
+}
+.pp-ticket-backup {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 0.3rem 0.85rem;
+  border-radius: 0.85rem;
+  border: 2.5px solid #e6b83c;
+  background: #fff4cc;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #261569;
+}
+.pp-ticket-footer {
+  margin: 0.95rem 0 0;
+  padding-top: 0.7rem;
+  border-top: 2px solid #e5d8fa;
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #4d3e7c;
+}
+
+.pp-ready-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  width: 100%;
+}
+.pp-save-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 3.4rem;
+  padding: 0 1.6rem;
+  border-radius: 9999px;
+  border: 3px solid #bfaef0;
+  background: #ffffff;
+  color: #261569;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 800;
+  box-shadow: 0 5px 0 0 #a993e6;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.14s ease;
+}
+.pp-save-btn:hover {
+  transform: translateY(-2px);
+  background: #f8f4ff;
+  box-shadow: 0 7px 0 0 #a993e6;
+}
+.pp-save-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 0 #a993e6;
+}
+.pp-save-btn.is-saved {
+  border-color: #26b685;
+  background: #e9fbf3;
+  color: #146b48;
+  box-shadow: 0 5px 0 0 #198d65;
+}
+.pp-start-btn {
+  width: auto;
+  min-width: 17.5rem;
+  min-height: 3.45rem;
+  padding: 0 2rem;
+  font-size: 1.1rem;
+}
+
+/* Login Recovery Link, Gentle Alert & Backup Input */
+.pp-forgot-btn {
+  margin-top: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  border: 0;
+  background: transparent;
+  padding: 0.3rem 0.65rem;
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #3d2485;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.pp-forgot-btn:hover {
+  color: #6e49c9;
+}
+.pp-footer-sep {
+  height: 2px;
+  background: #e6dcf9;
+  margin: 0.65rem 0 0.1rem;
+  border-radius: 9999px;
+}
+.pp-alert {
+  display: none;
+  padding: 0.55rem 0.85rem;
+  border-radius: 0.9rem;
+  border: 2px solid #f5b482;
+  background: #fff5ec;
+  color: #9e3d19;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-align: center;
+}
+.pp-alert.is-visible {
+  display: block;
+}
+.pp-backup-input {
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.pp-mode-toggle {
+  margin-top: 0.75rem;
+}
+
+/* Mobile Responsive Polish (<= 680px) */
+@media (max-width: 680px) {
+  .pp-auth-card {
+    padding: 2.15rem 1.2rem 1.35rem;
+  }
+  .pp-pin-box {
+    height: 3.35rem;
+    font-size: 1.65rem;
+  }
+  .pp-sticker-tray {
+    gap: 0.4rem;
+    padding: 0.55rem 0.6rem;
+  }
+  .pp-slot-tile {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+  .pp-ticket {
+    padding: 1.05rem 1.1rem;
+  }
+  .pp-ticket-notch { display: none; }
+  .pp-ticket-body {
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+  }
+  .pp-ticket-avatar-box {
+    max-width: 9rem;
+    margin: 0 auto;
+  }
+  .pp-ticket-row {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+    text-align: center;
+  }
+  .pp-ticket-digits,
+  .pp-ticket-stickers {
+    justify-content: center;
+  }
+  .pp-ticket-backup {
+    margin: 0 auto;
+  }
+  .pp-ready-actions > * {
+    width: 100%;
+  }
+}
+
+/* Laptop 1366x768 Zero-Scroll Guard for Paw Pass */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .pp-auth-card {
+    padding: 1.95rem 1.9rem 1.25rem;
+  }
+  .pp-form {
+    margin-top: 0.85rem;
+    gap: 0.72rem;
+  }
+  .pp-pin-box {
+    height: 3.35rem;
+    font-size: 1.75rem;
+  }
+  .pp-sticker-tray {
+    margin: 0.65rem auto 0.65rem;
+    padding: 0.5rem 0.85rem;
+  }
+  .pp-slot-tile {
+    width: 3.65rem;
+    height: 3.65rem;
+  }
+  .pp-sticker-grid {
+    gap: 0.55rem;
+    margin-bottom: 0.5rem;
+  }
+  .pp-sticker-btn {
+    aspect-ratio: 1 / 0.82;
+    padding: 0.35rem;
+  }
+  .pp-stickers-card .pp-form {
+    margin-top: 0.55rem;
+    gap: 0.5rem;
+  }
+  .pp-stickers-card .pp-sticker-tray {
+    margin: 0.3rem auto 0.4rem;
+    padding: 0.38rem 0.75rem;
+  }
+  .pp-stickers-card .pp-slot-tile {
+    width: 3.15rem;
+    height: 3.15rem;
+  }
+  .pp-stickers-card .pp-sticker-btn {
+    aspect-ratio: 1 / 0.72;
+  }
+  .pp-mode-toggle {
+    margin-top: 0.4rem;
+  }
+  .pp-ready-wrap {
+    gap: 0.75rem;
+  }
+  .pp-ticket {
+    padding: 1rem 1.45rem 0.9rem;
+  }
+  .pp-ticket-ribbon {
+    margin-bottom: 0.75rem;
+  }
+  .pp-ticket-avatar-box {
+    max-width: 11.2rem;
+  }
+}
