@@ -22,6 +22,8 @@ const cloudShape = (style, cls) => `
   </svg>
 `;
 
+const prologueImage = (gender, page) => `./assets/comics/prologue/${gender}/p${page}.png`;
+
 const PROLOGUE_SHOTS = [
   { page: 1, src: img.prologueP1, aspect: "637 / 503", panelLabel: "Panel 1", cx: 35, cy: 27, zoom: 1.56 },
   { page: 1, src: img.prologueP1, aspect: "637 / 503", panelLabel: "Panel 2", cx: 81, cy: 27, zoom: 2.15 },
@@ -237,7 +239,7 @@ export function mountSetupPage(root, signal) {
               </div>
 
               <div class="comic-viewport" style="aspect-ratio:${shot.aspect}">
-                <img data-comic-img src="${shot.src}" alt="Prologue comic ${shot.panelLabel}" draggable="false" style="transform:${cameraTransform(shot.cx, shot.cy, shot.zoom, wideView)}" />
+                <img data-comic-img src="${esc(prologueImage(chosenGender, shot.page))}" alt="Prologue comic ${shot.panelLabel}" draggable="false" style="transform:${cameraTransform(shot.cx, shot.cy, shot.zoom, wideView)}" />
               </div>
 
               <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;padding-top:0.25rem">
@@ -314,7 +316,7 @@ export function mountSetupPage(root, signal) {
               </div>
 
               <div class="comic-viewport" style="aspect-ratio:615 / 425">
-                <img src="${img.prologueP4}" alt="Comic scene with ${esc(clean)} and ${esc(neighbor)}" draggable="false" />
+                <img src="${esc(prologueImage(chosenGender, 4))}" alt="Comic scene with ${esc(clean)} and ${esc(neighbor)}" draggable="false" />
                 <div class="comic-overlay animate-pop" style="left:18.8%;top:6%;width:22.5%;height:21%;padding:0.25rem">
                   <p class="font-display" style="font-size:clamp(10px,1.9vw,18px);font-weight:800;line-height:1.15;color:#1F1A36">Ako si ${esc(clean)}!</p>
                 </div>

@@ -1,41 +1,139 @@
 import { img } from "./assets.js";
 
-const s = (id, en, tl, emoji, exEn, exTl) => ({
+const s = (id, en, tl, emoji, exEn, exTl, video = null) => ({
   id,
   word: { en, tl },
   emoji,
   example: { en: exEn, tl: exTl },
+  ...(video ? { video } : {}),
 });
+
+const alphabetLetters = [
+  "A", "B", "C", "D", "E",
+  "F", "G", "H", "I", "J",
+  "K", "L", "M", "N", "Ñ", "NG", "O",
+  "P", "Q", "R", "S", "T",
+  "U", "V", "W", "X", "Y", "Z",
+];
+
+const alphabetSigns = alphabetLetters.map((letter, index) => {
+  const number = String(index + 1).padStart(2, "0");
+
+  return s(
+    `letter-${letter.toLowerCase()}`,
+    `Letter ${letter}`,
+    `Titik ${letter}`,
+    letter,
+    `Practice fingerspelling the letter ${letter}.`,
+    `Sanayin ang pagsenyas ng titik ${letter}.`,
+    `./assets/videos/Level_01_Bahay/Educational_Video_1.2/L01_V02_${number}_${letter}.mp4`,
+  );
+});
+
+const alphabetGroups = [
+  { label: "A–E", start: 0, end: 4 },
+  { label: "F–J", start: 5, end: 9 },
+  { label: "K–O", start: 10, end: 16 },
+  { label: "P–T", start: 17, end: 21 },
+  { label: "U–Z", start: 22, end: 27 },
+];
+
+const comicStory = (levelId, pages) => {
+  const folder = `./assets/comics/level-${String(levelId).padStart(2, "0")}`;
+
+  return pages.map((page) => ({
+    image: `${folder}/girl/${page}.png`,
+    images: {
+      girl: `${folder}/girl/${page}.png`,
+      boy: `${folder}/boy/${page}.png`,
+    },
+    hasEmbeddedText: true,
+    pov: { en: "", tl: "" },
+    text: { en: "", tl: "" },
+  }));
+};
 
 export const LEVELS = [
   {
     id: 1,
     day: 1,
     place: { en: "Home", tl: "Bahay" },
-    topic: { en: "Alphabet and Basic Signs", tl: "Alpabeto at Batayang Senyas" },
+    topic: { en: "Dog and the FSL Alphabet", tl: "Aso at Alpabetong FSL",},
     description: {
-      en: "Your new home! Learn the first letters and polite signs before the search begins.",
-      tl: "Ang bago mong bahay! Alamin ang unang mga titik at magagalang na senyas bago maghanap.",
+      en: "Meet your new neighbor's family, learn the sign for dog, and discover how to fingerspell Parsley's name using the FSL alphabet!",
+      tl: "Kilalanin ang pamilya ng bago mong kapitbahay, alamin ang senyas para sa aso, at baybayin ang pangalan ni Parsley gamit ang alpabetong FSL!",
     },
     spine: "border-brand",
     cover: img.covers[0],
     scene: img.scenes[0],
     signs: [
-      s("letter-a", "Letter A", "Titik A", "🅰️", "A is for aso — dog!", "Ang A ay para sa aso!"),
-      s("letter-b", "Letter B", "Titik B", "🅱️", "B is for bahay — home!", "Ang B ay para sa bahay!"),
-      s("letter-c", "Letter C", "Titik C", "©️", "C is for crayon!", "Ang C ay para sa crayon!"),
-      s("hello", "Hello", "Kumusta", "👋", "Hello, neighbor!", "Kumusta, kapitbahay!"),
-      s("thank-you", "Thank you", "Salamat", "🙏", "Thank you for helping me!", "Salamat sa pagtulong!"),
-      s("yes", "Yes", "Oo", "👍", "Yes, let's look for Parsley!", "Oo, hanapin natin si Parsley!"),
-      s("no", "No", "Hindi", "✋", "No, Parsley is not here.", "Hindi, wala rito si Parsley."),
-      s("please", "Please", "Pakiusap", "🥺", "Please help me find my dog.", "Pakiusap, tulungan mo akong hanapin ang aso ko."),
-      s("sorry", "Sorry", "Paumanhin", "😔", "Sorry, I bumped you.", "Paumanhin, nabangga kita."),
-      s("name", "Name", "Pangalan", "📛", "What is your name?", "Ano ang pangalan mo?"),
+      s("dog", "Dog", "Aso", "🐶", "Have you seen my dog?", "Nakita mo ba ang aso ko?", "./assets/videos/Level_01_Bahay/Educational_Video_1.1/L01_V01_01_ASO.mp4"),
+      ...alphabetSigns,
     ],
-    conversation: {
-      signIds: ["hello", "please", "thank-you"],
-      meaning: { en: "Hello! Please? Thank you!", tl: "Kumusta! Pakiusap? Salamat!" },
-    },
+    conversation: null,
+    libraryGroups: [
+  { label: "DOG", start: 0, end: 0 },
+  ...alphabetGroups.map((group) => ({
+    label: group.label,
+    start: group.start + 1,
+    end: group.end + 1,
+  })),
+],
+    quizGroups: [
+      {
+        kind: "name-the-sign",
+        signIds: ["dog"],
+      },
+      {
+        kind: "sign-selection",
+        signIds: alphabetSigns.slice(0, 5).map((sign) => sign.id),
+      },
+      {
+        kind: "name-the-sign",
+        signIds: alphabetSigns.slice(5, 10).map((sign) => sign.id),
+      },
+      {
+        kind: "match-pairs",
+        signIds: alphabetSigns.slice(10, 17).map((sign) => sign.id),
+      },
+      {
+        kind: "sign-selection",
+        signIds: alphabetSigns.slice(17, 22).map((sign) => sign.id),
+      },
+      {
+        kind: "name-the-sign",
+        signIds: alphabetSigns.slice(22, 28).map((sign) => sign.id),
+      },
+    ],
+    flow: [
+      {
+        type: "story",
+        slides: comicStory(1, ["p1-1", "p1-2", "p2-1"]),
+      },
+      {
+        type: "lesson",
+        signIds: ["dog"],
+      },
+      {
+        type: "story",
+        slides: comicStory(1, ["p2-2", "p3-1", "p3-2"]),
+      },
+      {
+        type: "lesson",
+        signIds: alphabetSigns.map((sign) => sign.id),
+        groups: alphabetGroups,
+      },
+      {
+        type: "story",
+        slides: comicStory(1, ["p4-1", "p4-2"]),
+      },
+      {
+        type: "quiz",
+      },
+      {
+        type: "done",
+      },
+    ],
     story: [
       {
         image: img.storyArrival,
@@ -291,10 +389,7 @@ export const LEVELS = [
       s("monkey", "Monkey", "Unggoy", "🐒", "The monkey is swinging!", "Nagduduyan ang unggoy!"),
       s("elephant", "Elephant", "Elepante", "🐘", "The elephant is so big!", "Ang laki ng elepante!"),
     ],
-    conversation: {
-      signIds: ["hello", "monkey", "happy"],
-      meaning: { en: "Hello, monkey! Are you happy?", tl: "Kumusta, unggoy! Masaya ka ba?" },
-    },
+    conversation: null,
     story: [
       {
         image: img.scenes[5],
@@ -526,7 +621,11 @@ export const LEVELS = [
   },
 ];
 
-export const ALL_SIGNS = LEVELS.flatMap((l) => l.signs);
+export const ALL_SIGNS = LEVELS
+  .flatMap((l) => l.signs)
+  .filter((sign, index, signs) =>
+    signs.findIndex((item) => item.id === sign.id) === index
+  );
 export const TOTAL_SIGNS = ALL_SIGNS.length;
 export const LESSON_LEVELS = LEVELS.filter((l) => l.signs.length > 0);
 

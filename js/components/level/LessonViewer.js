@@ -6,7 +6,7 @@ import { currentLang, t, tx } from "../../data/i18n.js";
 import { mountSignVideo } from "../SignVideo.js";
 import { icons } from "../icons.js";
 
-export function mountLessonViewer(container, { signs, finishHtml = "", onFinish, restrictNavigation = false }, signal) {
+export function mountLessonViewer(container, { signs, groups = null, finishHtml = "", onFinish, restrictNavigation = false }, signal) {
   let i = 0;
   let furthestVisited = 0;
   let videoAc = null;
@@ -17,9 +17,13 @@ export function mountLessonViewer(container, { signs, finishHtml = "", onFinish,
     videoAc?.abort();
     videoAc = new AbortController();
     const mergedSignal = signal ? AbortSignal.any([signal, videoAc.signal]) : videoAc.signal;
-
     const sign = signs[i];
     const last = i === signs.length - 1;
+    const groupIndex = groups ? groups.findIndex((group) => i >= group.start && i <= group.end) : -1;
+    const currentGroup = groupIndex >= 0 ? groups[groupIndex] : null;
+    const dotStart = currentGroup ? currentGroup.start : 0;
+    const dotEnd = currentGroup ? currentGroup.end : signs.length - 1;
+    const visibleDots = Array.from({ length: dotEnd - dotStart + 1 }, (_, index) => dotStart + index,);
     const lang = currentLang();
     const other = lang === "en" ? sign.word.tl : sign.word.en;
     const { profile } = getGame();
@@ -27,7 +31,58 @@ export function mountLessonViewer(container, { signs, finishHtml = "", onFinish,
 
     container.innerHTML = `
       <section class="gp-docked-phase">
-        <div class="gp-split-wrap">
+        <div class="gp-split-wrap"
+          ${currentGroup ? 'style="flex-direction: column; gap: 20px;"' : ""}>
+
+          ${currentGroup ? `
+            <nav
+              aria-label="${lang === "en" ? "Alphabet groups" : "Mga grupo ng alpabeto"}"
+              style="
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 10px;
+              "
+            >
+              ${groups.map((group, k) => {
+                const active = k === groupIndex;
+                const completed = furthestVisited > group.end;
+                const locked = restrictNavigation && group.start > furthestVisited;
+
+                return `
+                  <button
+                    type="button"
+                    data-lv-group="${k}"
+                    class="gp-trans-pill"
+                    ${locked ? "disabled" : ""}
+                    ${active ? 'aria-current="step"' : ""}
+                    style="
+                      min-width: 78px;
+                      padding: 10px 16px;
+                      font-weight: 800;
+                      background: ${active ? "#7043C4" : "#FFFFFF"};
+                      color: ${active ? "#FFFFFF" : "#58339A"};
+                      border: 2px solid ${completed ? "#35BB99" : active ? "#7043C4" : "#CDBBED"};
+                      border-radius: 14px;
+                      cursor: ${locked ? "not-allowed" : "pointer"};
+                      opacity: 1;
+                      display: inline-flex;
+                      align-items: center;
+                      justify-content: center;
+                      gap: 6px;
+                    "
+                  >
+                    ${esc(group.label)}
+                    ${completed && !active ? `
+                      <span style="color: #20BA91;">✓</span>
+                    ` : ""}
+                  </button>
+                `;
+              }).join("")}
+            </nav>
+          ` : ""}
+
           <div class="gp-split gp-split--lesson">
             <div class="gp-lesson-video" data-lv-video></div>
 
@@ -57,9 +112,9 @@ export function mountLessonViewer(container, { signs, finishHtml = "", onFinish,
 
             <div class="qv-dock-center">
               <div class="gp-dots gp-dots--center" aria-hidden="true">
-                ${signs
+                ${visibleDots
                   .map(
-                    (_, k) =>
+                    (k) =>
                       `<button type="button" data-lv-dot="${k}" tabindex="-1"
                         ${restrictNavigation && k > furthestVisited ? "disabled" : ""}
                         class="gp-dot is-btn ${k === i ? "is-active" : k <= furthestVisited ? "is-done" : ""}">
@@ -67,7 +122,7 @@ export function mountLessonViewer(container, { signs, finishHtml = "", onFinish,
                   )
                   .join("")}
               </div>
-              <span class="gp-dock-page-lbl tabular-nums">${esc(t("signOf", { i: i + 1, n: signs.length }))}</span>
+              <span class="gp-dock-page-lbl tabular-nums">${currentGroup ? `${i - currentGroup.start + 1}/${currentGroup.end - currentGroup.start + 1} · ${esc(currentGroup.label)}` : esc(t("signOf", { i: i + 1, n: signs.length }))}</span>
             </div>
 
             <div class="qv-dock-right">
@@ -88,6 +143,23 @@ export function mountLessonViewer(container, { signs, finishHtml = "", onFinish,
     `;
 
     mountSignVideo(container.querySelector("[data-lv-video]"), { sign, hotkeys: true }, mergedSignal);
+
+    container.querySelectorAll("[data-lv-group]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = Number(btn.getAttribute("data-lv-group"));
+
+        if (!groups || !Number.isInteger(target)) return;
+        if (target < 0 || target >= groups.length) return;
+
+        const targetGroup = groups[target];
+
+        if (restrictNavigation && targetGroup.start > furthestVisited) return;
+
+        sfx.tap();
+        i = targetGroup.start;
+        paint();
+      });
+    });
 
     container.querySelectorAll("[data-lv-dot]").forEach((btn) => {
       btn.addEventListener("click", () => {
