@@ -205,6 +205,66 @@ const moreAnimalSigns = [
   s("fish", "Fish", "Isda", "🐟", "The fish is swimming.", "Lumalangoy ang isda.", zooVideo(2, "L06_V02_05_ISDA")),
 ];
 
+const farmVideo = (group, filename) => `./assets/videos/Level_07_Bukid/Educational_Video_7.${group}/${filename}.mp4`;
+
+const farmFruits = [
+  {
+    ...s("mango", "Mango", "Mangga", "🥭", "I like mangoes.", "Gusto ko ng mangga.", farmVideo(1, "L07_V01_01_MANGGA_1")),
+    videos: [farmVideo(1, "L07_V01_01_MANGGA_1"), farmVideo(1, "L07_V01_01_MANGGA_2")],
+  },
+  s("apple", "Apple", "Mansanas", "🍎", "I want an apple.", "Gusto ko ng mansanas.", farmVideo(1, "L07_V01_02_MANSANAS")),
+  {
+    ...s("coconut", "Coconut", "Niyog", "🥥", "There is a coconut.", "May niyog.", farmVideo(1, "L07_V01_03_NIYOG_1")),
+    videos: [farmVideo(1, "L07_V01_03_NIYOG_1"), farmVideo(1, "L07_V01_03_NIYOG_2")],
+  },
+  {
+    ...s("orange", "Orange", "Orange", "🍊", "The orange is sweet.", "Matamis ang orange.", farmVideo(1, "L07_V01_04_ORANGE_1")),
+    videos: [farmVideo(1, "L07_V01_04_ORANGE_1"), farmVideo(1, "L07_V01_04_ORANGE_2")],
+  },
+  s("watermelon", "Watermelon", "Pakwan", "🍉", "I eat watermelon.", "Kumakain ako ng pakwan.", farmVideo(1, "L07_V01_05_PAKWAN")),
+  s("papaya", "Papaya", "Papaya", "🟠", "There is a papaya.", "May papaya.", farmVideo(1, "L07_V01_06_PAPAYA")),
+  {
+    ...s("pineapple", "Pineapple", "Pinya", "🍍", "I like pineapple.", "Gusto ko ng pinya.", farmVideo(1, "L07_V01_07_PINYA_1")),
+    videos: [farmVideo(1, "L07_V01_07_PINYA_1"), farmVideo(1, "L07_V01_07_PINYA_2")],
+  },
+  s("banana", "Banana", "Saging", "🍌", "I eat a banana.", "Kumakain ako ng saging.", farmVideo(1, "L07_V01_08_SAGING")),
+  {
+    ...s("grapes", "Grapes", "Ubas", "🍇", "The grapes are sweet.", "Matamis ang ubas.", farmVideo(1, "L07_V01_09_UBAS_1")),
+    videos: [farmVideo(1, "L07_V01_09_UBAS_1"), farmVideo(1, "L07_V01_09_UBAS_2")],
+  },
+];
+
+const farmVegetables = [
+  s("garlic", "Garlic", "Bawang", "🧄", "We use garlic for cooking.", "Gumagamit tayo ng bawang sa pagluluto.", farmVideo(1, "L07_V01_10_BAWANG")),
+  s("tomato", "Tomato", "Kamatis", "🍅", "The tomato is red.", "Pula ang kamatis.", farmVideo(1, "L07_V01_11_KAMATIS")),
+  s("carrot", "Carrot", "Karot", "🥕", "I like carrots.", "Gusto ko ng karot.", farmVideo(1, "L07_V01_12_KAROT")),
+  s("winter-melon", "Winter Melon", "Kundol", "🌱", "There is winter melon on the farm.", "May kundol sa bukid.", farmVideo(1, "L07_V01_13_KUNDOL")),
+  s("moringa", "Moringa", "Malunggay", "🌿", "We cook moringa leaves.", "Nagluluto tayo ng malunggay.", farmVideo(1, "L07_V01_14_MALUNGGAY")),
+  s("lima-beans", "Lima Beans", "Patani", "🫘", "There are lima beans.", "May patani.", farmVideo(1, "L07_V01_15_PATANI")),
+  s("sponge-gourd", "Sponge Gourd", "Patola", "🥒", "We cook sponge gourd.", "Nagluluto tayo ng patola.", farmVideo(1, "L07_V01_16_PATOLA")),
+  s("onion", "Onion", "Sibuyas", "🧅", "We need an onion.", "Kailangan natin ng sibuyas.", farmVideo(1, "L07_V01_17_SIBUYAS")),
+  s("jicama", "Jicama", "Singkamas", "🌱", "I eat jicama.", "Kumakain ako ng singkamas.", farmVideo(1, "L07_V01_18_SINGKAMAS")),
+  s("string-beans", "String Beans", "Sitaw", "🫛", "There are string beans.", "May sitaw.", farmVideo(1, "L07_V01_19_SITAW")),
+  s("eggplant", "Eggplant", "Talong", "🍆", "The eggplant is purple.", "Kulay lila ang talong.", farmVideo(1, "L07_V01_20_TALONG")),
+];
+
+const farmAnimals = [
+  s("cow", "Cow", "Baka", "🐄", "The cow eats grass.", "Kumakain ng damo ang baka.", farmVideo(2, "L07_V02_01_BAKA")),
+  s("horse", "Horse", "Kabayo", "🐎", "The horse runs.", "Tumatakbo ang kabayo.", farmVideo(2, "L07_V02_02_KABAYO")),
+  s("carabao", "Carabao", "Kalabaw", "🐃", "There is a carabao on the farm.", "May kalabaw sa bukid.", farmVideo(2, "L07_V02_03_KALABAW")),
+  s("goat", "Goat", "Kambing", "🐐", "The goat eats leaves.", "Kumakain ng dahon ang kambing.", farmVideo(2, "L07_V02_04_KAMBING")),
+  s("lamb", "Lamb", "Kordero", "🐑", "The lamb is small.", "Maliit ang kordero.", farmVideo(2, "L07_V02_05_KORDERO")),
+  s("chicken", "Chicken", "Manok", "🐔", "The chicken eats grains.", "Kumakain ng butil ang manok.", farmVideo(2, "L07_V02_06_MANOK")),
+  s("sheep", "Sheep", "Tupa", "🐏", "There is a sheep.", "May tupa.", farmVideo(2, "L07_V02_07_TUPA")),
+];
+
+const farmProduceGroups = [
+  { label: "Fruits 1", start: 0, end: 4 },
+  { label: "Fruits 2", start: 5, end: 8 },
+  { label: "Vegetables 1", start: 9, end: 14 },
+  { label: "Vegetables 2", start: 15, end: 19 },
+];
+
 export const LEVELS = [
   {
     id: 1,
@@ -659,25 +719,43 @@ export const LEVELS = [
     id: 7,
     day: 2,
     place: { en: "Lolo Noel's Farm", tl: "Bukid ni Lolo Noel" },
-    topic: { en: "Life on the Farm", tl: "Buhay sa Bukid" },
+    topic: { en: "Fruits, Vegetables, and Farm Animals", tl: "Mga Prutas, Gulay, at Alagang Hayop" },
     description: {
-      en: "Lolo Noel doesn't speak — he writes and gestures. Help him on the farm and learn farm signs.",
-      tl: "Hindi nagsasalita si Lolo Noel — sumusulat at kumukumpas siya. Tulungan siya sa bukid at alamin ang senyas.",
+      en: "Help Lolo Noel on his farm while learning signs for fruits, vegetables, and farm animals.",
+      tl: "Tulungan si Lolo Noel sa kanyang bukid habang natututuhan ang mga senyas para sa prutas, gulay, at alagang hayop.",
     },
     spine: "border-brown",
     cover: img.covers[6],
     scene: img.scenes[6],
-    signs: [
-      s("carabao", "Carabao", "Kalabaw", "🐃", "The carabao helps in the field.", "Tumutulong ang kalabaw sa bukid."),
-      s("chicken", "Chicken", "Manok", "🐔", "The chickens are hungry.", "Gutom ang mga manok."),
-      s("plant", "Plant", "Tanim", "🌱", "Let's plant seeds.", "Magtanim tayo ng buto."),
-      s("rice-field", "Rice field", "Palayan", "🌾", "The rice field is golden.", "Ginintuan ang palayan."),
-      s("help", "Help", "Tulong", "🆘", "Can I help you, Lolo?", "Puwede ba kitang tulungan, Lolo?"),
+    signs: [...farmFruits, ...farmVegetables, ...farmAnimals],
+    conversation: null,
+    libraryGroups: [
+      ...farmProduceGroups,
+      { label: "Farm Animals 1", start: 20, end: 23 },
+      { label: "Farm Animals 2", start: 24, end: 26 },
     ],
-    conversation: {
-      signIds: ["help", "plant", "rice-field"],
-      meaning: { en: "Help plant the rice field!", tl: "Tumulong magtanim sa palayan!" },
-    },
+    quizGroups: [
+      { kind: "name-the-sign", signIds: farmFruits.slice(0, 5).map(sign => sign.id) },
+      { kind: "sign-selection", signIds: farmFruits.slice(5).map(sign => sign.id) },
+      { kind: "match-pairs", signIds: farmFruits.map(sign => sign.id) },
+      { kind: "name-the-sign", signIds: farmVegetables.slice(0, 6).map(sign => sign.id) },
+      { kind: "sign-selection", signIds: farmVegetables.slice(6).map(sign => sign.id) },
+      { kind: "match-pairs", signIds: farmVegetables.map(sign => sign.id) },
+      { kind: "name-the-sign", signIds: farmAnimals.slice(0, 4).map(sign => sign.id) },
+      { kind: "sign-selection", signIds: farmAnimals.slice(4).map(sign => sign.id) },
+    ],
+    flow: [
+      { type: "story", slides: comicStory(7, ["p1-1", "p1-2", "p1-3", "p2-1", "p2-2"]) },
+      { type: "lesson", signIds: [...farmFruits, ...farmVegetables].map(sign => sign.id), groups: farmProduceGroups },
+      { type: "story", slides: comicStory(7, ["p3-1", "p3-2"]) },
+      { type: "lesson", signIds: farmAnimals.map(sign => sign.id), groups: [
+        { label: "Farm Animals 1", start: 0, end: 3 },
+        { label: "Farm Animals 2", start: 4, end: 6 },
+      ] },
+      { type: "quiz" },
+      { type: "story", slides: comicStory(7, ["p4-1", "p4-2", "p4-3"]) },
+      { type: "done" },
+    ],
     story: [
       {
         image: img.scenes[6],
@@ -696,16 +774,7 @@ export const LEVELS = [
         },
       },
     ],
-    clue: {
-      helper: { en: "Clue from Lolo Noel", tl: "Clue mula kay Lolo Noel" },
-      signed: {
-        en: "Lolo Noel draws a puppy with a hurt paw and a building with a red cross.",
-        tl: "Gumuhit si Lolo Noel ng tutang may sugat sa paa at gusaling may pulang krus.",
-      },
-      hint: { en: "Where do you go when you're hurt or sick?", tl: "Saan ka pumupunta kapag may sugat o sakit?" },
-      options: [8, 2, 10],
-      answer: 8,
-    },
+    clue: null,
   },
   {
     id: 8,

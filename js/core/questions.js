@@ -7,6 +7,7 @@ const similarSignGroups = [
   ["not-fine", "not-ok"],
   ["good-evening", "good-night"],
   ["yes", "yes-polite"],
+  ["lamb", "sheep"],
 ];
 
 function areSimilarSigns(a, b) {
