@@ -163,20 +163,26 @@ function renderStickerTray(selectedStickers, lang) {
     }
   }
   const hasAny = selectedStickers.length > 0;
+  const isFull = selectedStickers.length === STICKER_REQUIRED_COUNT;
   const clearLabel = lang === "tl" ? "Burahin" : "Clear";
   return `
     <div class="pp-sticker-tray" data-sticker-tray>
+      <div class="pp-tray-left">
+        <span class="pp-tray-count ${isFull ? "is-full" : ""}">${selectedStickers.length} / ${STICKER_REQUIRED_COUNT}</span>
+      </div>
       <div class="pp-slot-group">${slots.join("")}</div>
-      <button
-        type="button"
-        data-clear-stickers
-        class="pp-clear-btn"
-        aria-label="${esc(clearLabel)}"
-        ${!hasAny ? "disabled" : ""}
-      >
-        ${ClearUndoIcon}
-        <span>${esc(clearLabel)}</span>
-      </button>
+      <div class="pp-tray-right">
+        <button
+          type="button"
+          data-clear-stickers
+          class="pp-clear-btn"
+          aria-label="${esc(clearLabel)}"
+          ${!hasAny ? "disabled" : ""}
+        >
+          ${ClearUndoIcon}
+          <span>${esc(clearLabel)}</span>
+        </button>
+      </div>
     </div>
   `;
 }

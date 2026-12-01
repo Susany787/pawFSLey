@@ -1212,24 +1212,53 @@
   box-shadow: none;
 }
 
-/* Step 2 — 3 Secret Stickers Tray & 4x2 Storybook Grid */
+/* Step 2 — 3 Secret Stickers Tray (Symmetrical 3-Column Grid: Count | Centered Slots | Clear) */
 .pp-sticker-tray {
   margin: 0.95rem auto 0.9rem;
-  padding: 0.65rem 0.95rem;
+  padding: 0.65rem 0.9rem;
   border-radius: 1.35rem;
   background: #fff4cc;
   border: 2.5px solid #f0d784;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.65rem;
+}
+.pp-tray-left {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
+  justify-content: flex-start;
+}
+.pp-tray-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+.pp-tray-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 3.25rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: 9999px;
+  border: 2px solid #e9ca6a;
+  background: #fffaf0;
+  color: #6b5320;
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 800;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+.pp-tray-count.is-full {
+  border-color: #26b685;
+  background: #e5faf1;
+  color: #146b48;
 }
 .pp-slot-group {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.55rem;
-  flex: 1;
 }
 .pp-clear-btn {
   display: inline-flex;
@@ -1708,10 +1737,15 @@
     font-size: 1.65rem;
   }
   .pp-sticker-tray {
+    display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 0.5rem;
     padding: 0.55rem 0.6rem;
+  }
+  .pp-tray-left,
+  .pp-tray-right {
+    justify-content: center;
   }
   .pp-slot-tile {
     width: 3.5rem;
