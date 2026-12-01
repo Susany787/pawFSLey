@@ -240,10 +240,10 @@ export function mountWelcomePage(root, signal) {
 
             <div class="welcome-topbar">
               ${g.profile ? `
-                <button type="button" data-quick-continue class="welcome-hud-pill animate-pop">
-                  <span aria-hidden="true">✨</span>
+                <button type="button" data-quick-continue class="welcome-returning-pill animate-pop">
+                  <span class="welcome-returning-ico" aria-hidden="true">✨</span>
                   <span>${esc(t("welcomeBack", { name: g.profile.nickname }))}</span>
-                  <span class="welcome-hud-go">${esc(t("continue"))}</span>
+                  <span class="welcome-returning-cta">${esc(t("continue"))}</span>
                 </button>
               ` : `<span></span>`}
 
