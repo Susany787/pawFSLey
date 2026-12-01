@@ -28,30 +28,30 @@ function renderPawCtaButton({ kind, actionAttr, sfxCat, label }) {
       : ["I ALREADY", "HAVE AN", "ACCOUNT"];
 
   const mainPadPath =
-    "M 46 276 C 46 196, 128 138, 210 138 C 292 138, 374 196, 374 276 C 374 329, 333 360, 282 360 C 252 360, 232 347, 210 347 C 188 347, 168 360, 138 360 C 87 360, 46 329, 46 276 Z";
+    "M 62 284 C 60 218, 128 140, 210 140 C 292 140, 360 218, 358 284 C 356 334, 316 364, 272 364 C 246 364, 229 351, 210 351 C 191 351, 174 364, 148 364 C 104 364, 64 334, 62 284 Z";
   const innerCreamPath =
-    "M 62 276 C 62 206, 136 153, 210 153 C 284 153, 358 206, 358 276 C 358 320, 323 345, 280 345 C 253 345, 233 333, 210 333 C 187 333, 167 345, 140 345 C 97 345, 62 320, 62 276 Z";
+    "M 76 283 C 74 226, 136 155, 210 155 C 284 155, 346 226, 344 283 C 342 324, 308 350, 270 350 C 247 350, 230 338, 210 338 C 190 338, 173 350, 150 350 C 112 350, 78 324, 76 283 Z";
   const stitchPath =
-    "M 76 275 C 76 214, 142 167, 210 167 C 278 167, 344 214, 344 275 C 344 310, 314 332, 278 332 C 254 332, 234 321, 210 321 C 186 321, 166 332, 142 332 C 106 332, 76 310, 76 275 Z";
+    "M 90 282 C 88 232, 144 169, 210 169 C 276 169, 332 232, 330 282 C 328 315, 299 337, 267 337 C 247 337, 230 326, 210 326 C 190 326, 173 337, 153 337 C 121 337, 92 315, 90 282 Z";
 
   const iconSvg = isStart
-    ? `<path class="paw-svg-icon" d="M 193 185 C 193 181 197.5 178.5 201 180.7 L 231 199.5 C 234.4 201.6 234.4 206.4 231 208.5 L 201 227.3 C 197.5 229.5 193 227 193 223 Z" />`
+    ? `<path class="paw-svg-icon" d="M 193 189 C 193 185 197.5 182.5 201 184.7 L 231 203.5 C 234.4 205.6 234.4 210.4 231 212.5 L 201 231.3 C 197.5 233.5 193 231 193 227 Z" />`
     : `<g class="paw-svg-icon">
-         <circle cx="210" cy="193" r="15.5" />
-         <path d="M 183 226 C 183 211 195 207 210 207 C 225 207 237 211 237 226 C 237 229 234.5 231 231 231 L 189 231 C 185.5 231 183 229 183 226 Z" />
+         <circle cx="210" cy="197" r="15.5" />
+         <path d="M 183 230 C 183 215 195 211 210 211 C 225 211 237 215 237 230 C 237 233 234.5 235 231 235 L 189 235 C 185.5 235 183 233 183 230 Z" />
        </g>`;
 
   const labelSvg = isStart
     ? lines.length === 1
-      ? `<text x="210" y="281" class="paw-svg-text is-lg">${esc(lines[0])}</text>`
-      : `<text x="210" y="266" class="paw-svg-text is-lg">${esc(lines[0])}</text>
-         <text x="210" y="305" class="paw-svg-text is-lg">${esc(lines[1])}</text>`
+      ? `<text x="210" y="285" class="paw-svg-text is-lg">${esc(lines[0])}</text>`
+      : `<text x="210" y="270" class="paw-svg-text is-lg">${esc(lines[0])}</text>
+         <text x="210" y="309" class="paw-svg-text is-lg">${esc(lines[1])}</text>`
     : lines.length === 2
-      ? `<text x="210" y="267" class="paw-svg-text is-md">${esc(lines[0])}</text>
-         <text x="210" y="298" class="paw-svg-text is-md">${esc(lines[1])}</text>`
-      : `<text x="210" y="256" class="paw-svg-text is-sm">${esc(lines[0])}</text>
-         <text x="210" y="284" class="paw-svg-text is-sm">${esc(lines[1])}</text>
-         <text x="210" y="312" class="paw-svg-text is-sm">${esc(lines[2])}</text>`;
+      ? `<text x="210" y="271" class="paw-svg-text is-md">${esc(lines[0])}</text>
+         <text x="210" y="302" class="paw-svg-text is-md">${esc(lines[1])}</text>`
+      : `<text x="210" y="260" class="paw-svg-text is-sm">${esc(lines[0])}</text>
+         <text x="210" y="288" class="paw-svg-text is-sm">${esc(lines[1])}</text>
+         <text x="210" y="316" class="paw-svg-text is-sm">${esc(lines[2])}</text>`;
 
   return `
     <button
@@ -61,20 +61,20 @@ function renderPawCtaButton({ kind, actionAttr, sfxCat, label }) {
       class="paw-cta paw-cta--${kind}"
       aria-label="${esc(label)}"
     >
-      <svg class="paw-cta-svg" viewBox="0 0 420 398" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <ellipse class="paw-ground-shadow" cx="210" cy="368" rx="158" ry="20" />
-        <g class="paw-base-group" transform="translate(0 18)">
-          <ellipse class="paw-lip" cx="72" cy="148" rx="45" ry="47" transform="rotate(-14 72 148)" />
-          <ellipse class="paw-lip" cx="154" cy="76" rx="49" ry="52" transform="rotate(-6 154 76)" />
-          <ellipse class="paw-lip" cx="266" cy="76" rx="49" ry="52" transform="rotate(6 266 76)" />
-          <ellipse class="paw-lip" cx="348" cy="148" rx="45" ry="47" transform="rotate(14 348 148)" />
+      <svg class="paw-cta-svg" viewBox="0 0 420 406" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <ellipse class="paw-ground-shadow" cx="210" cy="376" rx="146" ry="18" />
+        <g class="paw-base-group" transform="translate(0 21)">
+          <ellipse class="paw-lip" cx="62" cy="144" rx="43" ry="45" transform="rotate(-18 62 144)" />
+          <ellipse class="paw-lip" cx="152" cy="68" rx="46" ry="51" transform="rotate(-8 152 68)" />
+          <ellipse class="paw-lip" cx="268" cy="68" rx="46" ry="51" transform="rotate(8 268 68)" />
+          <ellipse class="paw-lip" cx="358" cy="144" rx="43" ry="45" transform="rotate(18 358 144)" />
           <path class="paw-lip" d="${mainPadPath}" />
         </g>
         <g class="paw-top-group">
-          <ellipse class="paw-top-fill" cx="72" cy="148" rx="45" ry="47" transform="rotate(-14 72 148)" />
-          <ellipse class="paw-top-fill" cx="154" cy="76" rx="49" ry="52" transform="rotate(-6 154 76)" />
-          <ellipse class="paw-top-fill" cx="266" cy="76" rx="49" ry="52" transform="rotate(6 266 76)" />
-          <ellipse class="paw-top-fill" cx="348" cy="148" rx="45" ry="47" transform="rotate(14 348 148)" />
+          <ellipse class="paw-top-fill" cx="62" cy="144" rx="43" ry="45" transform="rotate(-18 62 144)" />
+          <ellipse class="paw-top-fill" cx="152" cy="68" rx="46" ry="51" transform="rotate(-8 152 68)" />
+          <ellipse class="paw-top-fill" cx="268" cy="68" rx="46" ry="51" transform="rotate(8 268 68)" />
+          <ellipse class="paw-top-fill" cx="358" cy="144" rx="43" ry="45" transform="rotate(18 358 144)" />
           <path class="paw-top-fill" d="${mainPadPath}" />
           ${isStart ? "" : `<path class="paw-cream-pad" d="${innerCreamPath}" />`}
           <path class="paw-stitch" d="${stitchPath}" />
@@ -239,14 +239,6 @@ export function mountWelcomePage(root, signal) {
             />
 
             <div class="welcome-topbar">
-              ${g.profile ? `
-                <button type="button" data-quick-continue class="welcome-returning-pill animate-pop">
-                  <span class="welcome-returning-ico" aria-hidden="true">✨</span>
-                  <span>${esc(t("welcomeBack", { name: g.profile.nickname }))}</span>
-                  <span class="welcome-returning-cta">${esc(t("continue"))}</span>
-                </button>
-              ` : `<span></span>`}
-
               ${renderLangPill(lang)}
             </div>
 

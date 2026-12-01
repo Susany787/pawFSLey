@@ -742,61 +742,13 @@
   z-index: 30;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 0.75rem;
   flex-wrap: nowrap;
   pointer-events: none;
 }
 .welcome-topbar > * {
   pointer-events: auto;
-}
-
-.welcome-returning-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  min-height: 2.75rem;
-  border-radius: 9999px;
-  border: 3px solid #c3aef4;
-  background: rgba(255, 253, 248, 0.97);
-  padding: 0.25rem 0.4rem 0.25rem 0.9rem;
-  font-family: var(--font-display);
-  font-size: 0.92rem;
-  font-weight: 700;
-  color: #261569;
-  box-shadow: 0 4px 0 0 #b19ae8;
-  cursor: pointer;
-  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.14s ease;
-}
-.welcome-returning-pill:hover {
-  background: #ffffff;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 0 0 #b19ae8;
-}
-.welcome-returning-pill:active {
-  transform: translateY(2px);
-  box-shadow: 0 2px 0 0 #b19ae8;
-}
-.welcome-returning-pill:focus-visible {
-  outline: 3px solid var(--cel-gold);
-  outline-offset: 3px;
-}
-.welcome-returning-ico {
-  color: #7c3fd1;
-  display: inline-flex;
-  font-size: 1rem;
-}
-.welcome-returning-cta {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.28rem 0.85rem;
-  border-radius: 9999px;
-  background: linear-gradient(180deg, #8b63e6 0%, #7348cf 100%);
-  color: #ffffff;
-  font-size: 0.84rem;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  text-decoration: none;
 }
 
 .landing-main.is-welcome-stage .lang-toggle {
@@ -838,7 +790,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: clamp(1.15rem, 3.2dvh, 2.4rem) clamp(1rem, 3vw, 2.5rem) clamp(1.1rem, 3.2dvh, 2.5rem);
+  padding: clamp(1.15rem, 3.2dvh, 2.4rem) clamp(1rem, 3vw, 2.5rem) clamp(0.75rem, 2.2dvh, 1.9rem);
   pointer-events: none;
 }
 
@@ -860,12 +812,12 @@
 }
 
 .welcome-paw-layer {
-  width: min(100%, 60rem);
+  width: min(92%, 56rem);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: end;
   justify-items: center;
-  gap: clamp(1.5rem, 9vw, 9.5rem);
+  gap: clamp(1.25rem, 7vw, 7.5rem);
   pointer-events: none;
 }
 .welcome-paw-layer .paw-cta {
