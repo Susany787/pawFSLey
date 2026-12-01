@@ -756,13 +756,17 @@ export function mountWelcomePage(root, signal) {
     }
 
     if (fb) {
+      const tl = currentLang() === "tl";
       if (!avail) {
-        fb.innerHTML = "";
+        const idleHint = tl
+          ? "Pumili ng masayang palayaw (hindi kailangan ang tunay na pangalan)."
+          : "Pick a fun explorer name — no real name needed!";
+        fb.innerHTML = `<p class="pp-hint-idle">${esc(idleHint)}</p>`;
       } else if (!avail.valid) {
         const msg = avail.reason === "short" ? t("usernameShort") : t("usernameChars");
         fb.innerHTML = `<p class="pp-hint-warn">${esc(msg)}</p>`;
       } else if (!avail.available) {
-        const takenShort = currentLang() === "tl" ? "May gumagamit na — subukan:" : "Already taken — try:";
+        const takenShort = tl ? "May gumagamit na — subukan:" : "Already taken — try:";
         fb.innerHTML = `
           <div class="pp-taken-bar">
             <span class="pp-hint-warn">${esc(takenShort)}</span>
@@ -783,7 +787,10 @@ export function mountWelcomePage(root, signal) {
           });
         });
       } else {
-        fb.innerHTML = "";
+        const okHint = tl
+          ? "Galing! Ngayon, pumili ng 4-digit na secret code."
+          : "Awesome name! Now pick your 4-digit secret code.";
+        fb.innerHTML = `<p class="pp-hint-ok">${esc(okHint)}</p>`;
       }
     }
 
