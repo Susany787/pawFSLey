@@ -5617,10 +5617,10 @@
   flex-direction: column;
   overflow: hidden;
   border-radius: 1.85rem;
-  border: 4px solid #48b8ea;
+  border: 4px solid #6e49c9;
   background: #ffffff;
   padding: 0;
-  box-shadow: 0 6px 0 0 #2695c9;
+  box-shadow: 0 6px 0 0 #4c2ba0;
   cursor: pointer;
   transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.16s ease, background-color 0.16s ease;
 }
@@ -5628,21 +5628,35 @@
   border-color: #f27b96;
   box-shadow: 0 6px 0 0 #d55775;
 }
+.ob-char-card--boy {
+  border-color: #6e49c9;
+  box-shadow: 0 6px 0 0 #4c2ba0;
+}
 .ob-char-card:hover:not(.is-selected) {
   transform: translateY(-4px);
-  box-shadow: 0 10px 0 0 #2695c9;
+  box-shadow: 0 10px 0 0 #4c2ba0;
 }
 .ob-char-card--girl:hover:not(.is-selected) {
   box-shadow: 0 10px 0 0 #d55775;
 }
 .ob-char-card:active {
   transform: translateY(3px);
-  box-shadow: 0 3px 0 0 #4d2ca4;
+  box-shadow: 0 3px 0 0 #4c2ba0;
 }
-.ob-char-card.is-selected,
-.ob-char-card.is-selected:hover {
+.ob-char-card--girl:active {
+  box-shadow: 0 3px 0 0 #d55775;
+}
+.ob-char-card--girl.is-selected,
+.ob-char-card--girl.is-selected:hover {
+  border-color: #e8567a;
+  background: #fff4f7;
+  box-shadow: 0 6px 0 0 #c93d60;
+  transform: translateY(-2px);
+}
+.ob-char-card--boy.is-selected,
+.ob-char-card--boy.is-selected:hover {
   border-color: #6e49c9;
-  background: #f8f4ff;
+  background: #f6f1ff;
   box-shadow: 0 6px 0 0 #4c2ba0;
   transform: translateY(-2px);
 }
@@ -5668,6 +5682,14 @@
   background: #1fb869;
   color: #ffffff;
   box-shadow: 0 4px 10px rgba(24, 128, 72, 0.28);
+  opacity: 0;
+  transform: scale(0.6);
+  pointer-events: none;
+  transition: opacity 0.16s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.ob-char-card.is-selected .ob-char-check {
+  opacity: 1;
+  transform: scale(1);
 }
 .ob-char-art-area {
   position: relative;

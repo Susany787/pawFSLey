@@ -333,7 +333,7 @@ export function mountSetupPage(root, signal) {
                             aria-pressed="${isSel}"
                             class="ob-char-card ob-char-card--${gd} ${isSel ? "is-selected" : ""}"
                           >
-                            ${isSel ? `<span class="ob-char-check" aria-hidden="true">${icons.check("size-5")}</span>` : ""}
+                            <span class="ob-char-check" aria-hidden="true">${icons.check("size-5")}</span>
                             <div class="ob-char-art-area">
                               <span class="ob-char-arch" aria-hidden="true"></span>
                               ${renderPlayerAvatar(gd, "position:relative;z-index:2;width:100%;height:100%")}
@@ -562,9 +562,17 @@ export function mountSetupPage(root, signal) {
     });
     root.querySelectorAll("[data-pick-gender]").forEach((btn) => {
       btn.addEventListener("click", () => {
+        const picked = btn.getAttribute("data-pick-gender");
+        if (!picked) return;
         sfx.tap();
-        gender = btn.getAttribute("data-pick-gender");
-        paint();
+        gender = picked;
+        root.querySelectorAll("[data-pick-gender]").forEach((card) => {
+          const active = card.getAttribute("data-pick-gender") === gender;
+          card.classList.toggle("is-selected", active);
+          card.setAttribute("aria-pressed", String(active));
+        });
+        const startBtn = root.querySelector("[data-start-story]");
+        if (startBtn) startBtn.disabled = false;
       });
     });
     root.querySelector("[data-start-story]")?.addEventListener("click", () => {
@@ -575,7 +583,19 @@ export function mountSetupPage(root, signal) {
     root.querySelector("[data-toggle-wide]")?.addEventListener("click", () => {
       sfx.tap();
       wideView = !wideView;
-      paint();
+      const comicImg = root.querySelector("[data-comic-img]");
+      const curShot = PROLOGUE_SHOTS[shotIdx];
+      if (comicImg && curShot) {
+        comicImg.style.transform = cameraTransform(curShot.cx, curShot.cy, curShot.zoom, wideView);
+      }
+      const toggleBtn = root.querySelector("[data-toggle-wide]");
+      if (toggleBtn) {
+        toggleBtn.classList.toggle("is-active", wideView);
+        const labelSpan = toggleBtn.querySelector("span");
+        if (labelSpan) {
+          labelSpan.textContent = wideView ? (tl ? "I-zoom ang Kahon" : "Focus Panel") : tl ? "Buong Pahina" : "Full Page";
+        }
+      }
     });
     root.querySelector("[data-prev-shot]")?.addEventListener("click", () => {
       if (shotIdx > 0) {
@@ -621,7 +641,19 @@ export function mountSetupPage(root, signal) {
       btn.addEventListener("click", () => {
         sfx.tap();
         nickname = btn.getAttribute("data-nick-chip") || "";
-        paint();
+        const curClean = nickname.trim().slice(0, 16);
+        if (nickInput) nickInput.value = nickname;
+        const submitBtn = root.querySelector("[data-nick-submit]");
+        const submitText = root.querySelector("[data-nick-btn-text]");
+        if (submitBtn) submitBtn.disabled = !curClean;
+        if (submitText) {
+          submitText.textContent = tl
+            ? `SABIHIN: “AKO SI ${(curClean || "...").toUpperCase()}!”`
+            : `SAY “AKO SI ${(curClean || "...").toUpperCase()}!”`;
+        }
+        root.querySelectorAll("[data-nick-chip]").forEach((chip) => {
+          chip.classList.toggle("is-active", curClean.toLowerCase() === (chip.getAttribute("data-nick-chip") || "").toLowerCase());
+        });
       });
     });
     root.querySelector("[data-nick-form]")?.addEventListener("submit", (e) => {
