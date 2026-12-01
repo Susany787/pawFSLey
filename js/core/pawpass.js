@@ -388,9 +388,17 @@ function roundRectPath(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-export async function downloadPawPassPng({ username, pin, stickers, backupCode, parsleySrc }) {
+export async function downloadPawPassPng({
+  username,
+  pin,
+  stickers,
+  backupCode,
+  parsleySrc,
+  logoSrc = "./assets/logo.png",
+  stampSrc = "./assets/ui/library/stamp_gold.png",
+}) {
   const W = 1200;
-  const H = 680;
+  const H = 640;
   const canvas = document.createElement("canvas");
   canvas.width = W;
   canvas.height = H;
@@ -401,158 +409,316 @@ export async function downloadPawPassPng({ username, pin, stickers, backupCode, 
   ctx.fillStyle = "#FFF0F6";
   ctx.fillRect(0, 0, W, H);
 
-  // Ticket shadow + warm cream card with tan border
-  const tx = 64;
+  const tx = 56;
   const ty = 54;
-  const tw = W - 128;
+  const tw = W - 112;
   const th = H - 108;
+  const stubW = 318;
+  const seamX = tx + tw - stubW;
+  const headH = 104;
 
+  // Flat-matte 2-tone outer drop lip
+  roundRectPath(ctx, tx, ty + 10, tw, th, 38);
+  ctx.fillStyle = "#D1A35D";
+  ctx.fill();
+
+  // Clip inside main ticket shell
   ctx.save();
-  roundRectPath(ctx, tx, ty + 10, tw, th, 42);
-  ctx.fillStyle = "#D4A359";
-  ctx.fill();
+  roundRectPath(ctx, tx, ty, tw, th, 38);
+  ctx.clip();
 
-  roundRectPath(ctx, tx, ty, tw, th, 42);
-  ctx.fillStyle = "#FFFDF4";
-  ctx.fill();
+  // Main paper + golden stub paper
+  ctx.fillStyle = "#FFFDF6";
+  ctx.fillRect(tx, ty, tw - stubW, th);
+  ctx.fillStyle = "#FFF6D8";
+  ctx.fillRect(seamX, ty, stubW, th);
+
+  // Header bands (royal purple main + golden stub)
+  ctx.fillStyle = "#6A42C8";
+  ctx.fillRect(tx, ty, tw - stubW, headH);
+  ctx.fillStyle = "#4D2BA3";
+  ctx.fillRect(tx, ty + headH - 7, tw - stubW, 7);
+
+  ctx.fillStyle = "#F3BA3F";
+  ctx.fillRect(seamX, ty, stubW, headH);
+  ctx.fillStyle = "#D4961A";
+  ctx.fillRect(seamX, ty + headH - 7, stubW, 7);
+
+  // Subtle diagonal stripes on header bands
+  ctx.save();
+  ctx.strokeStyle = "rgba(255,255,255,0.08)";
   ctx.lineWidth = 10;
+  for (let sx = tx - headH; sx < tx + tw + headH; sx += 28) {
+    ctx.beginPath();
+    ctx.moveTo(sx, ty + headH);
+    ctx.lineTo(sx + headH, ty);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Vertical dashed perforation seam
+  ctx.save();
+  ctx.setLineDash([12, 10]);
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = "#D8B272";
+  ctx.beginPath();
+  ctx.moveTo(seamX, ty + 20);
+  ctx.lineTo(seamX, ty + th - 20);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.restore(); // end clip
+
+  // Outer warm tan border
+  roundRectPath(ctx, tx, ty, tw, th, 38);
+  ctx.lineWidth = 9;
   ctx.strokeStyle = "#E2BC84";
   ctx.stroke();
 
-  // Ticket notches on left & right edges
-  ctx.fillStyle = "#FFF0F6";
-  ctx.beginPath();
-  ctx.arc(tx, ty + th / 2, 26, -Math.PI / 2, Math.PI / 2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(tx + tw, ty + th / 2, 26, Math.PI / 2, -Math.PI / 2);
-  ctx.fill();
-  ctx.restore();
-
-  // Header ribbon
-  roundRectPath(ctx, tx + 42, ty + 34, tw - 84, 72, 36);
-  ctx.fillStyle = "#ECE3FF";
-  ctx.fill();
-  ctx.fillStyle = "#261569";
-  ctx.font = "800 34px Fredoka, Nunito, sans-serif";
-  ctx.textBaseline = "middle";
-  ctx.fillText("PAWFSLEY EXPLORER PASS", tx + 76, ty + 72);
-
-  // Left Parsley Portrait Box
-  const px = tx + 52;
-  const py = ty + 134;
-  const pw = 310;
-  const ph = 310;
-  roundRectPath(ctx, px, py, pw, ph, 34);
-  ctx.fillStyle = "#F0E6FF";
-  ctx.fill();
-  ctx.lineWidth = 6;
-  ctx.strokeStyle = "#C3AEF0";
-  ctx.stroke();
-
-  const parsleyImg = await loadImage(parsleySrc);
-  if (parsleyImg) {
-    const scale = Math.min((pw - 24) / parsleyImg.width, (ph - 24) / parsleyImg.height);
-    const dw = parsleyImg.width * scale;
-    const dh = parsleyImg.height * scale;
-    ctx.drawImage(parsleyImg, px + (pw - dw) / 2, py + ph - dh - 14, dw, dh);
-  }
-
-  // Right Info Rows
-  const rx = px + pw + 44;
-  const labelW = 195;
-  const valX = rx + labelW + 18;
-
-  const drawLabelPill = (text, y) => {
-    roundRectPath(ctx, rx, y, labelW, 56, 20);
-    ctx.fillStyle = "#ECE3FF";
+  // Top & Bottom semicircular perforation notches
+  const drawNotch = (cx, cy, startA, endA) => {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, 22, startA, endA);
+    ctx.fillStyle = "#FFF0F6";
     ctx.fill();
-    ctx.fillStyle = "#261569";
-    ctx.font = "800 20px Fredoka, Nunito, sans-serif";
-    ctx.textBaseline = "middle";
-    ctx.fillText(text, rx + 20, y + 29);
-  };
-
-  // Row 1: Username
-  drawLabelPill("USERNAME:", py + 10);
-  roundRectPath(ctx, valX, py + 10, 390, 56, 18);
-  ctx.fillStyle = "#FFFFFF";
-  ctx.fill();
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = "#C3AEF0";
-  ctx.stroke();
-  ctx.fillStyle = "#261569";
-  ctx.font = "800 30px Fredoka, Nunito, sans-serif";
-  ctx.fillText(String(username), valX + 20, py + 39);
-
-  // Row 2: 4-Digit Code
-  drawLabelPill("4-DIGIT CODE:", py + 92);
-  const digits = String(pin).padEnd(4, "•").slice(0, 4).split("");
-  digits.forEach((d, idx) => {
-    const dx = valX + idx * 92;
-    roundRectPath(ctx, dx, py + 90, 76, 60, 18);
-    ctx.fillStyle = "#FFFFFF";
-    ctx.fill();
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = "#B89EEB";
+    ctx.lineWidth = 8;
+    ctx.strokeStyle = "#E2BC84";
     ctx.stroke();
-    ctx.fillStyle = "#261569";
-    ctx.font = "800 34px Fredoka, Nunito, sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText(d, dx + 38, py + 122);
-    ctx.textAlign = "left";
-  });
+    ctx.restore();
+  };
+  drawNotch(seamX, ty, 0, Math.PI);
+  drawNotch(seamX, ty + th, Math.PI, Math.PI * 2);
 
-  // Row 3: 3 Secret Stickers
-  drawLabelPill("SECRET STICKERS:", py + 174);
-  roundRectPath(ctx, valX, py + 170, 390, 68, 20);
-  ctx.fillStyle = "#FFFFFF";
-  ctx.fill();
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = "#C3AEF0";
-  ctx.stroke();
-
-  const stickerImgs = await Promise.all(
-    (stickers || []).map(async (id) => {
+  // Load images in parallel
+  const [parsleyImg, logoImg, stampImg, ...stickerImgs] = await Promise.all([
+    loadImage(parsleySrc),
+    loadImage(logoSrc),
+    loadImage(stampSrc),
+    ...(stickers || []).map(async (id) => {
       const item = getStickerById(id);
       if (!item) return null;
       return loadImage(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(item.svg)}`);
     }),
-  );
+  ]);
+
+  // Header Logo + Brand Title
+  if (logoImg) {
+    ctx.drawImage(logoImg, tx + 28, ty + 18, 66, 66);
+  }
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = "800 30px Fredoka, Nunito, sans-serif";
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "left";
+  ctx.fillText("PAWFSLEY EXPLORER PASS", tx + 110, ty + 42);
+  ctx.fillStyle = "#E3D6FF";
+  ctx.font = "700 16px Fredoka, Nunito, sans-serif";
+  ctx.fillText("FSL STORYBOOK • CLUB ID", tx + 110, ty + 73);
+
+  // Verified pill in main header
+  roundRectPath(ctx, seamX - 134, ty + 32, 108, 36, 18);
+  ctx.fillStyle = "#1DB88F";
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = "#FFFFFF";
+  ctx.stroke();
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = "800 15px Fredoka, Nunito, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("VERIFIED", seamX - 80, ty + 51);
+
+  // Stub Header
+  ctx.fillStyle = "#422500";
+  ctx.font = "800 22px Fredoka, Nunito, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("BACKUP STUB", seamX + stubW / 2, ty + 50);
+
+  // Left Sky-Window Portrait Box
+  const px = tx + 38;
+  const py = ty + headH + 40;
+  const pw = 232;
+  const ph = 224;
+  ctx.save();
+  roundRectPath(ctx, px, py, pw, ph, 28);
+  ctx.clip();
+  ctx.fillStyle = "#D8F1FF";
+  ctx.fillRect(px, py, pw, ph);
+  // Soft clouds + sun + meadow hill
+  ctx.fillStyle = "#FFFFFF";
+  ctx.beginPath();
+  ctx.arc(px + 52, py + 54, 34, 0, Math.PI * 2);
+  ctx.arc(px + 86, py + 58, 26, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#FFF4B8";
+  ctx.beginPath();
+  ctx.arc(px + 184, py + 46, 26, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#B9E8A8";
+  ctx.beginPath();
+  ctx.ellipse(px + pw / 2, py + ph + 16, 130, 62, 0, 0, Math.PI * 2);
+  ctx.fill();
+  if (parsleyImg) {
+    const scale = Math.min((pw - 18) / parsleyImg.width, (ph - 16) / parsleyImg.height);
+    const dw = parsleyImg.width * scale;
+    const dh = parsleyImg.height * scale;
+    ctx.drawImage(parsleyImg, px + (pw - dw) / 2, py + ph - dh + 4, dw, dh);
+  }
+  ctx.restore();
+
+  roundRectPath(ctx, px, py, pw, ph, 28);
+  ctx.lineWidth = 7;
+  ctx.strokeStyle = "#9AD3F5";
+  ctx.stroke();
+
+  // Portrait tag pill
+  roundRectPath(ctx, px + 26, py + ph + 16, pw - 52, 34, 17);
+  ctx.fillStyle = "#EEF9F4";
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = "#96DFC3";
+  ctx.stroke();
+  ctx.fillStyle = "#137052";
+  ctx.font = "800 15px Fredoka, Nunito, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("PARSLEY'S BUDDY", px + pw / 2, py + ph + 34);
+
+  // Main Pass Right Column — Typographic Hierarchy
+  const rx = px + pw + 38;
+  ctx.textAlign = "left";
+
+  // 1. Explorer Name
+  ctx.fillStyle = "#6B569E";
+  ctx.font = "800 16px Fredoka, Nunito, sans-serif";
+  ctx.fillText("EXPLORER NAME", rx, py + 12);
+  ctx.fillStyle = "#24125F";
+  ctx.font = "800 44px Fredoka, Nunito, sans-serif";
+  ctx.fillText(String(username), rx, py + 56);
+
+  ctx.save();
+  ctx.setLineDash([8, 6]);
+  ctx.strokeStyle = "#DFD1F8";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(rx, py + 92);
+  ctx.lineTo(seamX - 36, py + 92);
+  ctx.stroke();
+  ctx.restore();
+
+  // 2. 4-Digit Secret Code
+  ctx.fillStyle = "#6B569E";
+  ctx.font = "800 15px Fredoka, Nunito, sans-serif";
+  ctx.fillText("4-DIGIT SECRET CODE", rx, py + 122);
+  const digits = String(pin).padEnd(4, "•").slice(0, 4).split("");
+  digits.forEach((d, idx) => {
+    const dx = rx + idx * 78;
+    const dy = py + 140;
+    roundRectPath(ctx, dx, dy + 4, 64, 60, 16);
+    ctx.fillStyle = "#D5C7F5";
+    ctx.fill();
+    roundRectPath(ctx, dx, dy, 64, 60, 16);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = "#BFAEF0";
+    ctx.stroke();
+    ctx.fillStyle = "#261569";
+    ctx.font = "800 32px Fredoka, Nunito, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(d, dx + 32, dy + 32);
+    ctx.textAlign = "left";
+  });
+
+  // 3. 3 Secret Stickers (Color-coded: #1 Purple, #2 Mint, #3 Sky-Blue)
+  const pickPalette = [
+    { border: "#7750D6", bg: "#F6F1FF", lip: "#5B37B5" },
+    { border: "#1DB88F", bg: "#EEFCF7", lip: "#128C6C" },
+    { border: "#36A8E8", bg: "#EEF8FF", lip: "#1D86C4" },
+  ];
+  ctx.fillStyle = "#6B569E";
+  ctx.font = "800 15px Fredoka, Nunito, sans-serif";
+  ctx.fillText("3 SECRET STICKERS", rx, py + 230);
   stickerImgs.forEach((sim, idx) => {
-    const sx = valX + 26 + idx * 124;
-    if (sim) ctx.drawImage(sim, sx, py + 178, 52, 52);
+    const pal = pickPalette[idx % pickPalette.length];
+    const sx = rx + idx * 106;
+    const sy = py + 248;
+    roundRectPath(ctx, sx, sy + 4, 72, 66, 18);
+    ctx.fillStyle = pal.lip;
+    ctx.fill();
+    roundRectPath(ctx, sx, sy, 72, 66, 18);
+    ctx.fillStyle = pal.bg;
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = pal.border;
+    ctx.stroke();
+    if (sim) ctx.drawImage(sim, sx + 13, sy + 10, 46, 46);
+    // Number badge dot
+    ctx.beginPath();
+    ctx.arc(sx + 68, sy + 4, 14, 0, Math.PI * 2);
+    ctx.fillStyle = pal.border;
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#FFFFFF";
+    ctx.stroke();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "800 15px Fredoka, Nunito, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(String(idx + 1), sx + 68, sy + 5);
+    ctx.textAlign = "left";
     if (idx < stickerImgs.length - 1) {
-      ctx.fillStyle = "#6E49C9";
-      ctx.font = "800 28px Fredoka, Nunito, sans-serif";
-      ctx.fillText("+", sx + 74, py + 206);
+      ctx.fillStyle = "#8262CF";
+      ctx.font = "800 26px Fredoka, Nunito, sans-serif";
+      ctx.fillText("+", sx + 82, sy + 35);
     }
   });
 
-  // Row 4: Backup Code
-  drawLabelPill("BACKUP CODE:", py + 258);
-  roundRectPath(ctx, valX, py + 258, 220, 52, 18);
-  ctx.fillStyle = "#FFF4CC";
+  // Right Backup Stub Content
+  const stubCx = seamX + stubW / 2;
+  if (stampImg) {
+    ctx.save();
+    ctx.globalAlpha = 0.24;
+    ctx.translate(seamX + stubW - 58, ty + th - 148);
+    ctx.rotate(-0.24);
+    ctx.drawImage(stampImg, -48, -48, 96, 96);
+    ctx.restore();
+  }
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#7C5812";
+  ctx.font = "800 16px Fredoka, Nunito, sans-serif";
+  ctx.fillText("BACKUP CODE", stubCx, py + 46);
+
+  const bx = seamX + 32;
+  const by = py + 68;
+  const bw = stubW - 64;
+  roundRectPath(ctx, bx, by + 5, bw, 66, 18);
+  ctx.fillStyle = "#DEB150";
+  ctx.fill();
+  roundRectPath(ctx, bx, by, bw, 66, 18);
+  ctx.fillStyle = "#FFFFFF";
   ctx.fill();
   ctx.lineWidth = 4;
-  ctx.strokeStyle = "#E6B83C";
+  ctx.strokeStyle = "#E0AD38";
   ctx.stroke();
   ctx.fillStyle = "#261569";
-  ctx.font = "800 26px Fredoka, Nunito, sans-serif";
-  ctx.fillText(String(backupCode || ""), valX + 24, py + 286);
+  ctx.font = "800 30px Fredoka, Nunito, sans-serif";
+  ctx.fillText(String(backupCode || ""), stubCx, by + 35);
 
-  // Footer note
-  ctx.strokeStyle = "#E4D7F9";
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(tx + 52, ty + th - 76);
-  ctx.lineTo(tx + tw - 52, ty + th - 76);
-  ctx.stroke();
+  // Barcode decoration
+  const bars = [6, 3, 9, 4, 7, 3, 10, 4, 6, 3, 8, 4, 9, 3, 7, 9, 4, 7, 3, 10];
+  let barX = seamX + 54;
+  const barY = by + 108;
+  ctx.fillStyle = "rgba(58, 35, 120, 0.78)";
+  bars.forEach((w) => {
+    ctx.fillRect(barX, barY, w, 40);
+    barX += w + 5;
+  });
+  ctx.fillStyle = "#6B5324";
+  ctx.font = "800 14px Fredoka, Nunito, sans-serif";
+  ctx.fillText("PAW • FSL • 001", stubCx, barY + 60);
 
-  ctx.fillStyle = "#4B3C7A";
-  ctx.font = "700 22px Nunito, sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText("Log in on any phone or laptop  •  Keep this Paw Pass safe with a grown-up!", W / 2, ty + th - 38);
+  ctx.fillStyle = "#6A4D19";
+  ctx.font = "700 17px Nunito, sans-serif";
+  ctx.fillText("Keep safe with a grown-up!", stubCx, ty + th - 40);
 
   const link = document.createElement("a");
   link.download = `pawfsley-pass-${String(username).toLowerCase().replace(/[^a-z0-9_-]/g, "") || "explorer"}.png`;

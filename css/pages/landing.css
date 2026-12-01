@@ -1441,13 +1441,13 @@
   height: 100%;
 }
 
-/* Collectible Notched Paw Pass Ticket (Success Screen) */
+/* Collectible 2-Section Perforated Paw Pass Ticket (Success Screen) */
 .pp-ready-stage {
-  padding: 0.35rem 1.25rem 1.25rem;
+  padding: 0.25rem 1.25rem 1.25rem;
 }
 .pp-ready-wrap {
   width: 100%;
-  max-width: 48rem;
+  max-width: 53.5rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1455,176 +1455,455 @@
 }
 .pp-ready-head {
   text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.22rem;
+}
+.pp-ready-kicker {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.78rem;
+  border-radius: 9999px;
+  background: #e6f9f1;
+  border: 2px solid #80dfbc;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #127051;
 }
 .pp-ready-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.85rem, 3.2vw, 2.5rem);
+  font-size: clamp(1.75rem, 3vw, 2.35rem);
   font-weight: 800;
   color: #261569;
-  line-height: 1.1;
+  line-height: 1.08;
 }
+
+/* Main 2-part ticket shell */
 .pp-ticket {
+  --ticket-stub-w: 15.25rem;
   position: relative;
   width: 100%;
-  border-radius: 2rem;
-  border: 5px solid #e2bc84;
-  background: #fffdf4;
-  padding: 1.25rem 1.65rem 1.1rem;
-  box-shadow: 0 7px 0 0 #d1a35d, 0 16px 34px rgba(45, 28, 99, 0.12);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--ticket-stub-w);
+  border-radius: 1.85rem;
+  border: 4.5px solid #e2bc84;
+  background: #fffdf6;
+  box-shadow: 0 7px 0 0 #d1a35d, 0 18px 34px rgba(45, 28, 99, 0.13);
+  overflow: visible;
 }
+
+/* Top & Bottom semicircular perforation cutouts aligned to the seam */
 .pp-ticket-notch {
   position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 1.5rem;
-  height: 3rem;
+  right: calc(var(--ticket-stub-w) - 0.95rem);
+  width: 1.9rem;
+  height: 1rem;
   background: var(--panel);
-  border: 5px solid #e2bc84;
+  border: 4.5px solid #e2bc84;
+  z-index: 4;
+  pointer-events: none;
 }
-.pp-ticket-notch.is-left {
-  left: -5px;
-  border-left: 0;
-  border-radius: 0 9999px 9999px 0;
+.pp-ticket-notch.is-top {
+  top: -4.5px;
+  border-top: 0;
+  border-radius: 0 0 9999px 9999px;
 }
-.pp-ticket-notch.is-right {
-  right: -5px;
-  border-right: 0;
-  border-radius: 9999px 0 0 9999px;
+.pp-ticket-notch.is-bottom {
+  bottom: -4.5px;
+  border-bottom: 0;
+  border-radius: 9999px 9999px 0 0;
+  box-shadow: inset 0 3px 0 0 rgba(209, 163, 93, 0.25);
 }
-.pp-ticket-ribbon {
+
+/* Left Main Pass */
+.pp-ticket-main {
+  display: flex;
+  flex-direction: column;
+  border-radius: 1.58rem 0 0 1.58rem;
+  overflow: hidden;
+  background: #fffdf6;
+}
+.pp-ticket-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.45rem 1.15rem;
-  border-radius: 9999px;
-  background: #ece3ff;
-  margin-bottom: 1rem;
+  gap: 0.75rem;
+  padding: 0.68rem 1.25rem 0.72rem;
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.06) 0 10px,
+      transparent 10px 20px
+    ),
+    #6a42c8;
+  border-bottom: 4px solid #4d2ba3;
+}
+.pp-ticket-brand-group {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+.pp-ticket-logo {
+  width: 2.55rem;
+  height: 2.55rem;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 0 rgba(38, 21, 105, 0.28));
+}
+.pp-ticket-brand-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 .pp-ticket-brand {
   font-family: var(--font-display);
-  font-size: clamp(1.15rem, 2.2vw, 1.65rem);
+  font-size: clamp(1rem, 1.75vw, 1.28rem);
   font-weight: 800;
   letter-spacing: 0.03em;
-  color: #261569;
+  color: #ffffff;
+  line-height: 1.05;
 }
+.pp-ticket-edition {
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #e3d6ff;
+  margin-top: 0.12rem;
+}
+.pp-ticket-status-pill {
+  flex-shrink: 0;
+  padding: 0.22rem 0.68rem;
+  border-radius: 9999px;
+  background: #1db88f;
+  border: 2px solid #ffffff;
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  box-shadow: 0 2px 0 0 #128c6c;
+}
+
+/* Main Pass Body: Portrait + Structured Credentials */
 .pp-ticket-body {
+  flex: 1;
   display: grid;
-  grid-template-columns: 12.5rem minmax(0, 1fr);
-  gap: 1.45rem;
+  grid-template-columns: 10.6rem minmax(0, 1fr);
+  gap: 1.35rem;
   align-items: center;
+  padding: 1.1rem 1.35rem 1.15rem;
 }
-.pp-ticket-avatar-box {
-  aspect-ratio: 1 / 0.94;
-  border-radius: 1.45rem;
-  border: 3.5px solid #c4aef0;
-  background: #f0e6ff;
+
+/* Illustrated Sky-Window Portrait (Zero Dead Space) */
+.pp-ticket-portrait {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+}
+.pp-portrait-window {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 0.92;
+  border-radius: 1.35rem;
+  border: 3.5px solid #9ad3f5;
+  background: #d8f1ff;
+  box-shadow:
+    inset 0 0 0 4px #ffffff,
+    0 4px 0 0 #b3d8f0;
+  overflow: hidden;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  padding: 0.75rem 0.65rem 0.35rem;
-  overflow: hidden;
+  padding: 0 0.45rem;
+}
+.pp-portrait-clouds {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 22% 24%, #ffffff 0 18%, transparent 19%),
+    radial-gradient(circle at 36% 26%, #ffffff 0 14%, transparent 15%),
+    radial-gradient(circle at 80% 20%, #fff4b8 0 13%, transparent 14%),
+    radial-gradient(ellipse 95% 42% at 50% 102%, #b9e8a8 0 65%, transparent 66%);
+  pointer-events: none;
 }
 .pp-ticket-parsley {
-  width: 100%;
+  position: relative;
+  z-index: 1;
+  width: 96%;
   height: auto;
   object-fit: contain;
+  transform: translateY(3%);
+  filter: drop-shadow(0 3px 0 rgba(45, 28, 99, 0.12));
 }
-.pp-ticket-info {
+.pp-portrait-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.18rem 0.68rem;
+  border-radius: 9999px;
+  background: #eef9f4;
+  border: 2px solid #96dfc3;
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #137052;
+}
+
+/* Right Column inside Main Pass: Passport Typographic Hierarchy */
+.pp-ticket-details {
   display: flex;
   flex-direction: column;
-  gap: 0.62rem;
+  gap: 0.85rem;
+  min-width: 0;
 }
-.pp-ticket-row {
-  display: grid;
-  grid-template-columns: 9.2rem minmax(0, 1fr);
-  align-items: center;
-  gap: 0.65rem;
+.pp-pass-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 2.5px dashed #dfd1f8;
 }
-.pp-ticket-key {
-  padding: 0.36rem 0.72rem;
-  border-radius: 0.85rem;
-  background: #ece3ff;
+.pp-pass-label {
   font-family: var(--font-display);
-  font-size: 0.82rem;
+  font-size: 0.7rem;
   font-weight: 800;
-  color: #261569;
-  text-align: center;
+  letter-spacing: 0.08em;
+  color: #6b569e;
+  text-transform: uppercase;
 }
-.pp-ticket-val {
-  padding: 0.38rem 0.85rem;
-  border-radius: 0.85rem;
-  border: 2.5px solid #c5b4ef;
-  background: #ffffff;
+.pp-pass-username {
   font-family: var(--font-display);
-  font-size: 1.32rem;
+  font-size: clamp(1.55rem, 2.4vw, 2rem);
   font-weight: 800;
-  color: #261569;
+  color: #24125f;
+  line-height: 1.08;
+  word-break: break-word;
+}
+
+.pp-pass-creds {
+  display: flex;
+  flex-direction: column;
+  gap: 0.72rem;
+}
+.pp-cred-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.34rem;
 }
 .pp-ticket-digits {
   display: flex;
-  gap: 0.5rem;
+  gap: 0.45rem;
 }
 .pp-mini-digit {
-  width: 2.75rem;
-  height: 2.65rem;
-  border-radius: 0.75rem;
-  border: 2.5px solid #c5b4ef;
+  width: 2.55rem;
+  height: 2.45rem;
+  border-radius: 0.72rem;
+  border: 2.5px solid #bfaef0;
   background: #ffffff;
+  box-shadow: 0 3px 0 0 #d5c7f5;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-family: var(--font-display);
-  font-size: 1.38rem;
+  font-size: 1.3rem;
   font-weight: 800;
   color: #261569;
 }
+
+/* Color-coded Sticker Badges matching Step 2 (#1 Purple, #2 Mint, #3 Sky-Blue) */
 .pp-ticket-stickers {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.25rem 0.85rem;
-  border-radius: 0.9rem;
-  border: 2.5px solid #c5b4ef;
-  background: #ffffff;
+  gap: 0.42rem;
 }
+.pp-mini-sticker-badge {
+  position: relative;
+  width: 2.85rem;
+  height: 2.65rem;
+  border-radius: 0.78rem;
+  border: 2.5px solid #bfaef0;
+  background: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.24rem;
+}
+.pp-mini-sticker-badge.is-pick-1 {
+  border-color: #7750d6;
+  background: #f6f1ff;
+  box-shadow: 0 3px 0 0 #5b37b5;
+}
+.pp-mini-sticker-badge.is-pick-2 {
+  border-color: #1db88f;
+  background: #eefcf7;
+  box-shadow: 0 3px 0 0 #128c6c;
+}
+.pp-mini-sticker-badge.is-pick-3 {
+  border-color: #36a8e8;
+  background: #eef8ff;
+  box-shadow: 0 3px 0 0 #1d86c4;
+}
+.pp-mini-sticker-num {
+  position: absolute;
+  top: -0.44rem;
+  right: -0.38rem;
+  width: 1.18rem;
+  height: 1.18rem;
+  border-radius: 9999px;
+  border: 2px solid #ffffff;
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.pp-mini-sticker-badge.is-pick-1 .pp-mini-sticker-num { background: #7750d6; }
+.pp-mini-sticker-badge.is-pick-2 .pp-mini-sticker-num { background: #1db88f; }
+.pp-mini-sticker-badge.is-pick-3 .pp-mini-sticker-num { background: #36a8e8; }
 .pp-mini-sticker {
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 1.9rem;
+  height: 1.9rem;
   display: inline-flex;
 }
 .pp-mini-sticker svg { width: 100%; height: 100%; }
 .pp-mini-plus {
   font-family: var(--font-display);
-  font-size: 1.15rem;
+  font-size: 1rem;
   font-weight: 800;
-  color: #6e49c9;
-}
-.pp-ticket-backup {
-  display: inline-flex;
-  align-items: center;
-  width: fit-content;
-  padding: 0.3rem 0.85rem;
-  border-radius: 0.85rem;
-  border: 2.5px solid #e6b83c;
-  background: #fff4cc;
-  font-family: var(--font-display);
-  font-size: 1.05rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  color: #261569;
-}
-.pp-ticket-footer {
-  margin: 0.95rem 0 0;
-  padding-top: 0.7rem;
-  border-top: 2px solid #e5d8fa;
-  text-align: center;
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: #4d3e7c;
+  color: #8262cf;
 }
 
+/* Right Tear-Off Backup Stub */
+.pp-ticket-stub {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-left: 3px dashed #d8b272;
+  border-radius: 0 1.58rem 1.58rem 0;
+  background: #fff6d8;
+  overflow: hidden;
+}
+.pp-stub-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  padding: 0.88rem 0.85rem 0.9rem;
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.14) 0 10px,
+      transparent 10px 20px
+    ),
+    #f3ba3f;
+  border-bottom: 4px solid #d4961a;
+  color: #422500;
+}
+.pp-stub-scissor {
+  display: inline-flex;
+  opacity: 0.85;
+}
+.pp-stub-title {
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.pp-stub-body {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 1rem 0.95rem 0.95rem;
+  text-align: center;
+}
+.pp-stub-label {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #7c5812;
+}
+.pp-ticket-backup {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 0.48rem 0.75rem;
+  border-radius: 0.85rem;
+  border: 2.5px solid #e0ad38;
+  background: #ffffff;
+  box-shadow: 0 3px 0 0 #deb150;
+  font-family: var(--font-display);
+  font-size: 1.22rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  color: #261569;
+}
+.pp-stub-stamp {
+  position: absolute;
+  right: 0.35rem;
+  top: 0.35rem;
+  width: 3rem;
+  height: 3rem;
+  opacity: 0.22;
+  transform: rotate(-12deg);
+  pointer-events: none;
+}
+.pp-stub-stamp-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.pp-stub-barcode {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.16rem;
+  margin-top: 0.15rem;
+}
+.pp-stub-barcode-svg {
+  width: 100%;
+  max-width: 10.5rem;
+  height: 1.55rem;
+  opacity: 0.78;
+}
+.pp-stub-serial {
+  font-family: var(--font-display);
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: #6b5324;
+}
+.pp-stub-note {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #6a4d19;
+}
+
+/* Action Buttons Below Ticket (3-State Flat-Matte 2-Tone Physics) */
 .pp-ready-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1638,40 +1917,59 @@
   align-items: center;
   justify-content: center;
   gap: 0.55rem;
-  min-height: 3.4rem;
-  padding: 0 1.6rem;
+  min-height: 3.45rem;
+  padding: 0 1.65rem;
   border-radius: 9999px;
-  border: 3px solid #bfaef0;
+  border: 3px solid #7750d6;
   background: #ffffff;
-  color: #261569;
+  color: #361d7c;
   font-family: var(--font-display);
-  font-size: 1.08rem;
+  font-size: 1.05rem;
   font-weight: 800;
-  box-shadow: 0 5px 0 0 #a993e6;
+  box-shadow: 0 5px 0 0 #5b37b5;
   cursor: pointer;
-  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.14s ease;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+.pp-save-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 .pp-save-btn:hover {
   transform: translateY(-2px);
-  background: #f8f4ff;
-  box-shadow: 0 7px 0 0 #a993e6;
+  background: #f5f0ff;
+  border-color: #6840cb;
+  box-shadow: 0 7px 0 0 #5b37b5;
 }
 .pp-save-btn:active {
-  transform: translateY(2px);
-  box-shadow: 0 2px 0 0 #a993e6;
+  transform: translateY(3px);
+  background: #ece3ff;
+  box-shadow: 0 2px 0 0 #5b37b5;
+}
+.pp-save-btn:focus-visible {
+  outline: 3px solid #36a8e8;
+  outline-offset: 3px;
 }
 .pp-save-btn.is-saved {
-  border-color: #26b685;
+  border-color: #1db88f;
   background: #e9fbf3;
-  color: #146b48;
-  box-shadow: 0 5px 0 0 #198d65;
+  color: #116649;
+  box-shadow: 0 5px 0 0 #128c6c;
+}
+.pp-save-btn.is-saved:hover {
+  background: #dcf8ec;
+  box-shadow: 0 7px 0 0 #128c6c;
+}
+.pp-save-btn.is-saved:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 0 #128c6c;
 }
 .pp-start-btn {
   width: auto;
   min-width: 17.5rem;
   min-height: 3.45rem;
   padding: 0 2rem;
-  font-size: 1.1rem;
+  font-size: 1.08rem;
 }
 
 /* Login Recovery Link, Gentle Alert & Backup Input */
@@ -1727,6 +2025,33 @@
   margin-top: 0.75rem;
 }
 
+/* Tablet / Narrow Split-Ticket Breakpoint (<= 760px) */
+@media (max-width: 760px) {
+  .pp-ticket {
+    grid-template-columns: 1fr;
+  }
+  .pp-ticket-notch {
+    display: none;
+  }
+  .pp-ticket-main {
+    border-radius: 1.58rem 1.58rem 0 0;
+  }
+  .pp-ticket-stub {
+    border-left: 0;
+    border-top: 3px dashed #d8b272;
+    border-radius: 0 0 1.58rem 1.58rem;
+  }
+  .pp-stub-header {
+    padding: 0.5rem 0.85rem;
+  }
+  .pp-stub-body {
+    padding: 0.85rem 1rem 0.95rem;
+  }
+  .pp-ticket-backup {
+    max-width: 14rem;
+  }
+}
+
 /* Mobile Responsive Polish (<= 680px) */
 @media (max-width: 680px) {
   .pp-auth-card {
@@ -1751,32 +2076,33 @@
     width: 3.5rem;
     height: 3.5rem;
   }
-  .pp-ticket {
-    padding: 1.05rem 1.1rem;
+  .pp-ticket-header {
+    padding: 0.62rem 0.9rem;
   }
-  .pp-ticket-notch { display: none; }
+  .pp-ticket-status-pill {
+    display: none;
+  }
   .pp-ticket-body {
     grid-template-columns: 1fr;
     gap: 0.9rem;
+    padding: 0.95rem 1rem 1rem;
+    text-align: center;
   }
-  .pp-ticket-avatar-box {
-    max-width: 9rem;
+  .pp-ticket-portrait {
+    max-width: 9.2rem;
     margin: 0 auto;
   }
-  .pp-ticket-row {
-    grid-template-columns: 1fr;
-    gap: 0.25rem;
-    text-align: center;
+  .pp-pass-identity,
+  .pp-cred-block {
+    align-items: center;
   }
   .pp-ticket-digits,
   .pp-ticket-stickers {
     justify-content: center;
   }
-  .pp-ticket-backup {
-    margin: 0 auto;
-  }
   .pp-ready-actions > * {
     width: 100%;
+    min-width: 0;
   }
 }
 
@@ -1831,17 +2157,15 @@
   .pp-mode-toggle {
     margin-top: 0.4rem;
   }
+  .pp-ready-stage {
+    padding: 0.35rem 1.25rem 0.9rem;
+  }
   .pp-ready-wrap {
-    gap: 0.75rem;
+    gap: 0.82rem;
   }
-  .pp-ticket {
-    padding: 1rem 1.45rem 0.9rem;
-  }
-  .pp-ticket-ribbon {
-    margin-bottom: 0.75rem;
-  }
-  .pp-ticket-avatar-box {
-    max-width: 11.2rem;
+  .pp-ticket-body {
+    padding: 0.95rem 1.25rem 1rem;
+    gap: 1.15rem;
   }
 }
 
@@ -1849,6 +2173,63 @@
 @media (min-width: 1024px) and (max-height: 680px) {
   .ob-auth-stage {
     padding: 5.65rem 1.25rem 0.65rem;
+  }
+  .ob-auth-stage.pp-ready-stage {
+    padding: 0.5rem 1.25rem 0.75rem;
+  }
+  .pp-ready-wrap {
+    gap: 0.65rem;
+  }
+  .pp-ready-title {
+    font-size: 1.75rem;
+  }
+  .pp-ticket-header {
+    padding: 0.54rem 1.1rem 0.58rem;
+  }
+  .pp-ticket-logo {
+    width: 2.2rem;
+    height: 2.2rem;
+  }
+  .pp-stub-header {
+    padding: 0.7rem 0.75rem 0.74rem;
+  }
+  .pp-ticket-body {
+    grid-template-columns: 9.4rem minmax(0, 1fr);
+    padding: 0.78rem 1.15rem 0.82rem;
+    gap: 1.05rem;
+  }
+  .pp-ticket-details {
+    gap: 0.62rem;
+  }
+  .pp-pass-identity {
+    padding-bottom: 0.42rem;
+  }
+  .pp-pass-username {
+    font-size: 1.55rem;
+  }
+  .pp-pass-creds {
+    gap: 0.52rem;
+  }
+  .pp-mini-digit {
+    width: 2.3rem;
+    height: 2.2rem;
+    font-size: 1.18rem;
+  }
+  .pp-mini-sticker-badge {
+    width: 2.55rem;
+    height: 2.38rem;
+  }
+  .pp-mini-sticker {
+    width: 1.65rem;
+    height: 1.65rem;
+  }
+  .pp-stub-body {
+    padding: 0.72rem 0.8rem;
+    gap: 0.42rem;
+  }
+  .pp-save-btn,
+  .pp-start-btn {
+    min-height: 3.1rem;
   }
   .ob-parsley-wrap {
     width: 9.8rem;
