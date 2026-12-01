@@ -734,15 +734,6 @@
   overflow: hidden;
 }
 
-.welcome-hero-shell {
-  position: relative;
-  width: 100%;
-  min-height: 100dvh;
-  max-width: none;
-  display: flex;
-  flex-direction: column;
-}
-
 .welcome-topbar {
   position: fixed;
   top: 0.85rem;
@@ -758,14 +749,6 @@
 }
 .welcome-topbar > * {
   pointer-events: auto;
-}
-
-.welcome-topbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  flex-wrap: wrap;
-  margin-left: auto;
 }
 
 .welcome-returning-pill {
@@ -809,54 +792,86 @@
   box-shadow: 0 3px 0 0 #b19ce4;
 }
 
-.welcome-stage-wrap {
-  position: relative;
-  flex: 1;
-  width: 100%;
-  min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  justify-content: stretch;
-  padding-top: 0;
-  overflow: hidden;
-  background: #42bdff;
-}
-
 .welcome-stage {
-  position: relative;
-  flex: 1;
-  width: 100%;
-  min-height: 100dvh;
-  display: block;
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
 }
 
 .welcome-bg-img {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
-  height: 100dvh;
+  height: 100%;
   object-fit: cover;
-  object-position: center 40%;
+  object-position: center 74%;
+  user-select: none;
+}
+
+.welcome-hero-overlay {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(3.4rem, 7dvh, 4.5rem) clamp(0.85rem, 3vw, 2.5rem) clamp(3.5rem, 9.5dvh, 6rem);
+  pointer-events: none;
+}
+
+.welcome-logo-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.welcome-hero-logo {
+  display: block;
+  width: clamp(11.5rem, min(42vw, 37dvh), 21.5rem);
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 18px rgba(48, 36, 92, 0.2));
   user-select: none;
 }
 
 .welcome-paw-layer {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 9.5%;
+  width: min(100%, 58rem);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0 0.85rem;
-  background: transparent;
-  border-top: 0;
+  align-items: end;
+  justify-items: center;
+  gap: clamp(0.85rem, 8vw, 10rem);
   pointer-events: none;
 }
 .welcome-paw-layer .paw-cta {
   pointer-events: auto;
+  width: min(100%, 34dvh, 19.5rem);
 }
 @media (max-width: 639px) {
+  .welcome-bg-img {
+    object-position: center 55%;
+  }
+  .welcome-hero-overlay {
+    justify-content: space-evenly;
+    padding: 3.75rem 0.85rem 3.25rem;
+  }
+  .welcome-hero-logo {
+    width: clamp(12.5rem, 58vw, 16.5rem);
+  }
+  .welcome-paw-layer {
+    gap: 0.75rem;
+  }
+  .welcome-paw-layer .paw-cta {
+    width: 100%;
+    max-width: 11.5rem;
+  }
   .welcome-topbar {
     top: 0.65rem;
     left: 0.65rem;
@@ -998,75 +1013,8 @@
   .landing-main.is-welcome-stage .lang-toggle {
     position: static;
   }
-  .welcome-stage-wrap {
-    position: fixed;
-    inset: 0;
-    width: 100vw;
-    height: 100dvh;
-    padding-top: 0;
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    /* Seamless sunny sky, turquoise hills, bright meadow & blue stream continuation */
-    background: linear-gradient(
-      180deg,
-      #42bdff 0%,
-      #64d2ff 14%,
-      #33b69f 17%,
-      #47bf8c 22%,
-      #a8e757 25%,
-      #b5ee66 89%,
-      #f8e6bd 91%,
-      #25b8f5 93%,
-      #25b8f5 100%
-    );
-  }
-  .welcome-stage {
-    position: relative;
-    flex: none;
-    min-height: 0;
-    left: auto;
-    top: auto;
-    transform: none;
-    width: min(100vw, calc(100dvh * 16 / 9));
-    height: min(100dvh, calc(100vw * 9 / 16));
-    display: block;
-    flex-shrink: 0;
-  }
-  .welcome-bg-img {
-    width: 100%;
-    height: 100%;
-    flex: none;
-    min-height: 0;
-    aspect-ratio: auto;
-    object-fit: cover;
-    object-position: center;
-  }
-  .welcome-paw-layer {
-    position: absolute;
-    inset: 0;
-    display: block;
-    padding: 0;
-    background: transparent;
-    border-top: 0;
-    pointer-events: none;
-  }
-  .paw-cta {
-    position: absolute;
-    top: 69.2%;
-    width: 22.8%;
-    pointer-events: auto;
-    transform: translate(-50%, -50%);
-  }
-  .paw-cta--start {
-    left: 28.4%;
-  }
-  .paw-cta--account {
-    left: 68.4%;
+  .welcome-hero-overlay {
+    padding: clamp(2rem, 5.5dvh, 3.6rem) clamp(1.5rem, 4vw, 3.5rem) clamp(2.8rem, 8.5dvh, 5.25rem);
   }
 }
 

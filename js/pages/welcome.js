@@ -1,7 +1,18 @@
-import { renderPlayerAvatar } from "../components/UiWidgets.js";
 import { icons } from "../components/icons.js";
 import { esc } from "../core/html.js";
+import {
+  SECRET_STICKERS,
+  STICKER_REQUIRED_COUNT,
+  checkUsernameAvailability,
+  createPawPassAccount,
+  downloadPawPassPng,
+  getStickerById,
+  loginPawPass,
+  resetPawPassPin,
+  verifyRecovery,
+} from "../core/pawpass.js";
 import { navigate } from "../core/router.js";
+import { sfx } from "../core/sound.js";
 import { actions, getGame } from "../core/store.js";
 import { img } from "../data/assets.js";
 import { currentLang, t } from "../data/i18n.js";
@@ -51,10 +62,7 @@ function renderPawCtaButton({ kind, actionAttr, sfxCat, label }) {
       aria-label="${esc(label)}"
     >
       <svg class="paw-cta-svg" viewBox="0 0 420 398" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <!-- Grounded contact shadow on the sandy trail -->
         <ellipse class="paw-ground-shadow" cx="210" cy="368" rx="158" ry="20" />
-
-        <!-- Fixed 3D Extruded Base Lip (Stays planted on the sandy pad!) -->
         <g class="paw-base-group" transform="translate(0 18)">
           <ellipse class="paw-lip" cx="72" cy="148" rx="45" ry="47" transform="rotate(-14 72 148)" />
           <ellipse class="paw-lip" cx="154" cy="76" rx="49" ry="52" transform="rotate(-6 154 76)" />
@@ -62,8 +70,6 @@ function renderPawCtaButton({ kind, actionAttr, sfxCat, label }) {
           <ellipse class="paw-lip" cx="348" cy="148" rx="45" ry="47" transform="rotate(14 348 148)" />
           <path class="paw-lip" d="${mainPadPath}" />
         </g>
-
-        <!-- Moving Tactile Top Cap (Lifts on Hover, Squashes down on Press!) -->
         <g class="paw-top-group">
           <ellipse class="paw-top-fill" cx="72" cy="148" rx="45" ry="47" transform="rotate(-14 72 148)" />
           <ellipse class="paw-top-fill" cx="154" cy="76" rx="49" ry="52" transform="rotate(-6 154 76)" />
@@ -80,246 +86,962 @@ function renderPawCtaButton({ kind, actionAttr, sfxCat, label }) {
   `;
 }
 
-const GoogleLogo = `
-  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-    <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.8-5.5 3.8-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.7-2.6C16.9 3.2 14.7 2.2 12 2.2 6.6 2.2 2.2 6.6 2.2 12s4.4 9.8 9.8 9.8c5.7 0 9.4-4 9.4-9.6 0-.6-.1-1.1-.2-1.6H12z" />
-    <path fill="#4285F4" d="M21.4 12.2c0-.6-.1-1.1-.2-1.6H12v3.9h5.5c-.3 1.4-1.1 2.5-2.2 3.2l3.4 2.6c2-1.8 2.7-4.6 2.7-8.1z" />
-    <path fill="#FBBC05" d="M6 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3L2.6 7.1C1.9 8.6 1.5 10.2 1.5 12s.4 3.4 1.1 4.9L6 14.3z" />
-    <path fill="#34A853" d="M12 21.8c2.6 0 4.9-.9 6.5-2.4l-3.4-2.6c-.9.6-2 1-3.1 1-2.4 0-4.4-1.6-5.1-3.8L3.5 16.6c1.6 3.1 4.8 5.2 8.5 5.2z" />
-  </svg>
-`;
+const EyeIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`;
+const EyeOffIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>`;
+const KeyIcon = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#E0A11B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5" fill="#FFE27A"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>`;
+const DownloadIcon = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>`;
+const YellowPawBadge = `<svg width="40" height="36" viewBox="0 0 64 58" fill="none" aria-hidden="true"><ellipse cx="32" cy="39" rx="15" ry="12" fill="#FFE15A" stroke="#7A4B12" stroke-width="3.4"/><circle cx="15" cy="25" r="6" fill="#FFE15A" stroke="#7A4B12" stroke-width="3.2"/><circle cx="26" cy="16" r="6.5" fill="#FFE15A" stroke="#7A4B12" stroke-width="3.2"/><circle cx="38" cy="16" r="6.5" fill="#FFE15A" stroke="#7A4B12" stroke-width="3.2"/><circle cx="49" cy="25" r="6" fill="#FFE15A" stroke="#7A4B12" stroke-width="3.2"/></svg>`;
 
-function savePendingAuth(email, authMethod) {
+function renderLangPill(lang) {
+  return `
+    <div class="pp-lang-pill" role="group" aria-label="Language">
+      <button type="button" data-lang="en" class="pp-lang-seg is-left ${lang === "en" ? "is-active" : ""}" aria-pressed="${lang === "en"}">ENG</button>
+      <span class="pp-lang-sep" aria-hidden="true"></span>
+      <button type="button" data-lang="tl" class="pp-lang-seg is-right ${lang === "tl" ? "is-active" : ""}" aria-pressed="${lang === "tl"}">TAG</button>
+    </div>
+  `;
+}
+
+function renderPeekingParsley() {
+  return `
+    <div class="ob-parsley-wrap" aria-hidden="true">
+      <img src="${img.parsleyPeeking}" alt="" class="ob-parsley-img" draggable="false" />
+    </div>
+  `;
+}
+
+function renderPinBoxes(digits, showPin, idPrefix) {
+  return `
+    <div class="pp-pin-row" data-pin-group>
+      ${[0, 1, 2, 3]
+        .map(
+          (i) => `
+          <input
+            type="${showPin ? "text" : "password"}"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            maxlength="1"
+            autocomplete="off"
+            id="${idPrefix}-${i}"
+            data-pin-box="${i}"
+            value="${esc(digits[i] || "")}"
+            aria-label="Digit ${i + 1}"
+            class="pp-pin-box ${digits[i] ? "is-filled" : ""}"
+          />
+        `,
+        )
+        .join("")}
+    </div>
+  `;
+}
+
+function renderStickerTray(selectedStickers, lang) {
+  const slots = [];
+  for (let i = 0; i < STICKER_REQUIRED_COUNT; i++) {
+    const id = selectedStickers[i];
+    const sticker = id ? getStickerById(id) : null;
+    const toneCls = i === 0 ? "is-slot-1" : i === 1 ? "is-slot-2" : "is-slot-3";
+    slots.push(`
+      <button
+        type="button"
+        data-remove-slot="${i}"
+        class="pp-slot-tile ${sticker ? `is-filled ${toneCls}` : "is-empty"}"
+        aria-label="${sticker ? `Remove ${lang === "tl" ? sticker.labelTl : sticker.labelEn}` : `Slot ${i + 1}`}"
+        ${!sticker ? "disabled" : ""}
+      >
+        <span class="pp-slot-num ${toneCls}">${i + 1}</span>
+        ${sticker ? `<span class="pp-sticker-svg">${sticker.svg}</span>` : `<span class="pp-slot-q">?</span>`}
+      </button>
+    `);
+    if (i < STICKER_REQUIRED_COUNT - 1) {
+      slots.push(`<span class="pp-slot-plus" aria-hidden="true">+</span>`);
+    }
+  }
+  return `<div class="pp-sticker-tray" data-sticker-tray>${slots.join("")}</div>`;
+}
+
+function renderStickerGrid(selectedStickers, lang) {
+  return `
+    <div class="pp-sticker-grid" data-sticker-grid>
+      ${SECRET_STICKERS.map((st) => {
+        const orderIndices = [];
+        selectedStickers.forEach((id, idx) => {
+          if (id === st.id) orderIndices.push(idx + 1);
+        });
+        const firstIdx = orderIndices[0] || 0;
+        const toneCls = firstIdx === 1 ? "is-picked-1" : firstIdx === 2 ? "is-picked-2" : firstIdx === 3 ? "is-picked-3" : "";
+        const label = lang === "tl" ? st.labelTl : st.labelEn;
+        return `
+          <button
+            type="button"
+            data-pick-sticker="${st.id}"
+            class="pp-sticker-btn ${toneCls}"
+            aria-label="${esc(label)}"
+            aria-pressed="${orderIndices.length > 0}"
+          >
+            ${orderIndices.length > 0 ? `<span class="pp-sticker-badge ${toneCls}">${orderIndices.join("·")}</span>` : ""}
+            <span class="pp-sticker-svg">${st.svg}</span>
+          </button>
+        `;
+      }).join("")}
+    </div>
+  `;
+}
+
+function savePendingAuth(username) {
   try {
-    window.sessionStorage.setItem("pawfsley:draftAuth", JSON.stringify({ email, authMethod }));
+    window.sessionStorage.setItem("pawfsley:draftAuth", JSON.stringify({ username, authMethod: "pawpass" }));
   } catch {
     /* ignore storage limits */
   }
 }
 
 export function mountWelcomePage(root, signal) {
-  let view = "welcome";
-  let email = "";
-  let password = "";
+  let view = "welcome"; // welcome | signup-step1 | signup-step2 | pass-ready | login | recover | reset-pin
+  let username = "";
+  let pinDigits = ["", "", "", ""];
+  let showPin = true;
+  let stickers = [];
+  let createdPass = null; // { username, pin, stickers, backupCode }
 
-  const startSignup = (chosenEmail, method) => {
-    savePendingAuth(chosenEmail, method);
-    navigate("/setup");
-  };
+  // Login & Recovery state
+  let loginUsername = "";
+  let loginDigits = ["", "", "", ""];
+  let showLoginPin = false;
+  let authFeedback = "";
 
-  const finishLogin = (chosenEmail, method) => {
-    const g = getGame();
-    if (!g.profile) {
-      const fallback = chosenEmail.split("@")[0]?.slice(0, 14) || "Explorer";
-      actions.setProfile({ mode: "together", gender: "girl", nickname: fallback, email: chosenEmail, authMethod: method });
-    } else {
-      actions.setProfile({ ...g.profile, email: chosenEmail || g.profile.email, authMethod: method });
-    }
-    navigate("/home");
-  };
+  let recoverUsername = "";
+  let recoverMode = "stickers"; // stickers | backup
+  let recoverStickers = [];
+  let recoverBackupCode = "";
+  let recoverFeedback = "";
+
+  let resetDigits = ["", "", "", ""];
+  let showResetPin = true;
+  let resetTargetUsername = "";
+  let passCardSaved = false;
 
   const paint = () => {
     const g = getGame();
     const lang = currentLang();
-    const returning = g.hydrated && !!g.profile;
+    const isWelcome = view === "welcome";
 
-    root.innerHTML = `
-      <main class="landing-main paw-pattern ${view === "welcome" ? "is-welcome-stage" : ""}">
-        ${view === "welcome" ? `
-          <div class="welcome-hero-shell">
+    if (isWelcome) {
+      root.innerHTML = `
+        <main class="landing-main is-welcome-stage">
+          <section class="welcome-stage">
+            <img
+              src="${img.welcomeBg}"
+              alt=""
+              class="welcome-bg-img"
+              aria-hidden="true"
+              draggable="false"
+            />
+
             <div class="welcome-topbar">
-              <div class="welcome-topbar-actions">
-                ${returning && g.profile ? `
-                  <button type="button" data-go-returning class="welcome-returning-pill">
-                    <span class="welcome-returning-ico" aria-hidden="true">${icons.sparkles("size-4")}</span>
-                    <span>${esc(t("welcomeBack", { name: g.profile.nickname }))}</span>
-                    <span class="welcome-returning-cta">${esc(t("continue"))}</span>
-                  </button>
-                ` : ""}
-                <button type="button" data-lang-toggle class="lang-toggle" aria-label="Language">
-                  <span class="${lang === "en" ? "is-on" : ""}">ENG</span>
-                  <span class="${lang === "tl" ? "is-on" : ""}">TAG</span>
+              ${g.profile ? `
+                <button type="button" data-quick-continue class="welcome-returning-pill animate-pop">
+                  <span class="welcome-returning-ico" aria-hidden="true">✨</span>
+                  <span>${esc(t("welcomeBack", { name: g.profile.nickname }))}</span>
+                  <span class="welcome-returning-cta">${esc(t("continue"))}</span>
                 </button>
-              </div>
+              ` : `<span></span>`}
+
+              ${renderLangPill(lang)}
             </div>
 
-            <section class="welcome-stage-wrap" aria-label="PawFSLey Welcome">
-              <div class="welcome-stage">
-                <img
-                  class="welcome-bg-img"
-                  src="${img.welcomeBg}"
-                  alt="PawFSLey sunny meadow trail"
-                  draggable="false"
-                />
+            <div class="welcome-hero-overlay">
+              <img
+                src="${img.logo}"
+                alt="PawFSLey"
+                class="welcome-hero-logo"
+                draggable="false"
+              />
 
-                <div class="welcome-paw-layer">
-                  ${renderPawCtaButton({
-                    kind: "start",
-                    actionAttr: "data-go-signup",
-                    sfxCat: "primary",
-                    label: t("getStarted"),
-                  })}
-                  ${renderPawCtaButton({
-                    kind: "account",
-                    actionAttr: "data-go-login",
-                    sfxCat: "select",
-                    label: t("haveAccount"),
-                  })}
-                </div>
+              <div class="welcome-paw-layer">
+                ${renderPawCtaButton({
+                  kind: "start",
+                  actionAttr: "data-open-signup",
+                  sfxCat: "play",
+                  label: t("getStarted"),
+                })}
+                ${renderPawCtaButton({
+                  kind: "account",
+                  actionAttr: "data-open-login",
+                  sfxCat: "nav",
+                  label: t("haveAccount"),
+                })}
               </div>
-            </section>
+            </div>
+          </section>
+        </main>
+      `;
+    } else if (view === "signup-step1") {
+      const avail = username.trim() ? checkUsernameAvailability(username) : null;
+      const pinComplete = pinDigits.every((d) => /^\d$/.test(d));
+      const canNext = Boolean(avail?.valid && avail?.available && pinComplete);
+
+      root.innerHTML = `
+        <main class="ob-shell">
+          <div class="ob-panel paw-pattern">
+            <header class="ob-topbar">
+              <button type="button" data-go-welcome class="pp-back-pill">
+                ${icons.arrowLeft("size-5")} <span>${esc(t("back"))}</span>
+              </button>
+              ${renderLangPill(lang)}
+            </header>
+
+            <div class="ob-auth-stage">
+              <section class="ob-auth-card pp-auth-card animate-pop">
+                ${renderPeekingParsley()}
+
+                <span class="pp-step-pill is-lavender">${esc(t("step1Of2"))}</span>
+                <h1 class="ob-auth-title">${esc(t("signUpTitle"))}</h1>
+                <p class="ob-auth-sub">${esc(t("signUpSub"))}</p>
+
+                <form data-step1-form class="pp-form" novalidate>
+                  <div class="pp-field">
+                    <label for="pp-signup-user" class="ob-field-label">${esc(t("usernameLabel"))}</label>
+                    <div class="pp-user-wrap">
+                      <input
+                        id="pp-signup-user"
+                        type="text"
+                        maxlength="16"
+                        autocomplete="off"
+                        autocapitalize="off"
+                        spellcheck="false"
+                        value="${esc(username)}"
+                        placeholder="${esc(t("usernamePlaceholder"))}"
+                        class="ob-input pp-user-input"
+                      />
+                      <span data-avail-pill class="pp-avail-pill ${avail?.available ? "is-ok" : "is-hidden"}">
+                        ✓ ${esc(t("usernameAvailable"))}
+                      </span>
+                    </div>
+                    <div data-user-feedback class="pp-user-feedback"></div>
+                  </div>
+
+                  <div class="pp-field">
+                    <div class="pp-label-row">
+                      <label for="pp-pin-0" class="ob-field-label">${esc(t("pinLabelCreate"))}</label>
+                      <button type="button" data-toggle-pin class="pp-eye-pill" aria-pressed="${showPin}">
+                        ${showPin ? EyeIcon : EyeOffIcon}
+                        <span>${esc(showPin ? t("showPin") : t("hidePin"))}</span>
+                      </button>
+                    </div>
+                    ${renderPinBoxes(pinDigits, showPin, "pp-pin")}
+                  </div>
+
+                  <button type="submit" data-step1-next class="cel-btn cel-btn--purple ob-submit-btn" ${!canNext ? "disabled" : ""}>
+                    <span>${esc(t("nextSecretStickers"))}</span> ${icons.arrowRight("size-5")}
+                  </button>
+                </form>
+
+                <p class="ob-auth-switch">
+                  ${esc(t("alreadyHavePawPass"))}
+                  <button type="button" data-open-login class="ob-inline-link">${esc(t("logInLink"))}</button>
+                </p>
+              </section>
+            </div>
           </div>
-        ` : `
-          <button type="button" data-lang-toggle class="lang-toggle" aria-label="Language">
-            <span class="${lang === "en" ? "is-on" : ""}">ENG</span>
-            <span class="${lang === "tl" ? "is-on" : ""}">TAG</span>
-          </button>
-        `}
-
-        ${view === "signup" ? `
-          <section class="auth-card animate-pop">
-            <div style="margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between">
-              <button type="button" data-go-welcome style="display:inline-flex;align-items:center;gap:0.35rem;border-radius:9999px;border:1px solid var(--lavender);background:var(--lavender-soft);padding:0.25rem 0.75rem;font-size:0.875rem;font-weight:700;color:var(--ink);cursor:pointer">
-                ${icons.arrowLeft("size-4")} ${esc(t("back"))}
+        </main>
+      `;
+    } else if (view === "signup-step2") {
+      const canFinish = stickers.length === STICKER_REQUIRED_COUNT;
+      root.innerHTML = `
+        <main class="ob-shell">
+          <div class="ob-panel paw-pattern">
+            <header class="ob-topbar">
+              <button type="button" data-back-step1 class="pp-back-pill">
+                ${icons.arrowLeft("size-5")} <span>${esc(t("back"))}</span>
               </button>
-              <span style="display:inline-flex;align-items:center;gap:0.25rem;border-radius:9999px;background:var(--butter);padding:0.25rem 0.75rem;font-size:0.75rem;font-weight:800;text-transform:uppercase;color:var(--ink)">
-                ${icons.userPlus("size-3")} ${esc(t("getStarted"))}
-              </span>
-            </div>
-            <h1 class="font-display" style="font-size:1.75rem;font-weight:800;color:var(--ink)">${esc(t("signUpTitle"))}</h1>
-            <p style="margin-top:0.25rem;font-size:0.875rem;color:var(--ink-soft)">${esc(t("signUpSub"))}</p>
+              ${renderLangPill(lang)}
+            </header>
 
-            <button type="button" data-google-signup class="btn btn-outline btn-lg w-full" style="margin-top:1.25rem">
-              ${GoogleLogo} ${esc(t("continueGoogle"))}
-            </button>
-            <div style="margin:1rem 0;display:flex;align-items:center;gap:0.75rem;font-size:0.75rem;font-weight:700;text-transform:uppercase;color:var(--ink-soft)">
-              <span style="height:1px;flex:1;background:var(--border)"></span>${esc(t("orWithEmail"))}<span style="height:1px;flex:1;background:var(--border)"></span>
-            </div>
+            <div class="ob-auth-stage">
+              <section class="ob-auth-card pp-auth-card pp-stickers-card animate-pop">
+                ${renderPeekingParsley()}
 
-            <form data-signup-form style="display:flex;flex-direction:column;gap:0.75rem">
-              <div>
-                <label for="su-email" style="display:block;margin-bottom:0.25rem;font-size:0.75rem;font-weight:800;text-transform:uppercase;color:var(--ink)">${esc(t("emailLabel"))}</label>
-                <input id="su-email" type="email" required value="${esc(email)}" placeholder="name@example.com" class="auth-input" />
-              </div>
-              <div>
-                <label for="su-pass" style="display:block;margin-bottom:0.25rem;font-size:0.75rem;font-weight:800;text-transform:uppercase;color:var(--ink)">${esc(t("passwordLabel"))}</label>
-                <input id="su-pass" type="password" required minlength="4" value="${esc(password)}" placeholder="••••••" class="auth-input" />
-              </div>
-              <button type="submit" class="btn btn-brand btn-xl w-full" style="margin-top:0.5rem">
-                ${icons.mail("size-5")} ${esc(t("createPassBtn"))}
-              </button>
-            </form>
-          </section>
-        ` : ""}
+                <span class="pp-step-pill is-mint">${esc(t("step2Of2"))}</span>
+                <h1 class="ob-auth-title">${esc(t("pickStickersTitle"))}</h1>
+                <p class="ob-auth-sub">${esc(t("pickStickersSub"))}</p>
 
-        ${view === "login" ? `
-          <section class="auth-card animate-pop">
-            <div style="margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between">
-              <button type="button" data-go-welcome style="display:inline-flex;align-items:center;gap:0.35rem;border-radius:9999px;border:1px solid var(--lavender);background:var(--lavender-soft);padding:0.25rem 0.75rem;font-size:0.875rem;font-weight:700;color:var(--ink);cursor:pointer">
-                ${icons.arrowLeft("size-4")} ${esc(t("back"))}
-              </button>
-              <span style="border-radius:9999px;background:var(--mint);padding:0.25rem 0.75rem;font-size:0.75rem;font-weight:800;text-transform:uppercase;color:var(--forest)">
-                ${esc(t("haveAccount"))}
-              </span>
-            </div>
-            <h1 class="font-display" style="font-size:1.75rem;font-weight:800;color:var(--ink)">${esc(t("logInTitle"))}</h1>
-            <p style="margin-top:0.25rem;font-size:0.875rem;color:var(--ink-soft)">${esc(t("logInSub"))}</p>
-
-            ${returning && g.profile ? `
-              <button type="button" data-quick-login style="margin-top:1rem;display:flex;width:100%;align-items:center;gap:0.75rem;border-radius:1rem;border:2px solid color-mix(in oklab,var(--orange) 45%,transparent);background:var(--butter);padding:0.75rem;text-align:left;box-shadow:var(--shadow-chunky-sm);cursor:pointer">
-                <div style="width:3rem;height:3rem;flex-shrink:0;border-radius:9999px;border:2px solid var(--snow);background:var(--surface);overflow:hidden">
-                  ${renderPlayerAvatar(undefined, "width:100%;height:100%")}
+                <div data-sticker-zone>
+                  ${renderStickerTray(stickers, lang)}
+                  ${renderStickerGrid(stickers, lang)}
                 </div>
-                <div style="min-width:0;flex:1">
-                  <p class="font-display" style="font-size:1.125rem;font-weight:800;color:var(--ink)">${esc(g.profile.nickname)}</p>
-                  <p style="font-size:0.75rem;font-weight:600;color:var(--brown)">${esc(g.profile.email || t("welcomeBack", { name: g.profile.nickname }))}</p>
-                </div>
-                <span style="border-radius:0.75rem;background:var(--brand);padding:0.375rem 0.75rem;font-size:0.75rem;font-weight:800;text-transform:uppercase;color:var(--brand-foreground)">${esc(t("continue"))}</span>
-              </button>
-            ` : ""}
 
-            <button type="button" data-google-login class="btn btn-outline btn-lg w-full" style="margin-top:1rem">
-              ${GoogleLogo} ${esc(t("continueGoogle"))}
-            </button>
-            <div style="margin:1rem 0;display:flex;align-items:center;gap:0.75rem;font-size:0.75rem;font-weight:700;text-transform:uppercase;color:var(--ink-soft)">
-              <span style="height:1px;flex:1;background:var(--border)"></span>${esc(t("orWithEmail"))}<span style="height:1px;flex:1;background:var(--border)"></span>
+                <button type="button" data-create-pass class="cel-btn cel-btn--teal ob-submit-btn" ${!canFinish ? "disabled" : ""}>
+                  <span>${esc(t("createPawPassBtn"))}</span> ${icons.arrowRight("size-5")}
+                </button>
+              </section>
             </div>
-
-            <form data-login-form style="display:flex;flex-direction:column;gap:0.75rem">
-              <div>
-                <label for="li-email" style="display:block;margin-bottom:0.25rem;font-size:0.75rem;font-weight:800;text-transform:uppercase;color:var(--ink)">${esc(t("emailLabel"))}</label>
-                <input id="li-email" type="email" required value="${esc(email)}" placeholder="name@example.com" class="auth-input" />
-              </div>
-              <div>
-                <label for="li-pass" style="display:block;margin-bottom:0.25rem;font-size:0.75rem;font-weight:800;text-transform:uppercase;color:var(--ink)">${esc(t("passwordLabel"))}</label>
-                <input id="li-pass" type="password" required minlength="4" value="${esc(password)}" placeholder="••••••" class="auth-input" />
-              </div>
-              <button type="submit" class="btn btn-brand btn-xl w-full" style="margin-top:0.5rem">
-                ${icons.play("size-5", true)} ${esc(t("logInBtn"))}
+          </div>
+        </main>
+      `;
+    } else if (view === "pass-ready" && createdPass) {
+      root.innerHTML = `
+        <main class="ob-shell">
+          <div class="ob-panel paw-pattern">
+            <header class="ob-topbar">
+              <button type="button" data-go-welcome class="pp-back-pill">
+                ${icons.arrowLeft("size-5")} <span>${esc(t("back"))}</span>
               </button>
-            </form>
-          </section>
-        ` : ""}
-      </main>
-    `;
+              ${renderLangPill(lang)}
+            </header>
 
-    root.querySelector("[data-lang-toggle]")?.addEventListener("click", () => {
-      actions.setSettings({ lang: lang === "en" ? "tl" : "en" });
-      paint();
+            <div class="ob-auth-stage pp-ready-stage">
+              <section class="pp-ready-wrap animate-pop">
+                <header class="pp-ready-head">
+                  <h1 class="pp-ready-title">${esc(t("passReadyTitle"))}</h1>
+                  <p class="ob-auth-sub">${esc(t("passReadySub"))}</p>
+                </header>
+
+                <article class="pp-ticket">
+                  <span class="pp-ticket-notch is-left" aria-hidden="true"></span>
+                  <span class="pp-ticket-notch is-right" aria-hidden="true"></span>
+
+                  <div class="pp-ticket-ribbon">
+                    <span class="pp-ticket-brand">${esc(t("passCardHeader"))}</span>
+                    <span class="pp-ticket-paw">${YellowPawBadge}</span>
+                  </div>
+
+                  <div class="pp-ticket-body">
+                    <div class="pp-ticket-avatar-box">
+                      <img src="${img.parsleyPeeking}" alt="Parsley" class="pp-ticket-parsley" draggable="false" />
+                    </div>
+
+                    <div class="pp-ticket-info">
+                      <div class="pp-ticket-row">
+                        <span class="pp-ticket-key">USERNAME:</span>
+                        <span class="pp-ticket-val pp-ticket-user">${esc(createdPass.username)}</span>
+                      </div>
+
+                      <div class="pp-ticket-row">
+                        <span class="pp-ticket-key">4-DIGIT CODE:</span>
+                        <div class="pp-ticket-digits">
+                          ${createdPass.pin
+                            .split("")
+                            .map((d) => `<span class="pp-mini-digit">${esc(d)}</span>`)
+                            .join("")}
+                        </div>
+                      </div>
+
+                      <div class="pp-ticket-row">
+                        <span class="pp-ticket-key">SECRET STICKERS:</span>
+                        <div class="pp-ticket-stickers">
+                          ${createdPass.stickers
+                            .map((id, idx) => {
+                              const st = getStickerById(id);
+                              return `${st ? `<span class="pp-mini-sticker">${st.svg}</span>` : ""}${idx < createdPass.stickers.length - 1 ? `<span class="pp-mini-plus">+</span>` : ""}`;
+                            })
+                            .join("")}
+                        </div>
+                      </div>
+
+                      <div class="pp-ticket-row">
+                        <span class="pp-ticket-key">BACKUP CODE:</span>
+                        <span class="pp-ticket-backup">${esc(createdPass.backupCode)}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <p class="pp-ticket-footer">${esc(t("passCardFooter"))}</p>
+                </article>
+
+                <div class="pp-ready-actions">
+                  <button type="button" data-download-pass class="pp-save-btn ${passCardSaved ? "is-saved" : ""}">
+                    ${DownloadIcon}
+                    <span data-download-label>${esc(passCardSaved ? t("savedPassCardBtn") : t("savePassCardBtn"))}</span>
+                  </button>
+                  <button type="button" data-start-adventure class="cel-btn cel-btn--purple pp-start-btn" autofocus>
+                    <span>${esc(t("startAdventureBtn"))}</span> ${icons.arrowRight("size-5")}
+                  </button>
+                </div>
+              </section>
+            </div>
+          </div>
+        </main>
+      `;
+    } else if (view === "login") {
+      const canLogin = loginUsername.trim().length >= 2 && loginDigits.every((d) => /^\d$/.test(d));
+      root.innerHTML = `
+        <main class="ob-shell">
+          <div class="ob-panel paw-pattern">
+            <header class="ob-topbar">
+              <button type="button" data-go-welcome class="pp-back-pill">
+                ${icons.arrowLeft("size-5")} <span>${esc(t("back"))}</span>
+              </button>
+              ${renderLangPill(lang)}
+            </header>
+
+            <div class="ob-auth-stage">
+              <section class="ob-auth-card pp-auth-card animate-pop">
+                ${renderPeekingParsley()}
+
+                <h1 class="ob-auth-title">${esc(t("logInTitle"))}</h1>
+                <p class="ob-auth-sub">${esc(t("logInSub"))}</p>
+
+                <form data-login-form class="pp-form" novalidate>
+                  <div class="pp-field">
+                    <label for="pp-login-user" class="ob-field-label">${esc(t("usernameLabel"))}</label>
+                    <input
+                      id="pp-login-user"
+                      type="text"
+                      maxlength="16"
+                      autocomplete="off"
+                      autocapitalize="off"
+                      spellcheck="false"
+                      value="${esc(loginUsername)}"
+                      placeholder="${esc(t("usernamePlaceholder"))}"
+                      class="ob-input"
+                    />
+                  </div>
+
+                  <div class="pp-field">
+                    <div class="pp-label-row">
+                      <label for="pp-lpin-0" class="ob-field-label">${esc(t("pinLabelLogin"))}</label>
+                      <button type="button" data-toggle-login-pin class="pp-eye-pill" aria-pressed="${showLoginPin}">
+                        ${showLoginPin ? EyeIcon : EyeOffIcon}
+                        <span>${esc(showLoginPin ? t("hidePin") : t("showPin"))}</span>
+                      </button>
+                    </div>
+                    ${renderPinBoxes(loginDigits, showLoginPin, "pp-lpin")}
+                  </div>
+
+                  <div data-login-feedback class="pp-alert ${authFeedback ? "is-visible" : ""}" role="alert">${esc(authFeedback)}</div>
+
+                  <button type="submit" data-login-submit class="cel-btn cel-btn--purple ob-submit-btn" ${!canLogin ? "disabled" : ""}>
+                    <span>${esc(t("unlockAndPlayBtn"))}</span> ${icons.arrowRight("size-5")}
+                  </button>
+                </form>
+
+                <button type="button" data-open-recover class="pp-forgot-btn">
+                  ${KeyIcon} <span>${esc(t("forgotCodeLink"))}</span>
+                </button>
+
+                <div class="pp-footer-sep"></div>
+                <p class="ob-auth-switch">
+                  ${esc(t("newHerePawPass"))}
+                  <button type="button" data-open-signup class="ob-inline-link">${esc(t("createPawPassLink"))}</button>
+                </p>
+              </section>
+            </div>
+          </div>
+        </main>
+      `;
+    } else if (view === "recover") {
+      const canRecover =
+        recoverUsername.trim().length >= 2 &&
+        (recoverMode === "backup" ? recoverBackupCode.trim().length >= 6 : recoverStickers.length === STICKER_REQUIRED_COUNT);
+
+      root.innerHTML = `
+        <main class="ob-shell">
+          <div class="ob-panel paw-pattern">
+            <header class="ob-topbar">
+              <button type="button" data-open-login class="pp-back-pill">
+                ${icons.arrowLeft("size-5")} <span>${esc(t("back"))}</span>
+              </button>
+              ${renderLangPill(lang)}
+            </header>
+
+            <div class="ob-auth-stage">
+              <section class="ob-auth-card pp-auth-card pp-stickers-card animate-pop">
+                ${renderPeekingParsley()}
+
+                <h1 class="ob-auth-title">${esc(t("recoverTitle"))}</h1>
+                <p class="ob-auth-sub">${esc(t("recoverSub"))}</p>
+
+                <form data-recover-form class="pp-form" novalidate>
+                  <div class="pp-field">
+                    <label for="pp-rec-user" class="ob-field-label">${esc(t("usernameLabel"))}</label>
+                    <input
+                      id="pp-rec-user"
+                      type="text"
+                      maxlength="16"
+                      autocomplete="off"
+                      autocapitalize="off"
+                      spellcheck="false"
+                      value="${esc(recoverUsername)}"
+                      placeholder="${esc(t("usernamePlaceholder"))}"
+                      class="ob-input"
+                    />
+                  </div>
+
+                  ${recoverMode === "stickers" ? `
+                    <div data-recover-sticker-zone>
+                      ${renderStickerTray(recoverStickers, lang)}
+                      ${renderStickerGrid(recoverStickers, lang)}
+                    </div>
+                  ` : `
+                    <div class="pp-field">
+                      <label for="pp-rec-backup" class="ob-field-label">${esc(t("backupCodeLabel"))}</label>
+                      <input
+                        id="pp-rec-backup"
+                        type="text"
+                        maxlength="10"
+                        autocomplete="off"
+                        spellcheck="false"
+                        value="${esc(recoverBackupCode)}"
+                        placeholder="PAW-7K9"
+                        class="ob-input pp-backup-input"
+                      />
+                    </div>
+                  `}
+
+                  <div data-recover-feedback class="pp-alert ${recoverFeedback ? "is-visible" : ""}" role="alert">${esc(recoverFeedback)}</div>
+
+                  <button type="submit" data-recover-submit class="cel-btn cel-btn--teal ob-submit-btn" ${!canRecover ? "disabled" : ""}>
+                    <span>${esc(t("verifyUnlockBtn"))}</span> ${icons.arrowRight("size-5")}
+                  </button>
+                </form>
+
+                <button type="button" data-toggle-recover-mode class="ob-inline-link pp-mode-toggle">
+                  ${esc(recoverMode === "stickers" ? t("recoverUseBackup") : t("recoverUseStickers"))}
+                </button>
+              </section>
+            </div>
+          </div>
+        </main>
+      `;
+    } else if (view === "reset-pin") {
+      const canSave = resetDigits.every((d) => /^\d$/.test(d));
+      root.innerHTML = `
+        <main class="ob-shell">
+          <div class="ob-panel paw-pattern">
+            <header class="ob-topbar">
+              <button type="button" data-open-login class="pp-back-pill">
+                ${icons.arrowLeft("size-5")} <span>${esc(t("back"))}</span>
+              </button>
+              ${renderLangPill(lang)}
+            </header>
+
+            <div class="ob-auth-stage">
+              <section class="ob-auth-card pp-auth-card animate-pop">
+                ${renderPeekingParsley()}
+
+                <h1 class="ob-auth-title">${esc(t("resetPinTitle"))}</h1>
+                <p class="ob-auth-sub">${esc(t("resetPinSub", { name: resetTargetUsername }))}</p>
+
+                <form data-reset-form class="pp-form" novalidate>
+                  <div class="pp-field">
+                    <div class="pp-label-row">
+                      <label for="pp-rpin-0" class="ob-field-label">${esc(t("pinLabelNew"))}</label>
+                      <button type="button" data-toggle-reset-pin class="pp-eye-pill" aria-pressed="${showResetPin}">
+                        ${showResetPin ? EyeIcon : EyeOffIcon}
+                        <span>${esc(showResetPin ? t("showPin") : t("hidePin"))}</span>
+                      </button>
+                    </div>
+                    ${renderPinBoxes(resetDigits, showResetPin, "pp-rpin")}
+                  </div>
+
+                  <button type="submit" data-reset-submit class="cel-btn cel-btn--purple ob-submit-btn" ${!canSave ? "disabled" : ""}>
+                    <span>${esc(t("saveNewPinBtn"))}</span> ${icons.arrowRight("size-5")}
+                  </button>
+                </form>
+              </section>
+            </div>
+          </div>
+        </main>
+      `;
+    }
+
+    wireEvents();
+  };
+
+  const wirePinBoxes = (digitsArr, onUpdate) => {
+    const boxes = Array.from(root.querySelectorAll("[data-pin-box]"));
+    boxes.forEach((box, idx) => {
+      box.addEventListener("input", () => {
+        const clean = box.value.replace(/\D/g, "").slice(-1);
+        box.value = clean;
+        digitsArr[idx] = clean;
+        box.classList.toggle("is-filled", Boolean(clean));
+        if (clean && idx < 3) boxes[idx + 1]?.focus();
+        onUpdate();
+      });
+      box.addEventListener("keydown", (e) => {
+        if (e.key === "Backspace" && !box.value && idx > 0) {
+          digitsArr[idx - 1] = "";
+          boxes[idx - 1].value = "";
+          boxes[idx - 1].classList.remove("is-filled");
+          boxes[idx - 1].focus();
+          onUpdate();
+        }
+      });
+      box.addEventListener("paste", (e) => {
+        const text = (e.clipboardData?.getData("text") || "").replace(/\D/g, "").slice(0, 4);
+        if (!text) return;
+        e.preventDefault();
+        for (let i = 0; i < 4; i++) {
+          digitsArr[i] = text[i] || "";
+          if (boxes[i]) {
+            boxes[i].value = digitsArr[i];
+            boxes[i].classList.toggle("is-filled", Boolean(digitsArr[i]));
+          }
+        }
+        boxes[Math.min(text.length, 3)]?.focus();
+        onUpdate();
+      });
     });
-    root.querySelector("[data-go-signup]")?.addEventListener("click", () => {
-      view = "signup";
-      paint();
+  };
+
+  const wireStickerPicker = (zoneSelector, targetArr, submitSelector) => {
+    const lang = currentLang();
+    const bindZone = () => {
+      const zone = root.querySelector(zoneSelector);
+      if (!zone) return;
+      zone.querySelectorAll("[data-pick-sticker]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (targetArr.length >= STICKER_REQUIRED_COUNT) return;
+          sfx.tap();
+          targetArr.push(btn.getAttribute("data-pick-sticker"));
+          zone.innerHTML = `${renderStickerTray(targetArr, lang)}${renderStickerGrid(targetArr, lang)}`;
+          const submitBtn = root.querySelector(submitSelector);
+          if (submitBtn) {
+            const needUser = submitSelector === "[data-recover-submit]" ? recoverUsername.trim().length >= 2 : true;
+            submitBtn.disabled = !(needUser && targetArr.length === STICKER_REQUIRED_COUNT);
+          }
+          bindZone();
+        });
+      });
+      zone.querySelectorAll("[data-remove-slot]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.getAttribute("data-remove-slot"));
+          if (idx >= 0 && idx < targetArr.length) {
+            sfx.tap();
+            targetArr.splice(idx, 1);
+            zone.innerHTML = `${renderStickerTray(targetArr, lang)}${renderStickerGrid(targetArr, lang)}`;
+            const submitBtn = root.querySelector(submitSelector);
+            if (submitBtn) submitBtn.disabled = true;
+            bindZone();
+          }
+        });
+      });
+    };
+    bindZone();
+  };
+
+  const updateSignupStep1Validity = () => {
+    const pill = root.querySelector("[data-avail-pill]");
+    const fb = root.querySelector("[data-user-feedback]");
+    const nextBtn = root.querySelector("[data-step1-next]");
+    const avail = username.trim() ? checkUsernameAvailability(username) : null;
+
+    if (pill) {
+      pill.classList.toggle("is-ok", Boolean(avail?.valid && avail?.available));
+      pill.classList.toggle("is-hidden", !(avail?.valid && avail?.available));
+    }
+
+    if (fb) {
+      if (!avail) {
+        fb.innerHTML = "";
+      } else if (!avail.valid) {
+        const msg = avail.reason === "short" ? t("usernameShort") : t("usernameChars");
+        fb.innerHTML = `<p class="pp-hint-warn">${esc(msg)}</p>`;
+      } else if (!avail.available) {
+        fb.innerHTML = `
+          <p class="pp-hint-warn">${esc(t("usernameTaken"))}</p>
+          <div class="pp-sugg-row">
+            ${avail.suggestions
+              .map((s) => `<button type="button" data-pick-sugg="${esc(s)}" class="pp-sugg-chip">${esc(s)}</button>`)
+              .join("")}
+          </div>
+        `;
+        fb.querySelectorAll("[data-pick-sugg]").forEach((chip) => {
+          chip.addEventListener("click", () => {
+            sfx.tap();
+            username = chip.getAttribute("data-pick-sugg") || "";
+            const input = root.querySelector("#pp-signup-user");
+            if (input) input.value = username;
+            updateSignupStep1Validity();
+          });
+        });
+      } else {
+        fb.innerHTML = "";
+      }
+    }
+
+    const pinComplete = pinDigits.every((d) => /^\d$/.test(d));
+    if (nextBtn) nextBtn.disabled = !(avail?.valid && avail?.available && pinComplete);
+  };
+
+  const wireEvents = () => {
+    root.querySelectorAll("[data-lang]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        sfx.tap();
+        actions.setSettings({ lang: btn.getAttribute("data-lang") });
+        paint();
+      });
     });
-    root.querySelector("[data-go-login]")?.addEventListener("click", () => {
-      if (g.profile?.email) email = g.profile.email;
-      view = "login";
-      paint();
-    });
+
+    root.querySelector("[data-quick-continue]")?.addEventListener("click", () => navigate("/home"));
+
+    root.querySelectorAll("[data-open-signup]").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        sfx.tap();
+        authFeedback = "";
+        view = "signup-step1";
+        paint();
+      }),
+    );
+
+    root.querySelectorAll("[data-open-login]").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        sfx.tap();
+        authFeedback = "";
+        recoverFeedback = "";
+        view = "login";
+        paint();
+      }),
+    );
+
     root.querySelector("[data-go-welcome]")?.addEventListener("click", () => {
+      sfx.tap();
       view = "welcome";
       paint();
     });
-    root.querySelector("[data-go-returning]")?.addEventListener("click", () => navigate("/home"));
-    root.querySelector("[data-quick-login]")?.addEventListener("click", () => navigate("/home"));
 
-    root.querySelector("[data-google-signup]")?.addEventListener("click", () => startSignup("explorer@gmail.com", "google"));
-    root.querySelector("[data-google-login]")?.addEventListener("click", () => finishLogin("explorer@gmail.com", "google"));
-
-    root.querySelector("#su-email")?.addEventListener("input", (e) => {
-      email = e.target.value;
-    });
-    root.querySelector("#su-pass")?.addEventListener("input", (e) => {
-      password = e.target.value;
-    });
-    root.querySelector("#li-email")?.addEventListener("input", (e) => {
-      email = e.target.value;
-    });
-    root.querySelector("#li-pass")?.addEventListener("input", (e) => {
-      password = e.target.value;
+    root.querySelector("[data-back-step1]")?.addEventListener("click", () => {
+      sfx.tap();
+      view = "signup-step1";
+      paint();
     });
 
-    root.querySelector("[data-signup-form]")?.addEventListener("submit", (e) => {
-      e.preventDefault();
-      startSignup(email.trim(), "email");
-    });
-    root.querySelector("[data-login-form]")?.addEventListener("submit", (e) => {
-      e.preventDefault();
-      finishLogin(email.trim(), "email");
-    });
+    if (view === "signup-step1") {
+      const userInput = root.querySelector("#pp-signup-user");
+      userInput?.addEventListener("input", (e) => {
+        username = e.target.value;
+        updateSignupStep1Validity();
+      });
+      updateSignupStep1Validity();
 
-    if (view === "welcome") {
-      const pawBtns = root.querySelectorAll(".paw-cta");
-      pawBtns.forEach((b) => {
-        b.addEventListener("pointerdown", () => b.classList.add("is-pressed"));
-        const release = () => b.classList.remove("is-pressed");
-        b.addEventListener("pointerup", release);
-        b.addEventListener("pointerleave", release);
-        b.addEventListener("pointercancel", release);
+      wirePinBoxes(pinDigits, updateSignupStep1Validity);
+
+      root.querySelector("[data-toggle-pin]")?.addEventListener("click", () => {
+        sfx.tap();
+        showPin = !showPin;
+        root.querySelectorAll("[data-pin-box]").forEach((box) => {
+          box.type = showPin ? "text" : "password";
+        });
+        const btn = root.querySelector("[data-toggle-pin]");
+        if (btn) {
+          btn.setAttribute("aria-pressed", String(showPin));
+          btn.innerHTML = `${showPin ? EyeIcon : EyeOffIcon}<span>${esc(showPin ? t("showPin") : t("hidePin"))}</span>`;
+        }
+      });
+
+      root.querySelector("[data-step1-form]")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const avail = checkUsernameAvailability(username);
+        if (!avail.valid || !avail.available || !pinDigits.every((d) => /^\d$/.test(d))) return;
+        sfx.tap();
+        username = avail.clean;
+        view = "signup-step2";
+        paint();
+      });
+    }
+
+    if (view === "signup-step2") {
+      wireStickerPicker("[data-sticker-zone]", stickers, "[data-create-pass]");
+      root.querySelector("[data-create-pass]")?.addEventListener("click", async () => {
+        const pin = pinDigits.join("");
+        const res = await createPawPassAccount({ username, pin, stickers });
+        if (!res.ok) {
+          if (res.error === "taken") {
+            view = "signup-step1";
+            paint();
+          }
+          return;
+        }
+        sfx.correct();
+        createdPass = {
+          username: res.username,
+          pin,
+          stickers: [...stickers],
+          backupCode: res.backupCode,
+        };
+        passCardSaved = false;
+        savePendingAuth(res.username);
+        view = "pass-ready";
+        paint();
+      });
+    }
+
+    if (view === "pass-ready" && createdPass) {
+      root.querySelector("[data-download-pass]")?.addEventListener("click", async () => {
+        sfx.tap();
+        await downloadPawPassPng({
+          username: createdPass.username,
+          pin: createdPass.pin,
+          stickers: createdPass.stickers,
+          backupCode: createdPass.backupCode,
+          parsleySrc: img.parsleyPeeking,
+        });
+        passCardSaved = true;
+        const btn = root.querySelector("[data-download-pass]");
+        const lbl = root.querySelector("[data-download-label]");
+        if (btn) btn.classList.add("is-saved");
+        if (lbl) lbl.textContent = t("savedPassCardBtn");
+      });
+
+      root.querySelector("[data-start-adventure]")?.addEventListener("click", () => {
+        sfx.tap();
+        savePendingAuth(createdPass.username);
+        navigate("/setup");
+      });
+    }
+
+    if (view === "login") {
+      const updateLoginBtn = () => {
+        const btn = root.querySelector("[data-login-submit]");
+        if (btn) btn.disabled = !(loginUsername.trim().length >= 2 && loginDigits.every((d) => /^\d$/.test(d)));
+      };
+      root.querySelector("#pp-login-user")?.addEventListener("input", (e) => {
+        loginUsername = e.target.value;
+        authFeedback = "";
+        const fb = root.querySelector("[data-login-feedback]");
+        if (fb) fb.classList.remove("is-visible");
+        updateLoginBtn();
+      });
+      wirePinBoxes(loginDigits, () => {
+        authFeedback = "";
+        const fb = root.querySelector("[data-login-feedback]");
+        if (fb) fb.classList.remove("is-visible");
+        updateLoginBtn();
+      });
+
+      root.querySelector("[data-toggle-login-pin]")?.addEventListener("click", () => {
+        sfx.tap();
+        showLoginPin = !showLoginPin;
+        root.querySelectorAll("[data-pin-box]").forEach((box) => {
+          box.type = showLoginPin ? "text" : "password";
+        });
+        const btn = root.querySelector("[data-toggle-login-pin]");
+        if (btn) {
+          btn.setAttribute("aria-pressed", String(showLoginPin));
+          btn.innerHTML = `${showLoginPin ? EyeIcon : EyeOffIcon}<span>${esc(showLoginPin ? t("hidePin") : t("showPin"))}</span>`;
+        }
+      });
+
+      root.querySelector("[data-login-form]")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const res = await loginPawPass({ username: loginUsername, pin: loginDigits.join("") });
+        if (!res.ok) {
+          sfx.wrong();
+          authFeedback = res.error === "locked" ? t("authLocked", { min: res.remainingMin || 15 }) : t("authMismatch");
+          const fb = root.querySelector("[data-login-feedback]");
+          if (fb) {
+            fb.textContent = authFeedback;
+            fb.classList.add("is-visible");
+          }
+          return;
+        }
+        sfx.correct();
+        savePendingAuth(res.username);
+        if (getGame().profile) navigate("/home");
+        else navigate("/setup");
+      });
+
+      root.querySelector("[data-open-recover]")?.addEventListener("click", () => {
+        sfx.tap();
+        recoverUsername = loginUsername;
+        recoverStickers = [];
+        recoverBackupCode = "";
+        recoverFeedback = "";
+        recoverMode = "stickers";
+        view = "recover";
+        paint();
+      });
+    }
+
+    if (view === "recover") {
+      const updateRecBtn = () => {
+        const btn = root.querySelector("[data-recover-submit]");
+        if (!btn) return;
+        const okUser = recoverUsername.trim().length >= 2;
+        const okProof = recoverMode === "backup" ? recoverBackupCode.trim().length >= 6 : recoverStickers.length === STICKER_REQUIRED_COUNT;
+        btn.disabled = !(okUser && okProof);
+      };
+
+      root.querySelector("#pp-rec-user")?.addEventListener("input", (e) => {
+        recoverUsername = e.target.value;
+        updateRecBtn();
+      });
+
+      if (recoverMode === "stickers") {
+        wireStickerPicker("[data-recover-sticker-zone]", recoverStickers, "[data-recover-submit]");
+      } else {
+        root.querySelector("#pp-rec-backup")?.addEventListener("input", (e) => {
+          recoverBackupCode = e.target.value.toUpperCase();
+          e.target.value = recoverBackupCode;
+          updateRecBtn();
+        });
+      }
+
+      root.querySelector("[data-toggle-recover-mode]")?.addEventListener("click", () => {
+        sfx.tap();
+        recoverMode = recoverMode === "stickers" ? "backup" : "stickers";
+        recoverFeedback = "";
+        paint();
+      });
+
+      root.querySelector("[data-recover-form]")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const res = await verifyRecovery({
+          username: recoverUsername,
+          stickers: recoverMode === "stickers" ? recoverStickers : undefined,
+          backupCode: recoverMode === "backup" ? recoverBackupCode : undefined,
+        });
+        if (!res.ok) {
+          sfx.wrong();
+          recoverFeedback = res.error === "locked" ? t("authLocked", { min: res.remainingMin || 15 }) : t("authMismatch");
+          const fb = root.querySelector("[data-recover-feedback]");
+          if (fb) {
+            fb.textContent = recoverFeedback;
+            fb.classList.add("is-visible");
+          }
+          return;
+        }
+        sfx.correct();
+        resetTargetUsername = res.username;
+        resetDigits = ["", "", "", ""];
+        view = "reset-pin";
+        paint();
+      });
+    }
+
+    if (view === "reset-pin") {
+      const updateResetBtn = () => {
+        const btn = root.querySelector("[data-reset-submit]");
+        if (btn) btn.disabled = !resetDigits.every((d) => /^\d$/.test(d));
+      };
+      wirePinBoxes(resetDigits, updateResetBtn);
+
+      root.querySelector("[data-toggle-reset-pin]")?.addEventListener("click", () => {
+        sfx.tap();
+        showResetPin = !showResetPin;
+        root.querySelectorAll("[data-pin-box]").forEach((box) => {
+          box.type = showResetPin ? "text" : "password";
+        });
+        const btn = root.querySelector("[data-toggle-reset-pin]");
+        if (btn) {
+          btn.setAttribute("aria-pressed", String(showResetPin));
+          btn.innerHTML = `${showResetPin ? EyeIcon : EyeOffIcon}<span>${esc(showResetPin ? t("showPin") : t("hidePin"))}</span>`;
+        }
+      });
+
+      root.querySelector("[data-reset-form]")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const res = await resetPawPassPin({ username: resetTargetUsername, newPin: resetDigits.join("") });
+        if (!res.ok) return;
+        sfx.correct();
+        savePendingAuth(res.username);
+        if (getGame().profile) navigate("/home");
+        else navigate("/setup");
       });
     }
   };
 
   paint();
-  signal?.addEventListener("abort", () => {});
 }
