@@ -401,6 +401,15 @@ export function mountWelcomePage(root, signal) {
     } else if (view === "pass-ready" && createdPass) {
       const checkSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`;
       const scissorSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>`;
+      const headerCoinSvg = `<svg class="pp-ticket-logo" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="22" cy="22" r="20" fill="#FDE672" stroke="#E0AD2B" stroke-width="2.6"/>
+        <circle cx="22" cy="22" r="16.5" fill="#FFF19E" opacity="0.55"/>
+        <ellipse cx="12.6" cy="18.2" rx="3.1" ry="3.8" transform="rotate(-18 12.6 18.2)" fill="#C692F7" stroke="#5B28A8" stroke-width="2.2"/>
+        <ellipse cx="18.6" cy="13.4" rx="3.2" ry="4" transform="rotate(-7 18.6 13.4)" fill="#C692F7" stroke="#5B28A8" stroke-width="2.2"/>
+        <ellipse cx="25.8" cy="13.4" rx="3.2" ry="4" transform="rotate(7 25.8 13.4)" fill="#C692F7" stroke="#5B28A8" stroke-width="2.2"/>
+        <ellipse cx="31.5" cy="18.4" rx="3.1" ry="3.8" transform="rotate(18 31.5 18.4)" fill="#C692F7" stroke="#5B28A8" stroke-width="2.2"/>
+        <path d="M13.5 27.2C13.5 22.8 17.5 19.6 22 19.6C26.5 19.6 30.5 22.8 30.5 27.2C30.5 30.2 28 31.8 25.4 31.8C23.8 31.8 22.9 31 22 31C21.1 31 20.2 31.8 18.6 31.8C16 31.8 13.5 30.2 13.5 27.2Z" fill="#C692F7" stroke="#5B28A8" stroke-width="2.2" stroke-linejoin="round"/>
+      </svg>`;
 
       root.innerHTML = `
         <main class="ob-shell">
@@ -426,7 +435,7 @@ export function mountWelcomePage(root, signal) {
                   <div class="pp-ticket-main">
                     <div class="pp-ticket-header">
                       <div class="pp-ticket-brand-group">
-                        <img src="${img.logo}" alt="" class="pp-ticket-logo" draggable="false" />
+                        ${headerCoinSvg}
                         <span class="pp-ticket-brand">${esc(t("passCardHeader"))}</span>
                       </div>
                       <span class="pp-ticket-pass-no">PASS #001</span>

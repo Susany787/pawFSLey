@@ -490,10 +490,45 @@ export async function downloadPawPassPng({
     }),
   ]);
 
-  // Header Logo + Brand Title + PASS #001 pill
-  if (logoImg) {
-    ctx.drawImage(logoImg, tx + 28, ty + 16, 54, 54);
-  }
+  // Crisp vector paw coin emblem in header (zero blur at any scale)
+  const coinCx = tx + 55;
+  const coinCy = ty + 43;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(coinCx, coinCy, 25, 0, Math.PI * 2);
+  ctx.fillStyle = "#FDE672";
+  ctx.fill();
+  ctx.lineWidth = 3.5;
+  ctx.strokeStyle = "#E0AD2B";
+  ctx.stroke();
+
+  const drawToe = (ox, oy, rx, ry, rot) => {
+    ctx.save();
+    ctx.translate(coinCx + ox, coinCy + oy);
+    ctx.rotate(rot);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "#C692F7";
+    ctx.fill();
+    ctx.lineWidth = 2.8;
+    ctx.strokeStyle = "#5B28A8";
+    ctx.stroke();
+    ctx.restore();
+  };
+  drawToe(-11.5, -4.5, 3.8, 4.7, -0.32);
+  drawToe(-4.2, -10.5, 4, 5, -0.12);
+  drawToe(4.4, -10.5, 4, 5, 0.12);
+  drawToe(11.5, -4.2, 3.8, 4.7, 0.32);
+
+  ctx.beginPath();
+  ctx.ellipse(coinCx, coinCy + 5.5, 10.5, 7.5, 0, 0, Math.PI * 2);
+  ctx.fillStyle = "#C692F7";
+  ctx.fill();
+  ctx.lineWidth = 2.8;
+  ctx.strokeStyle = "#5B28A8";
+  ctx.stroke();
+  ctx.restore();
+
   ctx.fillStyle = "#FFFFFF";
   ctx.font = "800 30px Fredoka, Nunito, sans-serif";
   ctx.textBaseline = "middle";
