@@ -454,10 +454,8 @@ export function mountWelcomePage(root, signal) {
                     </div>
 
                     <div class="pp-ticket-body">
-                      <div class="pp-ticket-portrait">
-                        <div class="pp-portrait-window">
-                          <img src="${img.parsleyPeeking}" alt="Parsley" class="pp-ticket-parsley" draggable="false" />
-                        </div>
+                      <div class="pp-ticket-stamp-slot">
+                        <img src="${img.pawpassStamp}" alt="Official Paw Pass Explorer Club Stamp" class="pp-ticket-stamp-img" draggable="false" />
                       </div>
 
                       <div class="pp-ticket-details">
@@ -966,9 +964,8 @@ export function mountWelcomePage(root, signal) {
           pin: createdPass.pin,
           stickers: createdPass.stickers,
           backupCode: createdPass.backupCode,
-          parsleySrc: img.parsleyPeeking,
+          stampSrc: img.pawpassStamp,
           logoSrc: img.logo,
-          stampSrc: img.library.stampGold,
         });
         passCardSaved = true;
         const btn = root.querySelector("[data-download-pass]");

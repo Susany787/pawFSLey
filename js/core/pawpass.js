@@ -393,7 +393,7 @@ export async function downloadPawPassPng({
   pin,
   stickers,
   backupCode,
-  parsleySrc,
+  stampSrc = "./assets/ui/pawpass_stamp.png",
   logoSrc = "./assets/logo.png",
 }) {
   const W = 1200;
@@ -478,8 +478,8 @@ export async function downloadPawPassPng({
   drawNotch(seamX, ty + th, Math.PI, Math.PI * 2);
 
   // Load images in parallel
-  const [parsleyImg, logoImg, ...stickerImgs] = await Promise.all([
-    loadImage(parsleySrc),
+  const [stampImg, logoImg, ...stickerImgs] = await Promise.all([
+    loadImage(stampSrc),
     loadImage(logoSrc),
     ...(stickers || []).map(async (id) => {
       const item = getStickerById(id);
@@ -504,28 +504,18 @@ export async function downloadPawPassPng({
   ctx.textAlign = "center";
   ctx.fillText("BACKUP STUB", seamX + stubW / 2, ty + 43);
 
-  // Clean Portrait Frame
+  // Official Paw Pass Stamp Pressed Directly onto Ticket Paper
   const px = tx + 40;
   const py = ty + headH + 54;
   const pw = 224;
   const ph = 224;
-  ctx.save();
-  roundRectPath(ctx, px, py, pw, ph, 28);
-  ctx.clip();
-  ctx.fillStyle = "#F6F2FF";
-  ctx.fillRect(px, py, pw, ph);
-  if (parsleyImg) {
-    const scale = Math.min((pw - 24) / parsleyImg.width, (ph - 24) / parsleyImg.height);
-    const dw = parsleyImg.width * scale;
-    const dh = parsleyImg.height * scale;
-    ctx.drawImage(parsleyImg, px + (pw - dw) / 2, py + ph - dh - 8, dw, dh);
+  if (stampImg) {
+    ctx.save();
+    ctx.translate(px + pw / 2, py + ph / 2);
+    ctx.rotate(-0.087); // -5 deg playful stamp tilt
+    ctx.drawImage(stampImg, -pw / 2, -ph / 2, pw, ph);
+    ctx.restore();
   }
-  ctx.restore();
-
-  roundRectPath(ctx, px, py, pw, ph, 28);
-  ctx.lineWidth = 6;
-  ctx.strokeStyle = "#D5C5F5";
-  ctx.stroke();
 
   // Main Pass Right Column — Clean 2-Row Layout
   const rx = px + pw + 40;
