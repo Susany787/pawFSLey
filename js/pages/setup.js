@@ -326,14 +326,6 @@ export function mountSetupPage(root, signal) {
                     ${["girl", "boy"]
                       .map((gd) => {
                         const isSel = gender === gd;
-                        const sparklesSvg = `<svg class="ob-char-sparkles" viewBox="0 0 260 180" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                          <path d="M34 42l3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7z" fill="#FFC947"/>
-                          <circle cx="48" cy="116" r="5" fill="#FF9EB5"/>
-                          <path d="M226 36l3.5 8 8 3.5-8 3.5-3.5 8-3.5-8-8-3.5 8-3.5 3.5-8z" fill="#FFC947"/>
-                          <circle cx="218" cy="122" r="5.5" fill="#7CE0C3"/>
-                          <circle cx="26" cy="82" r="3.5" fill="#B99CF6"/>
-                          <circle cx="236" cy="82" r="3.5" fill="#FFC947"/>
-                        </svg>`;
                         return `
                           <button
                             type="button"
@@ -343,8 +335,7 @@ export function mountSetupPage(root, signal) {
                           >
                             <div class="ob-char-inner">
                               <div class="ob-char-art-area">
-                                <span class="ob-char-arch" aria-hidden="true"></span>
-                                ${sparklesSvg}
+                                <span class="ob-char-sunburst" aria-hidden="true"></span>
                                 <span class="ob-char-avatar-wrap">
                                   ${renderPlayerAvatar(gd, "position:relative;z-index:2;width:100%;height:100%")}
                                 </span>

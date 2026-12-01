@@ -421,74 +421,105 @@
   width: 100%;
   aspect-ratio: 1 / 0.84;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
-  padding: 1rem 1.25rem 0;
+  padding: 0.9rem 1.25rem;
   overflow: hidden;
+  background-color: #fffdf8;
+  background-image: radial-gradient(#e7dcf9 1.6px, transparent 1.6px);
+  background-size: 18px 18px;
 }
-.ob-char-arch {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 78%;
-  height: 76%;
-  border-radius: 9999px 9999px 0 0;
-  background: #e5f5fd;
-  pointer-events: none;
-  transition: background-color 0.2s ease, transform 0.22s ease;
+.ob-char-card--girl .ob-char-art-area {
+  background-image: radial-gradient(#f8d6e1 1.6px, transparent 1.6px);
 }
-.ob-char-card--girl .ob-char-arch { background: #f2ebff; }
-.ob-char-card--girl.is-selected .ob-char-arch {
-  background: #ffe9f0;
-  transform: translateX(-50%) scale(1.06);
+.dark .ob-char-art-area {
+  background-color: var(--surface);
+  background-image: radial-gradient(color-mix(in oklab, var(--border) 65%, transparent) 1.5px, transparent 1.5px);
 }
-.ob-char-card--boy.is-selected .ob-char-arch {
-  background: #e6dcff;
-  transform: translateX(-50%) scale(1.06);
-}
-.dark .ob-char-arch { background: var(--stage); }
 
-.ob-char-sparkles {
+/* Playful Flat-Matte Storybook Pinwheel Sunburst (Blooms on Selected Card) */
+.ob-char-sunburst {
   position: absolute;
-  inset: 0.35rem;
-  width: calc(100% - 0.7rem);
-  height: calc(100% - 0.7rem);
-  z-index: 1;
-  pointer-events: none;
+  top: 50%;
+  left: 50%;
+  width: 220%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%) scale(0.45);
+  border-radius: 9999px;
   opacity: 0;
-  transform: scale(0.84);
-  transition: opacity 0.2s ease, transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity 0.24s ease, transform 0.32s cubic-bezier(0.34, 1.4, 0.64, 1);
 }
-.ob-char-card.is-selected .ob-char-sparkles {
+.ob-char-card--girl .ob-char-sunburst {
+  background: repeating-conic-gradient(
+    from 0deg,
+    #ffe3ec 0deg 15deg,
+    #fff7fa 15deg 30deg
+  );
+}
+.ob-char-card--boy .ob-char-sunburst {
+  background: repeating-conic-gradient(
+    from 0deg,
+    #e6dcff 0deg 15deg,
+    #f6f3ff 15deg 30deg
+  );
+}
+.ob-char-card.is-selected .ob-char-sunburst {
   opacity: 1;
-  transform: scale(1);
+  transform: translate(-50%, -50%) scale(1);
+  animation: charSunburstSpin 28s linear infinite;
+}
+@keyframes charSunburstSpin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to   { transform: translate(-50%, -50%) rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ob-char-card.is-selected .ob-char-sunburst {
+    animation: none;
+  }
 }
 
 .ob-char-avatar-wrap {
   position: relative;
   z-index: 2;
-  width: 100%;
-  height: 100%;
+  width: 92%;
+  height: 92%;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
-  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease;
 }
 .ob-char-card:hover .ob-char-avatar-wrap {
   transform: translateY(-2px) scale(1.03);
 }
 .ob-char-card.is-selected .ob-char-avatar-wrap {
-  transform: translateY(-4px) scale(1.07);
+  transform: translateY(-2px) scale(1.07);
+  filter: drop-shadow(0 8px 14px rgba(56, 30, 114, 0.16));
+  animation: charPickHop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes charPickHop {
+  0%   { transform: scale(0.95); }
+  55%  { transform: translateY(-6px) scale(1.1); }
+  100% { transform: translateY(-2px) scale(1.07); }
 }
 
 .ob-char-label-band {
+  position: relative;
   width: 100%;
-  padding: 0.82rem 1rem 1rem;
+  padding: 0.85rem 1rem 1rem;
   background: #ffffff;
   border-top: 2.5px solid #efe9fb;
   text-align: center;
   transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+.ob-char-card.is-selected .ob-char-label-band::after {
+  content: "";
+  position: absolute;
+  inset: 5px 8px;
+  border-radius: 0.85rem 0.85rem 1.25rem 1.25rem;
+  border: 2px dashed rgba(255, 255, 255, 0.45);
+  pointer-events: none;
 }
 .ob-char-card--girl.is-selected .ob-char-label-band {
   background: #f06889;
@@ -503,6 +534,8 @@
   border-top-color: var(--border);
 }
 .ob-char-name {
+  position: relative;
+  z-index: 1;
   font-family: var(--font-display);
   font-size: clamp(1.55rem, 2.5vw, 2.1rem);
   font-weight: 700;
