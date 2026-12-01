@@ -247,7 +247,7 @@
   }
 }
 
-/* GameFrame (Full-screen level & practice container) */
+/* GameFrame */
 .game-shell {
   min-height: 100vh;
   background: var(--sky);

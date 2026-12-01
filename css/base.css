@@ -82,16 +82,29 @@ svg {
 }
 
 .paw-pattern {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='%23f0a5b0' fill-opacity='0.28'%3E%3Cellipse cx='30' cy='38' rx='9' ry='8'/%3E%3Cellipse cx='18' cy='26' rx='4' ry='5'/%3E%3Cellipse cx='26' cy='19' rx='4' ry='5'/%3E%3Cellipse cx='36' cy='19' rx='4' ry='5'/%3E%3Cellipse cx='43' cy='27' rx='4' ry='5'/%3E%3C/g%3E%3Cg fill='%2394a3b8' fill-opacity='0.22'%3E%3Cellipse cx='88' cy='94' rx='9' ry='8'/%3E%3Cellipse cx='76' cy='82' rx='4' ry='5'/%3E%3Cellipse cx='84' cy='75' rx='4' ry='5'/%3E%3Cellipse cx='94' cy='75' rx='4' ry='5'/%3E%3Cellipse cx='101' cy='83' rx='4' ry='5'/%3E%3C/g%3E%3C/svg%3E");
+  background-image: url("/assets/ui/paw-pattern.png");
+  background-repeat: repeat;
+  background-size: 280px 280px;
 }
 
 .dark .paw-pattern {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='%2394a3b8' fill-opacity='0.055'%3E%3Cellipse cx='30' cy='38' rx='9' ry='8'/%3E%3Cellipse cx='18' cy='26' rx='4' ry='5'/%3E%3Cellipse cx='26' cy='19' rx='4' ry='5'/%3E%3Cellipse cx='36' cy='19' rx='4' ry='5'/%3E%3Cellipse cx='43' cy='27' rx='4' ry='5'/%3E%3C/g%3E%3Cg fill='%2394a3b8' fill-opacity='0.045'%3E%3Cellipse cx='88' cy='94' rx='9' ry='8'/%3E%3Cellipse cx='76' cy='82' rx='4' ry='5'/%3E%3Cellipse cx='84' cy='75' rx='4' ry='5'/%3E%3Cellipse cx='94' cy='75' rx='4' ry='5'/%3E%3Cellipse cx='101' cy='83' rx='4' ry='5'/%3E%3C/g%3E%3C/svg%3E");
+  background-image: url("/assets/ui/paw-pattern.png");
+  background-repeat: repeat;
+  background-size: 280px 280px;
 }
 
 .paw-bg {
   background-color: var(--surface);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='%23f0a5b0' fill-opacity='0.28'%3E%3Cellipse cx='30' cy='38' rx='9' ry='8'/%3E%3Cellipse cx='18' cy='26' rx='4' ry='5'/%3E%3Cellipse cx='26' cy='19' rx='4' ry='5'/%3E%3Cellipse cx='36' cy='19' rx='4' ry='5'/%3E%3Cellipse cx='43' cy='27' rx='4' ry='5'/%3E%3C/g%3E%3Cg fill='%2394a3b8' fill-opacity='0.22'%3E%3Cellipse cx='88' cy='94' rx='9' ry='8'/%3E%3Cellipse cx='76' cy='82' rx='4' ry='5'/%3E%3Cellipse cx='84' cy='75' rx='4' ry='5'/%3E%3Cellipse cx='94' cy='75' rx='4' ry='5'/%3E%3Cellipse cx='101' cy='83' rx='4' ry='5'/%3E%3C/g%3E%3C/svg%3E");
+  background-image: url("/assets/ui/paw-pattern.png");
+  background-repeat: repeat;
+  background-size: 280px 280px;
+}
+
+.dark .paw-bg {
+  background-color: var(--surface);
+  background-image: url("/assets/ui/paw-pattern.png");
+  background-repeat: repeat;
+  background-size: 280px 280px;
 }
 
 .bg-celebrate {

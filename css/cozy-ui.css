@@ -1,11 +1,7 @@
-/* ==========================================================================
-   PawFSLey Matte 2-Tone Cel-Shaded UI Design System
-   Pure-CSS UI Chrome · Strict Visual Hierarchy · Full Responsive Breakpoints
-   Mobile (<640px) · Tablet (640–1023px) · Laptop (1024–1399px) · Desktop (1400px+)
-   ========================================================================== */
+/* Mobile (<640px) · Tablet (640–1023px) · Laptop (1024–1399px) · Desktop (1400px+) */
 
 :root {
-  /* Modular Type Hierarchy (Fredoka Display + Nunito Body) */
+  /* Modular Type Hierarchy */
   --t-hero-title: clamp(1.55rem, 2.25vw, 2.15rem);
   --t-section-h2: clamp(1.22rem, 1.55vw, 1.45rem);
   --t-card-title: clamp(1.12rem, 1.38vw, 1.35rem);
@@ -22,7 +18,6 @@
   --ui-card-gap: clamp(0.95rem, 1.25vw, 1.25rem);
   --ui-pill-h: 2.1rem;
 
-  /* Matte 2-Tone Cel-Shaded Palette (exact Image 5 tokens) */
   --ui-ink-strong: #2d1d5e;
   --ui-ink-body: #4d4170;
 
@@ -55,7 +50,7 @@
   --cel-gray-lip: #979bb8;
 }
 
-/* ==================== PURE-CSS SHARED COMPONENTS ==================== */
+/*  PURE-CSS SHARED COMPONENTS  */
 
 /* 1. Unified Pill Utility (single source of truth across all screens) */
 .ui-pill {
@@ -101,7 +96,7 @@
   color: #0e6659;
 }
 
-/* 2. Matte 2-Tone Paw Pill (matches stacked pill bar style: outer colored bezel + paw + cream inner) */
+/* 2. Matte 2-Tone Paw Pill */
 .cel-paw-pill {
   display: inline-flex;
   align-items: center;
@@ -172,7 +167,7 @@
   padding: 0.3rem 0.45rem 0.3rem 0.1rem;
 }
 
-/* 3. Pure-CSS Tactile 3-State Stitched CTA Buttons (Default / Hover / Pressed — never crops or blurs) */
+/* 3. 3-State Buttons */
 .cel-btn {
   position: relative;
   display: inline-flex;
@@ -309,7 +304,7 @@
   outline-offset: 3px;
 }
 
-/* 4. Pure-CSS Circular Stitched Arrow Button (Yellow active / Periwinkle-Gray disabled) */
+/* 4. Arrow Button */
 .cel-arrow-btn {
   position: relative;
   display: inline-flex;
@@ -361,7 +356,7 @@
   border-color: #9296b0;
 }
 
-/* 5. Inline Decorative SVG Paperclip (Matte 2-Tone Gold) */
+/* 5. Paperclip */
 .cel-paperclip {
   position: absolute;
   top: -1.05rem;
@@ -372,7 +367,7 @@
   pointer-events: none;
 }
 
-/* 6. Reusable 3-state sprite button (kept for Arcade Mode cards & Welcome paws) */
+/* 6. sprite button */
 .sprite-btn {
   position: relative;
   display: inline-grid;
@@ -429,48 +424,47 @@
   object-fit: contain;
 }
 
-/* ==================== 1. HOME SECTION ==================== */
-.home-header-sparkles {
-  width: clamp(1.3rem, 1.8vw, 1.75rem);
-  height: clamp(1.3rem, 1.8vw, 1.75rem);
-  object-fit: contain;
-  display: inline-block;
-  vertical-align: -0.2rem;
-  margin-left: 0.25rem;
-}
+/*  1. HOME SECTION
+    Responsive layout: Mobile / tablet (<1024px), Laptop / desktop (>=1024px)
+*/
 
+/* Main Home layout */
 .home-scrapbook-grid {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.55rem;
-  align-items: stretch;
-  flex: 1;
-}
-.home-scrapbook-grid > * { min-width: 0; }
-@media (min-width: 1024px) {
-  .home-scrapbook-grid {
-    grid-template-columns: 1.18fr 1fr;
-    gap: var(--ui-card-gap);
-  }
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+  width: 100%;
+  min-width: 0;
 }
 
-/* Left Postcard Card (Matte Yellow 2-Tone Bezel + Clean Left-Aligned Hierarchy) */
+.home-scrapbook-grid > *,
+.home-right-stack > * {
+  min-width: 0;
+}
+
+/* Left Postcard Card */
 .home-postcard {
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 0.9rem;
+  justify-content: flex-start;
+  gap: 0.65rem;
+  min-width: 0;
+  width: 100%;
   border-radius: var(--ui-card-radius);
   border: var(--ui-card-border) solid var(--cel-yellow);
   background: #fffdf4;
   padding: var(--ui-card-pad);
   box-shadow: 0 var(--ui-card-lip) 0 0 var(--cel-yellow-lip);
+  box-sizing: border-box;
 }
+
 .dark .home-postcard {
   background: var(--surface);
   border-color: var(--border);
 }
+
 .postcard-tape {
   position: absolute;
   top: -0.6rem;
@@ -480,11 +474,13 @@
   pointer-events: none;
   z-index: 4;
 }
+
 .postcard-tape--left {
   left: 0.85rem;
   transform: rotate(-16deg);
   background: repeating-radial-gradient(circle at 0.42rem 0.42rem, rgba(255, 255, 255, 0.55) 0 2px, transparent 2px 9px), #f68d7f;
 }
+
 .postcard-tape--right {
   right: 0.85rem;
   transform: rotate(17deg);
@@ -493,127 +489,241 @@
 
 .home-postcard-photo {
   position: relative;
+  width: 100%;
+  min-width: 0;
   overflow: hidden;
   border-radius: 1.15rem;
   border: 3px solid #f2e4bd;
   background: #dff5fa;
+  box-sizing: border-box;
 }
+
 .home-postcard-photo img.home-scene-img {
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 9.5;
+  height: auto;
+  aspect-ratio: 16 / 6.4;
   object-fit: cover;
-}
-.home-day-pill {
-  position: absolute;
-  left: 0.7rem;
-  top: 0.7rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  height: 1.9rem;
-  border-radius: 9999px;
-  border: 2px solid #e6b83c;
-  background: #ffe06b;
-  padding: 0 0.8rem;
-  font-family: var(--font-display);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  color: var(--ui-ink-strong);
-  box-shadow: 0 2px 0 0 #c99924;
 }
 
 .home-postcard-body {
   position: relative;
-  margin-top: 0.85rem;
+  min-width: 0;
+  margin-top: 0.5rem;
   text-align: left;
 }
+
 .home-paw-watermark {
   position: absolute;
-  right: 0.35rem;
-  top: 0.45rem;
-  width: 4.1rem;
-  height: 4.1rem;
-  color: #f4df9b;
+  right: 0.65rem;
+  top: 0.7rem;
+  display: block;
+  width: 4.5rem;
+  height: 4.5rem;
+  object-fit: contain;
   opacity: 0.55;
   pointer-events: none;
 }
-@media (max-width: 639px) {
-  .home-paw-watermark { display: none; }
-}
+
 .home-eyebrow {
   font-family: var(--font-display);
-  font-size: 0.82rem;
+  font-size: clamp(1rem, 1.12vw, 1.12rem);
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: #d05471;
-  line-height: 1.1;
+  line-height: 1.25;
 }
+
 .home-level-heading {
-  margin-top: 0.18rem;
+  margin-top: 0.6rem;
   font-family: var(--font-display);
-  font-size: var(--t-hero-title);
+  font-size: clamp(1.8rem, 2.5vw, 2.5rem);
   font-weight: 700;
-  line-height: 1.08;
+  line-height: 1.15;
   color: var(--ui-ink-strong);
+  overflow-wrap: anywhere;
 }
+
 .home-topic-wrap {
-  margin-top: 0.48rem;
+  margin-top: 0.55rem;
+  min-width: 0;
 }
+
+.home-topic-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  max-width: 100%;
+  padding: 0.28rem 0.38rem 0.28rem 0.55rem;
+  border-radius: 9999px;
+  background: var(--cel-purple);
+  box-shadow: 0 3px 0 var(--cel-purple-lip);
+  font-family: var(--font-display);
+  font-size: clamp(0.92rem, 1vw, 1.05rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ui-ink-strong);
+  box-sizing: border-box;
+}
+
+.home-topic-pill-paw {
+  display: block;
+  width: 1.35rem;
+  height: 1.35rem;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.home-topic-pill-inner {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.4rem 0.9rem;
+  border: none;
+  border-radius: 9999px;
+  background: #fdf6d8;
+  text-align: center;
+  overflow-wrap: anywhere;
+  box-sizing: border-box;
+}
+
+.home-topic-pill-inner::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 2px dashed #ba86e4;
+  border-radius: inherit;
+  pointer-events: none;
+  box-sizing: border-box;
+}
+
 .home-level-desc {
-  margin-top: 0.65rem;
-  font-size: var(--t-body);
+  margin-top: 0.7rem;
+  margin-bottom: 0;
+  max-width: 100%;
+  font-size: clamp(1.05rem, 1.2vw, 1.25rem);
   font-weight: 600;
-  line-height: 1.45;
+  line-height: 1.5;
   color: var(--ui-ink-body);
-  max-width: 34rem;
+  overflow-wrap: anywhere;
 }
+
 .dark .home-level-heading { color: var(--ink); }
 .dark .home-level-desc { color: var(--ink-soft); }
 
 .home-cta-wrap {
-  margin-top: auto;
+  margin-top: 0.35rem;
   padding-top: 0.25rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
 }
 
-/* Home Right 3-Card Stack */
+.home-cta-wrap .cel-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  width: min(100%, 35rem);
+  min-width: 0;
+  max-width: 100%;
+  min-height: 3.8rem;
+  padding: 0.75rem 1.4rem;
+  background: #8443ac;
+  color: #ffffff;
+  border: none;
+  border-radius: 9999px;
+  box-shadow: 0 7px 0 #54206f;
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 1.8vw, 1.9rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+}
+
+.home-cta-wrap .cel-btn::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 2.5px dashed #d493f8;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.home-cta-wrap .cel-btn svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex-shrink: 0;
+}
+
+.home-cta-wrap .cel-btn:hover {
+  background: #9353bc;
+  transform: translateY(-2px);
+  box-shadow: 0 9px 0 #54206f;
+}
+
+.home-cta-wrap .cel-btn:active {
+  background: #70358f;
+  transform: translateY(4px);
+  box-shadow: 0 3px 0 #54206f;
+}
+
+.home-cta-wrap .cel-btn:focus-visible {
+  outline: 3px solid #d493f8;
+  outline-offset: 5px;
+}
+
+/* Right-side Home cards */
 .home-right-stack {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 1.55rem;
-}
-@media (min-width: 1024px) {
-  .home-right-stack {
-    gap: 1rem;
-  }
+  justify-content: flex-start;
+  gap: 1.1rem;
+  width: 100%;
+  min-width: 0;
 }
 
-/* Right Card 1: MY BADGES Pinboard (Matte Lavender 2-Tone + 2 Gold Pushpins) */
+/* Right Card 1: My Badges Pinboard */
 .home-pinboard {
   position: relative;
-  flex: 1;
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
   justify-content: center;
+  min-width: 0;
+  width: 100%;
   border-radius: var(--ui-card-radius);
   border: var(--ui-card-border) solid var(--cel-purple);
   background: #f6f1ff;
   padding: 0.85rem 1rem;
   box-shadow: 0 var(--ui-card-lip) 0 0 var(--cel-purple-lip);
+  box-sizing: border-box;
 }
+
 .dark .home-pinboard {
   background: var(--lavender-soft);
   border-color: var(--border);
 }
+
 .home-pinboard-inner {
+  min-width: 0;
   border-radius: 1.05rem;
   border: 2px dashed #c7b1ea;
-  padding: 0.65rem 0.85rem 0.75rem;
+  padding: 0.6rem 0.7rem 0.65rem;
+  box-sizing: border-box;
 }
+
 .home-tack {
   position: absolute;
   top: -0.5rem;
@@ -624,6 +734,7 @@
   border: 2.5px solid #c99628;
   box-shadow: 0 3px 0 0 #b07f1a;
 }
+
 .home-tack--l { left: 0.9rem; }
 .home-tack--r { right: 0.9rem; }
 
@@ -634,245 +745,636 @@
   gap: 0.5rem;
   flex-wrap: wrap;
 }
+
 .home-card-title {
+  min-width: 0;
   font-family: var(--font-display);
-  font-size: var(--t-card-title);
+  font-size: clamp(1.15rem, 1.45vw, 1.65rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.02em;
   color: var(--ui-ink-strong);
   line-height: 1.1;
 }
+
 .dark .home-card-title { color: var(--ink); }
+
 .home-view-all {
+  flex-shrink: 0;
   font-family: var(--font-display);
-  font-size: var(--t-pill);
+  font-size: clamp(0.82rem, 0.95vw, 1rem);
   font-weight: 700;
   color: #4a2a91;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
 .home-badges-row {
-  margin-top: 0.65rem;
+  margin-top: 0.75rem;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.55rem;
+  gap: clamp(0.35rem, 0.7vw, 0.7rem);
   align-items: center;
 }
+
 .home-badge-slot {
   display: flex;
   align-items: center;
   justify-content: center;
+  min-width: 0;
 }
+
 .home-badge-slot img {
+  display: block;
   width: 100%;
-  max-width: 4.35rem;
+  max-width: 5rem;
   aspect-ratio: 1 / 1;
   object-fit: contain;
 }
 
-/* Right Card 2: DAILY QUEST Spiral Notepad (Matte Teal 2-Tone + 6 Binder Rings) */
+/* Right Card 2: Daily Quest */
 .home-notepad {
   position: relative;
-  flex: 1;
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
   justify-content: center;
+  min-width: 0;
+  width: 100%;
   text-decoration: none;
   border-radius: var(--ui-card-radius);
   border: var(--ui-card-border) solid var(--cel-teal);
   background: #ebfdf7;
-  padding: 1.15rem 1.15rem 1rem;
+  padding: 0.9rem 1rem;
   box-shadow: 0 var(--ui-card-lip) 0 0 var(--cel-teal-lip);
-  transition: transform 0.12s ease;
+  box-sizing: border-box;
+  transition: none;
 }
+
 .dark .home-notepad {
   background: var(--mint);
   border-color: var(--border);
 }
-.home-notepad:hover { transform: translateY(-2px); }
+
 .notepad-spirals {
   position: absolute;
-  top: -0.72rem;
-  left: 1.4rem;
-  right: 1.4rem;
+  top: -0.85rem;
+  left: 1.5rem;
+  right: 1.5rem;
   display: flex;
   justify-content: space-between;
   pointer-events: none;
 }
+
 .notepad-spirals span {
-  width: 0.65rem;
-  height: 1.25rem;
+  width: 0.85rem;
+  height: 1.55rem;
   border-radius: 9999px;
   background: var(--cel-teal);
   border: 2.5px solid #3c947c;
   box-shadow: 0 2px 0 0 #317a66;
 }
+
 .home-notepad-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: 0.65rem;
   flex-wrap: wrap;
+  min-width: 0;
 }
+
 .home-notepad-title {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.4rem;
+  min-width: 0;
   font-family: var(--font-display);
-  font-size: var(--t-card-title);
+  font-size: clamp(1.15rem, 1.65vw, 1.65rem);
   font-weight: 700;
   text-transform: uppercase;
   color: var(--ui-ink-strong);
   line-height: 1.1;
+  white-space: normal;
 }
+
 .home-notepad-title img {
-  width: 1.85rem;
-  height: 1.85rem;
+  width: 2.7rem;
+  height: 2.7rem;
+  flex: 0 0 auto;
   object-fit: contain;
 }
+
 .home-streak-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  height: var(--ui-pill-h);
-  padding: 0 0.85rem 0 0.6rem;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 1.9rem;
+  max-width: 100%;
+  padding: 0.35rem 0.75rem;
   border-radius: 9999px;
   background: #ef6330;
   color: #ffffff;
   font-family: var(--font-display);
-  font-size: var(--t-pill);
+  font-size: clamp(0.76rem, 0.9vw, 0.9rem);
   font-weight: 700;
+  line-height: 1.15;
   box-shadow: 0 3px 0 0 #b83d14;
+  box-sizing: border-box;
 }
+
 .home-streak-pill img {
   width: 1.25rem;
   height: 1.25rem;
+  flex-shrink: 0;
   object-fit: contain;
 }
+
 .home-quest-sub {
-  margin-top: 0.42rem;
+  margin-top: 0.65rem;
   font-family: var(--font-display);
-  font-size: var(--t-body);
+  font-size: clamp(1rem, 1.25vw, 1.25rem);
   font-weight: 700;
+  line-height: 1.3;
   color: #1f595e;
+  overflow-wrap: anywhere;
 }
+
 .home-quest-progress {
-  margin-top: 0.55rem;
+  margin-top: 0.8rem;
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.6rem;
+  min-width: 0;
 }
+
 .home-quest-segments {
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 0;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.35rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.3rem;
   padding: 0.25rem;
   border-radius: 9999px;
   background: #ffe1b5;
   border: 2px solid #ecc07c;
 }
+
 .home-quest-seg {
-  height: 0.85rem;
+  height: 0.9rem;
   border-radius: 9999px;
   background: rgba(255, 255, 255, 0.72);
   transition: background-color 0.25s ease;
 }
-.home-quest-seg.is-filled {
-  background: #3bc982;
-}
+
+.home-quest-seg.is-filled { background: #3bc982; }
+
 .home-quest-ratio {
+  flex: 0 0 auto;
   font-family: var(--font-display);
-  font-size: 1rem;
+  font-size: 1.05rem;
   font-weight: 700;
   color: var(--ui-ink-strong);
 }
 
-/* Right Card 3: SIGN OF THE DAY Paperclip Flashcard (Matte Honey-Tan + Ruled Lines + Gold Clip) */
+/* Right Card 3: Sign of the Day */
 .home-flashcard {
   position: relative;
-  flex: 1;
-  width: 100%;
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
   justify-content: center;
+  min-width: 0;
+  width: 100%;
   text-align: left;
   cursor: pointer;
   border-radius: var(--ui-card-radius);
   border: var(--ui-card-border) solid var(--cel-tan);
-  background: repeating-linear-gradient(
-      180deg,
-      transparent 0,
-      transparent 1.55rem,
-      rgba(205, 172, 126, 0.26) 1.55rem,
-      rgba(205, 172, 126, 0.26) 1.63rem
-    ),
-    #fff9e8;
-  padding: 0.95rem 1.15rem 1rem;
+  background: #fff9e8;
+  padding: 0.9rem 1rem;
   box-shadow: 0 var(--ui-card-lip) 0 0 var(--cel-tan-lip);
-  transition: transform 0.12s ease;
+  box-sizing: border-box;
+  transition: none;
 }
+
 .dark .home-flashcard {
   background: var(--cream);
   border-color: var(--border);
 }
-.home-flashcard:hover { transform: translateY(-2px); }
+
 .home-flashcard-head {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.5rem;
+  min-width: 0;
   font-family: var(--font-display);
-  font-size: 0.96rem;
+  font-size: clamp(1.15rem, 1.65vw, 1.65rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.03em;
+  line-height: 1.15;
   color: var(--ui-ink-strong);
 }
+
 .home-flashcard-head img {
-  width: 1.3rem;
-  height: 1.3rem;
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 auto;
   object-fit: contain;
 }
+
 .home-flashcard-body {
-  margin-top: 0.55rem;
+  margin-top: 0.75rem;
   display: flex;
   align-items: center;
-  gap: 0.95rem;
+  gap: 0.85rem;
+  min-width: 0;
 }
+
 .home-video-icon {
-  width: 4.25rem;
-  height: 4.25rem;
-  flex-shrink: 0;
+  width: 4.5rem;
+  height: 4.5rem;
+  flex: 0 0 auto;
   object-fit: contain;
 }
+
 .home-sotd-word {
   display: block;
+  min-width: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.35rem, 1.9vw, 1.75rem);
+  font-size: clamp(1.45rem, 1.9vw, 2rem);
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.15;
   color: var(--ui-ink-strong);
+  overflow-wrap: anywhere;
 }
+
 .home-watch-pill {
-  margin-top: 0.4rem;
+  margin-top: 0.5rem;
   display: inline-flex;
   align-items: center;
-  height: 1.85rem;
+  justify-content: center;
+  min-height: 2.25rem;
+  max-width: 100%;
   border-radius: 9999px;
   border: 2px solid #e6b83c;
   background: #ffe07a;
-  padding: 0 0.85rem;
+  padding: 0.3rem 0.85rem;
   font-family: var(--font-display);
-  font-size: 0.78rem;
+  font-size: clamp(0.72rem, 0.88vw, 0.88rem);
   font-weight: 700;
   letter-spacing: 0.03em;
   text-transform: uppercase;
   color: #5c3a12;
   box-shadow: 0 2px 0 0 #c99924;
+  box-sizing: border-box;
 }
 
-/* ==================== 2. MAP SECTION (ABOVE-THE-FOLD ON LAPTOP & DESKTOP!) ==================== */
+/* Small phones */
+@media (max-width: 479px) {
+  .home-scrapbook-grid {
+    gap: 1rem;
+  }
+
+  .home-postcard,
+  .home-pinboard,
+  .home-notepad,
+  .home-flashcard {
+    border-radius: 1.25rem;
+    border-width: 4px;
+  }
+
+  .home-postcard {
+    padding: 0.85rem;
+  }
+
+  .home-postcard-photo img.home-scene-img {
+    aspect-ratio: 16 / 9;
+  }
+
+  .home-eyebrow {
+    font-size: 0.92rem;
+  }
+
+  .home-level-heading {
+    font-size: clamp(1.7rem, 7.2vw, 2rem);
+  }
+
+  .home-level-desc {
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+
+  .home-topic-wrap .cel-paw-pill {
+    max-width: 100%;
+    font-size: 0.82rem;
+    padding: 0.28rem 0.4rem 0.28rem 0.5rem;
+    gap: 0.3rem;
+  }
+
+  .home-topic-wrap .cel-paw-pill-icon {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  .home-topic-wrap .cel-paw-pill-inner {
+    min-width: 0;
+    max-width: 100%;
+    padding: 0.3rem 0.65rem;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .home-topic-pill {
+    font-size: 0.9rem;
+  }
+
+  .home-cta-wrap .cel-btn {
+    width: 100%;
+    min-height: 3.2rem;
+    padding: 0.55rem 0.85rem;
+    font-size: 0.95rem;
+    gap: 0.5rem;
+  }
+
+  .home-cta-wrap .cel-btn svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .home-pinboard {
+    padding: 0.7rem;
+  }
+
+  .home-pinboard-inner {
+    padding: 0.5rem;
+  }
+
+  .home-pinboard-head {
+    gap: 0.4rem;
+  }
+
+  .home-card-title {
+    font-size: 1.08rem;
+  }
+
+  .home-view-all {
+    font-size: 0.78rem;
+  }
+
+  .home-badges-row {
+    gap: 0.25rem;
+    margin-top: 0.6rem;
+  }
+
+  .home-badge-slot img {
+    max-width: 4rem;
+  }
+
+  .home-notepad,
+  .home-flashcard {
+    padding: 0.8rem 0.85rem;
+  }
+
+  .home-notepad-title,
+  .home-flashcard-head {
+    font-size: 1.12rem;
+  }
+
+  .home-notepad-title img,
+  .home-flashcard-head img {
+    width: 1.8rem;
+    height: 1.8rem;
+  }
+
+  .home-streak-pill {
+    font-size: 0.72rem;
+    padding: 0.3rem 0.55rem;
+  }
+
+  .home-streak-pill img {
+    width: 1.05rem;
+    height: 1.05rem;
+  }
+
+  .home-quest-sub {
+    font-size: 0.95rem;
+  }
+
+  .home-quest-ratio {
+    font-size: 0.95rem;
+  }
+
+  .home-flashcard-body {
+    gap: 0.65rem;
+  }
+
+  .home-video-icon {
+    width: 3.7rem;
+    height: 3.7rem;
+  }
+
+  .home-sotd-word {
+    font-size: clamp(1.25rem, 5.8vw, 1.65rem);
+  }
+
+  .home-watch-pill {
+    font-size: 0.68rem;
+    padding: 0.28rem 0.6rem;
+  }
+
+  .home-paw-watermark {
+    display: none;
+  }
+}
+
+/* Tablet */
+@media (min-width: 480px) and (max-width: 1023px) {
+  .home-scrapbook-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  .home-postcard {
+    padding: 1.1rem;
+  }
+
+  .home-postcard-photo img.home-scene-img {
+    aspect-ratio: 16 / 8.5;
+  }
+
+  .home-right-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .home-pinboard,
+  .home-notepad,
+  .home-flashcard {
+    width: 100%;
+  }
+
+  .home-flashcard-body {
+    flex-wrap: nowrap;
+  }
+}
+
+/* Laptop / desktop */
+@media (min-width: 1024px) {
+  .home-scrapbook-grid {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    flex: 0 1 auto;
+    align-items: stretch;
+    gap: 1rem;
+  }
+
+  .home-postcard-photo img.home-scene-img {
+    aspect-ratio: 16 / 7.2;
+  }
+
+  .home-postcard-body {
+    margin-top: 0.5rem;
+  }
+
+  .home-right-stack {
+    justify-content: flex-start;
+    gap: 1.5rem;
+  }
+
+  .home-right-stack > * {
+    flex: 0 0 auto;
+  }
+
+  .home-pinboard {
+    padding: 0.7rem 0.85rem;
+  }
+
+  .home-pinboard-inner {
+    padding: 0.5rem 0.7rem 0.6rem;
+  }
+
+  .home-notepad,
+  .home-flashcard {
+    padding: 0.85rem 1rem;
+  }
+
+  .home-badge-slot img {
+    max-width: 5rem;
+  }
+
+  .home-notepad-title img {
+    width: 2.9rem;
+    height: 2.9rem;
+  }
+
+  .home-video-icon {
+    width: 5rem;
+    height: 5rem;
+  }
+
+  .home-scrapbook-grid {
+    --t-card-title: clamp(1.15rem, 1.3vw, 1.35rem);
+    --t-item-title: clamp(0.95rem, 1vw, 1.05rem);
+    --t-body: clamp(0.95rem, 1vw, 1.05rem);
+    --t-meta: clamp(0.8rem, 0.9vw, 0.9rem);
+    --t-pill: clamp(0.78rem, 0.85vw, 0.88rem);
+  }
+
+  .home-streak-pill {
+    font-size: clamp(0.8rem, 0.9vw, 0.9rem);
+  }
+
+  .home-quest-ratio {
+    font-size: 1.05rem;
+  }
+
+  .home-sotd-word {
+    font-size: 2rem;
+    line-height: 1.15;
+  }
+
+  .home-watch-pill {
+    font-size: 0.88rem;
+  }
+
+  .home-topic-wrap .cel-paw-pill {
+    font-size: 0.88rem;
+    padding: 0.28rem 0.4rem 0.28rem 0.5rem;
+    gap: 0.3rem;
+  }
+
+  .home-topic-wrap .cel-paw-pill-icon {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  .home-topic-wrap .cel-paw-pill-inner {
+    padding: 0.32rem 0.75rem;
+  }
+
+  .home-card-title,
+  .home-notepad-title,
+  .home-flashcard-head {
+    font-size: 1.65rem;
+  }
+
+  .home-view-all {
+    font-size: 1rem;
+  }
+
+  .home-cta-wrap {
+    justify-content: center;
+  }
+
+  .home-cta-wrap .cel-btn {
+    width: min(100%, 31rem);
+    min-width: 0;
+    max-width: 100%;
+    min-height: 3.65rem;
+    padding: 0.5rem 1.6rem;
+    font-size: clamp(1.8rem, 1.8vw, 1.9rem);
+  }
+
+  .home-cta-wrap .cel-btn svg {
+    width: 1.55rem;
+    height: 1.55rem;
+  }
+
+  .home-paw-watermark {
+    width: 4.5rem;
+    height: 4.5rem;
+    top: 0.7rem;
+    right: 0.65rem;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .home-scrapbook-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 0.85rem;
+  }
+
+  .home-notepad-head {
+    flex-wrap: wrap;
+  }
+
+  .home-notepad-title,
+  .home-flashcard-head {
+    font-size: 1.25rem;
+  }
+
+  .home-card-title {
+    font-size: 1.15rem;
+  }
+
+  .home-sotd-word {
+    font-size: 1.55rem;
+  }
+}
+
+/*  2. MAP SECTION  */
 .map-page-stack {
   display: flex;
   flex-direction: column;
@@ -940,7 +1442,7 @@
   object-fit: fill;
 }
 
-/* Unified Storybook Map Stop Anchor (Large places/* Illustration + Compact Paw Button + Crisp White Pill) */
+/* Unified Storybook Map Stop Anchor */
 .map-viewport-frame .map-stop-anchor {
   width: auto;
   min-width: 0;
@@ -1163,7 +1665,7 @@
   color: var(--ui-ink-body);
 }
 
-/* Slim Single-Row Paperclip SESSION GOALS Bar (Fits 100% Above-the-Fold on Laptop & Desktop!) */
+/* Slim Single-Row Paperclip SESSION GOALS Bar */
 .session-goals-card {
   position: relative;
   display: flex;
@@ -1298,7 +1800,7 @@
   color: var(--ui-ink-body);
 }
 
-/* ==================== 3. PRACTICE SECTION (CLIPBOARD + WALL CALENDAR) ==================== */
+/*  3. PRACTICE SECTION  */
 .practice-lock-banner {
   display: flex;
   flex-wrap: wrap;
@@ -1340,7 +1842,7 @@
   grid-template-columns: 1fr;
   gap: 2rem;
   align-items: stretch;
-  margin-top: 0.85rem; /* breathing room for top clipboard clip & calendar rings */
+  margin-top: 0.85rem; 
 }
 .practice-top-grid > * { min-width: 0; }
 @media (min-width: 1024px) {
@@ -1387,7 +1889,7 @@
   }
 }
 
-/* Left: DAILY QUEST Clipboard Card (Pure-CSS Silver Metal Clip on Top!) */
+/* Left: DAILY QUEST */
 .practice-quest-card {
   position: relative;
   display: flex;
@@ -1517,7 +2019,7 @@
   object-fit: contain;
 }
 
-/* Right: MY STREAK Wall Calendar Card (2 Matte Golden Binder Rings on Top!) */
+/* Right: MY STREAK */
 .practice-streak-card {
   position: relative;
   display: flex;
@@ -1643,7 +2145,7 @@
   filter: saturate(0.75);
 }
 
-/* ==================== 4. LIBRARY SECTION (WOOD BANNER + SHELF + BOTTOM ARROWS) ==================== */
+/*  4. LIBRARY SECTION */
 .library-page-wrap {
   display: flex;
   flex-direction: column;
@@ -1840,7 +2342,7 @@
   pointer-events: none;
 }
 
-/* Pure-CSS Crisp Bookplates with Gold Rivets (NEVER collides with text!) */
+/* Pure-CSS Crisp Bookplates with Gold Rivets */
 .library-bookplates-row {
   position: absolute;
   left: 5.6rem;
@@ -1908,7 +2410,7 @@
   .library-mobile-plate { display: none; }
 }
 
-/* Centered Bottom Library Controls (< • • > — zero overlap with shelf props!) */
+/* Centered Bottom Library Controls */
 .library-nav-dock {
   margin-top: 1.1rem;
   display: flex;
@@ -1941,7 +2443,7 @@
   transform: scale(1.18);
 }
 
-/* ==================== 5. BADGES SECTION (PRESERVED & ALIGNED) ==================== */
+/*  5. BADGES SECTION */
 .badges-split {
   display: grid;
   gap: var(--ui-card-gap);
@@ -2095,12 +2597,7 @@
 .dark .honor-title { color: var(--ink); }
 .dark .honor-desc { color: var(--ink-soft); }
 
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   PRACTICE ARCADE & QUIZ MODES — Kids Ages 7–11 Visual Hierarchy
-   Clean, Spacious Figma-Grade Matte 2-Tone Cel-Shaded UI (Zero AI Clutter)
-   ═══════════════════════════════════════════════════════════════════════════ */
-
+/* PRACTICE ARCADE & QUIZ MODES */
 .game-panel {
   display: flex;
   flex-direction: column;
@@ -2194,7 +2691,6 @@
   width: 100%;
 }
 
-/* Shared Question Shell & Visual Hierarchy */
 .qv-shell {
   width: 100%;
   max-width: 56rem;
@@ -2285,7 +2781,7 @@
   color: var(--ink);
 }
 
-/* Color-Coded Number Badges (High Contrast for Ages 7–11) */
+/* Color-Coded Number Badges */
 .qv-num-badge {
   display: inline-flex;
   align-items: center;
@@ -2481,7 +2977,7 @@
   line-height: 1;
 }
 
-/* ── MODE 1: NAME THE SIGN — 2x2 Tactile Answer Cards ── */
+/* MODE 1: NAME THE SIGN */
 .qv-choice-grid {
   width: 100%;
   max-width: 48rem;
@@ -2578,7 +3074,7 @@
   color: #ffffff;
 }
 
-/* ── MODE 2: SIGN SELECTION — Spacious 2x2 Landscape Grid (Zero Scroll) ── */
+/* MODE 2: SIGN SELECTION */
 .qv-sign-grid {
   width: 100%;
   max-width: 48rem;
@@ -2664,7 +3160,7 @@
   background: #2eb67d;
 }
 
-/* ── MODE 3: MATCH PAIRS — Balanced Two-Column Duolingo-Style Board ── */
+/* MODE 3: MATCH PAIRS */
 .qv-match-grid {
   width: 100%;
   max-width: 52rem;
@@ -2789,7 +3285,7 @@
   color: #8ef0c3;
 }
 
-/* ── MODE 4: BUILD A CONVERSATION — Centered Symmetrical Sentence Builder ── */
+/* MODE 4: BUILD A CONVERSATION */
 .qv-slots-tray {
   width: 100%;
   max-width: 44rem;
@@ -3111,7 +3607,7 @@
   gap: 0.85rem;
 }
 
-/* Laptop 1366x768 Zero-Scroll Fit Guard across all 4 Practice Modes */
+/* Laptop 1366x768 */
 @media (min-width: 1024px) and (max-height: 820px) {
   .game-shell { padding: 0.85rem; }
   .game-panel {
@@ -3136,9 +3632,7 @@
 }
 
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   OUT OF HEARTS / HEARTS RECHARGING MODAL (Option 1 — Clean & Story-Safe)
-   ═══════════════════════════════════════════════════════════════════════════ */
+/* OUT OF HEARTS / HEARTS RECHARGING MODAL */
 .ooh-wrap {
   width: 100%;
   display: flex;
@@ -3287,10 +3781,6 @@
   .ooh-secondary-row { grid-template-columns: 1fr; }
 }
 
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   UNIFIED 5-SEGMENT PRACTICE HUD & AIRY KIDS-UX SPACING POLISH (Ages 7–11)
-   ═══════════════════════════════════════════════════════════════════════════ */
 .game-topbar-left {
   display: inline-flex;
   align-items: center;
@@ -3372,7 +3862,6 @@
 }
 .dark .game-seg-count { color: var(--ink); }
 
-/* Generous Vertical Breathing Room & Uncluttered Headers */
 .qv-shell {
   gap: 1.65rem;
 }
@@ -3465,7 +3954,7 @@
   margin-top: 0.35rem;
 }
 
-/* Laptop 1366x768 Balanced Zero-Scroll Fit (Spacious without clipping!) */
+/* Laptop 1366x768 */
 @media (min-width: 1024px) and (max-height: 820px) {
   .qv-shell { gap: 1.15rem; }
   .qv-shell--match { gap: 1.05rem; }
@@ -3485,12 +3974,9 @@
 }
 
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   FEATURE/GAMEPLAY — 4-Pill Stepper Bar (Image 6) & Matte 2-Tone Phase Cards
-   Story (No First-Play Skip), Lesson Flashcard, Clue & Level Done
-   ═══════════════════════════════════════════════════════════════════════════ */
+/* FEATURE/GAMEPLAY */
 
-/* 1. Unified 4-Pill Gameplay Stepper (Story —○— Lesson —○— Quiz —○— Clue) */
+/* 1. Unified 4-Pill Gameplay Stepper */
 .gp-stepper {
   flex: 1;
   min-width: 0;
@@ -3686,7 +4172,6 @@
   max-height: 22rem;
 }
 
-/* Warm Cream Matte 2-Tone Cel-Shaded Story / Lesson Card */
 .gp-cream-card {
   display: flex;
   flex-direction: column;
@@ -3753,7 +4238,6 @@
 }
 .dark .gp-body { color: var(--ink-soft); }
 
-/* Lesson Flashcard Typography & Tip Box */
 .gp-sign-title {
   margin: 0;
   font-family: var(--font-display);
@@ -4040,7 +4524,7 @@
   min-width: 11rem;
 }
 
-/* Laptop 1366x768 Zero-Scroll Fit for Story & Lesson */
+/* Laptop 1366x768 */
 @media (min-width: 1024px) and (max-height: 820px) {
   .gp-media-inner img { max-height: 23.5rem; }
   .gp-lesson-video .sv-stage { max-height: 17.5rem; }
@@ -4049,11 +4533,11 @@
 }
 
 
-/* ═══════════════════════════════════════════════════════════════════════════
+/* 
    v1.2 STUDIO GAMEPLAY & KIDS UX UPGRADE (Ages 7–11)
    Docked Action & Feedback Bar, Tactile 3-State Cards/Buttons,
    Floating 2-Column Hearts Recharging Pop-Up & Containerless Celebration
-   ═══════════════════════════════════════════════════════════════════════════ */
+    */
 
 /* 1. Full-Bleed Game Panel & Docked Layout Shell */
 .game-panel {
@@ -5145,10 +5629,10 @@
 }
 
 
-/* ═══════════════════════════════════════════════════════════════════════════
+/* 
    v1.3 FULL-PAGE COMIC STORY READER & UNIFIED CURVED BOTTOM DOCK PANEL
    Keeps the exact curved top-corner bottom panel shape from Story -> Badge!
-   ═══════════════════════════════════════════════════════════════════════════ */
+    */
 
 /* 1. Unified Curved Bottom Dock Panel (Exact Shape of Image 2 Across ALL Phases!) */
 .qv-dock-bar {
@@ -5184,7 +5668,7 @@
   border-color: #ea5b74;
 }
 
-/* 3-Column Dock Layout (Left Back | Centered Dots + Page Label | Right Next CTA) */
+/* 3-Column Dock Layout */
 .qv-dock-inner--3col {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -5273,7 +5757,7 @@
   }
 }
 
-/* 2. Full-Page Comic Story Stage (Image 1) */
+/* 2. Full-Page Comic Story */
 .gp-story-open,
 .gp-docked-phase {
   flex: 1;
@@ -5368,7 +5852,7 @@
   object-fit: cover;
 }
 
-/* Crisp In-Comic Narrative Caption Box (Only shown on scene illustrations without embedded speech bubbles) */
+/* Only shown on scene illustrations without embedded speech bubbles */
 .gp-comic-caption-box {
   position: absolute;
   left: 1rem;
@@ -5401,13 +5885,12 @@
   color: #261569;
 }
 
-/* Vertically Centered Lesson / Clue Card When Navigation Lives in Curved Bottom Dock */
 .gp-lesson-card--docked {
   justify-content: center;
   gap: 1rem;
 }
 
-/* Laptop 1366x768 Zero-Scroll Fit Guard for Full-Page Story Comic & Docked Lesson */
+/* Laptop 1366x768 */
 @media (min-width: 1024px) and (max-height: 820px) {
   .gp-story-stage {
     padding: 0.05rem 1.85rem 0.65rem;
@@ -5424,13 +5907,6 @@
   }
 }
 
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   v1.2.2 FULL-PAGE COMIC STORY READER & CONTINUOUS CURVED BOTTOM DOCK PANEL
-   (Kept consistently from Story → Lesson → Quiz → Clue → Badge Achieved!)
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-/* 1. Sweeping Rounded Top-Corner Curved Bottom Panel Shape (Image 2 Reference) */
 .qv-dock-bar {
   width: 100%;
   border-radius: 1.95rem 1.95rem 0 0;
@@ -5521,7 +5997,7 @@
   }
 }
 
-/* 2. Full-Page Comic Story Reader (Image 1 Reference) */
+/* 2. Full-Page Comic Story Reader */
 .gp-story-open,
 .gp-docked-phase {
   flex: 1;
@@ -5654,7 +6130,7 @@
   padding: 2rem 1.85rem;
 }
 
-/* 4. Laptop 1366x768 Zero-Scroll Fit Guard for Full-Page Comic & Docked Lesson */
+/* 4. Laptop 1366x768 */
 @media (min-width: 1024px) and (max-height: 820px) {
   .gp-story-stage {
     gap: 0.45rem;
@@ -5676,7 +6152,7 @@
   }
 }
 
-/* 12. Curved Top-Corner Bottom Dock Panel (Story -> Lesson -> Quiz -> Clue -> Badge Achieved) */
+/* 12. Curved Top-Corner Bottom Dock Panel */
 .qv-dock-bar {
   width: 100%;
   min-height: 5.2rem;

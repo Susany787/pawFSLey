@@ -37,6 +37,7 @@ export const img = {
     boyAvatar: "./assets/ui/home/boy-avatar.png",
     signVideoIcon: "./assets/ui/home/sign-video-icon.png",
     sparkles: "./assets/ui/home/sparkles.png",
+    pawWatermark: "./assets/ui/home/home-paw-watermark.png",
   },
 
   map: {
