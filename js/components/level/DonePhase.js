@@ -113,11 +113,11 @@ export function mountDonePhase(container, level) {
           </div>
           <div class="qv-dock-right">
             ${next ? `
-              <a href="${hrefFor(`/level/${next.id}`)}" class="cel-btn cel-btn--purple qv-dock-cta" autofocus>
+              <a href="${hrefFor(`/level/${next.id}`)}" class="cel-btn cel-btn--purple qv-dock-cta">
                 <span>${esc(t("continueBtn"))}</span> ${icons.arrowRight("size-5")}
               </a>
             ` : `
-              <a href="${hrefFor("/home")}" class="cel-btn cel-btn--purple qv-dock-cta" autofocus>
+              <a href="${hrefFor("/home")}" class="cel-btn cel-btn--purple qv-dock-cta">
                 <span>${esc(t("goHome"))}</span> ${icons.arrowRight("size-5")}
               </a>
             `}

@@ -159,6 +159,7 @@ export const dict = {
   tryAgain: { en: "TRY AGAIN", tl: "SUBUKAN ULIT" },
   matchHow: { en: "Tap a sign on the left, then tap its matching word on the right.", tl: "I-tap ang senyas sa kaliwa, tapos ang katugmang salita sa kanan." },
   dockKeysHint: { en: "Press keys 1–4 to pick", tl: "Pindutin ang 1–4 para pumili" },
+  clueKeysHint: { en: "Press keys 1–3 to pick", tl: "Pindutin ang 1–3 para pumili" },
   clear: { en: "Clear", tl: "Burahin" },
   correct: { en: "Correct!", tl: "Tama!" },
   notQuite: { en: "Not quite!", tl: "Hindi pa tama!" },
