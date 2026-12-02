@@ -414,6 +414,28 @@ export function mountWelcomePage(root, signal) {
         <ellipse cx="31.5" cy="18.4" rx="3.1" ry="3.8" transform="rotate(18 31.5 18.4)" fill="#C692F7" stroke="#5B28A8" stroke-width="2.2"/>
         <path d="M13.5 27.2C13.5 22.8 17.5 19.6 22 19.6C26.5 19.6 30.5 22.8 30.5 27.2C30.5 30.2 28 31.8 25.4 31.8C23.8 31.8 22.9 31 22 31C21.1 31 20.2 31.8 18.6 31.8C16 31.8 13.5 30.2 13.5 27.2Z" fill="#C692F7" stroke="#5B28A8" stroke-width="2.2" stroke-linejoin="round"/>
       </svg>`;
+      const bannerTrailSvg = `<svg class="pp-banner-bg-art" viewBox="0 0 280 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="242" cy="48" r="56" fill="#EBE2FD" opacity="0.55"/>
+        <path d="M12 78 C 58 84, 88 32, 138 42 C 176 50, 186 72, 212 52" stroke="#CBB9F2" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="6 7"/>
+        <g fill="#D1C0F6" transform="translate(64 56) rotate(-18) scale(0.55)">
+          <ellipse cx="-11" cy="-6" rx="3.4" ry="4.4" transform="rotate(-18 -11 -6)"/>
+          <ellipse cx="-3.8" cy="-11.5" rx="3.6" ry="4.6" transform="rotate(-6 -3.8 -11.5)"/>
+          <ellipse cx="4.2" cy="-11.5" rx="3.6" ry="4.6" transform="rotate(6 4.2 -11.5)"/>
+          <ellipse cx="11" cy="-6" rx="3.4" ry="4.4" transform="rotate(18 11 -6)"/>
+          <path d="M-9.5 3.5C-9.5-1-5-4.5 0-4.5C5-4.5 9.5-1 9.5 3.5C9.5 7 6.8 9 3.6 9C2 9 1 8.2 0 8.2C-1 8.2-2 9-3.6 9C-6.8 9-9.5 7-9.5 3.5Z"/>
+        </g>
+        <g fill="#C6B2F2" transform="translate(132 41) rotate(12) scale(0.58)">
+          <ellipse cx="-11" cy="-6" rx="3.4" ry="4.4" transform="rotate(-18 -11 -6)"/>
+          <ellipse cx="-3.8" cy="-11.5" rx="3.6" ry="4.6" transform="rotate(-6 -3.8 -11.5)"/>
+          <ellipse cx="4.2" cy="-11.5" rx="3.6" ry="4.6" transform="rotate(6 4.2 -11.5)"/>
+          <ellipse cx="11" cy="-6" rx="3.4" ry="4.4" transform="rotate(18 11 -6)"/>
+          <path d="M-9.5 3.5C-9.5-1-5-4.5 0-4.5C5-4.5 9.5-1 9.5 3.5C9.5 7 6.8 9 3.6 9C2 9 1 8.2 0 8.2C-1 8.2-2 9-3.6 9C-6.8 9-9.5 7-9.5 3.5Z"/>
+        </g>
+        <g transform="translate(216 20) rotate(8)">
+          <path d="M2 24 L40 8 L28 38 L19 28 L2 24 Z" fill="#FDE48B" stroke="#855EE0" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M40 8 L19 28 L18 37 L24 30" fill="#F4C752" stroke="#855EE0" stroke-width="2.2" stroke-linejoin="round"/>
+        </g>
+      </svg>`;
 
       root.innerHTML = `
         <main class="ob-shell">
@@ -451,7 +473,7 @@ export function mountWelcomePage(root, signal) {
                           <span class="pp-pass-label">${lang === "tl" ? "PANGALAN NG EXPLORER" : "EXPLORER NAME"}</span>
                           <span class="pp-pass-username">${esc(createdPass.username)}</span>
                         </div>
-                        <img src="${img.parsleyBanner}" alt="Parsley" class="pp-banner-parsley" draggable="false" />
+                        ${bannerTrailSvg}
                       </div>
 
                       <div class="pp-pass-trays">
