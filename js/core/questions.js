@@ -142,5 +142,5 @@ export function buildLevelQuiz(level, rng = Math.random) {
     return makeQuestion(group.kind, target, pool, rng, level);
   });
 
-  return shuffle(questions, rng);
+  return shuffle(questions, rng).slice(0, 5);
 }
