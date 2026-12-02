@@ -34,14 +34,14 @@ function renderDockBar({ status, practice, leftIdleHtml, canCheck, locked, isMat
   let rightHtml = "";
   if (isMatch && status !== "wrong") {
     rightHtml = `
-      <button type="button" data-mp-next class="cel-btn cel-btn--teal qv-dock-cta" ${status === "correct" ? "autofocus" : "disabled"}>
+      <button type="button" data-mp-next class="cel-btn cel-btn--teal qv-dock-cta" ${status === "correct" ? "" : "disabled"}>
         <span>${esc(status === "correct" ? t("continueBtn") : t("next"))}</span>
         ${icons.arrowRight("size-5")}
       </button>
     `;
   } else if (status === "correct") {
     rightHtml = `
-      <button type="button" data-qv-next class="cel-btn cel-btn--teal qv-dock-cta" autofocus>
+      <button type="button" data-qv-next class="cel-btn cel-btn--teal qv-dock-cta">
         <span>${esc(t("continueBtn"))}</span>
         ${icons.arrowRight("size-5")}
       </button>
@@ -390,7 +390,7 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
                         >
                           <span class="qv-num-badge qv-num-badge--match-${i % 4}" aria-hidden="true">${i + 1}</span>
                           <div class="qv-match-thumb">${renderSignTile(s)}</div>
-                          ${isMatched ? `<span class="qv-match-check" aria-hidden="true">${icons.check("size-4")}</span>` : ""}
+                          ${isMatched || isPicked ? `<span class="qv-match-check" aria-hidden="true">${icons.check("size-4")}</span>` : ""}
                         </button>
                       `;
                     })

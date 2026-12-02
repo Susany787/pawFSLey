@@ -36,7 +36,7 @@ function renderClueDock({ status, canCheck, out }) {
 
   let rightHtml = "";
   if (status === "correct") {
-    rightHtml = `<button type="button" data-clue-solved class="cel-btn cel-btn--teal qv-dock-cta" autofocus><span>${esc(t("continueBtn"))}</span> ${icons.arrowRight("size-5")}</button>`;
+    rightHtml = `<button type="button" data-clue-solved class="cel-btn cel-btn--teal qv-dock-cta"><span>${esc(t("continueBtn"))}</span> ${icons.arrowRight("size-5")}</button>`;
   } else if (status === "wrong") {
     rightHtml = `<button type="button" data-clue-retry class="cel-btn cel-btn--coral qv-dock-cta" ${out ? "disabled" : ""}>${icons.rotateCcw("size-5")} <span>${esc(t("tryAgain"))}</span></button>`;
   } else {
@@ -104,7 +104,7 @@ export function mountCluePhase(container, { level, onSolved }, signal) {
                 </button>
               </div>
               <div class="qv-dock-right">
-                <button type="button" data-clue-answer class="cel-btn cel-btn--purple qv-dock-cta" autofocus>
+                <button type="button" data-clue-answer class="cel-btn cel-btn--purple qv-dock-cta">
                   ${icons.mapPin("size-5")} <span>${esc(t("iKnowWhere"))}</span>
                 </button>
               </div>

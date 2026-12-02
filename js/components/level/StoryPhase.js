@@ -77,7 +77,7 @@ export function mountStoryPhase(container, level, onDone, signal) {
             </div>
 
             <div class="qv-dock-right">
-              <button type="button" data-story-next class="cel-btn cel-btn--purple qv-dock-cta" autofocus>
+              <button type="button" data-story-next class="cel-btn cel-btn--purple qv-dock-cta">
                 <span>${esc(last ? t("continueBtn") : t("next"))}</span>
                 ${icons.chevronRight("size-5")}
               </button>

@@ -1182,6 +1182,44 @@
 .qv-num-badge--match-2 { background: #7956d4; box-shadow: 0 2px 0 0 #5837b0; }
 .qv-num-badge--match-3 { background: #45b3e8; box-shadow: 0 2px 0 0 #258ec2; }
 
+.qv-match-sign:nth-child(1) {
+  --match-border: #f0ad38;
+  --match-shadow: #d58e1c;
+  --match-hover: #fff0d6;
+}
+
+.qv-match-sign:nth-child(2) {
+  --match-border: #1eb987;
+  --match-shadow: #148f67;
+  --match-hover: #e0f8ed;
+}
+
+.qv-match-sign:nth-child(3) {
+  --match-border: #a990eb;
+  --match-shadow: #8d71db;
+  --match-hover: #eee5ff;
+}
+
+.qv-match-sign:nth-child(4) {
+  --match-border: #45b3e8;
+  --match-shadow: #258ec2;
+  --match-hover: #e0f4ff;
+}
+
+.qv-match-sign:not(.is-selected):not(.is-matched) {
+  border-color: var(--match-border);
+  box-shadow: 0 5px 0 0 var(--match-shadow);
+}
+
+.qv-match-sign:hover:not([disabled]):not(.is-selected):not(.is-matched) {
+  border-color: var(--match-border);
+  background: var(--match-hover);
+}
+
+.dark .qv-match-sign:hover:not([disabled]):not(.is-selected):not(.is-matched) {
+  background: var(--surface);
+}
+
 .qv-match-sign,
 .qv-match-word {
   position: relative;
@@ -1215,6 +1253,18 @@
 .qv-match-word .qv-match-check {
   position: absolute;
   right: 0.9rem;
+}
+.qv-match-sign .qv-match-check {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.85rem;
+  z-index: 5;
+}
+.qv-match-sign.is-selected .qv-match-check {
+  background: #7956d4;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 0 #5837b0;
 }
 
 /* Build a Conversation: Tap-to-Return X Badge + Color-Coded Bank Cards (Mockup 6) */
@@ -1647,11 +1697,9 @@
   .sv-controls { margin-top: 0.45rem; }
   .qv-choice-grid { gap: 0.78rem; }
   .qv-choice-card { min-height: 3.55rem; padding: 0.55rem 1rem; }
-  .qv-sign-card .sv-tile { max-height: 9rem; }
   .qv-sign-grid { gap: 0.8rem; }
   .qv-match-sign,
   .qv-match-word { min-height: 4.35rem; }
-  .qv-match-thumb .sv-tile { height: 3.35rem; }
   .qv-match-stack { gap: 0.6rem; }
   .qv-slots-tray { min-height: 8.6rem; padding: 0.85rem 1.15rem; gap: 1rem; }
   .qv-slot-card,
