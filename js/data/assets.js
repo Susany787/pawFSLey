@@ -136,10 +136,10 @@ export const img = {
   comics: {
     prologue: {
       girl: {
-        p1: "./assets/comics/prologue/girl/prologue_girl_p1.mp4",
-        p2: "./assets/comics/prologue/girl/prologue_girl_p2.mp4",
-        p3: "./assets/comics/prologue/girl/prologue_girl_p3.mp4",
-        p4: "./assets/comics/prologue/girl/prologue_girl_p4.mp4",
+        p1: "./assets/comics/prologue/girl/prologue_girl_p1.png",
+        p2: "./assets/comics/prologue/girl/prologue_girl_p2.png",
+        p3: "./assets/comics/prologue/girl/prologue_girl_p3.png",
+        p4: "./assets/comics/prologue/girl/prologue_girl_p4.png",
       },
     },
   },

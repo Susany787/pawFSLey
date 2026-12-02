@@ -896,7 +896,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #50dce3;
+  background: #ffffff;
   margin: 0 auto;
 }
 .ob-prologue-viewport > [data-comic-media] {
@@ -916,7 +916,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #50dce3;
+  background: #ffffff;
 }
 .ob-finale-canvas {
   position: relative;

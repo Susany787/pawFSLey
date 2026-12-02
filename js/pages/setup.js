@@ -18,15 +18,15 @@ function readDraftAuth() {
 }
 
 const GIRL_PROLOGUE_SHOTS = [
-  { page: 1, mediaType: "video", src: img.comics.prologue.girl.p1, aspect: "944 / 754", ar: 944 / 754, panelLabel: "Panel 1", cx: 34, cy: 27.5, zoom: 2.08 },
-  { page: 1, mediaType: "video", src: img.comics.prologue.girl.p1, aspect: "944 / 754", ar: 944 / 754, panelLabel: "Panel 2", cx: 80, cy: 27, zoom: 2.04 },
-  { page: 1, mediaType: "video", src: img.comics.prologue.girl.p1, aspect: "944 / 754", ar: 944 / 754, panelLabel: "Panel 3", cx: 20.5, cy: 72, zoom: 2.08 },
-  { page: 1, mediaType: "video", src: img.comics.prologue.girl.p1, aspect: "944 / 754", ar: 944 / 754, panelLabel: "Panel 4", cx: 66, cy: 72, zoom: 2.08 },
-  { page: 2, mediaType: "video", src: img.comics.prologue.girl.p2, aspect: "944 / 754", ar: 944 / 754, panelLabel: "Panel 5", cx: 25, cy: 28.5, zoom: 2.08 },
-  { page: 2, mediaType: "video", src: img.comics.prologue.girl.p2, aspect: "944 / 754", ar: 944 / 754, panelLabel: "Panel 6", cx: 70, cy: 27, zoom: 2.02 },
-  { page: 2, mediaType: "video", src: img.comics.prologue.girl.p2, aspect: "944 / 754", ar: 944 / 754, panelLabel: "Panel 7", cx: 28.5, cy: 71.5, zoom: 2.08 },
-  { page: 2, mediaType: "video", src: img.comics.prologue.girl.p2, aspect: "944 / 754", ar: 944 / 754, panelLabel: "Panel 8", cx: 75, cy: 66.5, zoom: 1.76 },
-  { page: 3, mediaType: "video", src: img.comics.prologue.girl.p3, aspect: "944 / 754", ar: 944 / 754, panelLabel: "Panel 9", cx: 50, cy: 46.5, zoom: 1.35 },
+  { page: 1, mediaType: "image", src: img.comics.prologue.girl.p1, aspect: "2 / 1", ar: 2, panelLabel: "Panel 1", cx: 40.5, cy: 28.5, zoom: 2.08 },
+  { page: 1, mediaType: "image", src: img.comics.prologue.girl.p1, aspect: "2 / 1", ar: 2, panelLabel: "Panel 2", cx: 68.5, cy: 28, zoom: 2.05 },
+  { page: 1, mediaType: "image", src: img.comics.prologue.girl.p1, aspect: "2 / 1", ar: 2, panelLabel: "Panel 3", cx: 32.8, cy: 72, zoom: 2.08 },
+  { page: 1, mediaType: "image", src: img.comics.prologue.girl.p1, aspect: "2 / 1", ar: 2, panelLabel: "Panel 4", cx: 59.5, cy: 72, zoom: 2.08 },
+  { page: 2, mediaType: "image", src: img.comics.prologue.girl.p2, aspect: "2 / 1", ar: 2, panelLabel: "Panel 5", cx: 34.2, cy: 29, zoom: 2.08 },
+  { page: 2, mediaType: "image", src: img.comics.prologue.girl.p2, aspect: "2 / 1", ar: 2, panelLabel: "Panel 6", cx: 63.5, cy: 28, zoom: 2.04 },
+  { page: 2, mediaType: "image", src: img.comics.prologue.girl.p2, aspect: "2 / 1", ar: 2, panelLabel: "Panel 7", cx: 36, cy: 71, zoom: 2.08 },
+  { page: 2, mediaType: "image", src: img.comics.prologue.girl.p2, aspect: "2 / 1", ar: 2, panelLabel: "Panel 8", cx: 66, cy: 64.8, zoom: 1.76 },
+  { page: 3, mediaType: "image", src: img.comics.prologue.girl.p3, aspect: "2 / 1", ar: 2, panelLabel: "Panel 9", cx: 50, cy: 47, zoom: 1.38 },
 ];
 
 const DEFAULT_PROLOGUE_SHOTS = [
@@ -276,16 +276,16 @@ export function mountSetupPage(root, signal) {
     const shot = shots[shotIdx];
     const isGirlComic = chosenGender === "girl";
     const finaleSrc = isGirlComic ? img.comics.prologue.girl.p4 : img.prologueP4;
-    const finaleAspect = isGirlComic ? "944 / 754" : "615 / 425";
-    const finaleAr = isGirlComic ? 944 / 754 : 615 / 425;
+    const finaleAspect = isGirlComic ? "2 / 1" : "615 / 425";
+    const finaleAr = isGirlComic ? 2 : 615 / 425;
     const finaleOverlays = isGirlComic
       ? {
-          reply: "left:20.5%;top:12.5%;width:21%;height:15%;padding:0.15rem",
-          replyText: "font-size:clamp(9px,1.28vw,13.5px);font-weight:800;line-height:1.12;color:#1F1A36",
-          neighbor: "left:49.6%;top:25.2%;width:23.2%;height:15.5%;padding:0.16rem",
-          neighborText: "font-size:clamp(6.8px,0.85vw,9.4px);font-weight:700;line-height:1.18;color:#1F1A36",
-          caption: "left:61%;top:71.2%;width:31%;height:6.8%;padding:0 0.35rem",
-          captionText: "font-size:clamp(7px,0.88vw,9.5px);font-weight:800;line-height:1.14;color:#1F1A36",
+          reply: "left:31.5%;top:12.5%;width:13.2%;height:15.5%;padding:0.12rem",
+          replyText: "font-size:clamp(9px,1.2vw,13px);font-weight:800;line-height:1.12;color:#1F1A36",
+          neighbor: "left:49.5%;top:25.2%;width:14.6%;height:15.5%;padding:0.14rem",
+          neighborText: "font-size:clamp(6.8px,0.82vw,9.2px);font-weight:700;line-height:1.18;color:#1F1A36",
+          caption: "left:56.8%;top:70.6%;width:19.2%;height:7.2%;padding:0 0.25rem",
+          captionText: "font-size:clamp(6.8px,0.82vw,9.2px);font-weight:800;line-height:1.14;color:#1F1A36",
         }
       : {
           reply: "left:18.8%;top:6%;width:22.5%;height:21%;padding:0.25rem",
@@ -556,11 +556,7 @@ export function mountSetupPage(root, signal) {
                   <div class="ob-prologue-frame ob-finale-frame">
                     <div class="comic-viewport ob-prologue-viewport ob-finale-viewport">
                       <div class="ob-finale-canvas" style="aspect-ratio:${finaleAspect};${isGirlComic ? "transform:translateY(3.5%) scale(1.26)" : ""}">
-                        ${
-                          isGirlComic
-                            ? `<video src="${finaleSrc}" autoplay loop muted playsinline preload="auto" aria-label="Comic scene with ${esc(clean)} and ${esc(neighbor)}"></video>`
-                            : `<img src="${finaleSrc}" alt="Comic scene with ${esc(clean)} and ${esc(neighbor)}" draggable="false" />`
-                        }
+                        <img src="${finaleSrc}" alt="Comic scene with ${esc(clean)} and ${esc(neighbor)}" draggable="false" />
                         <div class="comic-overlay animate-pop" style="${finaleOverlays.reply}">
                           <p class="font-display" style="${finaleOverlays.replyText}">Ako si ${esc(clean)}!</p>
                         </div>
