@@ -18,15 +18,15 @@ function readDraftAuth() {
 }
 
 const GIRL_PROLOGUE_SHOTS = [
-  { page: 1, mediaType: "image", src: img.comics.prologue.girl.p1, aspect: "2 / 1", ar: 2, panelLabel: "Panel 1", cx: 40.5, cy: 28.5, zoom: 2.08 },
-  { page: 1, mediaType: "image", src: img.comics.prologue.girl.p1, aspect: "2 / 1", ar: 2, panelLabel: "Panel 2", cx: 68.5, cy: 28, zoom: 2.05 },
-  { page: 1, mediaType: "image", src: img.comics.prologue.girl.p1, aspect: "2 / 1", ar: 2, panelLabel: "Panel 3", cx: 32.8, cy: 72, zoom: 2.08 },
-  { page: 1, mediaType: "image", src: img.comics.prologue.girl.p1, aspect: "2 / 1", ar: 2, panelLabel: "Panel 4", cx: 59.5, cy: 72, zoom: 2.08 },
-  { page: 2, mediaType: "image", src: img.comics.prologue.girl.p2, aspect: "2 / 1", ar: 2, panelLabel: "Panel 5", cx: 34.2, cy: 29, zoom: 2.08 },
-  { page: 2, mediaType: "image", src: img.comics.prologue.girl.p2, aspect: "2 / 1", ar: 2, panelLabel: "Panel 6", cx: 63.5, cy: 28, zoom: 2.04 },
-  { page: 2, mediaType: "image", src: img.comics.prologue.girl.p2, aspect: "2 / 1", ar: 2, panelLabel: "Panel 7", cx: 36, cy: 71, zoom: 2.08 },
-  { page: 2, mediaType: "image", src: img.comics.prologue.girl.p2, aspect: "2 / 1", ar: 2, panelLabel: "Panel 8", cx: 66, cy: 64.8, zoom: 1.76 },
-  { page: 3, mediaType: "image", src: img.comics.prologue.girl.p3, aspect: "2 / 1", ar: 2, panelLabel: "Panel 9", cx: 50, cy: 47, zoom: 1.38 },
+  { page: 1, mediaType: "image", src: img.comics.prologue.girl.p1, aspect: "1024 / 819", ar: 1024 / 819, panelLabel: "Panel 1", cx: 34, cy: 27.5, zoom: 2.08 },
+  { page: 1, mediaType: "image", src: img.comics.prologue.girl.p1, aspect: "1024 / 819", ar: 1024 / 819, panelLabel: "Panel 2", cx: 80, cy: 27, zoom: 2.04 },
+  { page: 1, mediaType: "image", src: img.comics.prologue.girl.p1, aspect: "1024 / 819", ar: 1024 / 819, panelLabel: "Panel 3", cx: 20.5, cy: 72, zoom: 2.08 },
+  { page: 1, mediaType: "image", src: img.comics.prologue.girl.p1, aspect: "1024 / 819", ar: 1024 / 819, panelLabel: "Panel 4", cx: 66, cy: 72, zoom: 2.08 },
+  { page: 2, mediaType: "image", src: img.comics.prologue.girl.p2, aspect: "1024 / 819", ar: 1024 / 819, panelLabel: "Panel 5", cx: 25, cy: 28.5, zoom: 2.08 },
+  { page: 2, mediaType: "image", src: img.comics.prologue.girl.p2, aspect: "1024 / 819", ar: 1024 / 819, panelLabel: "Panel 6", cx: 70, cy: 27, zoom: 2.02 },
+  { page: 2, mediaType: "image", src: img.comics.prologue.girl.p2, aspect: "1024 / 819", ar: 1024 / 819, panelLabel: "Panel 7", cx: 28.5, cy: 71.5, zoom: 2.08 },
+  { page: 2, mediaType: "image", src: img.comics.prologue.girl.p2, aspect: "1024 / 819", ar: 1024 / 819, panelLabel: "Panel 8", cx: 75, cy: 66.5, zoom: 1.76 },
+  { page: 3, mediaType: "image", src: img.comics.prologue.girl.p3, aspect: "1024 / 819", ar: 1024 / 819, panelLabel: "Panel 9", cx: 50, cy: 46.5, zoom: 1.35 },
 ];
 
 const BOY_PROLOGUE_SHOTS = [
@@ -288,25 +288,15 @@ export function mountSetupPage(root, signal) {
     const shot = shots[shotIdx];
     const isGirlComic = chosenGender === "girl";
     const finaleSrc = isGirlComic ? img.comics.prologue.girl.p4 : img.comics.prologue.boy.p4;
-    const finaleAspect = isGirlComic ? "2 / 1" : "1024 / 819";
-    const finaleAr = isGirlComic ? 2 : 1024 / 819;
-    const finaleOverlays = isGirlComic
-      ? {
-          reply: "left:31.5%;top:12.5%;width:13.2%;height:15.5%;padding:0.12rem",
-          replyText: "font-size:clamp(9px,1.2vw,13px);font-weight:800;line-height:1.12;color:#1F1A36",
-          neighbor: "left:49.5%;top:25.2%;width:14.6%;height:15.5%;padding:0.14rem",
-          neighborText: "font-size:clamp(6.8px,0.82vw,9.2px);font-weight:700;line-height:1.18;color:#1F1A36",
-          caption: "left:56.8%;top:70.6%;width:19.2%;height:7.2%;padding:0 0.25rem",
-          captionText: "font-size:clamp(6.8px,0.82vw,9.2px);font-weight:800;line-height:1.14;color:#1F1A36",
-        }
-      : {
-          reply: "left:20.5%;top:12.5%;width:21%;height:15%;padding:0.15rem",
-          replyText: "font-size:clamp(9px,1.28vw,13.5px);font-weight:800;line-height:1.12;color:#1F1A36",
-          neighbor: "left:49.6%;top:25.2%;width:23.2%;height:15.5%;padding:0.16rem",
-          neighborText: "font-size:clamp(6.8px,0.85vw,9.4px);font-weight:700;line-height:1.18;color:#1F1A36",
-          caption: "left:61%;top:71.2%;width:31%;height:6.8%;padding:0 0.35rem",
-          captionText: "font-size:clamp(7px,0.88vw,9.5px);font-weight:800;line-height:1.14;color:#1F1A36",
-        };
+    const finaleAspect = "1024 / 819";
+    const finaleOverlays = {
+      reply: "left:20.5%;top:12.5%;width:21%;height:15%;padding:0.15rem",
+      replyText: "font-size:clamp(9px,1.28vw,13.5px);font-weight:800;line-height:1.12;color:#1F1A36",
+      neighbor: "left:49.6%;top:25.2%;width:23.2%;height:15.5%;padding:0.16rem",
+      neighborText: "font-size:clamp(6.8px,0.85vw,9.4px);font-weight:700;line-height:1.18;color:#1F1A36",
+      caption: "left:61%;top:71.2%;width:31%;height:6.8%;padding:0 0.35rem",
+      captionText: "font-size:clamp(7px,0.88vw,9.5px);font-weight:800;line-height:1.14;color:#1F1A36",
+    };
     const replyCtaLabel = tl
       ? `SABIHIN: “AKO SI ${(clean || "...").toUpperCase()}!”`
       : `SAY “AKO SI ${(clean || "...").toUpperCase()}!”`;
