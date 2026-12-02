@@ -1,11 +1,19 @@
 export const img = {
   logo: "./assets/logo.png",
   welcomeBg: "./assets/ui/welcome_meadow_bg.jpg",
+  welcomeBgTablet: "./assets/ui/welcome_meadow_bg_tablet.jpg",
+  welcomeBgMobile: "./assets/ui/welcome_meadow_bg_mobile.jpg",
   parsleyPeeking: "./assets/ui/parsley_peeking.png",
+  pawpassStamp: "./assets/ui/pawpass_stamp.png",
+  pawpassNameBannerBg: "./assets/ui/pawpass_name_banner_bg.jpg",
+  reminderTogether: "./assets/ui/reminder_together.jpg",
+  reminderKindness: "./assets/ui/reminder_kindness.png",
   parsley: "./assets/parsley.jpg",
   parsleyWave: "./assets/parsley-wave.jpg",
   playerGirl: "./assets/ui/home/girl-avatar.png",
   playerBoy: "./assets/ui/home/boy-avatar.png",
+  miaAvatar: "./assets/ui/home/mia-avatar.png",
+  leoAvatar: "./assets/ui/home/leo-avatar.png",
   ateMina: "./assets/ate-mina.svg",
   kuyaLeo: "./assets/kuya-leo.svg",
   mapTrail: "./assets/ui/places/map_trail.png",
@@ -124,6 +132,22 @@ export const img = {
   prologueP2: "./assets/prologue-p2.jpg",
   prologueP3: "./assets/prologue-p3.jpg",
   prologueP4: "./assets/prologue-p4.jpg",
+  comics: {
+    prologue: {
+      girl: {
+        p1: "./assets/comics/prologue/girl/prologue_girl_p1.jpg",
+        p2: "./assets/comics/prologue/girl/prologue_girl_p2.jpg",
+        p3: "./assets/comics/prologue/girl/prologue_girl_p3.jpg",
+        p4: "./assets/comics/prologue/girl/prologue_girl_p4.jpg",
+      },
+      boy: {
+        p1: "./assets/comics/prologue/boy/prologue_boy_p1.jpg",
+        p2: "./assets/comics/prologue/boy/prologue_boy_p2.jpg",
+        p3: "./assets/comics/prologue/boy/prologue_boy_p3.jpg",
+        p4: "./assets/comics/prologue/boy/prologue_boy_p4.jpg",
+      },
+    },
+  },
 
   covers: [
     "./assets/ui/library/book_01_alphabet.png",
