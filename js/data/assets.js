@@ -13,6 +13,8 @@ export const img = {
   parsleyWave: "./assets/parsley-wave.jpg",
   playerGirl: "./assets/ui/home/girl-avatar.png",
   playerBoy: "./assets/ui/home/boy-avatar.png",
+  miaAvatar: "./assets/ui/home/mia-avatar.png",
+  leoAvatar: "./assets/ui/home/leo-avatar.png",
   ateMina: "./assets/ate-mina.svg",
   kuyaLeo: "./assets/kuya-leo.svg",
   mapTrail: "./assets/ui/places/map_trail.png",

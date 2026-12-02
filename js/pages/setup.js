@@ -253,7 +253,7 @@ export function mountSetupPage(root, signal) {
     const clean = nickname.trim().slice(0, 16);
     const chosenGender = gender ?? "girl";
     const neighbor = neighborName(chosenGender);
-    const neighborAvatar = chosenGender === "girl" ? img.kuyaLeo : img.ateMina;
+    const neighborAvatar = chosenGender === "girl" ? img.leoAvatar : img.miaAvatar;
     const shot = PROLOGUE_SHOTS[shotIdx];
     const replyCtaLabel = tl
       ? `SABIHIN: “AKO SI ${(clean || "...").toUpperCase()}!”`

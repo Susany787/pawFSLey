@@ -914,25 +914,25 @@
 }
 .ob-nick-avatar {
   border-radius: 9999px;
-  border: 4px solid #ffffff;
-  background: #ffe996;
-  overflow: hidden;
+  border: 0;
+  background: transparent;
+  overflow: visible;
   flex-shrink: 0;
-  box-shadow: 0 5px 14px rgba(45, 28, 99, 0.14);
+  box-shadow: none;
 }
 .ob-nick-avatar--sm {
-  width: 6.2rem;
-  height: 6.2rem;
+  width: 6.4rem;
+  height: 6.4rem;
 }
 .ob-nick-avatar--lg {
   width: 9.2rem;
   height: 9.2rem;
-  background: #f5eeff;
 }
 .ob-nick-avatar img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 10px rgba(45, 28, 99, 0.15));
 }
 .ob-nick-gender-tag {
   margin-top: -1.1rem;
