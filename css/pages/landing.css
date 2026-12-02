@@ -1757,11 +1757,13 @@
 }
 .pp-banner-bg-art {
   position: absolute;
-  right: 0;
-  top: 0;
-  height: 100%;
+  right: 0.65rem;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 88%;
   width: auto;
-  max-width: 58%;
+  max-width: 56%;
+  object-fit: contain;
   pointer-events: none;
   z-index: 1;
 }

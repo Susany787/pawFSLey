@@ -393,7 +393,7 @@ export async function downloadPawPassPng({
   pin,
   stickers,
   backupCode,
-  parsleySrc = "./assets/ui/parsley_banner.png",
+  trailSrc = "./assets/ui/pawpass_trail.png",
   stampSrc = "./assets/ui/pawpass_stamp.png",
   logoSrc = "./assets/logo.png",
 }) {
@@ -479,8 +479,8 @@ export async function downloadPawPassPng({
   drawNotch(seamX, ty + th, Math.PI, Math.PI * 2);
 
   // Load images in parallel
-  const [parsleyImg, stampImg, logoImg, ...stickerImgs] = await Promise.all([
-    loadImage(parsleySrc),
+  const [trailImg, stampImg, logoImg, ...stickerImgs] = await Promise.all([
+    loadImage(trailSrc),
     loadImage(stampSrc),
     loadImage(logoSrc),
     ...(stickers || []).map(async (id) => {
@@ -563,49 +563,11 @@ export async function downloadPawPassPng({
   ctx.clip();
   ctx.fillStyle = "#F6F2FF";
   ctx.fillRect(bxMain, byBanner, bwMain, bhBanner);
-
-  // Subtle right circular halo + dashed paw trail + butter paper plane
-  ctx.beginPath();
-  ctx.arc(bxMain + bwMain - 54, byBanner + bhBanner / 2, 68, 0, Math.PI * 2);
-  ctx.fillStyle = "rgba(235, 226, 253, 0.6)";
-  ctx.fill();
-
-  ctx.save();
-  ctx.setLineDash([8, 8]);
-  ctx.lineWidth = 3.2;
-  ctx.strokeStyle = "#CBB9F2";
-  ctx.beginPath();
-  ctx.moveTo(bxMain + bwMain - 300, byBanner + bhBanner - 20);
-  ctx.bezierCurveTo(
-    bxMain + bwMain - 245, byBanner + bhBanner - 12,
-    bxMain + bwMain - 205, byBanner + 36,
-    bxMain + bwMain - 150, byBanner + 52,
-  );
-  ctx.bezierCurveTo(
-    bxMain + bwMain - 110, byBanner + 64,
-    bxMain + bwMain - 95, byBanner + 82,
-    bxMain + bwMain - 72, byBanner + 62,
-  );
-  ctx.stroke();
-  ctx.restore();
-
-  // Mini butter-gold paper airplane on the right
-  ctx.save();
-  ctx.translate(bxMain + bwMain - 70, byBanner + 24);
-  ctx.rotate(0.14);
-  ctx.beginPath();
-  ctx.moveTo(2, 28);
-  ctx.lineTo(48, 8);
-  ctx.lineTo(34, 46);
-  ctx.lineTo(22, 34);
-  ctx.closePath();
-  ctx.fillStyle = "#FDE48B";
-  ctx.fill();
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = "#855EE0";
-  ctx.lineJoin = "round";
-  ctx.stroke();
-  ctx.restore();
+  if (trailImg) {
+    const thImg = bhBanner * 0.88;
+    const twImg = (trailImg.width / trailImg.height) * thImg;
+    ctx.drawImage(trailImg, bxMain + bwMain - twImg - 18, byBanner + (bhBanner - thImg) / 2, twImg, thImg);
+  }
   ctx.restore();
 
   roundRectPath(ctx, bxMain, byBanner, bwMain, bhBanner, 24);
