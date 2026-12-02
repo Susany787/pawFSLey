@@ -159,16 +159,50 @@ export function checkUsernameAvailability(raw, customStorage) {
     return { valid: true, available: true, clean: check.clean, reason: null, suggestions: [] };
   }
 
-  const base = check.clean.slice(0, 11);
-  const candidates = [`${base}7`, `${base}Star`, `${base}Paw`, `${base}24`, `Sunny${base.slice(0, 10)}`, `${base}99`];
+  const seen = new Set([key]);
   const suggestions = [];
-  for (const cand of candidates) {
+  const tryAdd = (cand) => {
     const trimmed = cand.slice(0, 16);
-    if (USERNAME_RE.test(trimmed) && !Object.prototype.hasOwnProperty.call(accounts, trimmed.toLowerCase())) {
+    const lower = trimmed.toLowerCase();
+    if (
+      USERNAME_RE.test(trimmed) &&
+      !seen.has(lower) &&
+      !Object.prototype.hasOwnProperty.call(accounts, lower)
+    ) {
+      seen.add(lower);
       suggestions.push(trimmed);
-      if (suggestions.length === 3) break;
+      return true;
     }
+    return false;
+  };
+
+  const withSuffix = (sfx) => `${check.clean.slice(0, Math.max(2, 16 - sfx.length))}${sfx}`;
+  const withPrefix = (pfx) => `${pfx}${check.clean.slice(0, Math.max(2, 16 - pfx.length))}`;
+
+  const themedCandidates = [
+    withSuffix("7"),
+    withSuffix("Star"),
+    withSuffix("Paw"),
+    withSuffix("24"),
+    withPrefix("Sunny"),
+    withSuffix("99"),
+    withSuffix("Sun"),
+    withSuffix("Sky"),
+    withSuffix("Joy"),
+    withSuffix("Spark"),
+    withPrefix("Happy"),
+    withSuffix("Buddy"),
+  ];
+
+  for (const cand of themedCandidates) {
+    tryAdd(cand);
+    if (suggestions.length === 3) break;
   }
+
+  for (let n = 2; suggestions.length < 3 && n < 10000; n++) {
+    tryAdd(withSuffix(String(n)));
+  }
+
   return { valid: true, available: false, clean: check.clean, reason: "taken", suggestions };
 }
 
