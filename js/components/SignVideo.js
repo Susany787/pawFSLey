@@ -63,7 +63,7 @@ export function mountSignVideo(container, { sign, caption, image, hotkeys = fals
             ${playing ? icons.pause("size-5") : icons.play("size-5", true)}
           </button>
           <button type="button" data-sv-slow aria-pressed="${slow}" class="sv-ctrl-pill ${slow ? "is-active" : ""}">
-            ${icons.snail("size-4")} <span>${esc(t("slowMo"))}${slow ? " 0.5×" : ""}</span>
+            ${icons.snail("size-4")} <span>${esc(t("slowMo"))}</span>
           </button>
         </div>
       </div>
@@ -123,7 +123,6 @@ export function mountSignVideo(container, { sign, caption, image, hotkeys = fals
     if (slowBtn) {
       slowBtn.setAttribute("aria-pressed", String(slow));
       slowBtn.classList.toggle("is-active", slow);
-      slowBtn.innerHTML = `${icons.snail("size-4")} <span>${esc(t("slowMo"))}${slow ? " 0.5×" : ""}</span>`;
     }
   };
 
