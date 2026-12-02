@@ -283,7 +283,9 @@ export function mountSetupPage(root, signal) {
 
                   <div class="ob-rem-grid">
                     <article class="ob-rem-card is-mint">
-                      <div class="ob-rem-art-band">${ReminderPawsArt}</div>
+                      <div class="ob-rem-art-band">
+                        <img src="${img.reminderTogether}" alt="Playing together with family and Parsley" class="ob-rem-art-img" draggable="false" />
+                      </div>
                       <div class="ob-rem-copy">
                         <h2 class="ob-rem-card-title">${esc(t("reminderCard1Title"))}</h2>
                         <p class="ob-rem-card-body">${esc(t("reminderBody"))}</p>
@@ -291,7 +293,9 @@ export function mountSetupPage(root, signal) {
                     </article>
 
                     <article class="ob-rem-card is-coral">
-                      <div class="ob-rem-art-band">${ReminderKindnessArt}</div>
+                      <div class="ob-rem-art-band">
+                        <img src="${img.reminderKindness}" alt="Deaf, hearing, and non-speaking friends signing kindly together" class="ob-rem-art-img" draggable="false" />
+                      </div>
                       <div class="ob-rem-copy">
                         <h2 class="ob-rem-card-title">${esc(t("reminderCard2Title"))}</h2>
                         <p class="ob-rem-card-body">${esc(t("reminderRespect"))}</p>

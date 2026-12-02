@@ -6,6 +6,8 @@ export const img = {
   parsleyPeeking: "./assets/ui/parsley_peeking.png",
   parsleyBanner: "./assets/ui/parsley_banner.png",
   pawpassStamp: "./assets/ui/pawpass_stamp.png",
+  reminderTogether: "./assets/ui/reminder_together.jpg",
+  reminderKindness: "./assets/ui/reminder_kindness.png",
   parsley: "./assets/parsley.jpg",
   parsleyWave: "./assets/parsley-wave.jpg",
   playerGirl: "./assets/ui/home/girl-avatar.png",

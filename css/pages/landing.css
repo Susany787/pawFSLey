@@ -294,44 +294,52 @@
   box-shadow: 0 5px 0 0 rgba(0, 0, 0, 0.3);
 }
 .ob-rem-art-band {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1.15rem 1.25rem 0.9rem;
+  padding: 0;
   background: #e6faf3;
+  border-bottom: 2.5px solid #d5f4e8;
 }
 .ob-rem-card.is-coral .ob-rem-art-band {
   background: #ffebf0;
+  border-bottom-color: #fbd8e2;
 }
 .dark .ob-rem-art-band {
   background: var(--stage);
+  border-bottom-color: var(--border);
 }
-.ob-rem-art {
+.ob-rem-art-img {
   width: 100%;
-  max-width: 13.5rem;
-  height: auto;
+  height: 100%;
   display: block;
+  object-fit: cover;
+  object-position: center 20%;
 }
 .ob-rem-copy {
-  padding: 1.25rem 1.5rem 1.45rem;
+  padding: 1rem 1.35rem 1.2rem;
   text-align: center;
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.35rem;
 }
 .ob-rem-card-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.45rem;
+  font-size: 1.38rem;
   font-weight: 700;
   color: #261569;
 }
 .dark .ob-rem-card-title { color: var(--ink); }
 .ob-rem-card-body {
   margin: 0;
-  font-size: 1rem;
+  font-size: 0.96rem;
   font-weight: 700;
-  line-height: 1.5;
+  line-height: 1.45;
   color: #4d3f7c;
 }
 .dark .ob-rem-card-body { color: var(--ink-soft); }
@@ -1035,9 +1043,10 @@
   .ob-input { min-height: 2.95rem; }
   .ob-submit-btn { min-height: 3.15rem; }
   .ob-center-stage { gap: 1rem; padding: 0.2rem 1.25rem 0.65rem; }
-  .ob-rem-art-band { padding: 0.85rem 1rem 0.65rem; }
-  .ob-rem-art { max-width: 11.5rem; }
-  .ob-rem-copy { padding: 0.95rem 1.25rem 1.15rem; }
+  .ob-rem-art-band { padding: 0; max-height: 11.25rem; }
+  .ob-rem-copy { padding: 0.85rem 1.25rem 1rem; gap: 0.28rem; }
+  .ob-rem-card-title { font-size: 1.32rem; }
+  .ob-rem-card-body { font-size: 0.92rem; line-height: 1.4; }
   .ob-char-art-area { aspect-ratio: 1 / 0.78; }
   .ob-prologue-viewport { max-height: calc(100dvh - 16.8rem); }
   .ob-finale-viewport {
@@ -2222,6 +2231,16 @@
   }
   .ob-auth-stage.pp-ready-stage {
     padding: 0.45rem 1.25rem 0.85rem;
+  }
+  .ob-center-stage {
+    gap: 0.85rem;
+    padding: 0.2rem 1.25rem 0.6rem;
+  }
+  .ob-rem-art-band {
+    max-height: 10.25rem;
+  }
+  .ob-rem-copy {
+    padding: 0.72rem 1.2rem 0.85rem;
   }
   .pp-ready-wrap {
     gap: 1.05rem;
