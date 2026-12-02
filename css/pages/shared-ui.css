@@ -301,7 +301,7 @@
 }
 .cel-btn:focus-visible {
   outline: 3px solid var(--cel-gold);
-  outline-offset: 3px;
+  outline-offset: 6px;
 }
 
 /* 4. Arrow Button */

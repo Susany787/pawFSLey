@@ -515,7 +515,7 @@ export function mountWelcomePage(root, signal) {
                     <span class="pp-save-icon" data-download-icon>${passCardSaved ? checkSvg : DownloadIcon}</span>
                     <span data-download-label>${esc(passCardSaved ? t("savedPassCardBtn") : t("savePassCardBtn"))}</span>
                   </button>
-                  <button type="button" data-start-adventure class="cel-btn cel-btn--purple pp-start-btn" autofocus>
+                  <button type="button" data-start-adventure class="cel-btn cel-btn--purple pp-start-btn">
                     <span>${esc(t("startAdventureBtn"))}</span> ${icons.arrowRight("size-5")}
                   </button>
                 </div>

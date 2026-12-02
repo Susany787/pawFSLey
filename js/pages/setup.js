@@ -368,7 +368,7 @@ export function mountSetupPage(root, signal) {
                       <span class="qv-dock-hint">${tl ? "Hakbang 1 ng 4" : "Step 1 of 4"}</span>
                     </div>
                     <div class="qv-dock-right">
-                      <button type="button" data-step0-next class="cel-btn cel-btn--purple qv-dock-cta" autofocus>
+                      <button type="button" data-step0-next class="cel-btn cel-btn--purple qv-dock-cta">
                         <span>${esc(t("continueBtn"))}</span> ${icons.arrowRight("size-5")}
                       </button>
                     </div>
@@ -419,7 +419,7 @@ export function mountSetupPage(root, signal) {
                       <span class="ob-dock-info">${InfoCircleIcon} <span>${esc(t("tapCharacterHint"))}</span></span>
                     </div>
                     <div class="qv-dock-right">
-                      <button type="button" data-start-story class="cel-btn cel-btn--teal qv-dock-cta" ${!gender ? "disabled" : ""} autofocus>
+                      <button type="button" data-start-story class="cel-btn cel-btn--teal qv-dock-cta" ${!gender ? "disabled" : ""}>
                         <span>${esc(t("startStoryBtn"))}</span> ${icons.arrowRight("size-5")}
                       </button>
                     </div>
@@ -480,7 +480,7 @@ export function mountSetupPage(root, signal) {
                     </div>
 
                     <div class="qv-dock-right">
-                      <button type="button" data-next-shot class="cel-btn cel-btn--purple qv-dock-cta" autofocus>
+                      <button type="button" data-next-shot class="cel-btn cel-btn--purple qv-dock-cta">
                         <span data-next-shot-label>${esc(shotIdx === shots.length - 1 ? (tl ? `SAGUTIN SI ${neighbor.toUpperCase()}!` : `ANSWER ${neighbor.toUpperCase()}!`) : tl ? "SUSUNOD NA KAHON" : "NEXT PANEL")}</span>
                         ${icons.arrowRight("size-5")}
                       </button>
@@ -610,7 +610,7 @@ export function mountSetupPage(root, signal) {
                       <button type="button" data-go-level1 class="qv-btn-secondary">
                         <span>${esc(tl ? "Diretso sa Antas 1" : "Jump to Level 1")}</span>
                       </button>
-                      <button type="button" data-go-home class="cel-btn cel-btn--purple qv-dock-cta" autofocus>
+                      <button type="button" data-go-home class="cel-btn cel-btn--purple qv-dock-cta">
                         <span>${esc(t("goToHome"))}</span> ${icons.arrowRight("size-5")}
                       </button>
                     </div>
