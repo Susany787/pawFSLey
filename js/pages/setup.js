@@ -47,7 +47,7 @@ function getPrologueShots(chosenGender) {
 
 const PROLOGUE_SHOT_COUNT = GIRL_PROLOGUE_SHOTS.length;
 
-const STARTER_NAMES = ["Sam", "Alex", "Kai", "Gab"];
+const STARTER_NAMES = ["Sam", "Alex", "Riley", "Shelly"];
 
 function cameraTransform(cx, cy, zoom, wideView, zoomOffset = 0, panX = 0, panY = 0) {
   const base = wideView ? 1 : zoom;
