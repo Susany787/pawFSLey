@@ -13,7 +13,7 @@ import {
 } from "../core/pawpass.js";
 import { navigate } from "../core/router.js";
 import { sfx } from "../core/sound.js";
-import { actions, getGame } from "../core/store.js";
+import { actions, getGame, switchAccount } from "../core/store.js";
 import { img } from "../data/assets.js";
 import { currentLang, t } from "../data/i18n.js";
 
@@ -953,6 +953,7 @@ export function mountWelcomePage(root, signal) {
           backupCode: res.backupCode,
         };
         passCardSaved = false;
+        switchAccount(res.username, { reset: true });
         savePendingAuth(res.username);
         view = "pass-ready";
         paint();
@@ -983,6 +984,7 @@ export function mountWelcomePage(root, signal) {
 
       root.querySelector("[data-start-adventure]")?.addEventListener("click", () => {
         sfx.tap();
+        switchAccount(createdPass.username, { reset: true });
         savePendingAuth(createdPass.username);
         navigate("/setup");
       });
@@ -1034,8 +1036,9 @@ export function mountWelcomePage(root, signal) {
           return;
         }
         sfx.correct();
+        const loaded = switchAccount(res.username);
         savePendingAuth(res.username);
-        if (getGame().profile) navigate("/home");
+        if (loaded.profile) navigate("/home");
         else navigate("/setup");
       });
 
@@ -1132,8 +1135,9 @@ export function mountWelcomePage(root, signal) {
         const res = await resetPawPassPin({ username: resetTargetUsername, newPin: resetDigits.join("") });
         if (!res.ok) return;
         sfx.correct();
+        const loaded = switchAccount(res.username);
         savePendingAuth(res.username);
-        if (getGame().profile) navigate("/home");
+        if (loaded.profile) navigate("/home");
         else navigate("/setup");
       });
     }

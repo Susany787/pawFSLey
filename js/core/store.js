@@ -2,7 +2,9 @@ import { BADGES, LEVELS } from "../data/content.js";
 import { MAX_HEARTS, carryIntoClue, dayKey, loseHeart, recordActivityDay, settleHearts } from "./rules.js";
 import { sanitizeProfile, sanitizeSettings, sanitizeStoredState } from "./security.js";
 
-const KEY = "pawfsley:v1";
+const LEGACY_KEY = "pawfsley:v1";
+const ACCOUNT_KEY_PREFIX = "pawfsley:v1:";
+const ACTIVE_USER_KEY = "pawfsley:active-user-v1";
 const VALID_BADGE_IDS = new Set(BADGES.map((b) => b.id));
 
 export const DEFAULT_STATE = {
@@ -20,7 +22,54 @@ export const DEFAULT_STATE = {
 
 let state = structuredClone(DEFAULT_STATE);
 let loaded = false;
+let activeAccount = "";
 const listeners = new Set();
+
+function normalizeAccount(username) {
+  return String(username ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]/g, "");
+}
+
+function getStorage() {
+  if (typeof window !== "undefined" && window.localStorage) return window.localStorage;
+  if (typeof globalThis !== "undefined" && globalThis.localStorage) return globalThis.localStorage;
+  return null;
+}
+
+function storageKeyFor(account) {
+  return account ? `${ACCOUNT_KEY_PREFIX}${account}` : LEGACY_KEY;
+}
+
+function readRawJson(storage, key) {
+  if (!storage) return null;
+  try {
+    const raw = storage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeRawJson(storage, key, value) {
+  if (!storage) return;
+  try {
+    storage.setItem(key, JSON.stringify(value));
+  } catch {
+  }
+}
+
+function hydrateFromSaved(saved) {
+  return {
+    ...sanitizeStoredState(saved, DEFAULT_STATE, {
+      maxLevels: LEVELS.length,
+      maxHearts: MAX_HEARTS,
+      validBadgeIds: VALID_BADGE_IDS,
+    }),
+    hydrated: true,
+  };
+}
 
 function syncDocumentThemeAndLang(s) {
   if (typeof document === "undefined") return;
@@ -28,36 +77,115 @@ function syncDocumentThemeAndLang(s) {
   document.documentElement.lang = s.settings.lang === "tl" ? "tl" : "en";
 }
 
+function persistState(s, account) {
+  const storage = getStorage();
+  if (!storage) return;
+  const { hydrated: _h, ...persist } = s;
+  writeRawJson(storage, storageKeyFor(account), persist);
+  if (account) {
+    try {
+      storage.setItem(ACTIVE_USER_KEY, account);
+    } catch {
+    }
+  }
+}
+
+export function getActiveAccount() {
+  load();
+  return activeAccount;
+}
+
 export function load() {
   if (loaded) return state;
   loaded = true;
+  const storage = getStorage();
+
   try {
-    const raw = window.localStorage.getItem(KEY);
-    const saved = raw ? JSON.parse(raw) : null;
-    state = {
-      ...sanitizeStoredState(saved, DEFAULT_STATE, {
-        maxLevels: LEVELS.length,
-        maxHearts: MAX_HEARTS,
-        validBadgeIds: VALID_BADGE_IDS,
-      }),
-      hydrated: true,
-    };
+    const storedActive = normalizeAccount(storage?.getItem(ACTIVE_USER_KEY));
+    if (storedActive) {
+      activeAccount = storedActive;
+      let saved = readRawJson(storage, storageKeyFor(activeAccount));
+      if (!saved) {
+        const legacy = readRawJson(storage, LEGACY_KEY);
+        if (legacy && normalizeAccount(legacy.profile?.username) === activeAccount) {
+          saved = legacy;
+          writeRawJson(storage, storageKeyFor(activeAccount), legacy);
+        }
+      }
+      state = hydrateFromSaved(saved);
+    } else {
+      const legacy = readRawJson(storage, LEGACY_KEY);
+      const legacyUser = normalizeAccount(legacy?.profile?.username);
+      if (legacyUser) {
+        activeAccount = legacyUser;
+        const existingScoped = readRawJson(storage, storageKeyFor(legacyUser));
+        state = hydrateFromSaved(existingScoped || legacy);
+        persistState(state, activeAccount);
+      } else {
+        activeAccount = "";
+        state = hydrateFromSaved(legacy);
+      }
+    }
   } catch {
+    activeAccount = "";
     state = { ...structuredClone(DEFAULT_STATE), hydrated: true };
   }
+
   syncDocumentThemeAndLang(state);
   return state;
+}
+
+export function switchAccount(username, { reset = false } = {}) {
+  const prevSettings = loaded ? state.settings : load().settings;
+  const normalized = normalizeAccount(username);
+  const storage = getStorage();
+
+  activeAccount = normalized;
+  loaded = true;
+
+  if (reset) {
+    state = {
+      ...structuredClone(DEFAULT_STATE),
+      hydrated: true,
+      settings: sanitizeSettings(prevSettings, DEFAULT_STATE.settings),
+    };
+    persistState(state, activeAccount);
+  } else {
+    let saved = readRawJson(storage, storageKeyFor(activeAccount));
+    if (!saved && activeAccount) {
+      const legacy = readRawJson(storage, LEGACY_KEY);
+      if (legacy && normalizeAccount(legacy.profile?.username) === activeAccount) {
+        saved = legacy;
+        writeRawJson(storage, storageKeyFor(activeAccount), legacy);
+      }
+    }
+    state = hydrateFromSaved(saved);
+    if (!saved) {
+      state.settings = sanitizeSettings(prevSettings, DEFAULT_STATE.settings);
+    }
+    if (activeAccount && storage) {
+      try {
+        storage.setItem(ACTIVE_USER_KEY, activeAccount);
+      } catch {
+      }
+    }
+  }
+
+  syncDocumentThemeAndLang(state);
+  listeners.forEach((fn) => fn(state));
+  return state;
+}
+
+export function resetStoreCacheForTests() {
+  state = structuredClone(DEFAULT_STATE);
+  loaded = false;
+  activeAccount = "";
 }
 
 function set(updater) {
   state = updater(load());
   syncDocumentThemeAndLang(state);
-  try {
-    const { hydrated: _h, ...persist } = state;
-    window.localStorage.setItem(KEY, JSON.stringify(persist));
-  } catch {
-    /* keep playing in memory */
-  }
+  persistState(state, activeAccount);
   listeners.forEach((fn) => fn(state));
 }
 
@@ -76,6 +204,10 @@ export const actions = {
   setProfile(profile) {
     const clean = sanitizeProfile(profile);
     if (!clean) return;
+    const profileAccount = normalizeAccount(clean.username);
+    if (profileAccount && profileAccount !== activeAccount) {
+      activeAccount = profileAccount;
+    }
     set((s) => ({ ...s, profile: clean }));
   },
   setSettings(patch) {

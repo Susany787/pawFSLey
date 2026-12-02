@@ -1,0 +1,78 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { actions, getActiveAccount, getGame, resetStoreCacheForTests, switchAccount } from "../js/core/store.js";
+
+function createMemoryStorage() {
+  const map = new Map();
+  return {
+    getItem(k) {
+      return map.has(k) ? map.get(k) : null;
+    },
+    setItem(k, v) {
+      map.set(k, String(v));
+    },
+    removeItem(k) {
+      map.delete(k);
+    },
+    clear() {
+      map.clear();
+    },
+  };
+}
+
+test("creating a new account keeps existing account progress intact and restores it on re-login", () => {
+  const storage = createMemoryStorage();
+  globalThis.localStorage = storage;
+  resetStoreCacheForTests();
+
+  switchAccount("OldHero", { reset: true });
+  actions.setProfile({ mode: "together", gender: "girl", nickname: "Hero", username: "OldHero", authMethod: "pawpass" });
+  for (let lvl = 1; lvl <= 10; lvl += 1) {
+    actions.completeLevel(lvl);
+  }
+  assert.equal(getGame().completedLevels.length, 10);
+  assert.equal(getGame().badges.length, 13);
+
+  switchAccount("FreshKid", { reset: true });
+  actions.setProfile({ mode: "together", gender: "boy", nickname: "Fresh", username: "FreshKid", authMethod: "pawpass" });
+  assert.equal(getActiveAccount(), "freshkid");
+  assert.equal(getGame().completedLevels.length, 0);
+  assert.equal(getGame().badges.length, 0);
+
+  resetStoreCacheForTests();
+  const restored = switchAccount("oldhero");
+  assert.equal(getActiveAccount(), "oldhero");
+  assert.equal(restored.profile?.nickname, "Hero");
+  assert.equal(restored.completedLevels.length, 10);
+  assert.equal(restored.badges.length, 13);
+
+  const freshAgain = switchAccount("FreshKid");
+  assert.equal(freshAgain.profile?.nickname, "Fresh");
+  assert.equal(freshAgain.completedLevels.length, 0);
+  assert.equal(freshAgain.badges.length, 0);
+});
+
+test("migrates legacy single-slot pawfsley:v1 save into its per-account slot", () => {
+  const storage = createMemoryStorage();
+  globalThis.localStorage = storage;
+  storage.setItem(
+    "pawfsley:v1",
+    JSON.stringify({
+      profile: { mode: "together", gender: "girl", nickname: "Legacy", username: "LegacyUser", authMethod: "pawpass" },
+      completedLevels: [1, 2, 3],
+      learnedSigns: ["dog"],
+      badges: ["level-1", "level-2", "level-3"],
+      hearts: 5,
+      restoreAt: null,
+      streak: { count: 2, lastDate: "2026-12-01", activeDays: ["2026-12-01"] },
+      quest: { date: "", done: [] },
+      settings: { sound: true, theme: "light", lang: "en" },
+    }),
+  );
+  resetStoreCacheForTests();
+
+  const state = getGame();
+  assert.equal(getActiveAccount(), "legacyuser");
+  assert.deepEqual(state.completedLevels, [1, 2, 3]);
+  assert.ok(storage.getItem("pawfsley:v1:legacyuser"));
+});
