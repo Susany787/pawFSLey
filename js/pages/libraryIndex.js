@@ -33,11 +33,7 @@ export function mountLibraryIndexPage(root) {
     }).join("");
 
     const formatPlateText = (l, done, isNext) =>
-      done
-        ? `${t("levelN", { n: l.id })} · ${tx(l.place)}`
-        : isNext
-          ? `${t("levelN", { n: l.id })} · ${tx(l.place)}`
-          : `${t("levelN", { n: l.id })} · ${t("mystery")}`;
+    `${t("levelN", { n: l.id })}`;
 
     const booksHtml = slice
       .map((l) => {

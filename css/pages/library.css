@@ -38,36 +38,36 @@
 .library-header-left {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
+  gap: 1.1rem;
 }
 .library-header-book-icon {
-  width: 3rem;
-  height: 2.35rem;
+  width: 4rem;
+  height: 3.2rem;
   object-fit: contain;
 }
 .library-header-divider {
   width: 2.5px;
-  height: 1.9rem;
+  height: 2.2rem;
   background: rgba(125, 76, 30, 0.32);
   border-radius: 9999px;
 }
 .library-header-count {
   font-family: var(--font-display);
-  font-size: clamp(1.05rem, 1.65vw, 1.45rem);
+  font-size: clamp(1.35rem, 2vw, 1.9rem);
   font-weight: 800;
   color: var(--ui-ink-strong);
-  letter-spacing: 0.02em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
 }
 .library-stamps-row {
   display: flex;
   align-items: center;
-  gap: 0.38rem;
+  gap: 0.65rem;
   flex-wrap: nowrap;
 }
 .library-stamp-icon {
-  width: clamp(1.52rem, 2.3vw, 2.35rem);
-  height: clamp(1.22rem, 1.8vw, 1.85rem);
+  width: clamp(2.2rem, 3vw, 3rem);
+  height: clamp(1.8rem, 2.5vw, 2.5rem);
   object-fit: contain;
   flex-shrink: 1;
 }
@@ -79,10 +79,10 @@
   }
 }
 
-/* Bookshelf Stage */
+/* wooden shelf */
 .library-shelf-stage {
   position: relative;
-  margin: auto 0;
+  margin: 0;
   padding: 2.2rem 0.25rem 0.25rem;
 }
 @media (min-width: 900px) {
@@ -93,7 +93,7 @@
 
 .library-shelf-books-row {
   position: relative;
-  z-index: 5;
+  z-index: 2;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 2.9rem 0.85rem;
@@ -142,7 +142,7 @@
 }
 .shelf-bookmark-ribbon {
   position: absolute;
-  top: -0.35rem;
+  top: -0.1rem;
   right: 0.5rem;
   z-index: 6;
   width: 2.2rem;
@@ -155,38 +155,28 @@
   left: 50%;
   transform: translateX(-50%);
   z-index: 7;
-  height: 2.35rem;
+  height: 2.55rem;
   width: auto;
+  display: block;
   pointer-events: none;
-  animation: bob 2.2s ease-in-out infinite;
+  animation: libraryNextBob 2.2s ease-in-out infinite;
+}
+
+@keyframes libraryNextBob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -4px; }
 }
 
 .library-plank-wrap {
   position: relative;
   margin-top: -1.3rem;
-  z-index: 3;
 }
 @media (max-width: 899px) {
   .library-plank-wrap { display: none; }
 }
-.library-prop {
-  position: absolute;
-  bottom: 51%;
-  z-index: 6;
-  pointer-events: none;
-  object-fit: contain;
-}
-.library-prop--plant {
-  left: -0.35rem;
-  width: 5.5rem;
-  height: 5.5rem;
-}
-.library-prop--lamp {
-  right: -0.95rem;
-  width: 6.8rem;
-  height: 6.8rem;
-}
 .library-plank-img {
+  position: relative;
+  z-index: 1;
   display: block;
   width: 100%;
   height: auto;
@@ -195,12 +185,30 @@
   pointer-events: none;
 }
 
-/* Pure-CSS Crisp Bookplates with Gold Rivets */
+.library-prop {
+  position: absolute;
+  bottom: 74%;
+  z-index: 5;
+  pointer-events: none;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 10px rgba(53, 39, 104, 0.2));
+}
+.library-prop--plant {
+  left: 2.6rem;
+  width: 5.5rem;
+  height: 5.5rem;
+}
+.library-prop--lamp {
+  right: 2.4rem;
+  width: 6.8rem;
+  height: 6.8rem;
+}
+
 .library-bookplates-row {
   position: absolute;
   left: 5.6rem;
   right: 5.6rem;
-  top: 25%;
+  top: 32%;
   z-index: 6;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -220,7 +228,7 @@
   background: #fffdf5;
   box-shadow: 0 3px 0 0 #b87f20;
   font-family: var(--font-display);
-  font-size: clamp(0.7rem, 0.84vw, 0.84rem);
+  font-size: clamp(0.9rem, 1.1vw, 1.1rem);
   font-weight: 700;
   color: var(--ui-ink-strong);
   line-height: 1.1;
@@ -263,27 +271,40 @@
   .library-mobile-plate { display: none; }
 }
 
-/* Centered Bottom Library Controls */
+/* Library Controls */
 .library-nav-dock {
-  margin-top: 1.1rem;
+  margin-top: 0.4rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 1.1rem;
+  gap: 1.35rem;
+}
+.library-nav-dock .cel-arrow-btn {
+  width: clamp(5rem, 4.5vw, 4.2rem);
+  height: clamp(5rem, 4.5vw, 4.2rem);
+  min-width: clamp(3.5rem, 4.5vw, 4.2rem);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+.library-nav-dock .cel-arrow-btn svg {
+  width: 1.65rem;
+  height: 1.65rem;
 }
 .library-dots-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.7rem;
   border-radius: 9999px;
   background: #ffffff;
   border: 2px solid #e1d5f7;
-  padding: 0.45rem 0.95rem;
+  padding: 0.6rem 1.15rem;
   box-shadow: 0 3px 0 0 #d5c7ef;
 }
 .library-dot-btn {
-  width: 0.78rem;
-  height: 0.78rem;
+  width: 1.2rem;
+  height: 1.2rem;
   border-radius: 9999px;
   border: 0;
   padding: 0;
@@ -294,4 +315,26 @@
 .library-dot-btn.is-active {
   background: #5b2ba6;
   transform: scale(1.18);
+}
+@media (max-width: 639px) {
+  .library-nav-dock {
+    gap: 0.7rem;
+  }
+  .library-nav-dock .cel-arrow-btn {
+    width: 3.35rem;
+    height: 3.35rem;
+    min-width: 3.35rem;
+  }
+  .library-nav-dock .cel-arrow-btn svg {
+    width: 1.35rem;
+    height: 1.35rem;
+  }
+  .library-dots-pill {
+    padding: 0.45rem 0.8rem;
+    gap: 0.5rem;
+  }
+  .library-dot-btn {
+    width: 0.82rem;
+    height: 0.82rem;
+  }
 }
