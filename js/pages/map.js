@@ -67,6 +67,7 @@ export function mountMapPage(root) {
   const unlockedNow = LEVELS.filter((l) => isLevelUnlocked(l.id, gInitial.completedLevels)).map((l) => l.id);
   const seenBefore = readSeenStages();
   const newlyUnlockedIds = new Set(unlockedNow.filter((id) => !seenBefore.includes(id)));
+
   if (newlyUnlockedIds.size > 0) {
     writeSeenStages([...seenBefore, ...unlockedNow]);
   }
@@ -81,13 +82,15 @@ export function mountMapPage(root) {
     scroller.scrollTo({ left: target, behavior: smooth ? "smooth" : "auto" });
   };
 
-  const paint = () => {
+  const paint = (smoothMapScroll = true) => {
     const g = getGame();
     const lang = currentLang();
     const level = getLevel(selected);
     const done = g.completedLevels.includes(selected);
     const unlocked = isLevelUnlocked(selected, g.completedLevels);
-    const stagePreviewImg = unlocked ? level.scene || img.mapPlaces[selected] : img.coverLocked;
+    const stagePreviewImg = unlocked
+      ? img.scenes[selected - 1] || level.scene || img.mapPlaces[selected]
+      : img.map.sceneLocked;
     const { count: questCount } = getQuestSummary();
 
     const sessionGoals = [
@@ -107,12 +110,11 @@ export function mountMapPage(root) {
         sub: `${Math.min(questCount, 1)} / 1 ${lang === "tl" ? "pagsasanay" : `of ${DAILY_QUEST_GOAL}`}`,
       },
     ];
-    const goalsDone = sessionGoals.filter((sg) => sg.done).length;
-    const goalsDoneLabel = `${goalsDone} / ${sessionGoals.length} ${lang === "tl" ? "TAPOS" : "DONE"}`;
 
     const stopsHtml = LEVELS.map((l) => {
       const spot = SPOTS[l.id];
       if (!spot) return "";
+
       const isDone = g.completedLevels.includes(l.id);
       const isOpen = isLevelUnlocked(l.id, g.completedLevels);
       const status = isDone ? t("completed") : isOpen ? t("available") : t("locked");
@@ -123,6 +125,7 @@ export function mountMapPage(root) {
         : isOpen
           ? img.mapButtons.openPressed
           : img.mapButtons.lockedPressed;
+
       const badgeInner = isDone ? icons.check("size-4") : isOpen ? l.id : icons.lock("size-4");
       const placeSrc = isOpen ? img.mapPlaces[l.id] : "";
       const isDropping = isOpen && newlyUnlockedIds.has(l.id);
@@ -162,6 +165,7 @@ export function mountMapPage(root) {
           <div class="map-stage-card">
             <div class="map-viewport-frame">
               <img class="map-compass-badge" src="${esc(img.map.compass)}" alt="" draggable="false" />
+
               <button
                 type="button"
                 class="cel-arrow-btn map-nav-arrow map-nav-arrow--left"
@@ -170,6 +174,7 @@ export function mountMapPage(root) {
                 aria-label="Previous map zone"
                 ${activeZone <= 0 ? "disabled" : ""}
               >${icons.chevronLeft("size-5")}</button>
+
               <button
                 type="button"
                 class="cel-arrow-btn map-nav-arrow map-nav-arrow--right"
@@ -178,6 +183,7 @@ export function mountMapPage(root) {
                 aria-label="Next map zone"
                 ${activeZone >= ZONES.length - 1 ? "disabled" : ""}
               >${icons.chevronRight("size-5")}</button>
+
               <div class="map-scroller" data-map-scroller>
                 <div class="map-segment">
                   <img class="map-bg-img" src="${esc(img.mapTrail)}" alt="" draggable="false" />
@@ -188,8 +194,9 @@ export function mountMapPage(root) {
 
             <div class="map-bottom-bar">
               <span class="cel-paw-pill cel-paw-pill--butter">
-                <span class="cel-paw-pill-icon" aria-hidden="true">${icons.paw("size-4")}</span>
-                <span class="cel-paw-pill-inner">${esc(ZONES[activeZone][lang] || ZONES[activeZone].en)}</span>
+                <span class="cel-paw-pill-inner">
+                  ${esc(ZONES[activeZone][lang] || ZONES[activeZone].en)}
+                </span>
               </span>
 
               <div class="map-zone-dots" role="tablist" aria-label="Map zones">
@@ -206,10 +213,23 @@ export function mountMapPage(root) {
                 ).join("")}
               </div>
 
+              <span class="map-bottom-divider" aria-hidden="true"></span>
+
               <div class="map-legend-row" aria-label="Map legend">
-                <span class="map-legend-chip map-legend-chip--done">${icons.paw("size-3.5")} ${esc(t("completed"))}</span>
-                <span class="map-legend-chip map-legend-chip--open">${icons.paw("size-3.5")} ${esc(t("available"))}</span>
-                <span class="map-legend-chip map-legend-chip--locked">${icons.paw("size-3.5")} ${esc(t("locked"))}</span>
+                <span class="map-legend-chip map-legend-chip--done">
+                  <img src="/assets/ui/map/label_completed.png" alt="" draggable="false" />
+                  ${esc(t("completed"))}
+                </span>
+
+                <span class="map-legend-chip map-legend-chip--open">
+                  <img src="/assets/ui/map/label_available.png" alt="" draggable="false" />
+                  ${esc(t("available"))}
+                </span>
+
+                <span class="map-legend-chip map-legend-chip--locked">
+                  <img src="/assets/ui/map/label_locked.png" alt="" draggable="false" />
+                  ${esc(t("locked"))}
+                </span>
               </div>
             </div>
           </div>
@@ -218,21 +238,34 @@ export function mountMapPage(root) {
             <div>
               <div class="map-preview-window ${unlocked ? "" : "is-locked"}">
                 <img src="${esc(stagePreviewImg)}" alt="" draggable="false" />
-                <span class="map-preview-badge">
-                  ${esc(t("dayOf", { day: level.day }))}
-                </span>
               </div>
-              <p class="map-explorer-eyebrow">${esc(t("levelN", { n: level.id }))}</p>
-              <h2 class="map-explorer-title">${esc(tx(level.place))}</h2>
+
+              <p class="map-explorer-eyebrow">
+                ${esc(t("levelN", { n: level.id }))}
+              </p>
+
               <div class="map-explorer-topic-wrap">
-                <span class="cel-paw-pill cel-paw-pill--lavender">
-                  <span class="cel-paw-pill-icon" aria-hidden="true">${icons.paw("size-4")}</span>
-                  <span class="cel-paw-pill-inner">${esc(tx(level.topic))}</span>
+                <span class="home-topic-pill">
+                  <img
+                    class="home-topic-pill-paw"
+                    src="${esc(img.home.pawWatermark)}"
+                    alt=""
+                    aria-hidden="true"
+                    draggable="false"
+                  />
+                  <span class="home-topic-pill-inner">${esc(tx(level.topic))}</span>
                 </span>
               </div>
-              <p class="map-explorer-desc">${esc(unlocked ? tx(level.description) : t("lockedHint"))}</p>
+
+              <h2 class="map-explorer-title">${esc(tx(level.place))}</h2>
+
+              <p class="map-explorer-desc">
+                ${esc(unlocked ? tx(level.description) : t("lockedHint"))}
+              </p>
+
               ${unlocked ? renderHeartCooldownBanner(true, "margin-top:0.65rem") : ""}
             </div>
+
             ${
               unlocked
                 ? done
@@ -245,6 +278,7 @@ export function mountMapPage(root) {
 
         <section class="session-goals-card" aria-labelledby="session-goals-title">
           ${PAPERCLIP_SVG}
+
           <div class="session-goals-head">
             <div class="session-goals-title-wrap">
               <img src="${esc(img.map.starIcon)}" alt="" draggable="false" />
@@ -252,15 +286,21 @@ export function mountMapPage(root) {
                 ${lang === "tl" ? "MGA LAYUNIN" : "SESSION GOALS"}
               </h2>
             </div>
-            <span class="ui-pill ui-pill--lavender tabular-nums session-goals-pill-mobile">${goalsDoneLabel}</span>
           </div>
+
           <span class="session-goals-divider" aria-hidden="true"></span>
+
           <ul class="session-goals-grid">
             ${sessionGoals
               .map(
                 (sg) => `
                   <li class="session-goal-item ${sg.done ? "is-done" : ""}">
-                    <img class="session-goal-box" src="${esc(sg.done ? img.map.checkedBox : img.map.uncheckedBox)}" alt="" draggable="false" />
+                    <img
+                      class="session-goal-box"
+                      src="${esc(sg.done ? img.map.checkedBox : img.map.uncheckedBox)}"
+                      alt=""
+                      draggable="false"
+                    />
                     <div class="session-goal-text">
                       <span class="session-goal-label">${esc(sg.label)}</span>
                       <span class="session-goal-sub">${esc(sg.sub)}</span>
@@ -270,8 +310,6 @@ export function mountMapPage(root) {
               )
               .join("")}
           </ul>
-          <span class="session-goals-divider" aria-hidden="true"></span>
-          <span class="ui-pill ui-pill--lavender tabular-nums session-goals-pill-desktop">${goalsDoneLabel}</span>
         </section>
       </div>
     `;
@@ -295,6 +333,7 @@ export function mountMapPage(root) {
         scrollToZone(root.querySelector("[data-map-scroller]"), activeZone, true);
       }
     });
+
     root.querySelector("[data-map-next]")?.addEventListener("click", () => {
       if (activeZone < ZONES.length - 1) {
         activeZone += 1;
@@ -302,6 +341,7 @@ export function mountMapPage(root) {
         scrollToZone(root.querySelector("[data-map-scroller]"), activeZone, true);
       }
     });
+
     root.querySelectorAll("[data-map-zone]").forEach((dot) => {
       dot.addEventListener("click", () => {
         activeZone = Number(dot.getAttribute("data-map-zone"));
@@ -312,10 +352,12 @@ export function mountMapPage(root) {
 
     root.querySelectorAll("[data-level]").forEach((btn) => {
       btn.addEventListener("pointerdown", () => btn.classList.add("is-pressed"));
+
       const release = () => btn.classList.remove("is-pressed");
       btn.addEventListener("pointerup", release);
       btn.addEventListener("pointerleave", release);
       btn.addEventListener("pointercancel", release);
+
       btn.addEventListener("click", () => {
         selected = Number(btn.getAttribute("data-level"));
         activeZone = SPOTS[selected]?.zone ?? activeZone;
@@ -324,12 +366,8 @@ export function mountMapPage(root) {
       });
     });
 
-    if (!initialScrollDone) {
-      scrollToZone(scroller, activeZone, false);
-      initialScrollDone = true;
-    } else {
-      scrollToZone(scroller, activeZone, true);
-    }
+    scrollToZone(scroller, activeZone, false);
+    initialScrollDone = true;
 
     if (newlyUnlockedIds.size > 0 && !playedDropSound) {
       playedDropSound = true;
@@ -337,5 +375,5 @@ export function mountMapPage(root) {
     }
   };
 
-  paint();
+  paint(false);
 }

@@ -1,0 +1,297 @@
+/*  4. LIBRARY SECTION */
+.library-page-wrap {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 1;
+  gap: 1rem;
+}
+
+.library-wood-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 4.75rem;
+  border-radius: 9999px;
+  border: 6px solid #e6a34c;
+  background: #ffebc2;
+  box-shadow: 0 7px 0 0 #b86c22;
+  padding: 0.65rem 1.4rem;
+}
+@media (max-width: 639px) {
+  .library-wood-header {
+    border-radius: 1.4rem;
+    padding: 0.75rem 1rem;
+  }
+}
+.library-wood-header-inner {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1.15rem;
+  max-width: 62rem;
+}
+.library-header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+.library-header-book-icon {
+  width: 3rem;
+  height: 2.35rem;
+  object-fit: contain;
+}
+.library-header-divider {
+  width: 2.5px;
+  height: 1.9rem;
+  background: rgba(125, 76, 30, 0.32);
+  border-radius: 9999px;
+}
+.library-header-count {
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 1.65vw, 1.45rem);
+  font-weight: 800;
+  color: var(--ui-ink-strong);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.library-stamps-row {
+  display: flex;
+  align-items: center;
+  gap: 0.38rem;
+  flex-wrap: nowrap;
+}
+.library-stamp-icon {
+  width: clamp(1.52rem, 2.3vw, 2.35rem);
+  height: clamp(1.22rem, 1.8vw, 1.85rem);
+  object-fit: contain;
+  flex-shrink: 1;
+}
+@media (max-width: 639px) {
+  .library-stamps-row {
+    gap: 0.2rem;
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+/* Bookshelf Stage */
+.library-shelf-stage {
+  position: relative;
+  margin: auto 0;
+  padding: 2.2rem 0.25rem 0.25rem;
+}
+@media (min-width: 900px) {
+  .library-shelf-stage {
+    padding: 2.35rem 1.25rem 0.25rem;
+  }
+}
+
+.library-shelf-books-row {
+  position: relative;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.9rem 0.85rem;
+  align-items: end;
+  padding: 0 0.25rem;
+}
+@media (min-width: 640px) and (max-width: 899px) {
+  .library-shelf-books-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.85rem 1rem;
+  }
+}
+@media (min-width: 900px) {
+  .library-shelf-books-row {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.9rem;
+    padding: 0 5.6rem;
+  }
+}
+
+.shelf-book-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.shelf-book-link {
+  position: relative;
+  display: block;
+  width: 100%;
+  text-decoration: none;
+  transition: transform 0.16s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.shelf-book-link:hover {
+  transform: translateY(-7px) rotate(-1deg);
+}
+.shelf-book-cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 12px rgba(53, 39, 104, 0.22));
+}
+.shelf-book-slot.is-next .shelf-book-cover {
+  filter: drop-shadow(0 0 14px rgba(255, 214, 79, 0.9)) drop-shadow(0 10px 16px rgba(109, 34, 232, 0.24));
+}
+.shelf-bookmark-ribbon {
+  position: absolute;
+  top: -0.35rem;
+  right: 0.5rem;
+  z-index: 6;
+  width: 2.2rem;
+  height: auto;
+  pointer-events: none;
+}
+.shelf-next-tag {
+  position: absolute;
+  top: -2.55rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 7;
+  height: 2.35rem;
+  width: auto;
+  pointer-events: none;
+  animation: bob 2.2s ease-in-out infinite;
+}
+
+.library-plank-wrap {
+  position: relative;
+  margin-top: -1.3rem;
+  z-index: 3;
+}
+@media (max-width: 899px) {
+  .library-plank-wrap { display: none; }
+}
+.library-prop {
+  position: absolute;
+  bottom: 51%;
+  z-index: 6;
+  pointer-events: none;
+  object-fit: contain;
+}
+.library-prop--plant {
+  left: -0.35rem;
+  width: 5.5rem;
+  height: 5.5rem;
+}
+.library-prop--lamp {
+  right: -0.95rem;
+  width: 6.8rem;
+  height: 6.8rem;
+}
+.library-plank-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 6.2rem;
+  object-fit: fill;
+  pointer-events: none;
+}
+
+/* Pure-CSS Crisp Bookplates with Gold Rivets */
+.library-bookplates-row {
+  position: absolute;
+  left: 5.6rem;
+  right: 5.6rem;
+  top: 25%;
+  z-index: 6;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.9rem;
+  pointer-events: none;
+}
+.cel-bookplate {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 2.25rem;
+  padding: 0.25rem 1.05rem;
+  border-radius: 9999px;
+  border: 2.5px solid #e0a63b;
+  background: #fffdf5;
+  box-shadow: 0 3px 0 0 #b87f20;
+  font-family: var(--font-display);
+  font-size: clamp(0.7rem, 0.84vw, 0.84rem);
+  font-weight: 700;
+  color: var(--ui-ink-strong);
+  line-height: 1.1;
+}
+.cel-bookplate::before,
+.cel-bookplate::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0.36rem;
+  height: 0.36rem;
+  border-radius: 9999px;
+  background: #e0a63b;
+}
+.cel-bookplate::before { left: 0.45rem; }
+.cel-bookplate::after { right: 0.45rem; }
+.cel-bookplate span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.cel-bookplate.is-purple {
+  border-color: #5b2ba6;
+  background: #7c3fd1;
+  box-shadow: 0 3px 0 0 #481d87;
+  color: #ffffff;
+}
+.cel-bookplate.is-purple::before,
+.cel-bookplate.is-purple::after {
+  background: #d8bfff;
+}
+
+.library-mobile-plate {
+  margin-top: 0.5rem;
+  width: 100%;
+}
+@media (min-width: 900px) {
+  .library-mobile-plate { display: none; }
+}
+
+/* Centered Bottom Library Controls */
+.library-nav-dock {
+  margin-top: 1.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1rem;
+}
+.library-dots-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 2px solid #e1d5f7;
+  padding: 0.45rem 0.95rem;
+  box-shadow: 0 3px 0 0 #d5c7ef;
+}
+.library-dot-btn {
+  width: 0.78rem;
+  height: 0.78rem;
+  border-radius: 9999px;
+  border: 0;
+  padding: 0;
+  background: #cbbef2;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+.library-dot-btn.is-active {
+  background: #5b2ba6;
+  transform: scale(1.18);
+}

@@ -1,0 +1,153 @@
+/*  5. BADGES SECTION */
+.badges-split {
+  display: grid;
+  gap: var(--ui-card-gap);
+  align-items: stretch;
+  flex: 1;
+}
+.badges-split > * { min-width: 0; }
+@media (min-width: 1024px) {
+  .badges-split {
+    grid-template-columns: 1.52fr 1fr;
+    min-height: 34rem;
+  }
+}
+
+.badges-pins-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--ui-card-radius);
+  border: var(--ui-card-border) solid var(--cel-teal);
+  background: #fffdf5;
+  padding: 1.35rem 1.45rem 1.5rem;
+  box-shadow: 0 var(--ui-card-lip) 0 0 var(--cel-teal-lip);
+}
+.badges-honors-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--ui-card-radius);
+  border: var(--ui-card-border) solid var(--cel-yellow);
+  background: #fffdf5;
+  padding: 1.35rem 1.4rem 1.45rem;
+  box-shadow: 0 var(--ui-card-lip) 0 0 var(--cel-yellow-lip);
+}
+.dark .badges-pins-card,
+.dark .badges-honors-card {
+  background: var(--surface);
+  border-color: var(--border);
+}
+.badges-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+.badges-banner-img {
+  height: 3.25rem;
+  width: auto;
+  max-width: 74%;
+  object-fit: contain;
+}
+.place-pins-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.2rem 1rem;
+  align-content: center;
+  list-style: none;
+  margin: 0;
+  padding: 0.5rem 0;
+}
+@media (min-width: 640px) {
+  .place-pins-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+.place-pin-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.5rem;
+}
+.place-pin-medallion {
+  position: relative;
+  width: 100%;
+  max-width: 7.2rem;
+  aspect-ratio: 1 / 1;
+  display: grid;
+  place-items: center;
+}
+.place-pin-medallion img {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.place-pin-num {
+  grid-area: 1 / 1;
+  z-index: 2;
+  font-family: var(--font-display);
+  font-size: 2.15rem;
+  font-weight: 800;
+  color: #9e90ba;
+}
+.place-pin-label {
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--ui-ink-strong);
+  line-height: 1.15;
+}
+.dark .place-pin-label { color: var(--ink); }
+
+.honors-stack {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.1rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.honor-row {
+  flex: 0 1 auto;
+  min-height: 8.2rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  border-radius: 1.25rem;
+  border: 2.5px solid #f7d9b5;
+  background: #ffefd9;
+  padding: 0.95rem 1.1rem;
+}
+.dark .honor-row {
+  background: var(--cream);
+  border-color: var(--border);
+}
+.honor-row.is-locked .honor-medal-img {
+  opacity: 0.62;
+  filter: saturate(0.55);
+}
+.honor-medal-img {
+  width: 4.7rem;
+  height: 4.7rem;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+.honor-title {
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: var(--ui-ink-strong);
+  line-height: 1.15;
+}
+.honor-desc {
+  margin-top: 0.25rem;
+  font-size: var(--t-body);
+  font-weight: 600;
+  color: var(--ui-ink-body);
+  line-height: 1.35;
+}
+.dark .honor-title { color: var(--ink); }
+.dark .honor-desc { color: var(--ink-soft); }

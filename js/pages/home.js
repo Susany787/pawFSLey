@@ -54,33 +54,48 @@ export function mountHomePage(root, signal) {
             <div class="home-postcard-photo">
               <img class="home-scene-img" src="${esc(allDone ? img.scenes[8] : level.scene)}" alt="" draggable="false" />
               ${allDone ? `<img src="${img.parsley}" alt="Parsley" class="animate-bob" style="position:absolute;bottom:0.5rem;right:1rem;width:6.2rem" />` : ""}
-              <span class="home-day-pill">🐾 ${esc(t("dayOf", { day: level.day }))}</span>
             </div>
+              <div class="home-postcard-body">
+                <img
+                  class="home-paw-watermark"
+                  src="${esc(img.home.pawWatermark)}"
+                  alt=""
+                  draggable="false"
+                />
 
-            <div class="home-postcard-body">
-              <span class="home-paw-watermark" aria-hidden="true">${icons.paw("size-full")}</span>
-              <p id="next-stop" class="home-eyebrow">
-                ${allDone ? esc(t("completed")) : `${esc(t("nextStop").replace(/:\s*$/, ""))} · ${esc(t("levelN", { n: level.id }))}`}
-              </p>
-              <h2 class="home-level-heading">
-                ${allDone ? esc(t("allDone")) : esc(tx(level.place))}
-              </h2>
-              ${
-                !allDone
-                  ? `
-                    <div class="home-topic-wrap">
-                      <span class="cel-paw-pill cel-paw-pill--lavender">
-                        <span class="cel-paw-pill-icon" aria-hidden="true">${icons.paw("size-4")}</span>
-                        <span class="cel-paw-pill-inner">${esc(tx(level.topic))}</span>
-                      </span>
-                    </div>
-                  `
-                  : ""
-              }
-              <p class="home-level-desc">
-                ${esc(allDone ? t("replayAny") : tx(level.description))}
-              </p>
-            </div>
+                <p id="next-stop" class="home-eyebrow">
+                  ${allDone ? esc(t("completed")) : `${esc(t("nextStop").replace(/:\s*$/, ""))} · ${esc(t("levelN", { n: level.id }))}`}
+                </p>
+
+                ${
+                  !allDone
+                    ? `
+                      <div class="home-topic-wrap">
+                        <span class="home-topic-pill">
+                          <img
+                            class="home-topic-pill-paw"
+                            src="${esc(img.home.pawWatermark)}"
+                            alt=""
+                            aria-hidden="true"
+                            draggable="false"
+                          />
+                          <span class="home-topic-pill-inner">
+                            ${esc(tx(level.topic))}
+                          </span>
+                        </span>
+                      </div>
+                    `
+                    : ""
+                }
+
+                <h2 class="home-level-heading">
+                  ${allDone ? esc(t("allDone")) : esc(tx(level.place))}
+                </h2>
+
+                <p class="home-level-desc">
+                  ${esc(allDone ? t("replayAny") : tx(level.description))}
+                </p>
+              </div>
           </div>
 
           <div class="home-cta-wrap">
@@ -184,12 +199,12 @@ export function mountHomePage(root, signal) {
 
     root.innerHTML = renderAppShell({
       activeRoute: "/home",
-      title: `<span style="white-space:nowrap">${esc(t("hi", { name: g.profile?.nickname ?? "" }))}<img class="home-header-sparkles" src="${esc(img.home.sparkles)}" alt="" draggable="false" /></span>`,
+      title: `<span style="white-space:nowrap">${esc(t("hi", { name: g.profile?.nickname ?? "" }))}</span>`,
       subtitle: t("homeSub"),
       leadingHtml: `<div style="width:4.2rem;height:4.2rem;flex-shrink:0">${renderPlayerAvatar(undefined, "width:100%;height:100%")}</div>`,
       bodyHtml,
     });
-
+    
     bindAppShell(root, paint);
     bindSpritePressStates(root);
 

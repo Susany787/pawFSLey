@@ -2,6 +2,7 @@ import { renderPlayerAvatar } from "../components/UiWidgets.js";
 import { icons } from "../components/icons.js";
 import { esc } from "../core/html.js";
 import { hrefFor, navigate } from "../core/router.js";
+import { sfx } from "../core/sound.js";
 import { actions, getGame } from "../core/store.js";
 import { img } from "../data/assets.js";
 import { neighborName } from "../data/content.js";
@@ -16,43 +17,106 @@ function readDraftAuth() {
   }
 }
 
-const cloudShape = (style, cls) => `
-  <svg viewBox="0 0 260 150" style="position:absolute;${style}" class="${cls}" aria-hidden="true">
-    <path d="M44 128 C18 128 4 110 8 88 C12 70 28 60 44 62 C52 34 80 18 112 24 C132 10 168 12 186 36 C214 34 242 54 246 82 C254 106 236 128 210 128 Z" fill="currentColor" />
-  </svg>
-`;
-
-const prologueImage = (gender, page) => `./assets/comics/prologue/${gender}/p${page}.png`;
-
-const PROLOGUE_SHOTS = [
-  { page: 1, src: img.prologueP1, aspect: "637 / 503", panelLabel: "Panel 1", cx: 35, cy: 27, zoom: 1.56 },
-  { page: 1, src: img.prologueP1, aspect: "637 / 503", panelLabel: "Panel 2", cx: 81, cy: 27, zoom: 2.15 },
-  { page: 1, src: img.prologueP1, aspect: "637 / 503", panelLabel: "Panel 3", cx: 20, cy: 73, zoom: 2.15 },
-  { page: 1, src: img.prologueP1, aspect: "637 / 503", panelLabel: "Panel 4", cx: 65, cy: 73, zoom: 1.58 },
-  { page: 2, src: img.prologueP2, aspect: "638 / 511", panelLabel: "Panel 5", cx: 21, cy: 27, zoom: 2.15 },
-  { page: 2, src: img.prologueP2, aspect: "638 / 511", panelLabel: "Panel 6", cx: 66, cy: 27, zoom: 1.66 },
-  { page: 2, src: img.prologueP2, aspect: "638 / 511", panelLabel: "Panel 7", cx: 29, cy: 73, zoom: 1.88 },
-  { page: 2, src: img.prologueP2, aspect: "638 / 511", panelLabel: "Panel 8", cx: 74, cy: 73, zoom: 2.05 },
-  { page: 3, src: img.prologueP3, aspect: "640 / 492", panelLabel: "Panel 9", cx: 52, cy: 36, zoom: 1.18 },
+const PROLOGUE_PANEL_LAYOUT = [
+  { page: 1, key: "p1", panelLabel: "Panel 1", cx: 34, cy: 27.5, zoom: 2.08 },
+  { page: 1, key: "p1", panelLabel: "Panel 2", cx: 80, cy: 27, zoom: 2.04 },
+  { page: 1, key: "p1", panelLabel: "Panel 3", cx: 20.5, cy: 72, zoom: 2.08 },
+  { page: 1, key: "p1", panelLabel: "Panel 4", cx: 66, cy: 72, zoom: 2.08 },
+  { page: 2, key: "p2", panelLabel: "Panel 5", cx: 25, cy: 28.5, zoom: 2.08 },
+  { page: 2, key: "p2", panelLabel: "Panel 6", cx: 70, cy: 27, zoom: 2.02 },
+  { page: 2, key: "p2", panelLabel: "Panel 7", cx: 28.5, cy: 71.5, zoom: 2.08 },
+  { page: 2, key: "p2", panelLabel: "Panel 8", cx: 75, cy: 66.5, zoom: 1.76 },
+  { page: 3, key: "p3", panelLabel: "Panel 9", cx: 50, cy: 46.5, zoom: 1.35 },
 ];
 
-function cameraTransform(cx, cy, zoom, wideView) {
-  if (wideView || zoom <= 1) return "translate(0%, 0%) scale(1)";
-  const limit = (zoom - 1) * 50;
-  const tx = Math.max(-limit, Math.min(limit, (50 - cx) * zoom));
-  const ty = Math.max(-limit, Math.min(limit, (50 - cy) * zoom));
-  return `translate(${tx.toFixed(2)}%, ${ty.toFixed(2)}%) scale(${zoom})`;
+function buildPrologueShots(pages) {
+  return PROLOGUE_PANEL_LAYOUT.map((slot) => ({
+    page: slot.page,
+    mediaType: "image",
+    src: pages[slot.key],
+    aspect: "1024 / 819",
+    ar: 1024 / 819,
+    panelLabel: slot.panelLabel,
+    cx: slot.cx,
+    cy: slot.cy,
+    zoom: slot.zoom,
+  }));
 }
 
-const STARTER_NAMES = ["Pip", "Mochi", "Bituin", "Sunny"];
+const GIRL_PROLOGUE_SHOTS = buildPrologueShots(img.comics.prologue.girl);
+const BOY_PROLOGUE_SHOTS = buildPrologueShots(img.comics.prologue.boy);
+
+function getPrologueShots(chosenGender) {
+  return chosenGender === "girl" ? GIRL_PROLOGUE_SHOTS : BOY_PROLOGUE_SHOTS;
+}
+
+const PROLOGUE_SHOT_COUNT = PROLOGUE_PANEL_LAYOUT.length;
+
+const STARTER_NAMES = ["Sam", "Alex", "Riley", "Shelly"];
+
+function cameraTransform(cx, cy, zoom, wideView, zoomOffset = 0, panX = 0, panY = 0) {
+  const base = wideView ? 1 : zoom;
+  const eff = Math.max(1, Math.min(3.2, base + zoomOffset));
+  if (eff <= 1.01) return "translate(0%, 0%) scale(1)";
+  const vLimit = (eff - 1) * 50;
+  const tx = (wideView ? 0 : (50 - cx) * eff) + panX;
+  const ty = Math.max(-vLimit, Math.min(vLimit, (wideView ? 0 : (50 - cy) * eff) + panY));
+  return `translate(${tx.toFixed(2)}%, ${ty.toFixed(2)}%) scale(${eff.toFixed(2)})`;
+}
+
+function renderOnboardingStepper(step, shotIdx) {
+  const tl = currentLang() === "tl";
+  const items = [
+    { key: "reminder", label: tl ? "Paalala" : "Reminder", ico: `<svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>` },
+    { key: "explorer", label: tl ? "Explorer" : "Explorer", ico: `<svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>` },
+    { key: "story", label: t("story"), ico: icons.bookOpen("size-4"), sub: step === 2 ? `${shotIdx + 1}/${PROLOGUE_SHOT_COUNT}` : "" },
+    { key: "nickname", label: tl ? "Palayaw" : "Nickname", ico: `<svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>` },
+  ];
+  const doneAll = step >= 4;
+
+  return `
+    <nav class="gp-stepper ob-stepper" aria-label="Onboarding progress">
+      ${items
+        .map((item, idx) => {
+          const isDone = doneAll || idx < step;
+          const isActive = !doneAll && idx === step;
+          const cls = isActive ? "is-active" : isDone ? "is-done" : "is-upcoming";
+          const subHtml = isActive && item.sub ? `<span class="gp-step-sub">${esc(item.sub)}</span>` : "";
+          const checkHtml = isDone ? `<span class="gp-step-check" aria-hidden="true">${icons.check("size-3")}</span>` : "";
+          const linkHtml =
+            idx < items.length - 1
+              ? `<span class="gp-step-link ${isDone ? "is-done" : ""}" aria-hidden="true"></span>`
+              : "";
+          return `
+            <span class="gp-step-pill ${cls}" ${isActive ? 'aria-current="step"' : ""}>
+              ${!isDone ? `<span class="gp-step-ico" aria-hidden="true">${item.ico}</span>` : ""}
+              <span class="gp-step-lbl">${esc(item.label)}</span>
+              ${subHtml}
+              ${checkHtml}
+            </span>
+            ${linkHtml}
+          `;
+        })
+        .join("")}
+    </nav>
+  `;
+}
+
+const InfoCircleIcon = `
+  <span class="ob-info-ico" aria-hidden="true">i</span>
+`;
 
 export function mountSetupPage(root, signal) {
+  const initialDraft = readDraftAuth();
   let step = 0;
   let gender = null;
   let shotIdx = 0;
   let furthestVisited = 0;
   let wideView = false;
-  let nickname = "";
+  let zoomOffset = 0;
+  let panX = 0;
+  let panY = 0;
+  let nickname = initialDraft.username ? String(initialDraft.username).slice(0, 16) : "";
   let cloudPhase = "idle";
   let timerId = 0;
 
@@ -76,15 +140,28 @@ export function mountSetupPage(root, signal) {
           if (signal.aborted) return;
           cloudPhase = "idle";
           wideView = false;
-          const comicImg = root.querySelector("[data-comic-img]");
-          const shot = PROLOGUE_SHOTS[shotIdx];
-          if (comicImg && shot) {
-            comicImg.style.transform = cameraTransform(shot.cx, shot.cy, shot.zoom, false);
+          zoomOffset = 0;
+          panX = 0;
+          panY = 0;
+          const comicMedia = root.querySelector("[data-comic-media]");
+          const shot = getPrologueShots(gender ?? "girl")[shotIdx];
+          if (comicMedia && shot) {
+            comicMedia.style.transform = cameraTransform(shot.cx, shot.cy, shot.zoom, false);
+          }
+          const readout = root.querySelector("[data-zoom-readout]");
+          if (readout && shot) readout.textContent = `${Math.round(shot.zoom * 100)}%`;
+          const outBtn = root.querySelector("[data-zoom-out]");
+          if (outBtn) outBtn.disabled = false;
+          const toggleBtn = root.querySelector("[data-toggle-wide]");
+          if (toggleBtn) {
+            toggleBtn.classList.remove("is-active");
+            const labelSpan = toggleBtn.querySelector("span");
+            if (labelSpan) labelSpan.textContent = currentLang() === "tl" ? "Buong Pahina" : "Full Page";
           }
           paintCloud();
-        }, 780);
-      }, 1200);
-    }, 760);
+        }, 760);
+      }, 1150);
+    }, 680);
   };
 
   const paintCloud = () => {
@@ -94,27 +171,54 @@ export function mountSetupPage(root, signal) {
       slot.innerHTML = "";
       return;
     }
-    const tl = currentLang() === "tl";
+
+    const existing = slot.querySelector(".ob-cloud-overlay");
+    if (existing) {
+      existing.className = `ob-cloud-overlay is-${cloudPhase}`;
+      return;
+    }
+
+    const renderLoadingPaw = (colorClass) => `
+      <span class="ob-cloud-paw ${colorClass}">
+        <svg viewBox="0 0 56 52" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <g fill="currentColor" stroke="#FFFFFF" stroke-width="5.5" stroke-linejoin="round" paint-order="stroke">
+            <ellipse cx="10.5" cy="21" rx="5.2" ry="6.8" transform="rotate(-22 10.5 21)" />
+            <ellipse cx="21.5" cy="12" rx="5.6" ry="7.4" transform="rotate(-7 21.5 12)" />
+            <ellipse cx="34.5" cy="12" rx="5.6" ry="7.4" transform="rotate(7 34.5 12)" />
+            <ellipse cx="45.5" cy="21" rx="5.2" ry="6.8" transform="rotate(22 45.5 21)" />
+            <path d="M13 35.8C13 28.5 19.6 22.8 28 22.8C36.4 22.8 43 28.5 43 35.8C43 41.2 38.6 44.6 33.8 44.6C31.2 44.6 29.6 43.3 28 43.3C26.4 43.3 24.8 44.6 22.2 44.6C17.4 44.6 13 41.2 13 35.8Z" />
+          </g>
+        </svg>
+      </span>
+    `;
+
     slot.innerHTML = `
-      <div class="cloud-overlay" role="status" aria-live="polite">
-        <div class="cloud-half left ${cloudPhase === "in" ? "cloud-in-left" : cloudPhase === "out" ? "cloud-out-left" : ""}">
-          ${cloudShape("left:-2.5rem;top:6%;width:85%;color:var(--snow)", "")}
-          ${cloudShape("left:10%;top:28%;width:95%;color:var(--lavender-soft)", "")}
-          ${cloudShape("left:-1.5rem;bottom:8%;width:90%;color:var(--snow)", "")}
-        </div>
-        <div class="cloud-half right ${cloudPhase === "in" ? "cloud-in-right" : cloudPhase === "out" ? "cloud-out-right" : ""}">
-          ${cloudShape("right:-2.5rem;top:10%;width:85%;color:var(--snow)", "")}
-          ${cloudShape("right:10%;top:30%;width:95%;color:var(--cream)", "")}
-          ${cloudShape("right:-1.5rem;bottom:6%;width:90%;color:var(--snow)", "")}
-        </div>
-        <div class="cloud-card" style="transform:scale(${cloudPhase === "hold" ? 1 : 0.9});opacity:${cloudPhase === "hold" ? 1 : 0}">
-          <img src="${img.logo}" alt="" class="animate-bob" style="width:5rem;height:5rem;border-radius:9999px;background:var(--butter);padding:0.5rem" />
-          <p class="font-display" style="font-size:1.5rem;font-weight:800;color:var(--ink)">${tl ? "Naglo-load..." : "Loading..."}</p>
-          <p style="font-size:0.875rem;font-weight:600;color:var(--ink-soft)">${esc(t("cloudLoading"))}</p>
-          <div style="display:flex;gap:0.5rem">
-            <span style="width:0.625rem;height:0.625rem;border-radius:9999px;background:var(--brand);animation:bounceDot 1s infinite 0ms"></span>
-            <span style="width:0.625rem;height:0.625rem;border-radius:9999px;background:var(--heart);animation:bounceDot 1s infinite 150ms"></span>
-            <span style="width:0.625rem;height:0.625rem;border-radius:9999px;background:var(--teal);animation:bounceDot 1s infinite 300ms"></span>
+      <div class="ob-cloud-overlay is-${cloudPhase}" role="status" aria-live="polite">
+        <svg class="ob-cloud-bg-svg" viewBox="0 0 1366 768" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
+          <!-- Upper left drifting cloud -->
+          <g class="ob-cloud-left">
+            <path d="M-40 230 C10 155 110 140 165 185 C215 115 335 125 365 210 C420 220 435 280 390 315 L-40 315 Z" fill="#E6EBF9" />
+            <path d="M-40 212 C15 135 115 120 170 168 C218 98 335 110 362 195 C415 205 425 262 382 292 L-40 292 Z" fill="#FFFDF8" />
+          </g>
+          <!-- Upper right drifting cloud -->
+          <g class="ob-cloud-right">
+            <path d="M1406 250 C1340 160 1220 150 1165 205 C1105 140 995 160 975 245 C930 260 925 320 975 340 L1406 340 Z" fill="#E6EBF9" />
+            <path d="M1406 232 C1340 145 1225 136 1170 190 C1110 125 1002 145 982 230 C940 244 935 300 982 318 L1406 318 Z" fill="#FFFDF8" />
+          </g>
+          <!-- Lower sweeping storybook cloud banks -->
+          <g class="ob-cloud-bottom">
+            <path d="M-40 480 C30 430 135 455 165 530 C230 490 325 515 350 585 C425 555 515 585 545 655 C625 620 740 620 820 655 C850 585 940 555 1015 585 C1045 510 1155 480 1225 525 C1260 445 1355 430 1406 470 L1406 790 L-40 790 Z" fill="#DFE8FA" />
+            <path d="M-40 510 C30 465 128 490 158 560 C225 522 315 548 342 615 C420 585 508 615 540 682 C622 650 744 650 826 682 C858 615 948 585 1022 615 C1055 542 1160 515 1228 558 C1265 482 1355 468 1406 502 L1406 790 L-40 790 Z" fill="#FFFDF8" />
+          </g>
+        </svg>
+
+        <div class="ob-cloud-center">
+          <img src="${img.logo}" alt="PawFSLey" class="ob-cloud-logo animate-bob" draggable="false" />
+          <p class="ob-cloud-text">${esc(t("cloudLoading"))}</p>
+          <div class="ob-cloud-dots" aria-hidden="true">
+            ${renderLoadingPaw("is-purple")}
+            ${renderLoadingPaw("is-coral")}
+            ${renderLoadingPaw("is-mint")}
           </div>
         </div>
       </div>
@@ -130,8 +234,8 @@ export function mountSetupPage(root, signal) {
       mode: "together",
       gender,
       nickname: clean,
-      email: draft.email,
-      authMethod: draft.authMethod,
+      username: draft.username || clean,
+      authMethod: draft.authMethod || "pawpass",
     });
     navigate(dest);
   };
@@ -145,225 +249,421 @@ export function mountSetupPage(root, signal) {
     const clean = nickname.trim().slice(0, 16);
     const chosenGender = gender ?? "girl";
     const neighbor = neighborName(chosenGender);
-    const neighborAvatar = chosenGender === "girl" ? img.kuyaLeo : img.ateMina;
-    const shot = PROLOGUE_SHOTS[shotIdx];
+    const neighborAvatar = chosenGender === "girl" ? img.leoAvatar : img.miaAvatar;
+    const shots = getPrologueShots(chosenGender);
+    const shot = shots[shotIdx];
+    const isGirlComic = chosenGender === "girl";
+    const finaleSrc = isGirlComic ? img.comics.prologue.girl.p4 : img.comics.prologue.boy.p4;
+    const finaleAspect = "1024 / 819";
+    const finaleOverlays = {
+      reply: "left:20.5%;top:12.5%;width:21%;height:15%;padding:0.15rem",
+      replyText: "font-size:clamp(9px,1.28vw,13.5px);font-weight:800;line-height:1.12;color:#1F1A36",
+      neighbor: "left:49.6%;top:25.2%;width:23.2%;height:15.5%;padding:0.16rem",
+      neighborText: "font-size:clamp(6.8px,0.85vw,9.4px);font-weight:700;line-height:1.18;color:#1F1A36",
+      caption: "left:61%;top:71.2%;width:31%;height:6.8%;padding:0 0.35rem",
+      captionText: "font-size:clamp(7px,0.88vw,9.5px);font-weight:800;line-height:1.14;color:#1F1A36",
+    };
+    const replyCtaLabel = tl
+      ? `SABIHIN: “AKO SI ${(clean || "...").toUpperCase()}!”`
+      : `SAY “AKO SI ${(clean || "...").toUpperCase()}!”`;
 
     root.innerHTML = `
-      <main class="setup-main paw-pattern">
-        <div class="setup-topbar">
-          ${step === 0 ? `
-            <a href="${hrefFor("/")}" style="display:flex;width:2.75rem;height:2.75rem;align-items:center;justify-content:center;border-radius:9999px;border:1px solid var(--lavender);background:var(--lavender-soft);color:var(--ink);box-shadow:var(--shadow-chunky-sm)" aria-label="${esc(t("back"))}">
-              ${icons.arrowLeft("size-5")}
-            </a>
-          ` : `
-            <button type="button" data-setup-back style="display:flex;width:2.75rem;height:2.75rem;align-items:center;justify-content:center;border-radius:9999px;border:1px solid var(--lavender);background:var(--lavender-soft);color:var(--ink);box-shadow:var(--shadow-chunky-sm);cursor:pointer" aria-label="${esc(t("back"))}">
-              ${icons.arrowLeft("size-5")}
-            </button>
-          `}
-
-          <img src="${img.logo}" alt="PawFSLey" style="width:3.25rem;height:3.25rem;border-radius:9999px;border:2px solid var(--snow);background:var(--butter);padding:0.25rem;box-shadow:var(--shadow-chunky-sm)" />
-
-          <div style="display:flex;align-items:center;gap:0.375rem" aria-label="Step ${step + 1} of 5">
-            ${[0, 1, 2, 3, 4]
-              .map(
-                (i) =>
-                  `<span style="height:0.625rem;border-radius:9999px;transition:all 0.2s ease;width:${i === step ? "2rem" : i < step ? "0.75rem" : "0.625rem"};background:${i === step ? "var(--brand)" : i < step ? "var(--teal)" : "var(--cloud)"}"></span>`,
-              )
-              .join("")}
-          </div>
-        </div>
-
-        <section class="setup-stage animate-pop">
-          ${step === 0 ? `
-            <div class="card-hero" style="margin:0 auto;width:100%;max-width:36rem;padding:2rem;text-align:center">
-              <div style="margin:0 auto;width:6rem;height:6rem;overflow:hidden;border-radius:9999px;border:4px solid var(--snow);background:var(--cream);box-shadow:var(--shadow-chunky-sm)">
-                <img src="${img.parsleyWave}" alt="Parsley smiling" style="width:100%;height:100%;object-fit:cover" />
-              </div>
-              <span style="margin:1rem auto 0;display:inline-flex;align-items:center;gap:0.375rem;border-radius:9999px;background:var(--surface);padding:0.25rem 0.875rem;font-size:0.75rem;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:var(--brown)">
-                ${icons.users("size-3")} ${esc(t("reminderTag"))}
-              </span>
-              <h1 class="font-display" style="margin-top:0.75rem;font-size:2rem;font-weight:800;line-height:1.15;color:var(--ink)">${esc(t("reminderTitle"))}</h1>
-              <p style="margin-top:0.75rem;font-size:1rem;font-weight:500;line-height:1.6;color:var(--ink)">${esc(t("reminderBody"))}</p>
-              <p style="margin-top:1rem;border-top:1px solid color-mix(in oklab,var(--brown) 20%,transparent);padding-top:1rem;font-size:0.875rem;font-weight:600;color:var(--brown)">${esc(t("reminderRespect"))}</p>
-              <button type="button" data-step0-next class="btn btn-brand btn-xl w-full" style="margin-top:1.5rem" autofocus>
-                ${esc(t("continue"))} ${icons.arrowRight("size-5")}
+      <main class="ob-shell">
+        <div class="ob-panel paw-pattern">
+          <div class="game-topbar ob-setup-topbar">
+            ${step === 0 ? `
+              <a href="${hrefFor("/")}" class="game-close-btn" aria-label="${esc(t("back"))}">
+                ${icons.arrowLeft("size-5")}
+              </a>
+            ` : `
+              <button type="button" data-setup-back class="game-close-btn" aria-label="${esc(t("back"))}">
+                ${icons.arrowLeft("size-5")}
               </button>
-            </div>
-          ` : ""}
+            `}
 
-          ${step === 1 ? `
-            <div style="margin:0 auto;width:100%;max-width:42rem;text-align:center">
-              <span style="display:inline-flex;align-items:center;gap:0.375rem;border-radius:9999px;border:1px solid var(--lavender);background:var(--lavender-soft);padding:0.25rem 0.875rem;font-size:0.75rem;font-weight:800;text-transform:uppercase;color:var(--ink)">
-                <span style="color:var(--brand);display:flex">${icons.sparkles("size-3")}</span> ${tl ? "Hakbang 2" : "Step 2"}
-              </span>
-              <h1 class="font-display" style="margin-top:0.5rem;font-size:2.5rem;font-weight:800;color:var(--ink)">${esc(t("selectGender"))}</h1>
-              <p style="margin-top:0.35rem;font-size:0.95rem;font-weight:500;color:var(--ink-soft)">
-                ${tl ? "Itatakda nito ang iyong karakter at ang iyong bagong kaibigang kapitbahay (Leo o Mia)." : "Sets your explorer character and your neighbor friend (Leo or Mia)."}
-              </p>
-              <div style="margin-top:1.75rem;display:grid;gap:1.25rem" class="gender-grid">
-                ${[
-                  { gd: "girl", guide: "Leo", border: "var(--heart)" },
-                  { gd: "boy", guide: "Mia", border: "var(--sky)" },
-                ]
-                  .map(
-                    ({ gd, guide, border }) => `
-                  <button type="button" data-pick-gender="${gd}" aria-pressed="${gender === gd}" style="display:flex;flex-direction:column;align-items:center;gap:0.5rem;border-radius:1.5rem;border:4px solid ${border};background:var(--surface);padding:1.5rem;box-shadow:var(--shadow-chunky);cursor:pointer">
-                    ${renderPlayerAvatar(gd, "width:9.5rem;height:9.5rem")}
-                    <span class="font-display" style="margin-top:0.25rem;font-size:1.75rem;font-weight:800;color:var(--ink)">${esc(t(gd))}</span>
-                    <span style="border-radius:9999px;background:var(--lavender-soft);padding:0.15rem 0.75rem;font-size:0.75rem;font-weight:700;color:var(--ink-soft)">
-                      ${tl ? `Kaibigan: ${guide}` : `Friend: ${guide}`}
+            ${renderOnboardingStepper(step, shotIdx)}
+
+            <img src="${img.logo}" alt="PawFSLey" class="ob-mini-logo" draggable="false" />
+          </div>
+
+          <div class="game-frame-body">
+            ${step === 0 ? `
+              <section class="gp-docked-phase animate-pop">
+                <div class="ob-center-stage">
+                  <header class="ob-head">
+                    <h1 class="ob-title">${esc(t("reminderTitle"))}</h1>
+                    <p class="ob-sub">${esc(t("reminderSub"))}</p>
+                  </header>
+
+                  <div class="ob-rem-grid">
+                    <article class="ob-rem-card is-mint">
+                      <div class="ob-rem-art-band">
+                        <img src="${img.reminderTogether}" alt="Playing together with family and Parsley" class="ob-rem-art-img" draggable="false" />
+                      </div>
+                      <div class="ob-rem-copy">
+                        <h2 class="ob-rem-card-title">${esc(t("reminderCard1Title"))}</h2>
+                        <p class="ob-rem-card-body">${esc(t("reminderBody"))}</p>
+                      </div>
+                    </article>
+
+                    <article class="ob-rem-card is-coral">
+                      <div class="ob-rem-art-band">
+                        <img src="${img.reminderKindness}" alt="Deaf, hearing, and non-speaking friends signing kindly together" class="ob-rem-art-img" draggable="false" />
+                      </div>
+                      <div class="ob-rem-copy">
+                        <h2 class="ob-rem-card-title">${esc(t("reminderCard2Title"))}</h2>
+                        <p class="ob-rem-card-body">${esc(t("reminderRespect"))}</p>
+                      </div>
+                    </article>
+                  </div>
+                </div>
+
+                <footer class="qv-dock-bar is-idle">
+                  <div class="qv-dock-inner">
+                    <div class="qv-dock-left">
+                      <span class="qv-dock-hint">${tl ? "Hakbang 1 ng 4" : "Step 1 of 4"}</span>
+                    </div>
+                    <div class="qv-dock-right">
+                      <button type="button" data-step0-next class="cel-btn cel-btn--purple qv-dock-cta">
+                        <span>${esc(t("continueBtn"))}</span> ${icons.arrowRight("size-5")}
+                      </button>
+                    </div>
+                  </div>
+                </footer>
+              </section>
+            ` : ""}
+
+            ${step === 1 ? `
+              <section class="gp-docked-phase animate-pop">
+                <div class="ob-center-stage ob-explorer-stage">
+                  <header class="ob-head">
+                    <h1 class="ob-title ob-title--xl">${esc(t("areYouA"))}</h1>
+                  </header>
+
+                  <div class="ob-char-grid ${gender ? "has-selection" : ""}">
+                    ${["girl", "boy"]
+                      .map((gd) => {
+                        const isSel = gender === gd;
+                        return `
+                          <button
+                            type="button"
+                            data-pick-gender="${gd}"
+                            aria-pressed="${isSel}"
+                            class="ob-char-card ob-char-card--${gd} ${isSel ? "is-selected" : ""}"
+                          >
+                            <div class="ob-char-inner">
+                              <div class="ob-char-art-area">
+                                <span class="ob-char-sunburst" aria-hidden="true"></span>
+                                <span class="ob-char-avatar-wrap">
+                                  ${renderPlayerAvatar(gd, "position:relative;z-index:2;width:100%;height:100%")}
+                                </span>
+                              </div>
+                              <div class="ob-char-label-band">
+                                <span class="ob-char-name">${esc(t(gd))}</span>
+                              </div>
+                            </div>
+                          </button>
+                        `;
+                      })
+                      .join("")}
+                  </div>
+                </div>
+
+                <footer class="qv-dock-bar is-idle">
+                  <div class="qv-dock-inner">
+                    <div class="qv-dock-left">
+                      <span class="ob-dock-info">${InfoCircleIcon} <span>${esc(t("tapCharacterHint"))}</span></span>
+                    </div>
+                    <div class="qv-dock-right">
+                      <button type="button" data-start-story class="cel-btn cel-btn--teal qv-dock-cta" ${!gender ? "disabled" : ""}>
+                        <span>${esc(t("startStoryBtn"))}</span> ${icons.arrowRight("size-5")}
+                      </button>
+                    </div>
+                  </div>
+                </footer>
+              </section>
+            ` : ""}
+
+            ${step === 2 ? `
+              <section class="gp-docked-phase">
+                <div class="ob-comic-stage">
+                  <div class="ob-comic-meta-bar">
+                    <span class="gp-day-pill" data-story-pill>
+                      ${esc(tl ? `PROLOGO KOMIKS · KAHON ${shotIdx + 1} NG ${shots.length}` : `PROLOGUE COMIC · PANEL ${shotIdx + 1} OF ${shots.length}`)}
                     </span>
-                  </button>
-                `,
-                  )
-                  .join("")}
-              </div>
-              <style>@media(min-width:640px){.gender-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
-            </div>
-          ` : ""}
+                    <div class="ob-comic-tools">
+                      <div class="ob-zoom-group" role="group" aria-label="${esc(tl ? "I-zoom ang komiks" : "Zoom comic")}">
+                        <button type="button" data-zoom-out class="ob-zoom-btn" aria-label="${esc(tl ? "I-zoom out" : "Zoom out")}">−</button>
+                        <span data-zoom-readout class="ob-zoom-readout">${Math.round(Math.max(1, Math.min(3.2, (wideView ? 1 : shot.zoom) + zoomOffset)) * 100)}%</span>
+                        <button type="button" data-zoom-in class="ob-zoom-btn" aria-label="${esc(tl ? "I-zoom in" : "Zoom in")}">+</button>
+                      </div>
+                      <button type="button" data-toggle-wide class="qv-btn-secondary ob-wide-toggle ${wideView ? "is-active" : ""}">
+                        ${icons.maximize("size-4")}
+                        <span>${esc(wideView ? (tl ? "I-zoom ang Kahon" : "Focus Panel") : tl ? "Buong Pahina" : "Full Page")}</span>
+                      </button>
+                    </div>
+                  </div>
 
-          ${step === 2 ? `
-            <div style="margin:0 auto;width:100%;max-width:48rem;display:flex;flex-direction:column;gap:0.75rem">
-              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem">
-                <div style="display:flex;align-items:center;gap:0.5rem">
-                  <span style="display:inline-flex;align-items:center;gap:0.35rem;border-radius:9999px;border:1px solid var(--lavender);background:var(--lavender-soft);padding:0.25rem 0.75rem;font-size:0.75rem;font-weight:800;text-transform:uppercase;color:var(--ink)">
-                    <span style="color:var(--brand);display:flex">${icons.bookOpen("size-3")}</span> ${tl ? "Prologo Komiks" : "Prologue Comic"}
-                  </span>
-                  <span class="font-display" style="border-radius:9999px;background:var(--butter);padding:0.15rem 0.65rem;font-size:0.75rem;font-weight:800;color:var(--ink)">
-                    ${shot.panelLabel} · ${shotIdx + 1} / ${PROLOGUE_SHOTS.length}
-                  </span>
-                </div>
-                <button type="button" data-toggle-wide style="display:inline-flex;align-items:center;gap:0.25rem;border-radius:9999px;border:1px solid ${wideView ? "var(--brand)" : "var(--lavender)"};background:${wideView ? "var(--brand)" : "var(--surface)"};color:${wideView ? "var(--brand-foreground)" : "var(--ink)"};padding:0.25rem 0.75rem;font-size:0.75rem;font-weight:700;cursor:pointer">
-                  ${icons.maximize("size-3")} ${wideView ? (tl ? "I-zoom ang Kahon" : "Focus Panel") : tl ? "Buong Pahina" : "Full Page"}
-                </button>
-              </div>
-
-              <div class="comic-viewport" style="aspect-ratio:${shot.aspect}">
-                <img data-comic-img src="${esc(prologueImage(chosenGender, shot.page))}" alt="Prologue comic ${shot.panelLabel}" draggable="false" style="transform:${cameraTransform(shot.cx, shot.cy, shot.zoom, wideView)}" />
-              </div>
-
-              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;padding-top:0.25rem">
-                <div style="display:flex;align-items:center;gap:0.375rem" aria-label="Comic panel progress">
-                  ${PROLOGUE_SHOTS.map(
-                    (p, idx) =>
-                      `<button type="button" data-jump-shot="${idx}"
-                        aria-label="Jump to ${p.panelLabel}"
-                        ${idx > furthestVisited ? "disabled" : ""}
-                        style="height:0.625rem;border:0;border-radius:9999px;cursor:${idx > furthestVisited ? "not-allowed" : "pointer"};width:${idx === shotIdx ? "1.75rem" : "0.625rem"};background:${idx === shotIdx ? "var(--brand)" : idx <= furthestVisited ? "var(--teal)" : "var(--cloud)"}"></button>`,
-                  ).join("")}
-                </div>
-                <button type="button" data-next-shot class="btn btn-brand btn-xl" style="min-width:14rem" autofocus>
-                  ${shotIdx === PROLOGUE_SHOTS.length - 1 ? (tl ? `Sagutin si ${neighbor}!` : `Answer ${neighbor}!`) : tl ? "Susunod na Kahon" : "Next Panel"}
-                  ${icons.arrowRight("size-5")}
-                </button>
-              </div>
-            </div>
-          ` : ""}
-
-          ${step === 3 ? `
-            <div style="margin:0 auto;width:100%;max-width:42rem">
-              <form data-nick-form style="border-radius:1.5rem;border:4px solid color-mix(in oklab,var(--ink) 85%,transparent);background:var(--cream);padding:1.75rem;box-shadow:var(--shadow-chunky)">
-                <div style="display:flex;align-items:center;gap:0.875rem;border-radius:1rem;border:2px solid var(--border);background:var(--surface);padding:0.875rem">
-                  <img src="${neighborAvatar}" alt="${esc(neighbor)}" style="width:4rem;height:4rem;flex-shrink:0;border-radius:9999px;border:2px solid var(--border);background:var(--butter);padding:0.15rem" />
-                  <div style="text-align:left">
-                    <span style="font-size:0.7rem;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:var(--brand)">${esc(neighbor)}</span>
-                    <p class="font-display" style="font-size:1.2rem;font-weight:700;line-height:1.3;color:var(--ink)">“Hindi pa pala kita natatanong, ano’ng pangalan mo?”</p>
+                  <div class="ob-prologue-frame">
+                    <div class="comic-viewport ob-prologue-viewport" data-comic-viewport>
+                      ${
+                        shot.mediaType === "video"
+                          ? `<video data-comic-media src="${shot.src}" autoplay loop muted playsinline preload="auto" aria-label="Prologue comic ${shot.panelLabel}" style="aspect-ratio:${shot.aspect};transform:${cameraTransform(shot.cx, shot.cy, shot.zoom, wideView, zoomOffset, panX, panY)}"></video>`
+                          : `<img data-comic-media src="${shot.src}" alt="Prologue comic ${shot.panelLabel}" draggable="false" style="aspect-ratio:${shot.aspect};transform:${cameraTransform(shot.cx, shot.cy, shot.zoom, wideView, zoomOffset, panX, panY)}" />`
+                      }
+                    </div>
                   </div>
                 </div>
 
-                <div style="margin-top:1.25rem;display:flex;flex-wrap:wrap;align-items:center;gap:1.25rem">
-                  <div style="display:flex;flex-direction:column;align-items:center;margin:0 auto">
-                    <div style="display:flex;width:7rem;height:7rem;align-items:center;justify-content:center;border-radius:9999px;border:4px solid var(--snow);background:var(--butter);padding:0.375rem;box-shadow:var(--shadow-chunky-sm)">
-                      ${renderPlayerAvatar(chosenGender, "width:100%;height:100%")}
+                <footer class="qv-dock-bar is-idle">
+                  <div class="qv-dock-inner qv-dock-inner--3col">
+                    <div class="qv-dock-left">
+                      <button type="button" data-prev-shot class="cel-btn cel-btn--purple qv-dock-cta ob-dock-back-btn" ${shotIdx === 0 ? "disabled" : ""}>
+                        ${icons.arrowLeft("size-5")}
+                        <span>${esc(t("back").toUpperCase())}</span>
+                      </button>
                     </div>
-                    <span style="margin-top:0.5rem;border-radius:9999px;background:var(--surface);padding:0.15rem 0.75rem;font-size:0.75rem;font-weight:800;text-transform:uppercase;color:var(--ink)">${esc(t(chosenGender))}</span>
+
+                    <div class="qv-dock-center">
+                      <div class="gp-dots gp-dots--center" aria-label="Comic panel progress">
+                        ${shots
+                          .map(
+                            (p, idx) =>
+                              `<button type="button" data-jump-shot="${idx}" aria-label="Jump to ${p.panelLabel}" class="gp-dot is-btn ${idx === shotIdx ? "is-active" : idx < shotIdx ? "is-done" : ""}"></button>`,
+                          )
+                          .join("")}
+                      </div>
+                    </div>
+
+                    <div class="qv-dock-right">
+                      <button type="button" data-next-shot class="cel-btn cel-btn--purple qv-dock-cta">
+                        <span data-next-shot-label>${esc(shotIdx === shots.length - 1 ? (tl ? `SAGUTIN SI ${neighbor.toUpperCase()}!` : `ANSWER ${neighbor.toUpperCase()}!`) : tl ? "SUSUNOD NA KAHON" : "NEXT PANEL")}</span>
+                        ${icons.arrowRight("size-5")}
+                      </button>
+                    </div>
+                  </div>
+                </footer>
+              </section>
+            ` : ""}
+
+            ${step === 3 ? `
+              <form data-nick-form class="gp-docked-phase animate-pop">
+                <div class="ob-center-stage ob-nick-stage">
+                  <!-- Top Row: Neighbor Question Comic Bubble (Left -> Right) -->
+                  <div class="ob-nick-row ob-nick-row--neighbor">
+                    <div class="ob-nick-speaker-col">
+                      <div class="ob-nick-avatar">
+                        <img src="${neighborAvatar}" alt="${esc(neighbor)}" draggable="false" />
+                      </div>
+                      <span class="ob-nick-gender-tag ob-nick-gender-tag--neighbor">${esc(neighbor)}</span>
+                    </div>
+                    <div class="ob-speech ob-speech--neighbor">
+                      <span class="ob-speech-tag is-coral">${esc(tl ? `TANONG NI ${neighbor.toUpperCase()}` : `${neighbor.toUpperCase()} ASKS`)}</span>
+                      <p class="ob-speech-quote">“Hindi pa pala kita natatanong, ano’ng pangalan mo?”</p>
+                    </div>
                   </div>
 
-                  <div style="flex:1;min-width:15rem;border-radius:1.5rem;border:3px solid color-mix(in oklab,var(--ink) 80%,transparent);background:var(--surface);padding:1.25rem;text-align:left;box-shadow:var(--shadow-chunky-sm)">
-                    <label for="nickname" class="font-display" style="display:block;font-size:0.875rem;font-weight:800;text-transform:uppercase;color:var(--brown)">
-                      ${tl ? "Ang Iyong Sagot sa Komiks" : "Your Comic Reply"}
-                    </label>
-                    <div style="margin-top:0.5rem;display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem">
-                      <span class="font-display" style="font-size:1.75rem;font-weight:800;color:var(--ink)">“Ako si</span>
-                      <input id="nickname" value="${esc(nickname)}" maxlength="16" autocomplete="off" autofocus placeholder="${esc(t("nicknamePlaceholder"))}" class="font-display" style="min-width:10rem;flex:1;border-radius:0.75rem;border:2px solid color-mix(in oklab,var(--brand) 60%,transparent);background:color-mix(in oklab,var(--lavender-soft) 60%,transparent);padding:0.5rem 0.875rem;font-size:1.6rem;font-weight:800;color:var(--ink);outline:none" />
-                      <span class="font-display" style="font-size:1.75rem;font-weight:800;color:var(--ink)">!”</span>
+                  <!-- Bottom Hero Row: Your Interactive Comic Reply Bubble (Right -> Left) -->
+                  <div class="ob-nick-row ob-nick-row--player">
+                    <div class="ob-speech ob-speech--reply">
+                      <div class="ob-speech-head-row">
+                        <span class="ob-speech-tag is-lavender">${esc(tl ? "ANG IYONG SAGOT SA KOMIKS" : "YOUR COMIC REPLY")}</span>
+                        <span class="ob-nick-help">${esc(t("nicknameHelp"))}</span>
+                      </div>
+
+                      <div class="ob-nick-sentence">
+                        <span class="ob-nick-static">“Ako si</span>
+                        <input
+                          id="nickname"
+                          value="${esc(nickname)}"
+                          maxlength="16"
+                          autocomplete="off"
+                          autofocus
+                          placeholder="${esc(t("nicknamePlaceholder"))}"
+                          class="ob-nick-input"
+                        />
+                        <span class="ob-nick-static">!”</span>
+                      </div>
+
+                      <div class="ob-nick-ideas-row">
+                        <span class="ob-nick-ideas-label">${esc(tl ? "Subukan:" : "Quick ideas:")}</span>
+                        <div class="ob-nick-chips" role="group" aria-label="${esc(tl ? "Halimbawa ng palayaw" : "Nickname ideas")}">
+                          ${STARTER_NAMES.map(
+                            (idea, idx) =>
+                              `<button type="button" data-nick-chip="${idea}" class="ob-nick-chip ob-nick-chip--${idx} ${clean.toLowerCase() === idea.toLowerCase() ? "is-active" : ""}">${idea}</button>`,
+                          ).join("")}
+                        </div>
+                      </div>
                     </div>
-                    <div style="margin-top:0.75rem;display:flex;flex-wrap:wrap;align-items:center;gap:0.375rem">
-                      <span style="font-size:0.75rem;font-weight:600;color:var(--ink-soft)">${tl ? "Halimbawa:" : "Ideas:"}</span>
-                      ${STARTER_NAMES.map(
-                        (idea) =>
-                          `<button type="button" data-nick-chip="${idea}" style="border-radius:9999px;border:1px solid var(--lavender);background:var(--lavender-soft);padding:0.15rem 0.65rem;font-size:0.75rem;font-weight:700;color:var(--ink);cursor:pointer">${idea}</button>`,
-                      ).join("")}
+
+                    <div class="ob-nick-speaker-col">
+                      <div class="ob-nick-avatar">
+                        ${renderPlayerAvatar(chosenGender, "width:100%;height:100%")}
+                      </div>
+                      <span class="ob-nick-gender-tag ob-nick-gender-tag--${chosenGender}">${esc(t(chosenGender))}</span>
                     </div>
-                    <p style="margin-top:0.65rem;font-size:0.75rem;font-weight:500;color:var(--ink-soft)">${esc(t("nicknameHelp"))}</p>
                   </div>
                 </div>
 
-                <button type="submit" data-nick-submit class="btn btn-brand btn-xl w-full" style="margin-top:1.5rem" ${!clean ? "disabled" : ""}>
-                  <span data-nick-btn-text>${tl ? `Sabihin: “Ako si ${esc(clean || "...")}!”` : `Reply: “Ako si ${esc(clean || "...")}!”`}</span> ${icons.arrowRight("size-5")}
-                </button>
+                <footer class="qv-dock-bar is-idle">
+                  <div class="qv-dock-inner">
+                    <div class="qv-dock-left">
+                      <span class="ob-dock-info">${InfoCircleIcon} <span>${esc(t("nickDockHint"))}</span></span>
+                    </div>
+                    <div class="qv-dock-right">
+                      <button type="submit" data-nick-submit class="cel-btn cel-btn--teal qv-dock-cta ob-nick-cta" ${!clean ? "disabled" : ""}>
+                        <span data-nick-btn-text>${esc(replyCtaLabel)}</span> ${icons.arrowRight("size-5")}
+                      </button>
+                    </div>
+                  </div>
+                </footer>
               </form>
-            </div>
-          ` : ""}
+            ` : ""}
 
-          ${step === 4 ? `
-            <div style="margin:0 auto;width:100%;max-width:48rem;display:flex;flex-direction:column;gap:1rem">
-              <div style="display:flex;align-items:center;justify-content:space-between">
-                <span style="display:inline-flex;align-items:center;gap:0.35rem;border-radius:9999px;border:1px solid var(--lavender);background:var(--lavender-soft);padding:0.25rem 0.75rem;font-size:0.75rem;font-weight:800;text-transform:uppercase;color:var(--ink)">
-                  <span style="color:var(--brand);display:flex">${icons.paw("size-3")}</span> ${tl ? "Prologo Komiks · Pagtatapos" : "Prologue Comic · Finale"}
-                </span>
-                <span style="font-size:0.75rem;font-weight:700;color:var(--ink-soft)">Panel 10</span>
-              </div>
+            ${step === 4 ? `
+              <section class="gp-docked-phase animate-pop">
+                <div class="ob-comic-stage ob-finale-stage">
+                  <div class="ob-finale-glow" aria-hidden="true"></div>
+                  <span class="gp-day-pill ob-finale-pill">
+                    ${esc(tl ? "PROLOGO KOMIKS · PAGTATAPOS (PANEL 10)" : "PROLOGUE FINALE · PANEL 10")}
+                  </span>
 
-              <div class="comic-viewport" style="aspect-ratio:615 / 425">
-                <img src="${esc(prologueImage(chosenGender, 4))}" alt="Comic scene with ${esc(clean)} and ${esc(neighbor)}" draggable="false" />
-                <div class="comic-overlay animate-pop" style="left:18.8%;top:6%;width:22.5%;height:21%;padding:0.25rem">
-                  <p class="font-display" style="font-size:clamp(10px,1.9vw,18px);font-weight:800;line-height:1.15;color:#1F1A36">Ako si ${esc(clean)}!</p>
+                  <div class="ob-prologue-frame ob-finale-frame">
+                    <div class="comic-viewport ob-prologue-viewport ob-finale-viewport">
+                      <div class="ob-finale-canvas" style="aspect-ratio:${finaleAspect};transform:translateY(3.5%) scale(1.26)">
+                        <img src="${finaleSrc}" alt="Comic scene with ${esc(clean)} and ${esc(neighbor)}" draggable="false" />
+                        <div class="comic-overlay animate-pop" style="${finaleOverlays.reply}">
+                          <p class="font-display" style="${finaleOverlays.replyText}">Ako si ${esc(clean)}!</p>
+                        </div>
+                        <div class="comic-overlay animate-pop" style="${finaleOverlays.neighbor}">
+                          <p style="${finaleOverlays.neighborText}">
+                            Masaya akong makilala ka, ${esc(clean)}! Ako naman si ${esc(neighbor)}. Tara na!
+                          </p>
+                        </div>
+                        <div class="comic-overlay" style="${finaleOverlays.caption}">
+                          <p style="${finaleOverlays.captionText}">
+                            Sa wakas, makikilala mo na ang pamilya ni ${esc(neighbor)}!
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <div class="comic-overlay animate-pop" style="left:50%;top:21%;width:24.5%;height:21.5%;padding:0.35rem">
-                  <p style="font-size:clamp(8px,1.38vw,13px);font-weight:700;line-height:1.3;color:#1F1A36">
-                    Masaya akong makilala ka, ${esc(clean)}! Ako naman si ${esc(neighbor)}. Tara na!
-                  </p>
-                </div>
-                <div class="comic-overlay" style="left:62%;top:78%;width:32.4%;height:9.4%;padding:0 0.5rem">
-                  <p style="font-size:clamp(7.5px,1.2vw,11.5px);font-weight:800;line-height:1.2;color:#1F1A36">
-                    Sa wakas, makikilala mo na ang pamilya ni ${esc(neighbor)}!
-                  </p>
-                </div>
-              </div>
 
-              <div class="card-surface" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem">
-                <div style="text-align:left">
-                  <p class="font-display" style="font-size:1.125rem;font-weight:800;color:var(--ink)">
-                    ${tl ? `Handa na ang paglalakbay, ${esc(clean)}!` : `Your adventure starts now, ${esc(clean)}!`}
-                  </p>
-                  <p style="font-size:0.75rem;font-weight:500;color:var(--ink-soft)">
-                    ${tl ? "Pumunta sa Homepage upang makita ang mapa, mga badge, at Antas 1." : "Go to your Homepage to explore the trail, badges, and Level 1."}
-                  </p>
-                </div>
-                <div style="display:flex;flex-wrap:wrap;gap:0.5rem">
-                  <button type="button" data-go-level1 class="btn btn-soft btn-lg">${tl ? "Diretso sa Antas 1" : "Jump to Level 1"}</button>
-                  <button type="button" data-go-home class="btn btn-brand btn-xl" autofocus>${icons.home("size-5")} ${esc(t("goToHome"))}</button>
-                </div>
-              </div>
-            </div>
-          ` : ""}
-        </section>
-        <div data-cloud-slot></div>
+                <footer class="qv-dock-bar is-idle ob-finale-dock">
+                  <div class="qv-dock-inner">
+                    <div class="qv-dock-left">
+                      <div class="ob-finale-copy">
+                        <strong class="ob-finale-title">
+                          ${esc(tl ? `Handa na ang paglalakbay, ${clean}!` : `Your adventure starts now, ${clean}!`)}
+                        </strong>
+                        <span class="ob-finale-sub">
+                          ${esc(tl ? "Tuklasin ang Paw Trail, mga badge, at Antas 1." : "Explore the Paw Trail, badges, and Level 1.")}
+                        </span>
+                      </div>
+                    </div>
+                    <div class="qv-dock-right ob-finale-actions">
+                      <button type="button" data-go-level1 class="qv-btn-secondary">
+                        <span>${esc(tl ? "Diretso sa Antas 1" : "Jump to Level 1")}</span>
+                      </button>
+                      <button type="button" data-go-home class="cel-btn cel-btn--purple qv-dock-cta">
+                        <span>${esc(t("goToHome"))}</span> ${icons.arrowRight("size-5")}
+                      </button>
+                    </div>
+                  </div>
+                </footer>
+              </section>
+            ` : ""}
+          </div>
+          <div data-cloud-slot></div>
+        </div>
       </main>
     `;
 
     paintCloud();
 
+    const syncComicCamera = () => {
+      const curShot = shots[shotIdx];
+      if (!curShot) return;
+      const base = wideView ? 1 : curShot.zoom;
+      const eff = Math.max(1, Math.min(3.2, base + zoomOffset));
+      zoomOffset = eff - base;
+      if (eff <= 1.01) {
+        panX = 0;
+        panY = 0;
+      }
+      const comicMedia = root.querySelector("[data-comic-media]");
+      if (comicMedia) {
+        comicMedia.style.transform = cameraTransform(curShot.cx, curShot.cy, curShot.zoom, wideView, zoomOffset, panX, panY);
+      }
+      const readout = root.querySelector("[data-zoom-readout]");
+      if (readout) readout.textContent = `${Math.round(eff * 100)}%`;
+      const outBtn = root.querySelector("[data-zoom-out]");
+      const inBtn = root.querySelector("[data-zoom-in]");
+      if (outBtn) outBtn.disabled = eff <= 1.02;
+      if (inBtn) inBtn.disabled = eff >= 3.18;
+    };
+
+    const goToShot = (nextIdx) => {
+      const prevShot = shots[shotIdx];
+      const nextShot = shots[nextIdx];
+      shotIdx = nextIdx;
+      wideView = false;
+      zoomOffset = 0;
+      panX = 0;
+      panY = 0;
+
+      // Smoothly pan in-place when staying on the same comic page (zero reload/flicker)
+      if (step === 2 && prevShot && nextShot && prevShot.src === nextShot.src) {
+        syncComicCamera();
+        const pill = root.querySelector("[data-story-pill]");
+        if (pill) {
+          pill.textContent = tl
+            ? `PROLOGO KOMIKS · KAHON ${shotIdx + 1} NG ${shots.length}`
+            : `PROLOGUE COMIC · PANEL ${shotIdx + 1} OF ${shots.length}`;
+        }
+        const stepSub = root.querySelector(".gp-step-pill.is-active .gp-step-sub");
+        if (stepSub) stepSub.textContent = `${shotIdx + 1}/${shots.length}`;
+        const toggleBtn = root.querySelector("[data-toggle-wide]");
+        if (toggleBtn) {
+          toggleBtn.classList.remove("is-active");
+          const labelSpan = toggleBtn.querySelector("span");
+          if (labelSpan) labelSpan.textContent = tl ? "Buong Pahina" : "Full Page";
+        }
+        const prevBtn = root.querySelector("[data-prev-shot]");
+        if (prevBtn) prevBtn.disabled = shotIdx === 0;
+        const nextLabel = root.querySelector("[data-next-shot-label]");
+        if (nextLabel) {
+          nextLabel.textContent =
+            shotIdx === shots.length - 1
+              ? tl
+                ? `SAGUTIN SI ${neighbor.toUpperCase()}!`
+                : `ANSWER ${neighbor.toUpperCase()}!`
+              : tl
+                ? "SUSUNOD NA KAHON"
+                : "NEXT PANEL";
+        }
+        root.querySelectorAll("[data-jump-shot]").forEach((dot) => {
+          const idx = Number(dot.getAttribute("data-jump-shot"));
+          dot.classList.toggle("is-active", idx === shotIdx);
+          dot.classList.toggle("is-done", idx < shotIdx);
+        });
+        return;
+      }
+
+      paint();
+    };
+
     root.querySelector("[data-setup-back]")?.addEventListener("click", () => {
+      sfx.tap();
       if (step === 1) step = 0;
       else if (step === 2) {
         if (shotIdx > 0) {
-          wideView = false;
-          shotIdx -= 1;
+          goToShot(shotIdx - 1);
+          return;
         } else step = 1;
       } else if (step === 3) {
-        shotIdx = PROLOGUE_SHOTS.length - 1;
+        shotIdx = shots.length - 1;
         wideView = false;
         step = 2;
       } else if (step === 4) {
@@ -372,36 +672,110 @@ export function mountSetupPage(root, signal) {
       paint();
     });
     root.querySelector("[data-step0-next]")?.addEventListener("click", () => {
+      sfx.tap();
       step = 1;
       paint();
     });
     root.querySelectorAll("[data-pick-gender]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        gender = btn.getAttribute("data-pick-gender");
-        triggerCloudTransition();
+        const picked = btn.getAttribute("data-pick-gender");
+        if (!picked) return;
+        sfx.tap();
+        gender = picked;
+        root.querySelectorAll("[data-pick-gender]").forEach((card) => {
+          const active = card.getAttribute("data-pick-gender") === gender;
+          card.classList.toggle("is-selected", active);
+          card.setAttribute("aria-pressed", String(active));
+        });
+        const startBtn = root.querySelector("[data-start-story]");
+        if (startBtn) startBtn.disabled = false;
       });
     });
+    root.querySelector("[data-start-story]")?.addEventListener("click", () => {
+      if (!gender) return;
+      sfx.tap();
+      triggerCloudTransition();
+    });
     root.querySelector("[data-toggle-wide]")?.addEventListener("click", () => {
+      sfx.tap();
       wideView = !wideView;
-      paint();
+      zoomOffset = 0;
+      panX = 0;
+      panY = 0;
+      syncComicCamera();
+      const toggleBtn = root.querySelector("[data-toggle-wide]");
+      if (toggleBtn) {
+        toggleBtn.classList.toggle("is-active", wideView);
+        const labelSpan = toggleBtn.querySelector("span");
+        if (labelSpan) {
+          labelSpan.textContent = wideView ? (tl ? "I-zoom ang Kahon" : "Focus Panel") : tl ? "Buong Pahina" : "Full Page";
+        }
+      }
+    });
+    root.querySelector("[data-zoom-in]")?.addEventListener("click", () => {
+      sfx.tap();
+      zoomOffset += 0.35;
+      syncComicCamera();
+    });
+    root.querySelector("[data-zoom-out]")?.addEventListener("click", () => {
+      sfx.tap();
+      zoomOffset -= 0.35;
+      syncComicCamera();
+    });
+    const comicViewport = root.querySelector("[data-comic-viewport]");
+    if (comicViewport) {
+      syncComicCamera();
+      comicViewport.addEventListener(
+        "wheel",
+        (e) => {
+          e.preventDefault();
+          zoomOffset += e.deltaY < 0 ? 0.22 : -0.22;
+          syncComicCamera();
+        },
+        { passive: false },
+      );
+      let dragStart = null;
+      comicViewport.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0) return;
+        comicViewport.setPointerCapture(e.pointerId);
+        comicViewport.classList.add("is-dragging");
+        dragStart = { x: e.clientX, y: e.clientY, startPanX: panX, startPanY: panY };
+      });
+      comicViewport.addEventListener("pointermove", (e) => {
+        if (!dragStart) return;
+        const rect = comicViewport.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        panX = dragStart.startPanX + ((e.clientX - dragStart.x) / rect.width) * 140;
+        panY = dragStart.startPanY + ((e.clientY - dragStart.y) / rect.height) * 140;
+        syncComicCamera();
+      });
+      const endDrag = () => {
+        dragStart = null;
+        comicViewport.classList.remove("is-dragging");
+      };
+      comicViewport.addEventListener("pointerup", endDrag);
+      comicViewport.addEventListener("pointercancel", endDrag);
+    }
+    root.querySelector("[data-prev-shot]")?.addEventListener("click", () => {
+      if (shotIdx > 0) {
+        sfx.tap();
+        goToShot(shotIdx - 1);
+      }
     });
     root.querySelectorAll("[data-jump-shot]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const target = Number(btn.getAttribute("data-jump-shot"));
-
-        if (!Number.isInteger(target) || target < 0 || target >= PROLOGUE_SHOTS.length) return;
-        if (target > furthestVisited) return;
-
-        wideView = false;
-        shotIdx = target;
-        paint();
+        sfx.tap();
+        goToShot(Number(btn.getAttribute("data-jump-shot")));
       });
     });
     root.querySelector("[data-next-shot]")?.addEventListener("click", () => {
-      wideView = false;
-      if (shotIdx < PROLOGUE_SHOTS.length - 1) shotIdx += 1;
-      else step = 3;
-      paint();
+      sfx.tap();
+      if (shotIdx < shots.length - 1) goToShot(shotIdx + 1);
+      else {
+        wideView = false;
+        step = 3;
+        paint();
+      }
     });
 
     const nickInput = root.querySelector("#nickname");
@@ -412,18 +786,37 @@ export function mountSetupPage(root, signal) {
       const submitText = root.querySelector("[data-nick-btn-text]");
       if (submitBtn) submitBtn.disabled = !curClean;
       if (submitText) {
-        submitText.textContent = tl ? `Sabihin: “Ako si ${curClean || "..."}!”` : `Reply: “Ako si ${curClean || "..."}!”`;
+        submitText.textContent = tl
+          ? `SABIHIN: “AKO SI ${(curClean || "...").toUpperCase()}!”`
+          : `SAY “AKO SI ${(curClean || "...").toUpperCase()}!”`;
       }
+      root.querySelectorAll("[data-nick-chip]").forEach((chip) => {
+        chip.classList.toggle("is-active", curClean.toLowerCase() === (chip.getAttribute("data-nick-chip") || "").toLowerCase());
+      });
     });
     root.querySelectorAll("[data-nick-chip]").forEach((btn) => {
       btn.addEventListener("click", () => {
+        sfx.tap();
         nickname = btn.getAttribute("data-nick-chip") || "";
-        paint();
+        const curClean = nickname.trim().slice(0, 16);
+        if (nickInput) nickInput.value = nickname;
+        const submitBtn = root.querySelector("[data-nick-submit]");
+        const submitText = root.querySelector("[data-nick-btn-text]");
+        if (submitBtn) submitBtn.disabled = !curClean;
+        if (submitText) {
+          submitText.textContent = tl
+            ? `SABIHIN: “AKO SI ${(curClean || "...").toUpperCase()}!”`
+            : `SAY “AKO SI ${(curClean || "...").toUpperCase()}!”`;
+        }
+        root.querySelectorAll("[data-nick-chip]").forEach((chip) => {
+          chip.classList.toggle("is-active", curClean.toLowerCase() === (chip.getAttribute("data-nick-chip") || "").toLowerCase());
+        });
       });
     });
     root.querySelector("[data-nick-form]")?.addEventListener("submit", (e) => {
       e.preventDefault();
       if (nickname.trim().slice(0, 16)) {
+        sfx.correct();
         step = 4;
         paint();
       }
@@ -441,7 +834,7 @@ export function mountSetupPage(root, signal) {
       if (e.key === "ArrowRight" || e.key === "Enter") {
         e.preventDefault();
         wideView = false;
-        if (shotIdx < PROLOGUE_SHOTS.length - 1) shotIdx += 1;
+        if (shotIdx < PROLOGUE_SHOT_COUNT - 1) shotIdx += 1;
         else step = 3;
         paint();
       } else if (e.key === "ArrowLeft" && shotIdx > 0) {
