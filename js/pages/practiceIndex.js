@@ -3,7 +3,6 @@ import {
   MODE_LABEL,
   bindSpritePressStates,
   getQuestSummary,
-  renderQuestBar,
   renderSpriteButton,
 } from "../components/UiWidgets.js";
 import { esc } from "../core/html.js";
@@ -71,7 +70,7 @@ export function mountPracticeIndexPage(root) {
         !unlocked
           ? `
             <div class="practice-lock-banner" role="status">
-              <span class="practice-lock-banner-text">🔒 ${esc(t("needLevel1"))}</span>
+              <span class="practice-lock-banner-text">${esc(t("needLevel1"))}</span>
               <a href="${hrefFor("/level/1")}" class="practice-lock-cta" data-sfx="primary">
                 ${lang === "tl" ? "Simulan ang Level 1 →" : "Start Level 1 →"}
               </a>
@@ -95,19 +94,12 @@ export function mountPracticeIndexPage(root) {
           </div>
 
           <div>
-            <div class="practice-reward-bar">
-              ${renderQuestBar(count)}
-              <span class="practice-reward-tag">
-                <img src="${esc(img.map.starIcon)}" alt="" draggable="false" />
-                +Reward
-              </span>
-            </div>
             ${
               unlocked
                 ? next
                   ? `<a href="${hrefFor(`/practice/${next}`)}" class="cel-btn cel-btn--teal" data-sfx="primary">${PLAY_SVG}<span>${lang === "tl" ? "IPAGPATULOY ANG QUEST" : "CONTINUE QUEST"}</span></a>`
                   : `<p class="font-display" role="status" style="border-radius:9999px;border:2.5px solid #8ee0c5;background:#e1f8f0;padding:0.75rem 1.25rem;text-align:center;font-size:1.05rem;font-weight:700;color:var(--forest)">✓ ${esc(t("completed"))}</p>`
-                : `<button type="button" class="cel-btn cel-btn--locked" disabled>🔒 ${esc(t("needLevel1"))}</button>`
+                : `<button type="button" class="cel-btn cel-btn--locked" disabled>${esc(t("needLevel1"))}</button>`
             }
           </div>
         </section>

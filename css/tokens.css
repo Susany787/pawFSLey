@@ -31,9 +31,9 @@
   --forest: oklch(0.418 0.086 164.3);
   --mint: oklch(0.949 0.021 178.4);
   --mint-bar: oklch(0.86 0.066 175.5);
-  --heart: oklch(0.74 0.157 6.3);
+  --heart: oklch(0.494 0.163 11);
   --heart-soft: oklch(0.937 0.032 13);
-  --heart-ink: oklch(0.55 0.19 22);
+  --heart-ink: oklch(0.65 0.205 9.5);
   --flame: oklch(0.623 0.168 38.3);
   --flame-foreground: oklch(0.99 0.01 80);
   --orange: oklch(0.797 0.144 67.1);
