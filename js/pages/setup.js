@@ -18,27 +18,27 @@ function readDraftAuth() {
 }
 
 const GIRL_PROLOGUE_SHOTS = [
-  { page: 1, mediaType: "video", src: img.comics.prologue.girl.p1, aspect: "944 / 754", ar: 944 / 754, panelLabel: "Panel 1", cx: 34, cy: 27.5, zoom: 1.52 },
-  { page: 1, mediaType: "video", src: img.comics.prologue.girl.p1, aspect: "944 / 754", ar: 944 / 754, panelLabel: "Panel 2", cx: 79.5, cy: 27.5, zoom: 1.88 },
-  { page: 1, mediaType: "video", src: img.comics.prologue.girl.p1, aspect: "944 / 754", ar: 944 / 754, panelLabel: "Panel 3", cx: 20.5, cy: 72.5, zoom: 1.88 },
-  { page: 1, mediaType: "video", src: img.comics.prologue.girl.p1, aspect: "944 / 754", ar: 944 / 754, panelLabel: "Panel 4", cx: 66, cy: 72.5, zoom: 1.52 },
-  { page: 2, mediaType: "video", src: img.comics.prologue.girl.p2, aspect: "944 / 754", ar: 944 / 754, panelLabel: "Panel 5", cx: 25, cy: 28.5, zoom: 1.88 },
-  { page: 2, mediaType: "video", src: img.comics.prologue.girl.p2, aspect: "944 / 754", ar: 944 / 754, panelLabel: "Panel 6", cx: 69.5, cy: 28.5, zoom: 1.68 },
-  { page: 2, mediaType: "video", src: img.comics.prologue.girl.p2, aspect: "944 / 754", ar: 944 / 754, panelLabel: "Panel 7", cx: 28.5, cy: 71.5, zoom: 1.72 },
-  { page: 2, mediaType: "video", src: img.comics.prologue.girl.p2, aspect: "944 / 754", ar: 944 / 754, panelLabel: "Panel 8", cx: 74, cy: 67, zoom: 1.62 },
-  { page: 3, mediaType: "video", src: img.comics.prologue.girl.p3, aspect: "944 / 754", ar: 944 / 754, panelLabel: "Panel 9", cx: 50, cy: 48, zoom: 1.06 },
+  { page: 1, mediaType: "video", src: img.comics.prologue.girl.p1, aspect: "944 / 754", ar: 944 / 754, panelLabel: "Panel 1", cx: 34, cy: 27.5, zoom: 2.08 },
+  { page: 1, mediaType: "video", src: img.comics.prologue.girl.p1, aspect: "944 / 754", ar: 944 / 754, panelLabel: "Panel 2", cx: 80, cy: 27, zoom: 2.04 },
+  { page: 1, mediaType: "video", src: img.comics.prologue.girl.p1, aspect: "944 / 754", ar: 944 / 754, panelLabel: "Panel 3", cx: 20.5, cy: 72, zoom: 2.08 },
+  { page: 1, mediaType: "video", src: img.comics.prologue.girl.p1, aspect: "944 / 754", ar: 944 / 754, panelLabel: "Panel 4", cx: 66, cy: 72, zoom: 2.08 },
+  { page: 2, mediaType: "video", src: img.comics.prologue.girl.p2, aspect: "944 / 754", ar: 944 / 754, panelLabel: "Panel 5", cx: 25, cy: 28.5, zoom: 2.08 },
+  { page: 2, mediaType: "video", src: img.comics.prologue.girl.p2, aspect: "944 / 754", ar: 944 / 754, panelLabel: "Panel 6", cx: 70, cy: 27, zoom: 2.02 },
+  { page: 2, mediaType: "video", src: img.comics.prologue.girl.p2, aspect: "944 / 754", ar: 944 / 754, panelLabel: "Panel 7", cx: 28.5, cy: 71.5, zoom: 2.08 },
+  { page: 2, mediaType: "video", src: img.comics.prologue.girl.p2, aspect: "944 / 754", ar: 944 / 754, panelLabel: "Panel 8", cx: 75, cy: 66.5, zoom: 1.76 },
+  { page: 3, mediaType: "video", src: img.comics.prologue.girl.p3, aspect: "944 / 754", ar: 944 / 754, panelLabel: "Panel 9", cx: 50, cy: 46.5, zoom: 1.35 },
 ];
 
 const DEFAULT_PROLOGUE_SHOTS = [
-  { page: 1, mediaType: "image", src: img.prologueP1, aspect: "637 / 503", ar: 637 / 503, panelLabel: "Panel 1", cx: 34, cy: 27.5, zoom: 1.52 },
-  { page: 1, mediaType: "image", src: img.prologueP1, aspect: "637 / 503", ar: 637 / 503, panelLabel: "Panel 2", cx: 79.5, cy: 27.5, zoom: 1.88 },
-  { page: 1, mediaType: "image", src: img.prologueP1, aspect: "637 / 503", ar: 637 / 503, panelLabel: "Panel 3", cx: 20.5, cy: 72.5, zoom: 1.88 },
-  { page: 1, mediaType: "image", src: img.prologueP1, aspect: "637 / 503", ar: 637 / 503, panelLabel: "Panel 4", cx: 66, cy: 72.5, zoom: 1.52 },
-  { page: 2, mediaType: "image", src: img.prologueP2, aspect: "638 / 511", ar: 638 / 511, panelLabel: "Panel 5", cx: 25, cy: 28.5, zoom: 1.88 },
-  { page: 2, mediaType: "image", src: img.prologueP2, aspect: "638 / 511", ar: 638 / 511, panelLabel: "Panel 6", cx: 69.5, cy: 28.5, zoom: 1.68 },
-  { page: 2, mediaType: "image", src: img.prologueP2, aspect: "638 / 511", ar: 638 / 511, panelLabel: "Panel 7", cx: 28.5, cy: 71.5, zoom: 1.72 },
-  { page: 2, mediaType: "image", src: img.prologueP2, aspect: "638 / 511", ar: 638 / 511, panelLabel: "Panel 8", cx: 74, cy: 67, zoom: 1.62 },
-  { page: 3, mediaType: "image", src: img.prologueP3, aspect: "640 / 492", ar: 640 / 492, panelLabel: "Panel 9", cx: 50, cy: 48, zoom: 1.06 },
+  { page: 1, mediaType: "image", src: img.prologueP1, aspect: "637 / 503", ar: 637 / 503, panelLabel: "Panel 1", cx: 34, cy: 27.5, zoom: 2.08 },
+  { page: 1, mediaType: "image", src: img.prologueP1, aspect: "637 / 503", ar: 637 / 503, panelLabel: "Panel 2", cx: 80, cy: 27, zoom: 2.04 },
+  { page: 1, mediaType: "image", src: img.prologueP1, aspect: "637 / 503", ar: 637 / 503, panelLabel: "Panel 3", cx: 20.5, cy: 72, zoom: 2.08 },
+  { page: 1, mediaType: "image", src: img.prologueP1, aspect: "637 / 503", ar: 637 / 503, panelLabel: "Panel 4", cx: 66, cy: 72, zoom: 2.08 },
+  { page: 2, mediaType: "image", src: img.prologueP2, aspect: "638 / 511", ar: 638 / 511, panelLabel: "Panel 5", cx: 25, cy: 28.5, zoom: 2.08 },
+  { page: 2, mediaType: "image", src: img.prologueP2, aspect: "638 / 511", ar: 638 / 511, panelLabel: "Panel 6", cx: 70, cy: 27, zoom: 2.02 },
+  { page: 2, mediaType: "image", src: img.prologueP2, aspect: "638 / 511", ar: 638 / 511, panelLabel: "Panel 7", cx: 28.5, cy: 71.5, zoom: 2.08 },
+  { page: 2, mediaType: "image", src: img.prologueP2, aspect: "638 / 511", ar: 638 / 511, panelLabel: "Panel 8", cx: 75, cy: 66.5, zoom: 1.76 },
+  { page: 3, mediaType: "image", src: img.prologueP3, aspect: "640 / 492", ar: 640 / 492, panelLabel: "Panel 9", cx: 50, cy: 46.5, zoom: 1.35 },
 ];
 
 function getPrologueShots(chosenGender) {
@@ -51,9 +51,9 @@ const STARTER_NAMES = ["Pip", "Mochi", "Bituin", "Sunny"];
 
 function cameraTransform(cx, cy, zoom, wideView) {
   if (wideView || zoom <= 1) return "translate(0%, 0%) scale(1)";
-  const limit = (zoom - 1) * 50;
-  const tx = Math.max(-limit, Math.min(limit, (50 - cx) * zoom));
-  const ty = Math.max(-limit, Math.min(limit, (50 - cy) * zoom));
+  const vLimit = (zoom - 1) * 50;
+  const tx = (50 - cx) * zoom;
+  const ty = Math.max(-vLimit, Math.min(vLimit, (50 - cy) * zoom));
   return `translate(${tx.toFixed(2)}%, ${ty.toFixed(2)}%) scale(${zoom})`;
 }
 
@@ -282,8 +282,8 @@ export function mountSetupPage(root, signal) {
       ? {
           reply: "left:20.5%;top:12.5%;width:21%;height:15%;padding:0.15rem",
           replyText: "font-size:clamp(9px,1.28vw,13.5px);font-weight:800;line-height:1.12;color:#1F1A36",
-          neighbor: "left:50%;top:26.5%;width:22.2%;height:15%;padding:0.18rem",
-          neighborText: "font-size:clamp(7px,0.92vw,10px);font-weight:700;line-height:1.2;color:#1F1A36",
+          neighbor: "left:49.6%;top:25.2%;width:23.2%;height:15.5%;padding:0.16rem",
+          neighborText: "font-size:clamp(6.8px,0.85vw,9.4px);font-weight:700;line-height:1.18;color:#1F1A36",
           caption: "left:61%;top:71.2%;width:31%;height:6.8%;padding:0 0.35rem",
           captionText: "font-size:clamp(7px,0.88vw,9.5px);font-weight:800;line-height:1.14;color:#1F1A36",
         }
@@ -430,11 +430,11 @@ export function mountSetupPage(root, signal) {
                   </div>
 
                   <div class="ob-prologue-frame">
-                    <div class="comic-viewport ob-prologue-viewport" style="aspect-ratio:${shot.aspect};--comic-ar:${shot.ar.toFixed(4)}">
+                    <div class="comic-viewport ob-prologue-viewport">
                       ${
                         shot.mediaType === "video"
-                          ? `<video data-comic-media src="${shot.src}" autoplay loop muted playsinline preload="auto" aria-label="Prologue comic ${shot.panelLabel}" style="transform:${cameraTransform(shot.cx, shot.cy, shot.zoom, wideView)}"></video>`
-                          : `<img data-comic-media src="${shot.src}" alt="Prologue comic ${shot.panelLabel}" draggable="false" style="transform:${cameraTransform(shot.cx, shot.cy, shot.zoom, wideView)}" />`
+                          ? `<video data-comic-media src="${shot.src}" autoplay loop muted playsinline preload="auto" aria-label="Prologue comic ${shot.panelLabel}" style="aspect-ratio:${shot.aspect};transform:${cameraTransform(shot.cx, shot.cy, shot.zoom, wideView)}"></video>`
+                          : `<img data-comic-media src="${shot.src}" alt="Prologue comic ${shot.panelLabel}" draggable="false" style="aspect-ratio:${shot.aspect};transform:${cameraTransform(shot.cx, shot.cy, shot.zoom, wideView)}" />`
                       }
                     </div>
                   </div>
@@ -554,24 +554,26 @@ export function mountSetupPage(root, signal) {
                   </span>
 
                   <div class="ob-prologue-frame ob-finale-frame">
-                    <div class="comic-viewport ob-prologue-viewport ob-finale-viewport" style="aspect-ratio:${finaleAspect};--comic-ar:${finaleAr.toFixed(4)}">
-                      ${
-                        isGirlComic
-                          ? `<video src="${finaleSrc}" autoplay loop muted playsinline preload="auto" aria-label="Comic scene with ${esc(clean)} and ${esc(neighbor)}"></video>`
-                          : `<img src="${finaleSrc}" alt="Comic scene with ${esc(clean)} and ${esc(neighbor)}" draggable="false" />`
-                      }
-                      <div class="comic-overlay animate-pop" style="${finaleOverlays.reply}">
-                        <p class="font-display" style="${finaleOverlays.replyText}">Ako si ${esc(clean)}!</p>
-                      </div>
-                      <div class="comic-overlay animate-pop" style="${finaleOverlays.neighbor}">
-                        <p style="${finaleOverlays.neighborText}">
-                          Masaya akong makilala ka, ${esc(clean)}! Ako naman si ${esc(neighbor)}. Tara na!
-                        </p>
-                      </div>
-                      <div class="comic-overlay" style="${finaleOverlays.caption}">
-                        <p style="${finaleOverlays.captionText}">
-                          Sa wakas, makikilala mo na ang pamilya ni ${esc(neighbor)}!
-                        </p>
+                    <div class="comic-viewport ob-prologue-viewport ob-finale-viewport">
+                      <div class="ob-finale-canvas" style="aspect-ratio:${finaleAspect};${isGirlComic ? "transform:translateY(3.5%) scale(1.26)" : ""}">
+                        ${
+                          isGirlComic
+                            ? `<video src="${finaleSrc}" autoplay loop muted playsinline preload="auto" aria-label="Comic scene with ${esc(clean)} and ${esc(neighbor)}"></video>`
+                            : `<img src="${finaleSrc}" alt="Comic scene with ${esc(clean)} and ${esc(neighbor)}" draggable="false" />`
+                        }
+                        <div class="comic-overlay animate-pop" style="${finaleOverlays.reply}">
+                          <p class="font-display" style="${finaleOverlays.replyText}">Ako si ${esc(clean)}!</p>
+                        </div>
+                        <div class="comic-overlay animate-pop" style="${finaleOverlays.neighbor}">
+                          <p style="${finaleOverlays.neighborText}">
+                            Masaya akong makilala ka, ${esc(clean)}! Ako naman si ${esc(neighbor)}. Tara na!
+                          </p>
+                        </div>
+                        <div class="comic-overlay" style="${finaleOverlays.caption}">
+                          <p style="${finaleOverlays.captionText}">
+                            Sa wakas, makikilala mo na ang pamilya ni ${esc(neighbor)}!
+                          </p>
+                        </div>
                       </div>
                     </div>
                   </div>

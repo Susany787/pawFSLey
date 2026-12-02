@@ -770,7 +770,7 @@
 }
 .ob-comic-meta-bar {
   width: 100%;
-  max-width: 64rem;
+  max-width: 68rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -823,8 +823,8 @@
 .ob-prologue-frame {
   position: relative;
   z-index: 2;
-  width: fit-content;
-  max-width: min(64rem, 100%);
+  width: 100%;
+  max-width: 68rem;
   border-radius: 1.75rem;
   border: 4px solid #48cfe2;
   background: #ffffff;
@@ -835,17 +835,47 @@
   border: 0 !important;
   box-shadow: none !important;
   border-radius: 1.2rem !important;
-  width: min(100%, calc((100dvh - 15.8rem) * var(--comic-ar, 1.252)));
-  max-height: calc(100dvh - 15.8rem);
+  width: 100%;
+  height: min(34rem, calc(100dvh - 15.8rem));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #50dce3;
   margin: 0 auto;
 }
+.ob-prologue-viewport > [data-comic-media] {
+  width: auto;
+  height: 100%;
+  max-width: none;
+  flex-shrink: 0;
+  object-fit: contain;
+}
 .ob-finale-frame {
-  width: fit-content;
-  max-width: min(50rem, 100%);
+  width: 100%;
+  max-width: 60rem;
 }
 .ob-finale-viewport {
-  width: min(100%, calc((100dvh - 16.2rem) * var(--comic-ar, 1.447)));
-  max-height: calc(100dvh - 16.2rem);
+  width: 100%;
+  height: min(33rem, calc(100dvh - 16.4rem));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #50dce3;
+}
+.ob-finale-canvas {
+  position: relative;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  flex-shrink: 0;
+  transform-origin: 50% 50%;
+}
+.ob-finale-canvas > video,
+.ob-finale-canvas > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 .ob-dock-back-btn {
   width: auto;
@@ -1206,7 +1236,17 @@
   }
   .ob-finale-actions > * { width: 100%; }
   .ob-finale-frame { width: 100%; }
-  .ob-finale-viewport { width: 100%; max-height: none; }
+  .ob-prologue-viewport,
+  .ob-finale-viewport {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 944 / 754;
+  }
+  .ob-prologue-viewport > [data-comic-media],
+  .ob-finale-canvas {
+    width: 100%;
+    height: 100%;
+  }
 }
 
 /* Laptop 1366x768 & 1536x705 Zero-Scroll Fit Guard for Onboarding */
@@ -1223,12 +1263,10 @@
   .ob-rem-card-body { font-size: 0.92rem; line-height: 1.4; }
   .ob-char-art-area { aspect-ratio: 1 / 0.78; }
   .ob-prologue-viewport {
-    width: min(100%, calc((100dvh - 16.5rem) * var(--comic-ar, 1.252)));
-    max-height: calc(100dvh - 16.5rem);
+    height: min(29rem, calc(100dvh - 16.9rem));
   }
   .ob-finale-viewport {
-    width: min(100%, calc((100dvh - 16.8rem) * var(--comic-ar, 1.447)));
-    max-height: calc(100dvh - 16.8rem);
+    height: min(28rem, calc(100dvh - 16.9rem));
   }
   .ob-nick-stage {
     gap: 1.35rem;
