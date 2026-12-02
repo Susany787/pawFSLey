@@ -1936,7 +1936,7 @@
   padding: 1.2rem 1.35rem 1.25rem;
 }
 
-/* Playful Explorer Identity Banner with Subtle Paw-Trail & Paper-Plane Backdrop */
+/* Playful Explorer Identity Banner with Passport Guilloche & Paw-Trail Backdrop */
 .pp-pass-identity-banner {
   position: relative;
   display: flex;
@@ -1946,9 +1946,18 @@
   padding: 0.78rem 1.3rem;
   border-radius: 1.15rem;
   border: 2.5px solid #ddd0f7;
-  background: #f6f2ff;
+  background: linear-gradient(112deg, #f7f3ff 0%, #f1eaff 58%, #fff6e2 100%);
   min-height: 5.1rem;
   overflow: hidden;
+}
+.pp-banner-bg-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
 }
 .pp-pass-identity-copy {
   position: relative;
