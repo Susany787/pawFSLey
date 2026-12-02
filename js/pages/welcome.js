@@ -451,7 +451,6 @@ export function mountWelcomePage(root, signal) {
                           <span class="pp-pass-label">${lang === "tl" ? "PANGALAN NG EXPLORER" : "EXPLORER NAME"}</span>
                           <span class="pp-pass-username">${esc(createdPass.username)}</span>
                         </div>
-                        <img src="${img.pawpassTrail}" alt="" class="pp-banner-bg-art" aria-hidden="true" draggable="false" />
                       </div>
 
                       <div class="pp-pass-trays">

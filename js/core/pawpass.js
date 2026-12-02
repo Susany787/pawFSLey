@@ -558,22 +558,9 @@ export async function downloadPawPassPng({
   const bwMain = seamX - tx - 68;
   const bhBanner = 114;
 
-  ctx.save();
   roundRectPath(ctx, bxMain, byBanner, bwMain, bhBanner, 24);
-  ctx.clip();
   ctx.fillStyle = "#F6F2FF";
-  ctx.fillRect(bxMain, byBanner, bwMain, bhBanner);
-  if (trailImg) {
-    const maxTw = bwMain * 0.42;
-    const maxTh = bhBanner * 0.78;
-    const scale = Math.min(maxTw / trailImg.width, maxTh / trailImg.height);
-    const twImg = trailImg.width * scale;
-    const thImg = trailImg.height * scale;
-    ctx.drawImage(trailImg, bxMain + bwMain - twImg - 24, byBanner + (bhBanner - thImg) / 2, twImg, thImg);
-  }
-  ctx.restore();
-
-  roundRectPath(ctx, bxMain, byBanner, bwMain, bhBanner, 24);
+  ctx.fill();
   ctx.lineWidth = 4;
   ctx.strokeStyle = "#DDD0F7";
   ctx.stroke();
