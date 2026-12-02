@@ -73,7 +73,7 @@ export function mountLevelPage(root, levelIdParam, signal) {
     phase = flow[phaseIndex].type;
 
     if (phase === "quiz") {
-      quizSub = `1/${level.quizGroups?.length || 5}`;
+      quizSub = "1/5";
     }
 
     paintPhase();
