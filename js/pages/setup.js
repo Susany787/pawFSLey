@@ -47,7 +47,7 @@ function getPrologueShots(chosenGender) {
 
 const PROLOGUE_SHOT_COUNT = GIRL_PROLOGUE_SHOTS.length;
 
-const STARTER_NAMES = ["Pip", "Mochi", "Bituin", "Sunny"];
+const STARTER_NAMES = ["Sam", "Alex", "Kai", "Gab"];
 
 function cameraTransform(cx, cy, zoom, wideView) {
   if (wideView || zoom <= 1) return "translate(0%, 0%) scale(1)";

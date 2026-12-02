@@ -31,7 +31,7 @@ export const dict = {
   step1Of2: { en: "STEP 1 OF 2", tl: "HAKBANG 1 NG 2" },
   step2Of2: { en: "STEP 2 OF 2", tl: "HAKBANG 2 NG 2" },
   usernameLabel: { en: "EXPLORER USERNAME", tl: "USERNAME NG EXPLORER" },
-  usernamePlaceholder: { en: "e.g. Pip", tl: "hal. Pip" },
+  usernamePlaceholder: { en: "e.g. Sam", tl: "hal. Sam" },
   usernameAvailable: { en: "Available!", tl: "Pwede ito!" },
   usernameTaken: { en: "Oops! That username is already taken. Try one of these:", tl: "Naku! May gumagamit na nito. Subukan ang isa sa mga ito:" },
   usernameShort: { en: "Use at least 2 letters or numbers.", tl: "Gumamit ng kahit 2 letra o numero." },
