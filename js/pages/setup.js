@@ -49,12 +49,14 @@ const PROLOGUE_SHOT_COUNT = GIRL_PROLOGUE_SHOTS.length;
 
 const STARTER_NAMES = ["Sam", "Alex", "Kai", "Gab"];
 
-function cameraTransform(cx, cy, zoom, wideView) {
-  if (wideView || zoom <= 1) return "translate(0%, 0%) scale(1)";
-  const vLimit = (zoom - 1) * 50;
-  const tx = (50 - cx) * zoom;
-  const ty = Math.max(-vLimit, Math.min(vLimit, (50 - cy) * zoom));
-  return `translate(${tx.toFixed(2)}%, ${ty.toFixed(2)}%) scale(${zoom})`;
+function cameraTransform(cx, cy, zoom, wideView, zoomOffset = 0, panX = 0, panY = 0) {
+  const base = wideView ? 1 : zoom;
+  const eff = Math.max(1, Math.min(3.2, base + zoomOffset));
+  if (eff <= 1.01) return "translate(0%, 0%) scale(1)";
+  const vLimit = (eff - 1) * 50;
+  const tx = (wideView ? 0 : (50 - cx) * eff) + panX;
+  const ty = Math.max(-vLimit, Math.min(vLimit, (wideView ? 0 : (50 - cy) * eff) + panY));
+  return `translate(${tx.toFixed(2)}%, ${ty.toFixed(2)}%) scale(${eff.toFixed(2)})`;
 }
 
 function renderOnboardingStepper(step, shotIdx) {
@@ -150,6 +152,9 @@ export function mountSetupPage(root, signal) {
   let gender = null;
   let shotIdx = 0;
   let wideView = false;
+  let zoomOffset = 0;
+  let panX = 0;
+  let panY = 0;
   let nickname = initialDraft.username ? String(initialDraft.username).slice(0, 16) : "";
   let cloudPhase = "idle";
   let timerId = 0;
@@ -173,11 +178,18 @@ export function mountSetupPage(root, signal) {
           if (signal.aborted) return;
           cloudPhase = "idle";
           wideView = false;
+          zoomOffset = 0;
+          panX = 0;
+          panY = 0;
           const comicMedia = root.querySelector("[data-comic-media]");
           const shot = getPrologueShots(gender ?? "girl")[shotIdx];
           if (comicMedia && shot) {
             comicMedia.style.transform = cameraTransform(shot.cx, shot.cy, shot.zoom, false);
           }
+          const readout = root.querySelector("[data-zoom-readout]");
+          if (readout && shot) readout.textContent = `${Math.round(shot.zoom * 100)}%`;
+          const outBtn = root.querySelector("[data-zoom-out]");
+          if (outBtn) outBtn.disabled = false;
           const toggleBtn = root.querySelector("[data-toggle-wide]");
           if (toggleBtn) {
             toggleBtn.classList.remove("is-active");
@@ -423,18 +435,25 @@ export function mountSetupPage(root, signal) {
                     <span class="gp-day-pill" data-story-pill>
                       ${esc(tl ? `PROLOGO KOMIKS · KAHON ${shotIdx + 1} NG ${shots.length}` : `PROLOGUE COMIC · PANEL ${shotIdx + 1} OF ${shots.length}`)}
                     </span>
-                    <button type="button" data-toggle-wide class="qv-btn-secondary ob-wide-toggle ${wideView ? "is-active" : ""}">
-                      ${icons.maximize("size-4")}
-                      <span>${esc(wideView ? (tl ? "I-zoom ang Kahon" : "Focus Panel") : tl ? "Buong Pahina" : "Full Page")}</span>
-                    </button>
+                    <div class="ob-comic-tools">
+                      <div class="ob-zoom-group" role="group" aria-label="${esc(tl ? "I-zoom ang komiks" : "Zoom comic")}">
+                        <button type="button" data-zoom-out class="ob-zoom-btn" aria-label="${esc(tl ? "I-zoom out" : "Zoom out")}">−</button>
+                        <span data-zoom-readout class="ob-zoom-readout">${Math.round(Math.max(1, Math.min(3.2, (wideView ? 1 : shot.zoom) + zoomOffset)) * 100)}%</span>
+                        <button type="button" data-zoom-in class="ob-zoom-btn" aria-label="${esc(tl ? "I-zoom in" : "Zoom in")}">+</button>
+                      </div>
+                      <button type="button" data-toggle-wide class="qv-btn-secondary ob-wide-toggle ${wideView ? "is-active" : ""}">
+                        ${icons.maximize("size-4")}
+                        <span>${esc(wideView ? (tl ? "I-zoom ang Kahon" : "Focus Panel") : tl ? "Buong Pahina" : "Full Page")}</span>
+                      </button>
+                    </div>
                   </div>
 
                   <div class="ob-prologue-frame">
-                    <div class="comic-viewport ob-prologue-viewport">
+                    <div class="comic-viewport ob-prologue-viewport" data-comic-viewport>
                       ${
                         shot.mediaType === "video"
-                          ? `<video data-comic-media src="${shot.src}" autoplay loop muted playsinline preload="auto" aria-label="Prologue comic ${shot.panelLabel}" style="aspect-ratio:${shot.aspect};transform:${cameraTransform(shot.cx, shot.cy, shot.zoom, wideView)}"></video>`
-                          : `<img data-comic-media src="${shot.src}" alt="Prologue comic ${shot.panelLabel}" draggable="false" style="aspect-ratio:${shot.aspect};transform:${cameraTransform(shot.cx, shot.cy, shot.zoom, wideView)}" />`
+                          ? `<video data-comic-media src="${shot.src}" autoplay loop muted playsinline preload="auto" aria-label="Prologue comic ${shot.panelLabel}" style="aspect-ratio:${shot.aspect};transform:${cameraTransform(shot.cx, shot.cy, shot.zoom, wideView, zoomOffset, panX, panY)}"></video>`
+                          : `<img data-comic-media src="${shot.src}" alt="Prologue comic ${shot.panelLabel}" draggable="false" style="aspect-ratio:${shot.aspect};transform:${cameraTransform(shot.cx, shot.cy, shot.zoom, wideView, zoomOffset, panX, panY)}" />`
                       }
                     </div>
                   </div>
@@ -607,18 +626,40 @@ export function mountSetupPage(root, signal) {
 
     paintCloud();
 
+    const syncComicCamera = () => {
+      const curShot = shots[shotIdx];
+      if (!curShot) return;
+      const base = wideView ? 1 : curShot.zoom;
+      const eff = Math.max(1, Math.min(3.2, base + zoomOffset));
+      zoomOffset = eff - base;
+      if (eff <= 1.01) {
+        panX = 0;
+        panY = 0;
+      }
+      const comicMedia = root.querySelector("[data-comic-media]");
+      if (comicMedia) {
+        comicMedia.style.transform = cameraTransform(curShot.cx, curShot.cy, curShot.zoom, wideView, zoomOffset, panX, panY);
+      }
+      const readout = root.querySelector("[data-zoom-readout]");
+      if (readout) readout.textContent = `${Math.round(eff * 100)}%`;
+      const outBtn = root.querySelector("[data-zoom-out]");
+      const inBtn = root.querySelector("[data-zoom-in]");
+      if (outBtn) outBtn.disabled = eff <= 1.02;
+      if (inBtn) inBtn.disabled = eff >= 3.18;
+    };
+
     const goToShot = (nextIdx) => {
       const prevShot = shots[shotIdx];
       const nextShot = shots[nextIdx];
       shotIdx = nextIdx;
       wideView = false;
+      zoomOffset = 0;
+      panX = 0;
+      panY = 0;
 
-      // Smoothly pan in-place when staying on the same comic page (zero video reload/flicker)
+      // Smoothly pan in-place when staying on the same comic page (zero reload/flicker)
       if (step === 2 && prevShot && nextShot && prevShot.src === nextShot.src) {
-        const comicMedia = root.querySelector("[data-comic-media]");
-        if (comicMedia) {
-          comicMedia.style.transform = cameraTransform(nextShot.cx, nextShot.cy, nextShot.zoom, false);
-        }
+        syncComicCamera();
         const pill = root.querySelector("[data-story-pill]");
         if (pill) {
           pill.textContent = tl
@@ -702,11 +743,10 @@ export function mountSetupPage(root, signal) {
     root.querySelector("[data-toggle-wide]")?.addEventListener("click", () => {
       sfx.tap();
       wideView = !wideView;
-      const comicMedia = root.querySelector("[data-comic-media]");
-      const curShot = shots[shotIdx];
-      if (comicMedia && curShot) {
-        comicMedia.style.transform = cameraTransform(curShot.cx, curShot.cy, curShot.zoom, wideView);
-      }
+      zoomOffset = 0;
+      panX = 0;
+      panY = 0;
+      syncComicCamera();
       const toggleBtn = root.querySelector("[data-toggle-wide]");
       if (toggleBtn) {
         toggleBtn.classList.toggle("is-active", wideView);
@@ -716,6 +756,50 @@ export function mountSetupPage(root, signal) {
         }
       }
     });
+    root.querySelector("[data-zoom-in]")?.addEventListener("click", () => {
+      sfx.tap();
+      zoomOffset += 0.35;
+      syncComicCamera();
+    });
+    root.querySelector("[data-zoom-out]")?.addEventListener("click", () => {
+      sfx.tap();
+      zoomOffset -= 0.35;
+      syncComicCamera();
+    });
+    const comicViewport = root.querySelector("[data-comic-viewport]");
+    if (comicViewport) {
+      syncComicCamera();
+      comicViewport.addEventListener(
+        "wheel",
+        (e) => {
+          e.preventDefault();
+          zoomOffset += e.deltaY < 0 ? 0.22 : -0.22;
+          syncComicCamera();
+        },
+        { passive: false },
+      );
+      let dragStart = null;
+      comicViewport.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0) return;
+        comicViewport.setPointerCapture(e.pointerId);
+        comicViewport.classList.add("is-dragging");
+        dragStart = { x: e.clientX, y: e.clientY, startPanX: panX, startPanY: panY };
+      });
+      comicViewport.addEventListener("pointermove", (e) => {
+        if (!dragStart) return;
+        const rect = comicViewport.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        panX = dragStart.startPanX + ((e.clientX - dragStart.x) / rect.width) * 140;
+        panY = dragStart.startPanY + ((e.clientY - dragStart.y) / rect.height) * 140;
+        syncComicCamera();
+      });
+      const endDrag = () => {
+        dragStart = null;
+        comicViewport.classList.remove("is-dragging");
+      };
+      comicViewport.addEventListener("pointerup", endDrag);
+      comicViewport.addEventListener("pointercancel", endDrag);
+    }
     root.querySelector("[data-prev-shot]")?.addEventListener("click", () => {
       if (shotIdx > 0) {
         sfx.tap();

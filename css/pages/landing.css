@@ -833,6 +833,59 @@
   justify-content: space-between;
   gap: 0.65rem;
 }
+.ob-comic-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.ob-zoom-group {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.55rem;
+  padding: 0.15rem 0.25rem;
+  border-radius: 9999px;
+  border: 2.5px solid #bfaef0;
+  background: #ffffff;
+  box-shadow: 0 4px 0 0 #b5a1ea;
+  gap: 0.15rem;
+}
+.ob-zoom-btn {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9999px;
+  border: 0;
+  background: #f1eaff;
+  color: #2c1a69;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.12s ease, transform 0.1s ease, color 0.12s ease;
+}
+.ob-zoom-btn:hover:not(:disabled) {
+  background: #7750d6;
+  color: #ffffff;
+}
+.ob-zoom-btn:active:not(:disabled) {
+  transform: scale(0.92);
+}
+.ob-zoom-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.ob-zoom-readout {
+  min-width: 3.1rem;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #4f3a8c;
+  user-select: none;
+}
 .ob-wide-toggle {
   min-height: 2.55rem;
   padding: 0 1.05rem;
@@ -896,8 +949,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #ffffff;
+  background: #5ce1e6;
   margin: 0 auto;
+  touch-action: none;
+  cursor: grab;
+}
+.ob-prologue-viewport.is-dragging {
+  cursor: grabbing;
+}
+.ob-prologue-viewport.is-dragging > [data-comic-media] {
+  transition: none !important;
 }
 .ob-prologue-viewport > [data-comic-media] {
   width: auto;
@@ -916,7 +977,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #ffffff;
+  background: #5ce1e6;
+  cursor: default;
 }
 .ob-finale-canvas {
   position: relative;
