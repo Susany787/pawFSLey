@@ -315,7 +315,7 @@
   line-height: 1.08;
 }
 .ob-explorer-stage {
-  gap: 2rem;
+  gap: 2.45rem;
   padding: 0.4rem 1.25rem 1.1rem;
 }
 .ob-explorer-stage .ob-head {
@@ -418,10 +418,10 @@
 /* 3. Step 2 — Character Select ("Are you a...") */
 .ob-char-grid {
   width: 100%;
-  max-width: 46rem;
+  max-width: 49rem;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2.4rem;
+  gap: 3.5rem;
 }
 @media (max-width: 560px) {
   .ob-char-grid { gap: 0.9rem; }
@@ -2571,7 +2571,7 @@
     padding: 0.2rem 1.25rem 0.6rem;
   }
   .ob-center-stage.ob-explorer-stage {
-    gap: 1.45rem;
+    gap: 2rem;
     padding: 0.25rem 1.25rem 0.75rem;
   }
   .ob-center-stage.ob-nick-stage {
@@ -2583,7 +2583,7 @@
     height: 7.45rem;
   }
   .ob-explorer-stage .ob-char-art-area {
-    aspect-ratio: 1 / 0.74;
+    aspect-ratio: 1 / 0.71;
   }
   .ob-rem-art-band {
     max-height: 10.25rem;
