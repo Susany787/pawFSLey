@@ -40,16 +40,44 @@ export function mountLevelPage(root, levelIdParam, signal) {
     return null;
   }
 
-  let phase = "story";
+  let phaseIndex = 0;
   let quizSub = "";
   let phaseAc = null;
   let phaseController = null;
 
-  const steps = level.signs.length
-    ? level.clue
-      ? ["story", "lesson", "quiz", "clue"]
-      : ["story", "lesson", "quiz"]
-    : ["story"];
+  const defaultFlow = level.signs.length
+    ? [
+        { type: "story" },
+        { type: "lesson" },
+        { type: "quiz" },
+        ...(level.clue ? [{ type: "clue" }] : []),
+        { type: "done" },
+      ]
+    : [
+        { type: "story" },
+        { type: "done" },
+      ];
+
+  const flow = level.flow ?? defaultFlow;
+
+  let phase = flow[phaseIndex].type;
+
+  const steps = flow
+    .filter((step) => step.type !== "done")
+    .map((step) => step.type);
+
+  const advancePhase = () => {
+    if (phaseIndex >= flow.length - 1) return;
+
+    phaseIndex += 1;
+    phase = flow[phaseIndex].type;
+
+    if (phase === "quiz") {
+      quizSub = `1/${level.quizGroups?.length || 5}`;
+    }
+
+    paintPhase();
+  };
 
   const stepLabel = () => ({ story: t("story"), lesson: t("lesson"), quiz: t("quiz"), clue: t("clue") });
 
@@ -60,6 +88,7 @@ export function mountLevelPage(root, levelIdParam, signal) {
       stepper: {
         steps,
         active: phase,
+        activeIndex: phaseIndex,
         doneAll: phase === "done",
         labels,
         sub: phase === "quiz" ? quizSub : "",
@@ -83,28 +112,31 @@ export function mountLevelPage(root, levelIdParam, signal) {
     paintShellOnly();
     const stage = root.querySelector("[data-level-stage]");
     if (!stage) return;
-
+    const currentStep = flow[phaseIndex];
+    const nextStep = flow[phaseIndex + 1];
     if (phase === "story") {
       mountStoryPhase(
         stage,
-        level,
-        () => {
-          phase = level.signs.length ? "lesson" : "done";
-          paintPhase();
+        {
+          ...level,
+          story: currentStep.slides ?? level.story,
         },
+        advancePhase,
         mergedSignal,
       );
     } else if (phase === "lesson") {
-      mountLessonViewer(
-        stage,
-        {
-          signs: level.signs,
-          finishHtml: `<button type="button" data-lv-finish class="cel-btn cel-btn--teal qv-dock-cta"><span>${esc(t("startQuiz"))}</span></button>`,
-          onFinish: () => {
-            quizSub = "1/5";
-            phase = "quiz";
-            paintPhase();
-          },
+      const lessonSigns = currentStep.signIds
+        ? currentStep.signIds
+            .map((id) => level.signs.find((sign) => sign.id === id))
+            .filter(Boolean)
+        : level.signs;
+
+      mountLessonViewer(stage, {
+          signs: lessonSigns,
+          groups: currentStep.groups,
+          restrictNavigation: !getGame().completedLevels.includes(level.id),
+          finishHtml: `<button type="button" data-lv-finish class="cel-btn cel-btn--teal qv-dock-cta"><span>${esc(t(nextStep?.type === "quiz" ? "startQuiz" : "next"))}</span></button>`,
+          onFinish: advancePhase,
         },
         mergedSignal,
       );
@@ -115,8 +147,7 @@ export function mountLevelPage(root, levelIdParam, signal) {
           level,
           onPass: () => {
             actions.learnSigns(level.signs.map((x) => x.id));
-            phase = level.clue ? "clue" : "done";
-            paintPhase();
+            advancePhase();
           },
           onProgress: (_p, label) => {
             const match = /(\d+)\D+(\d+)/.exec(label || "");
@@ -132,10 +163,7 @@ export function mountLevelPage(root, levelIdParam, signal) {
         stage,
         {
           level,
-          onSolved: () => {
-            phase = "done";
-            paintPhase();
-          },
+          onSolved: advancePhase,
         },
         mergedSignal,
       );

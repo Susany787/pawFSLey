@@ -4,7 +4,7 @@ import { mountQuestionView } from "../components/QuestionView.js";
 import { MODE_LABEL } from "../components/UiWidgets.js";
 import { icons } from "../components/icons.js";
 import { esc } from "../core/html.js";
-import { makeQuestion } from "../core/questions.js";
+import { makeQuestion, getAvailableConversations } from "../core/questions.js";
 import { hrefFor } from "../core/router.js";
 import { shuffle } from "../core/rules.js";
 import { sfx } from "../core/sound.js";
@@ -26,6 +26,25 @@ export function mountPracticeModePage(root, mode, signal) {
     return;
   }
 
+  if (mode === "build-conversation" && getAvailableConversations(getGame()).length === 0) {
+    const card = renderHttpErrorCard({
+      code: 403,
+      path: `/practice/${mode}`,
+      detail: currentLang() === "tl"
+        ? "Matuto muna ng mga pag-uusap sa Story Mode."
+        : "Learn conversations in Story Mode first.",
+      extraActionHtml: `<a href="${hrefFor("/practice")}" class="btn btn-brand btn-lg">${esc(t("back"))}</a>`,
+    });
+
+    root.innerHTML = renderGameFrame({
+      bodyHtml: `<div style="padding:1.5rem 0">${card}</div>`,
+      showHearts: false,
+      closeTo: "/practice",
+    });
+
+    return;
+  }
+
   let questions = [];
   let i = 0;
   let done = false;
@@ -33,14 +52,33 @@ export function mountPracticeModePage(root, mode, signal) {
 
   const initSession = () => {
     const g = getGame();
-    const learned = ALL_SIGNS.filter((s) => g.learnedSigns.includes(s.id));
-    const pool = learned.length >= 4 ? learned : LEVELS[0].signs;
-    questions = shuffle(pool)
-      .slice(0, ROUNDS)
-      .map((sign) => {
-        const level = LEVELS.find((l) => l.signs.some((x) => x.id === sign.id));
-        return makeQuestion(mode, sign, pool, Math.random, level);
-      });
+
+    const learned = ALL_SIGNS.filter((s) =>
+      g.learnedSigns.includes(s.id)
+    );
+
+    if (mode === "build-conversation") {
+      const available = getAvailableConversations(g);
+
+      questions = shuffle(available)
+        .slice(0, ROUNDS)
+        .map((level) => {
+          const target = learned.find((sign) => sign.id === level.conversation.signIds[0]);
+          return makeQuestion( mode, target, learned, Math.random, level);
+        })
+        .filter(Boolean);
+    } else {
+      const pool =
+        learned.length >= 4 ? learned : LEVELS[0].signs;
+
+      questions = shuffle(pool)
+        .slice(0, ROUNDS)
+        .map((sign) => {
+          const level = LEVELS.find((l) => l.signs.some((x) => x.id === sign.id));
+          return makeQuestion(mode, sign, pool, Math.random, level);
+        });
+    }
+
     i = 0;
     done = false;
   };

@@ -1,10 +1,10 @@
 import { esc } from "../../core/html.js";
 import { hrefFor } from "../../core/router.js";
 import { sfx } from "../../core/sound.js";
-import { actions } from "../../core/store.js";
+import { actions, getGame } from "../../core/store.js";
 import { img } from "../../data/assets.js";
 import { BADGES, LEVELS } from "../../data/content.js";
-import { currentLang, t, tx } from "../../data/i18n.js";
+import { t, tx } from "../../data/i18n.js";
 import { renderBadgeMedal, renderConfetti } from "../UiWidgets.js";
 import { icons } from "../icons.js";
 
@@ -32,13 +32,14 @@ function renderStatHouseSvg() {
 }
 
 export function mountDonePhase(container, level) {
+  const isReplay = getGame().completedLevels.includes(level.id);
+
   actions.completeLevel(level.id);
   sfx.win();
 
   const finale = level.id === LEVELS.length;
   const next = LEVELS.find((l) => l.id === level.id + 1);
   const rewards = BADGES.filter((b) => b.kind === "reward");
-  const tl = currentLang() === "tl";
   const placeName = tx(level.place);
 
   container.innerHTML = `
@@ -56,19 +57,32 @@ export function mountDonePhase(container, level) {
             `}
           </div>
 
-          <h2 class="gp-done-title">${esc(t("levelDone", { n: level.id }))}</h2>
-          <p class="gp-done-sub">${esc(finale ? t("finaleBadges") : t("newBadge"))}</p>
+          <h2 class="gp-done-title">
+            ${esc(t(isReplay ? "levelReplayed" : "levelDone", { n: level.id }))}
+          </h2>
+
+          <p class="gp-done-sub">
+            ${esc(t(isReplay
+              ? (finale ? "finaleReplayed" : "replayReview")
+              : (finale ? "finaleBadges" : "newBadge")))}
+          </p>
 
           ${level.signs.length > 0 ? `
             <div class="gp-done-stats">
               <span class="gp-done-stat">
                 ${renderStatBookSvg()}
-                <span>+${level.signs.length} ${esc(tl ? "Bagong Senyas" : "Signs Learned")}</span>
+                <span>
+                  ${level.signs.length} ${esc(t(isReplay ? "signsReviewed" : "signsLearned"))}
+                </span>
               </span>
               <span class="gp-done-stat-dot" aria-hidden="true">•</span>
               <span class="gp-done-stat">
                 ${renderStatHouseSvg()}
-                <span>${esc(t("placeUnlocked", { place: placeName }))}</span>
+                <span>
+                  ${esc(isReplay
+                    ? t("badgeAlreadyEarned")
+                    : t("placeUnlocked", { place: placeName }))}
+                </span>
               </span>
             </div>
           ` : ""}

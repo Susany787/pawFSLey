@@ -1,5 +1,4 @@
-import { buildLevelBank } from "../../core/questions.js";
-import { pickQuiz } from "../../core/rules.js";
+import { buildLevelQuiz } from "../../core/questions.js";
 import { actions, getGame } from "../../core/store.js";
 import { t } from "../../data/i18n.js";
 import { getHeartStatus } from "../HeartPill.js";
@@ -7,13 +6,13 @@ import { renderOutOfHearts } from "../OutOfHearts.js";
 import { mountQuestionView } from "../QuestionView.js";
 
 export function mountQuizPhase(container, { level, onPass, onProgress }, signal) {
-  let questions = pickQuiz(buildLevelBank(level));
+  let questions = buildLevelQuiz(level);
   let i = 0;
   let failed = false;
   let qAc = null;
 
   const restart = () => {
-    questions = pickQuiz(buildLevelBank(level));
+    questions = buildLevelQuiz(level);
     i = 0;
     failed = false;
     paint();

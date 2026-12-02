@@ -12,15 +12,21 @@ function isEmbeddedComicArt(src) {
 
 export function mountStoryPhase(container, level, onDone, signal) {
   let i = 0;
+  let furthestVisited = 0;
 
   const paint = () => {
     const { profile, completedLevels } = getGame();
+    const isReplay = completedLevels.includes(level.id);
+
+    furthestVisited = Math.max(furthestVisited, i);
     const slide = level.story[i];
+    const gender = profile?.gender ?? "girl";
+    const storyImage = slide.images?.[gender] ?? slide.image;
     const vars = { name: profile?.nickname ?? "", neighbor: neighborName(profile?.gender ?? "girl") };
     const last = i === level.story.length - 1;
     // Kids must read the story on their first playthrough; Skip only unlocks on replay!
-    const canSkip = !last && completedLevels.includes(level.id);
-    const hasEmbeddedComic = slide.hasEmbeddedText || isEmbeddedComicArt(slide.image);
+    const canSkip = !last && isReplay;
+    const hasEmbeddedComic = slide.hasEmbeddedText || isEmbeddedComicArt(storyImage);
     const captionPov = fill(tx(slide.pov), vars);
     const captionText = fill(tx(slide.text), vars);
 
@@ -34,7 +40,7 @@ export function mountStoryPhase(container, level, onDone, signal) {
 
           <div class="gp-comic-frame animate-pop">
             <div class="gp-comic-inner ${hasEmbeddedComic ? "is-comic-art" : "is-scene-art"}">
-              <img src="${esc(slide.image)}" alt="${esc(captionText)}" draggable="false" />
+              <img src="${esc(storyImage)}" alt="${esc(captionText)}" draggable="false" />
               ${slide.showParsley ? `<img src="${img.parsley}" alt="Parsley" class="gp-parsley-overlay animate-bob" draggable="false" />` : ""}
               ${!hasEmbeddedComic && captionText ? `
                 <div class="gp-comic-caption-box" aria-live="polite">
@@ -59,7 +65,10 @@ export function mountStoryPhase(container, level, onDone, signal) {
                 ${level.story
                   .map(
                     (_, k) =>
-                      `<button type="button" data-story-dot="${k}" tabindex="-1" class="gp-dot is-btn ${k === i ? "is-active" : k < i ? "is-done" : ""}"></button>`,
+                      `<button type="button" data-story-dot="${k}" tabindex="-1"
+                        ${!isReplay && k > furthestVisited ? "disabled" : ""}
+                        class="gp-dot is-btn ${k === i ? "is-active" : k <= furthestVisited ? "is-done" : ""}">
+                      </button>`,
                   )
                   .join("")}
               </div>
@@ -80,8 +89,13 @@ export function mountStoryPhase(container, level, onDone, signal) {
 
     container.querySelectorAll("[data-story-dot]").forEach((btn) => {
       btn.addEventListener("click", () => {
+        const target = Number(btn.getAttribute("data-story-dot"));
+
+        if (!Number.isInteger(target) || target < 0 || target >= level.story.length) return;
+        if (!isReplay && target > furthestVisited) return;
+
         sfx.tap();
-        i = Number(btn.getAttribute("data-story-dot"));
+        i = target;
         paint();
       });
     });

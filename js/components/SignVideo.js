@@ -21,7 +21,9 @@ export function mountSignVideo(container, { sign, caption, image, hotkeys = fals
   let slow = false;
   let progress = 0;
   let rafId = 0;
-  const src = sign?.video;
+  const videos = sign?.videos?.length ? sign.videos : sign?.video ? [sign.video] : [];
+  let activeVariation = 0;
+  let src = videos[activeVariation];
 
   const paint = () => {
     container.innerHTML = `
@@ -36,6 +38,16 @@ export function mountSignVideo(container, { sign, caption, image, hotkeys = fals
           `}
           ${caption ? `<span class="sv-caption">${esc(caption)}</span>` : ""}
         </div>
+
+        ${videos.length > 1 ? `
+          <div style="display:flex;justify-content:center;flex-wrap:wrap;gap:0.5rem;padding:0.5rem">
+            ${videos.map((_, index) => `
+              <button type="button" data-sv-variation="${index}" aria-pressed="${index === activeVariation}" class="sv-ctrl-pill ${index === activeVariation ? "is-active" : ""}">
+                Variation ${index + 1}
+              </button>
+            `).join("")}
+          </div>
+        ` : ""}
 
         <div class="sv-scrub-row" aria-hidden="true">
           <div class="sv-scrub-track">
@@ -71,6 +83,23 @@ export function mountSignVideo(container, { sign, caption, image, hotkeys = fals
       });
     }
 
+    container.querySelectorAll("[data-sv-variation]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = Number(btn.getAttribute("data-sv-variation"));
+
+        if (!Number.isInteger(target) || target < 0 || target >= videos.length || target === activeVariation) return;
+
+        container.querySelector("[data-sv-video]")?.pause();
+        cancelAnimationFrame(rafId);
+
+        activeVariation = target;
+        src = videos[activeVariation];
+        progress = 0;
+        playing = true;
+
+        paint();
+      });
+    });
     container.querySelector("[data-sv-replay]")?.addEventListener("click", replay);
     container.querySelector("[data-sv-toggle]")?.addEventListener("click", togglePlay);
     container.querySelector("[data-sv-slow]")?.addEventListener("click", () => {

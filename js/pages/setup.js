@@ -111,6 +111,7 @@ export function mountSetupPage(root, signal) {
   let step = 0;
   let gender = null;
   let shotIdx = 0;
+  let furthestVisited = 0;
   let wideView = false;
   let zoomOffset = 0;
   let panX = 0;
@@ -130,6 +131,7 @@ export function mountSetupPage(root, signal) {
       timerId = window.setTimeout(() => {
         if (signal.aborted) return;
         shotIdx = 0;
+        furthestVisited = 0;
         wideView = true;
         step = 2;
         cloudPhase = "out";
@@ -239,6 +241,10 @@ export function mountSetupPage(root, signal) {
   };
 
   const paint = () => {
+    if (step === 2) {
+      furthestVisited = Math.max(furthestVisited, shotIdx);
+    }
+
     const tl = currentLang() === "tl";
     const clean = nickname.trim().slice(0, 16);
     const chosenGender = gender ?? "girl";

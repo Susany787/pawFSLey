@@ -32,7 +32,7 @@ function renderDockBar({ status, practice, leftIdleHtml, canCheck, locked, isMat
   }
 
   let rightHtml = "";
-  if (isMatch) {
+  if (isMatch && status !== "wrong") {
     rightHtml = `
       <button type="button" data-mp-next class="cel-btn cel-btn--teal qv-dock-cta" ${status === "correct" ? "autofocus" : "disabled"}>
         <span>${esc(status === "correct" ? t("continueBtn") : t("next"))}</span>
@@ -329,7 +329,8 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
 
     const tryWord = (id) => {
       const locked = isLocked?.() ?? false;
-      if (!pickedSign || matched.includes(id) || locked) return;
+      if (!pickedSign || matched.includes(id) || locked || miss !== null) return;
+
       if (id === pickedSign) {
         sfx.correct();
         matched = [...matched, id];
@@ -342,11 +343,15 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
         pickedSign = null;
         onWrong();
         paint();
-        window.setTimeout(() => {
-          miss = null;
-          if (!signal?.aborted) paint();
-        }, 650);
       }
+    };
+
+    const retry = () => {
+      if ((isLocked?.() ?? false) || miss === null) return;
+
+      miss = null;
+      pickedSign = null;
+      paint();
     };
 
     const paint = () => {
@@ -378,7 +383,7 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
                         <button
                           type="button"
                           data-mp-sign="${esc(s.id)}"
-                          ${isMatched || locked ? "disabled" : ""}
+                          ${isMatched || locked || miss !== null ? "disabled" : ""}
                           aria-pressed="${isPicked}"
                           aria-label="Sign ${i + 1}${isMatched ? `: ${esc(tx(s.word))}` : ""}"
                           class="qv-match-sign ${cls}"
@@ -412,7 +417,7 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
                         <button
                           type="button"
                           data-mp-word="${esc(w.id)}"
-                          ${isMatched || !pickedSign || locked ? "disabled" : ""}
+                          ${isMatched || !pickedSign || locked || miss !== null ? "disabled" : ""}
                           class="qv-match-word ${cls}"
                         >
                           <span class="qv-match-word-text">${esc(tx(w.word))}</span>
@@ -450,6 +455,7 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
         btn.addEventListener("click", () => tryWord(btn.getAttribute("data-mp-word")));
       });
       container.querySelector("[data-mp-next]")?.addEventListener("click", onNext);
+      container.querySelector("[data-qv-retry]")?.addEventListener("click", retry);
     };
 
     paint();
@@ -460,7 +466,12 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
           if (e.key === "Enter") return;
         }
         const n = Number(e.key);
-        if (n >= 1 && n <= 4) {
+        if (
+          n >= 1 &&
+          n <= 4 &&
+          miss === null &&
+          !(isLocked?.() ?? false)
+        ) {
           const s = signs[n - 1];
           if (s && !matched.includes(s.id)) {
             sfx.tap();
@@ -468,7 +479,11 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
             paint();
           }
         }
-        if (e.key === "Enter" && matched.length === q.pairs.length) onNext();
+
+        if (e.key === "Enter") {
+          if (miss !== null) retry();
+          else if (matched.length === q.pairs.length) onNext();
+        }
       },
       { signal },
     );

@@ -25,7 +25,11 @@ export function renderGameFrame({
   let centerHtml = `<div style="flex:1"></div>`;
 
   if (stepper && Array.isArray(stepper.steps) && stepper.steps.length > 0) {
-    const activeIdx = stepper.doneAll ? stepper.steps.length : stepper.steps.indexOf(stepper.active);
+    const activeIdx = stepper.doneAll
+      ? stepper.steps.length
+      : Number.isInteger(stepper.activeIndex)
+        ? stepper.activeIndex
+        : stepper.steps.indexOf(stepper.active);
     centerHtml = `
       <nav class="gp-stepper" aria-label="Level progress">
         ${stepper.steps

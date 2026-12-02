@@ -6,6 +6,7 @@ import {
   renderSpriteButton,
 } from "../components/UiWidgets.js";
 import { esc } from "../core/html.js";
+import { getAvailableConversations } from "../core/questions.js";
 import { hrefFor } from "../core/router.js";
 import { DAILY_QUEST_GOAL, dayKey } from "../core/rules.js";
 import { getGame } from "../core/store.js";
@@ -32,7 +33,7 @@ export function mountPracticeIndexPage(root) {
     const lang = currentLang();
     const { done, count, streak, next } = getQuestSummary();
     const unlocked = g.completedLevels.length > 0;
-
+    const conversationUnlocked = getAvailableConversations(g).length > 0;
     const today = new Date();
     const monday = new Date(today);
     monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
@@ -145,18 +146,30 @@ export function mountPracticeIndexPage(root) {
 
       <h2 class="practice-modes-heading">${lang === "tl" ? "Iba pang paraan ng pagsasanay!" : "More ways to practice!"}</h2>
       <div class="practice-arcade-grid">
-        ${PRACTICE_MODES.map((m) =>
-          renderSpriteButton({
-            tag: unlocked ? "a" : "button",
-            href: unlocked ? hrefFor(`/practice/${m}`) : "",
-            className: `practice-arcade-btn ${unlocked ? "" : "is-locked-mode"}`,
-            attrs: unlocked ? 'data-sfx="select"' : "",
+        ${PRACTICE_MODES.map((m) => {
+          const modeUnlocked =
+            unlocked &&
+            (m !== "build-conversation" || conversationUnlocked);
+
+          return renderSpriteButton({
+            tag: modeUnlocked ? "a" : "button",
+            href: modeUnlocked ? hrefFor(`/practice/${m}`) : "",
+            className: `practice-arcade-btn ${modeUnlocked ? "" : "is-locked-mode"}`,
+            attrs: modeUnlocked ? 'data-sfx="select"' : "",
             states: img.practice.modes[m],
             label: t(MODE_LABEL[m]),
-            disabled: !unlocked,
-          }),
-        ).join("")}
+            disabled: !modeUnlocked,
+          });
+        }).join("")}
       </div>
+
+      ${unlocked && !conversationUnlocked
+        ? `<p role="status" style="text-align:center;margin-top:1rem">
+            🔒 ${lang === "tl"
+              ? "Matuto pa ng mga pag-uusap sa Story Mode para ma-unlock ito!"
+              : "Learn conversations in Story Mode to unlock Build a Conversation!"}
+          </p>`
+        : ""}
     `;
 
     root.innerHTML = renderAppShell({

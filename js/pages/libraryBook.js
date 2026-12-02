@@ -36,5 +36,5 @@ export function mountLibraryBookPage(root, levelIdParam, signal) {
     bodyHtml: `<div class="gp-stage" data-lib-viewer></div>`,
   });
 
-  mountLessonViewer(root.querySelector("[data-lib-viewer]"), { signs: level.signs }, signal);
+  mountLessonViewer(root.querySelector("[data-lib-viewer]"), { signs: level.signs, groups: level.libraryGroups, restrictNavigation: false }, signal);
 }
