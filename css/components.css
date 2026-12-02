@@ -829,12 +829,12 @@
   align-items: end;
   justify-items: center;
   gap: clamp(1.25rem, 4vw, 3.5rem);
-  transform: translate(-1%, 3%);
+  transform: translate(-1%, 5%);
   pointer-events: none;
 }
 .welcome-paw-layer .paw-cta {
   pointer-events: auto;
-  width: min(100%, 38dvh, 16.75rem);
+  width: min(100%, 41.5dvh, 18.5rem);
 }
 @media (max-width: 639px) {
   .welcome-bg-img {
