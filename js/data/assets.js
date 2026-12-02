@@ -141,6 +141,12 @@ export const img = {
         p3: "./assets/comics/prologue/girl/prologue_girl_p3.jpg",
         p4: "./assets/comics/prologue/girl/prologue_girl_p4.jpg",
       },
+      boy: {
+        p1: "./assets/comics/prologue/boy/prologue_boy_p1.jpg",
+        p2: "./assets/comics/prologue/boy/prologue_boy_p2.jpg",
+        p3: "./assets/comics/prologue/boy/prologue_boy_p3.jpg",
+        p4: "./assets/comics/prologue/boy/prologue_boy_p4.jpg",
+      },
     },
   },
 
