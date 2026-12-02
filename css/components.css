@@ -801,7 +801,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: clamp(0.65rem, 1.8dvh, 1.65rem) clamp(1rem, 3vw, 2.5rem) clamp(0.15rem, 0.6dvh, 0.75rem);
+  padding: clamp(0.85rem, 2.4dvh, 1.85rem) clamp(1rem, 3vw, 2.5rem) clamp(0.25rem, 0.8dvh, 0.65rem);
   pointer-events: none;
 }
 
@@ -814,7 +814,7 @@
 
 .welcome-hero-logo {
   display: block;
-  width: clamp(12rem, min(35vw, 44dvh), 21rem);
+  width: clamp(12rem, min(32vw, 42dvh), 20.5rem);
   height: auto;
   aspect-ratio: 1 / 1;
   object-fit: contain;
@@ -823,18 +823,18 @@
 }
 
 .welcome-paw-layer {
-  width: min(96%, 64rem);
+  width: min(78vw, 68rem);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: end;
   justify-items: center;
-  gap: clamp(1.25rem, 10vw, 10.5rem);
-  transform: translateX(-1.4%);
+  gap: clamp(1.25rem, 4vw, 3.5rem);
+  transform: translateX(-1%);
   pointer-events: none;
 }
 .welcome-paw-layer .paw-cta {
   pointer-events: auto;
-  width: min(100%, 45dvh, 20.5rem);
+  width: min(100%, 32.5dvh, 14.25rem);
 }
 @media (max-width: 639px) {
   .welcome-bg-img {
