@@ -582,7 +582,7 @@
 }
 .qv-num-badge--0 { background: #ef9c24; box-shadow: 0 2px 0 0 #c67c11; }
 .qv-num-badge--1 { background: #66a938; box-shadow: 0 2px 0 0 #4a8224; }
-.qv-num-badge--2 { background: #ec6b88; box-shadow: 0 2px 0 0 #c44a66; }
+.qv-num-badge--2 { background: #8e74dc; box-shadow: 0 2px 0 0 #6b50bc; }
 .qv-num-badge--3 { background: #36a4dc; box-shadow: 0 2px 0 0 #217eb0; }
 
 /* SignVideo Player Stage */
@@ -794,7 +794,6 @@
 }
 .qv-choice-card:hover:not([disabled]):not(.is-selected):not(.is-correct):not(.is-wrong) {
   transform: translateY(-2px);
-  border-color: #8b6be0;
   background: #faf7ff;
 }
 .qv-choice-card:active:not([disabled]):not(.is-selected):not(.is-correct):not(.is-wrong) {
@@ -889,7 +888,6 @@
 }
 .qv-sign-card:hover:not([disabled]):not(.is-selected):not(.is-correct):not(.is-wrong) {
   transform: translateY(-3px);
-  border-color: #8b6be0;
 }
 .qv-sign-card:active:not([disabled]):not(.is-selected):not(.is-correct):not(.is-wrong) {
   transform: translateY(2px);
@@ -1174,7 +1172,6 @@
 }
 .qv-bank-card:hover:not([disabled]) {
   transform: translateY(-3px);
-  border-color: #6e49c9;
 }
 .qv-bank-card:active:not([disabled]) {
   transform: translateY(2px);
