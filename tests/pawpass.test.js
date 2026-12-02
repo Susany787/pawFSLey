@@ -105,3 +105,41 @@ test("3-Secret-Sticker recovery enforces lockout and Backup Code unlocks & reset
   const loginNew = await loginPawPass({ username: "Mochi", pin: "8642" }, { storage, now: 7000 });
   assert.equal(loginNew.ok, true);
 });
+
+test("Username suggestions never run out even when all themed variants are already taken", async () => {
+  const storage = makeMemoryStorage();
+  const takenNames = [
+    "Susan",
+    "Susan7",
+    "SusanStar",
+    "SusanPaw",
+    "Susan24",
+    "SunnySusan",
+    "Susan99",
+    "SusanSun",
+    "SusanSky",
+    "SusanJoy",
+    "SusanSpark",
+    "HappySusan",
+    "SusanBuddy",
+    "Susan2",
+    "Susan3",
+  ];
+  for (let i = 0; i < takenNames.length; i++) {
+    const res = await createPawPassAccount(
+      { username: takenNames[i], pin: "1234", stickers: ["mango", "sun", "star"] },
+      { storage, now: 1000 + i },
+    );
+    assert.equal(res.ok, true, `Failed to seed ${takenNames[i]}`);
+  }
+
+  const avail = checkUsernameAvailability("Susan", storage);
+  assert.equal(avail.valid, true);
+  assert.equal(avail.available, false);
+  assert.equal(avail.suggestions.length, 3);
+  assert.equal(new Set(avail.suggestions.map((s) => s.toLowerCase())).size, 3);
+  for (const s of avail.suggestions) {
+    assert.equal(s.length <= 16, true);
+    assert.equal(checkUsernameAvailability(s, storage).available, true);
+  }
+});

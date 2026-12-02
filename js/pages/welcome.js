@@ -28,30 +28,30 @@ function renderPawCtaButton({ kind, actionAttr, sfxCat, label }) {
       : ["I ALREADY", "HAVE AN", "ACCOUNT"];
 
   const mainPadPath =
-    "M 46 276 C 46 196, 128 138, 210 138 C 292 138, 374 196, 374 276 C 374 329, 333 360, 282 360 C 252 360, 232 347, 210 347 C 188 347, 168 360, 138 360 C 87 360, 46 329, 46 276 Z";
+    "M 62 284 C 60 218, 128 140, 210 140 C 292 140, 360 218, 358 284 C 356 334, 316 364, 272 364 C 246 364, 229 351, 210 351 C 191 351, 174 364, 148 364 C 104 364, 64 334, 62 284 Z";
   const innerCreamPath =
-    "M 62 276 C 62 206, 136 153, 210 153 C 284 153, 358 206, 358 276 C 358 320, 323 345, 280 345 C 253 345, 233 333, 210 333 C 187 333, 167 345, 140 345 C 97 345, 62 320, 62 276 Z";
+    "M 76 283 C 74 226, 136 155, 210 155 C 284 155, 346 226, 344 283 C 342 324, 308 350, 270 350 C 247 350, 230 338, 210 338 C 190 338, 173 350, 150 350 C 112 350, 78 324, 76 283 Z";
   const stitchPath =
-    "M 76 275 C 76 214, 142 167, 210 167 C 278 167, 344 214, 344 275 C 344 310, 314 332, 278 332 C 254 332, 234 321, 210 321 C 186 321, 166 332, 142 332 C 106 332, 76 310, 76 275 Z";
+    "M 90 282 C 88 232, 144 169, 210 169 C 276 169, 332 232, 330 282 C 328 315, 299 337, 267 337 C 247 337, 230 326, 210 326 C 190 326, 173 337, 153 337 C 121 337, 92 315, 90 282 Z";
 
   const iconSvg = isStart
-    ? `<path class="paw-svg-icon" d="M 193 185 C 193 181 197.5 178.5 201 180.7 L 231 199.5 C 234.4 201.6 234.4 206.4 231 208.5 L 201 227.3 C 197.5 229.5 193 227 193 223 Z" />`
+    ? `<path class="paw-svg-icon" d="M 193 189 C 193 185 197.5 182.5 201 184.7 L 231 203.5 C 234.4 205.6 234.4 210.4 231 212.5 L 201 231.3 C 197.5 233.5 193 231 193 227 Z" />`
     : `<g class="paw-svg-icon">
-         <circle cx="210" cy="193" r="15.5" />
-         <path d="M 183 226 C 183 211 195 207 210 207 C 225 207 237 211 237 226 C 237 229 234.5 231 231 231 L 189 231 C 185.5 231 183 229 183 226 Z" />
+         <circle cx="210" cy="197" r="15.5" />
+         <path d="M 183 230 C 183 215 195 211 210 211 C 225 211 237 215 237 230 C 237 233 234.5 235 231 235 L 189 235 C 185.5 235 183 233 183 230 Z" />
        </g>`;
 
   const labelSvg = isStart
     ? lines.length === 1
-      ? `<text x="210" y="281" class="paw-svg-text is-lg">${esc(lines[0])}</text>`
-      : `<text x="210" y="266" class="paw-svg-text is-lg">${esc(lines[0])}</text>
-         <text x="210" y="305" class="paw-svg-text is-lg">${esc(lines[1])}</text>`
+      ? `<text x="210" y="285" class="paw-svg-text is-lg">${esc(lines[0])}</text>`
+      : `<text x="210" y="270" class="paw-svg-text is-lg">${esc(lines[0])}</text>
+         <text x="210" y="309" class="paw-svg-text is-lg">${esc(lines[1])}</text>`
     : lines.length === 2
-      ? `<text x="210" y="267" class="paw-svg-text is-md">${esc(lines[0])}</text>
-         <text x="210" y="298" class="paw-svg-text is-md">${esc(lines[1])}</text>`
-      : `<text x="210" y="256" class="paw-svg-text is-sm">${esc(lines[0])}</text>
-         <text x="210" y="284" class="paw-svg-text is-sm">${esc(lines[1])}</text>
-         <text x="210" y="312" class="paw-svg-text is-sm">${esc(lines[2])}</text>`;
+      ? `<text x="210" y="271" class="paw-svg-text is-md">${esc(lines[0])}</text>
+         <text x="210" y="302" class="paw-svg-text is-md">${esc(lines[1])}</text>`
+      : `<text x="210" y="260" class="paw-svg-text is-sm">${esc(lines[0])}</text>
+         <text x="210" y="288" class="paw-svg-text is-sm">${esc(lines[1])}</text>
+         <text x="210" y="316" class="paw-svg-text is-sm">${esc(lines[2])}</text>`;
 
   return `
     <button
@@ -61,20 +61,20 @@ function renderPawCtaButton({ kind, actionAttr, sfxCat, label }) {
       class="paw-cta paw-cta--${kind}"
       aria-label="${esc(label)}"
     >
-      <svg class="paw-cta-svg" viewBox="0 0 420 398" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <ellipse class="paw-ground-shadow" cx="210" cy="368" rx="158" ry="20" />
-        <g class="paw-base-group" transform="translate(0 18)">
-          <ellipse class="paw-lip" cx="72" cy="148" rx="45" ry="47" transform="rotate(-14 72 148)" />
-          <ellipse class="paw-lip" cx="154" cy="76" rx="49" ry="52" transform="rotate(-6 154 76)" />
-          <ellipse class="paw-lip" cx="266" cy="76" rx="49" ry="52" transform="rotate(6 266 76)" />
-          <ellipse class="paw-lip" cx="348" cy="148" rx="45" ry="47" transform="rotate(14 348 148)" />
+      <svg class="paw-cta-svg" viewBox="0 0 420 406" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <ellipse class="paw-ground-shadow" cx="210" cy="376" rx="146" ry="18" />
+        <g class="paw-base-group" transform="translate(0 21)">
+          <ellipse class="paw-lip" cx="62" cy="144" rx="43" ry="45" transform="rotate(-18 62 144)" />
+          <ellipse class="paw-lip" cx="152" cy="68" rx="46" ry="51" transform="rotate(-8 152 68)" />
+          <ellipse class="paw-lip" cx="268" cy="68" rx="46" ry="51" transform="rotate(8 268 68)" />
+          <ellipse class="paw-lip" cx="358" cy="144" rx="43" ry="45" transform="rotate(18 358 144)" />
           <path class="paw-lip" d="${mainPadPath}" />
         </g>
         <g class="paw-top-group">
-          <ellipse class="paw-top-fill" cx="72" cy="148" rx="45" ry="47" transform="rotate(-14 72 148)" />
-          <ellipse class="paw-top-fill" cx="154" cy="76" rx="49" ry="52" transform="rotate(-6 154 76)" />
-          <ellipse class="paw-top-fill" cx="266" cy="76" rx="49" ry="52" transform="rotate(6 266 76)" />
-          <ellipse class="paw-top-fill" cx="348" cy="148" rx="45" ry="47" transform="rotate(14 348 148)" />
+          <ellipse class="paw-top-fill" cx="62" cy="144" rx="43" ry="45" transform="rotate(-18 62 144)" />
+          <ellipse class="paw-top-fill" cx="152" cy="68" rx="46" ry="51" transform="rotate(-8 152 68)" />
+          <ellipse class="paw-top-fill" cx="268" cy="68" rx="46" ry="51" transform="rotate(8 268 68)" />
+          <ellipse class="paw-top-fill" cx="358" cy="144" rx="43" ry="45" transform="rotate(18 358 144)" />
           <path class="paw-top-fill" d="${mainPadPath}" />
           ${isStart ? "" : `<path class="paw-cream-pad" d="${innerCreamPath}" />`}
           <path class="paw-stitch" d="${stitchPath}" />
@@ -90,6 +90,7 @@ const EyeIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" str
 const EyeOffIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>`;
 const KeyIcon = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#E0A11B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5" fill="#FFE27A"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>`;
 const DownloadIcon = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>`;
+const ClearUndoIcon = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>`;
 const YellowPawBadge = `<svg width="40" height="36" viewBox="0 0 64 58" fill="none" aria-hidden="true"><ellipse cx="32" cy="39" rx="15" ry="12" fill="#FFE15A" stroke="#7A4B12" stroke-width="3.4"/><circle cx="15" cy="25" r="6" fill="#FFE15A" stroke="#7A4B12" stroke-width="3.2"/><circle cx="26" cy="16" r="6.5" fill="#FFE15A" stroke="#7A4B12" stroke-width="3.2"/><circle cx="38" cy="16" r="6.5" fill="#FFE15A" stroke="#7A4B12" stroke-width="3.2"/><circle cx="49" cy="25" r="6" fill="#FFE15A" stroke="#7A4B12" stroke-width="3.2"/></svg>`;
 
 function renderLangPill(lang) {
@@ -146,10 +147,14 @@ function renderStickerTray(selectedStickers, lang) {
         type="button"
         data-remove-slot="${i}"
         class="pp-slot-tile ${sticker ? `is-filled ${toneCls}` : "is-empty"}"
+        title="${sticker ? (lang === "tl" ? "I-tap para alisin" : "Tap to remove") : ""}"
         aria-label="${sticker ? `Remove ${lang === "tl" ? sticker.labelTl : sticker.labelEn}` : `Slot ${i + 1}`}"
         ${!sticker ? "disabled" : ""}
       >
-        <span class="pp-slot-num ${toneCls}">${i + 1}</span>
+        <span class="pp-slot-num ${toneCls}">
+          <span class="pp-slot-idx">${i + 1}</span>
+          ${sticker ? `<span class="pp-slot-x" aria-hidden="true">×</span>` : ""}
+        </span>
         ${sticker ? `<span class="pp-sticker-svg">${sticker.svg}</span>` : `<span class="pp-slot-q">?</span>`}
       </button>
     `);
@@ -157,7 +162,29 @@ function renderStickerTray(selectedStickers, lang) {
       slots.push(`<span class="pp-slot-plus" aria-hidden="true">+</span>`);
     }
   }
-  return `<div class="pp-sticker-tray" data-sticker-tray>${slots.join("")}</div>`;
+  const hasAny = selectedStickers.length > 0;
+  const isFull = selectedStickers.length === STICKER_REQUIRED_COUNT;
+  const clearLabel = lang === "tl" ? "Burahin" : "Clear";
+  return `
+    <div class="pp-sticker-tray" data-sticker-tray>
+      <div class="pp-tray-left">
+        <span class="pp-tray-count ${isFull ? "is-full" : ""}">${selectedStickers.length} / ${STICKER_REQUIRED_COUNT}</span>
+      </div>
+      <div class="pp-slot-group">${slots.join("")}</div>
+      <div class="pp-tray-right">
+        <button
+          type="button"
+          data-clear-stickers
+          class="pp-clear-btn"
+          aria-label="${esc(clearLabel)}"
+          ${!hasAny ? "disabled" : ""}
+        >
+          ${ClearUndoIcon}
+          <span>${esc(clearLabel)}</span>
+        </button>
+      </div>
+    </div>
+  `;
 }
 
 function renderStickerGrid(selectedStickers, lang) {
@@ -230,23 +257,19 @@ export function mountWelcomePage(root, signal) {
       root.innerHTML = `
         <main class="landing-main is-welcome-stage">
           <section class="welcome-stage">
-            <img
-              src="${img.welcomeBg}"
-              alt=""
-              class="welcome-bg-img"
-              aria-hidden="true"
-              draggable="false"
-            />
+            <picture class="welcome-bg-picture" aria-hidden="true">
+              <source media="(max-width: 639px)" srcset="${img.welcomeBgMobile}" />
+              <source media="(max-width: 1024px) and (orientation: portrait)" srcset="${img.welcomeBgTablet}" />
+              <img
+                src="${img.welcomeBg}"
+                alt=""
+                class="welcome-bg-img"
+                aria-hidden="true"
+                draggable="false"
+              />
+            </picture>
 
             <div class="welcome-topbar">
-              ${g.profile ? `
-                <button type="button" data-quick-continue class="welcome-returning-pill animate-pop">
-                  <span class="welcome-returning-ico" aria-hidden="true">✨</span>
-                  <span>${esc(t("welcomeBack", { name: g.profile.nickname }))}</span>
-                  <span class="welcome-returning-cta">${esc(t("continue"))}</span>
-                </button>
-              ` : `<span></span>`}
-
               ${renderLangPill(lang)}
             </div>
 
@@ -380,6 +403,18 @@ export function mountWelcomePage(root, signal) {
         </main>
       `;
     } else if (view === "pass-ready" && createdPass) {
+      const checkSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`;
+      const scissorSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>`;
+      const headerCoinSvg = `<svg class="pp-ticket-logo" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="22" cy="22" r="20" fill="#FDE672" stroke="#E0AD2B" stroke-width="2.6"/>
+        <circle cx="22" cy="22" r="16.5" fill="#FFF19E" opacity="0.55"/>
+        <ellipse cx="12.6" cy="18.2" rx="3.1" ry="3.8" transform="rotate(-18 12.6 18.2)" fill="#C692F7" stroke="#5B28A8" stroke-width="2.2"/>
+        <ellipse cx="18.6" cy="13.4" rx="3.2" ry="4" transform="rotate(-7 18.6 13.4)" fill="#C692F7" stroke="#5B28A8" stroke-width="2.2"/>
+        <ellipse cx="25.8" cy="13.4" rx="3.2" ry="4" transform="rotate(7 25.8 13.4)" fill="#C692F7" stroke="#5B28A8" stroke-width="2.2"/>
+        <ellipse cx="31.5" cy="18.4" rx="3.1" ry="3.8" transform="rotate(18 31.5 18.4)" fill="#C692F7" stroke="#5B28A8" stroke-width="2.2"/>
+        <path d="M13.5 27.2C13.5 22.8 17.5 19.6 22 19.6C26.5 19.6 30.5 22.8 30.5 27.2C30.5 30.2 28 31.8 25.4 31.8C23.8 31.8 22.9 31 22 31C21.1 31 20.2 31.8 18.6 31.8C16 31.8 13.5 30.2 13.5 27.2Z" fill="#C692F7" stroke="#5B28A8" stroke-width="2.2" stroke-linejoin="round"/>
+      </svg>`;
+
       root.innerHTML = `
         <main class="ob-shell">
           <div class="ob-panel paw-pattern">
@@ -397,64 +432,90 @@ export function mountWelcomePage(root, signal) {
                   <p class="ob-auth-sub">${esc(t("passReadySub"))}</p>
                 </header>
 
-                <article class="pp-ticket">
-                  <span class="pp-ticket-notch is-left" aria-hidden="true"></span>
-                  <span class="pp-ticket-notch is-right" aria-hidden="true"></span>
+                <article class="pp-ticket" aria-label="${esc(t("passCardHeader"))}">
+                  <span class="pp-ticket-notch is-top" aria-hidden="true"></span>
+                  <span class="pp-ticket-notch is-bottom" aria-hidden="true"></span>
 
-                  <div class="pp-ticket-ribbon">
-                    <span class="pp-ticket-brand">${esc(t("passCardHeader"))}</span>
-                    <span class="pp-ticket-paw">${YellowPawBadge}</span>
-                  </div>
-
-                  <div class="pp-ticket-body">
-                    <div class="pp-ticket-avatar-box">
-                      <img src="${img.parsleyPeeking}" alt="Parsley" class="pp-ticket-parsley" draggable="false" />
+                  <div class="pp-ticket-main">
+                    <div class="pp-ticket-header">
+                      <div class="pp-ticket-brand-group">
+                        ${headerCoinSvg}
+                        <span class="pp-ticket-brand">${esc(t("passCardHeader"))}</span>
+                      </div>
+                      <span class="pp-ticket-pass-no">PASS #001</span>
                     </div>
 
-                    <div class="pp-ticket-info">
-                      <div class="pp-ticket-row">
-                        <span class="pp-ticket-key">USERNAME:</span>
-                        <span class="pp-ticket-val pp-ticket-user">${esc(createdPass.username)}</span>
-                      </div>
-
-                      <div class="pp-ticket-row">
-                        <span class="pp-ticket-key">4-DIGIT CODE:</span>
-                        <div class="pp-ticket-digits">
-                          ${createdPass.pin
-                            .split("")
-                            .map((d) => `<span class="pp-mini-digit">${esc(d)}</span>`)
-                            .join("")}
+                    <div class="pp-ticket-body">
+                      <div class="pp-pass-identity-banner">
+                        <img
+                          src="${img.pawpassNameBannerBg}"
+                          alt=""
+                          class="pp-banner-bg-img"
+                          aria-hidden="true"
+                          draggable="false"
+                        />
+                        <div class="pp-pass-identity-copy">
+                          <span class="pp-pass-label">${lang === "tl" ? "PANGALAN NG EXPLORER" : "EXPLORER NAME"}</span>
+                          <span class="pp-pass-username">${esc(createdPass.username)}</span>
                         </div>
                       </div>
 
-                      <div class="pp-ticket-row">
-                        <span class="pp-ticket-key">SECRET STICKERS:</span>
-                        <div class="pp-ticket-stickers">
-                          ${createdPass.stickers
-                            .map((id, idx) => {
-                              const st = getStickerById(id);
-                              return `${st ? `<span class="pp-mini-sticker">${st.svg}</span>` : ""}${idx < createdPass.stickers.length - 1 ? `<span class="pp-mini-plus">+</span>` : ""}`;
-                            })
-                            .join("")}
+                      <div class="pp-pass-trays">
+                        <div class="pp-cred-tray">
+                          <span class="pp-pass-label">${lang === "tl" ? "4-DIGIT NA CODE" : "4-DIGIT SECRET CODE"}</span>
+                          <div class="pp-ticket-digits">
+                            ${createdPass.pin
+                              .split("")
+                              .map((d) => `<span class="pp-mini-digit">${esc(d)}</span>`)
+                              .join("")}
+                          </div>
                         </div>
-                      </div>
 
-                      <div class="pp-ticket-row">
-                        <span class="pp-ticket-key">BACKUP CODE:</span>
-                        <span class="pp-ticket-backup">${esc(createdPass.backupCode)}</span>
+                        <div class="pp-cred-tray">
+                          <span class="pp-pass-label">${lang === "tl" ? "3 SIKRETONG STICKERS" : "3 SECRET STICKERS"}</span>
+                          <div class="pp-ticket-stickers">
+                            ${createdPass.stickers
+                              .map((id, idx) => {
+                                const st = getStickerById(id);
+                                const pickNum = idx + 1;
+                                return `${
+                                  st
+                                    ? `<span class="pp-mini-sticker-badge is-pick-${pickNum}"><span class="pp-mini-sticker-num">${pickNum}</span><span class="pp-mini-sticker">${st.svg}</span></span>`
+                                    : ""
+                                }`;
+                              })
+                              .join("")}
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
 
-                  <p class="pp-ticket-footer">${esc(t("passCardFooter"))}</p>
+                  <aside class="pp-ticket-stub">
+                    <div class="pp-stub-header">
+                      <span class="pp-stub-scissor" aria-hidden="true">${scissorSvg}</span>
+                      <span class="pp-stub-title">${lang === "tl" ? "BACKUP STUB" : "BACKUP STUB"}</span>
+                    </div>
+
+                    <div class="pp-stub-body">
+                      <img src="${img.pawpassStamp}" alt="Official Paw Pass Explorer Club Stamp" class="pp-ticket-stamp-img" draggable="false" />
+
+                      <div class="pp-stub-code-group">
+                        <span class="pp-stub-label">${lang === "tl" ? "BACKUP CODE" : "BACKUP CODE"}</span>
+                        <div class="pp-ticket-backup">${esc(createdPass.backupCode)}</div>
+                      </div>
+
+                      <p class="pp-stub-note">${lang === "tl" ? "Itago kasama ang magulang!" : "Keep safe with a grown-up!"}</p>
+                    </div>
+                  </aside>
                 </article>
 
                 <div class="pp-ready-actions">
                   <button type="button" data-download-pass class="pp-save-btn ${passCardSaved ? "is-saved" : ""}">
-                    ${DownloadIcon}
+                    <span class="pp-save-icon" data-download-icon>${passCardSaved ? checkSvg : DownloadIcon}</span>
                     <span data-download-label>${esc(passCardSaved ? t("savedPassCardBtn") : t("savePassCardBtn"))}</span>
                   </button>
-                  <button type="button" data-start-adventure class="cel-btn cel-btn--purple pp-start-btn" autofocus>
+                  <button type="button" data-start-adventure class="cel-btn cel-btn--purple pp-start-btn">
                     <span>${esc(t("startAdventureBtn"))}</span> ${icons.arrowRight("size-5")}
                   </button>
                 </div>
@@ -476,7 +537,7 @@ export function mountWelcomePage(root, signal) {
             </header>
 
             <div class="ob-auth-stage">
-              <section class="ob-auth-card pp-auth-card animate-pop">
+              <section class="ob-auth-card pp-auth-card pp-login-card animate-pop">
                 ${renderPeekingParsley()}
 
                 <h1 class="ob-auth-title">${esc(t("logInTitle"))}</h1>
@@ -617,7 +678,7 @@ export function mountWelcomePage(root, signal) {
             </header>
 
             <div class="ob-auth-stage">
-              <section class="ob-auth-card pp-auth-card animate-pop">
+              <section class="ob-auth-card pp-auth-card pp-login-card animate-pop">
                 ${renderPeekingParsley()}
 
                 <h1 class="ob-auth-title">${esc(t("resetPinTitle"))}</h1>
@@ -718,6 +779,15 @@ export function mountWelcomePage(root, signal) {
           }
         });
       });
+      zone.querySelector("[data-clear-stickers]")?.addEventListener("click", () => {
+        if (targetArr.length === 0) return;
+        sfx.tap();
+        targetArr.length = 0;
+        zone.innerHTML = `${renderStickerTray(targetArr, lang)}${renderStickerGrid(targetArr, lang)}`;
+        const submitBtn = root.querySelector(submitSelector);
+        if (submitBtn) submitBtn.disabled = true;
+        bindZone();
+      });
     };
     bindZone();
   };
@@ -734,18 +804,36 @@ export function mountWelcomePage(root, signal) {
     }
 
     if (fb) {
+      const tl = currentLang() === "tl";
       if (!avail) {
-        fb.innerHTML = "";
+        const idleHint = tl
+          ? "Pumili ng masayang palayaw (hindi kailangan ang tunay na pangalan)."
+          : "Pick a fun explorer name (no real name needed).";
+        fb.innerHTML = `<p class="pp-hint-idle">${esc(idleHint)}</p>`;
       } else if (!avail.valid) {
         const msg = avail.reason === "short" ? t("usernameShort") : t("usernameChars");
         fb.innerHTML = `<p class="pp-hint-warn">${esc(msg)}</p>`;
       } else if (!avail.available) {
+        const hasSuggestions = avail.suggestions.length > 0;
+        const takenShort = hasSuggestions
+          ? tl
+            ? "May gumagamit na. Subukan:"
+            : "Already taken. Try:"
+          : tl
+            ? "May gumagamit na. Mag-type ng ibang pangalan!"
+            : "Already taken. Try another name!";
         fb.innerHTML = `
-          <p class="pp-hint-warn">${esc(t("usernameTaken"))}</p>
-          <div class="pp-sugg-row">
-            ${avail.suggestions
-              .map((s) => `<button type="button" data-pick-sugg="${esc(s)}" class="pp-sugg-chip">${esc(s)}</button>`)
-              .join("")}
+          <div class="pp-taken-bar">
+            <span class="pp-hint-warn">${esc(takenShort)}</span>
+            ${
+              hasSuggestions
+                ? `<div class="pp-sugg-row">
+                    ${avail.suggestions
+                      .map((s) => `<button type="button" data-pick-sugg="${esc(s)}" class="pp-sugg-chip">${esc(s)}</button>`)
+                      .join("")}
+                  </div>`
+                : ""
+            }
           </div>
         `;
         fb.querySelectorAll("[data-pick-sugg]").forEach((chip) => {
@@ -758,7 +846,10 @@ export function mountWelcomePage(root, signal) {
           });
         });
       } else {
-        fb.innerHTML = "";
+        const okHint = tl
+          ? "Galing! Ngayon, pumili ng 4-digit na secret code."
+          : "Awesome name! Now pick your 4-digit secret code.";
+        fb.innerHTML = `<p class="pp-hint-ok">${esc(okHint)}</p>`;
       }
     }
 
@@ -876,13 +967,18 @@ export function mountWelcomePage(root, signal) {
           pin: createdPass.pin,
           stickers: createdPass.stickers,
           backupCode: createdPass.backupCode,
-          parsleySrc: img.parsleyPeeking,
+          bannerBgSrc: img.pawpassNameBannerBg,
+          stampSrc: img.pawpassStamp,
         });
         passCardSaved = true;
         const btn = root.querySelector("[data-download-pass]");
         const lbl = root.querySelector("[data-download-label]");
+        const ic = root.querySelector("[data-download-icon]");
         if (btn) btn.classList.add("is-saved");
         if (lbl) lbl.textContent = t("savedPassCardBtn");
+        if (ic) {
+          ic.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`;
+        }
       });
 
       root.querySelector("[data-start-adventure]")?.addEventListener("click", () => {

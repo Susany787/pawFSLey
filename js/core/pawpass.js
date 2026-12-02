@@ -53,13 +53,13 @@ export const SECRET_STICKERS = [
     id: "flower",
     labelEn: "Flower",
     labelTl: "Bulaklak",
-    svg: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M32 36 V56" stroke="#4EB856" stroke-width="4.5" stroke-linecap="round"/><path d="M32 49 C24 48 18 45 17 41 C23 40 28 43 32 49 Z" fill="#63C754" stroke="#5E3822" stroke-width="2.8" stroke-linejoin="round"/><path d="M32 49 C40 48 46 45 47 41 C41 40 36 43 32 49 Z" fill="#63C754" stroke="#5E3822" stroke-width="2.8" stroke-linejoin="round"/><g fill="#B388FF" stroke="#5E3822" stroke-width="3"><circle cx="32" cy="16" r="8"/><circle cx="43" cy="24" r="8"/><circle cx="39" cy="36" r="8"/><circle cx="25" cy="36" r="8"/><circle cx="21" cy="24" r="8"/></g><circle cx="32" cy="27" r="7.5" fill="#FFD93D" stroke="#5E3822" stroke-width="3"/></svg>`,
+    svg: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M32 34 V56" stroke="#5E3822" stroke-width="7.5" stroke-linecap="round"/><path d="M32 34 V56" stroke="#4EB856" stroke-width="3.6" stroke-linecap="round"/><path d="M31 48 C23 47 17 43 16 38 C22 37 28 41 31 48 Z" fill="#63C754" stroke="#5E3822" stroke-width="2.8" stroke-linejoin="round"/><path d="M33 48 C41 47 47 43 48 38 C42 37 36 41 33 48 Z" fill="#63C754" stroke="#5E3822" stroke-width="2.8" stroke-linejoin="round"/><g fill="#B98EFF" stroke="#5E3822" stroke-width="6" stroke-linejoin="round" paint-order="stroke"><circle cx="32" cy="14" r="7.4"/><circle cx="43.5" cy="22.3" r="7.4"/><circle cx="39.1" cy="35.6" r="7.4"/><circle cx="24.9" cy="35.6" r="7.4"/><circle cx="20.5" cy="22.3" r="7.4"/></g><g fill="#B98EFF"><circle cx="32" cy="14" r="7.4"/><circle cx="43.5" cy="22.3" r="7.4"/><circle cx="39.1" cy="35.6" r="7.4"/><circle cx="24.9" cy="35.6" r="7.4"/><circle cx="20.5" cy="22.3" r="7.4"/></g><circle cx="32" cy="25.5" r="7.6" fill="#FFD93D" stroke="#5E3822" stroke-width="3"/><circle cx="29.6" cy="23.2" r="2" fill="#FFF3A8"/></svg>`,
   },
   {
     id: "paw",
     labelEn: "Paw Print",
     labelTl: "Bakas ng Paa",
-    svg: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="32" cy="41" rx="14.5" ry="11.5" fill="#F6B99B" stroke="#5E3822" stroke-width="3.4"/><circle cx="15.5" cy="27" r="6" fill="#F6B99B" stroke="#5E3822" stroke-width="3.2"/><circle cx="26.5" cy="18" r="6.5" fill="#F6B99B" stroke="#5E3822" stroke-width="3.2"/><circle cx="38.5" cy="18" r="6.5" fill="#F6B99B" stroke="#5E3822" stroke-width="3.2"/><circle cx="49" cy="27" r="6" fill="#F6B99B" stroke="#5E3822" stroke-width="3.2"/></svg>`,
+    svg: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><g fill="#F6B99B" stroke="#5E3822" stroke-width="3.2" stroke-linejoin="round"><ellipse cx="12.5" cy="29" rx="5.2" ry="6.8" transform="rotate(-22 12.5 29)"/><ellipse cx="24.5" cy="18.5" rx="5.5" ry="7.2" transform="rotate(-8 24.5 18.5)"/><ellipse cx="39.5" cy="18.5" rx="5.5" ry="7.2" transform="rotate(8 39.5 18.5)"/><ellipse cx="51.5" cy="29" rx="5.2" ry="6.8" transform="rotate(22 51.5 29)"/><path d="M16.5 42.5 C16.5 34.5 23.2 29.2 32 29.2 C40.8 29.2 47.5 34.5 47.5 42.5 C47.5 48.2 42.8 51.8 37.6 51.8 C35 51.8 33.4 50.2 32 50.2 C30.6 50.2 29 51.8 26.4 51.8 C21.2 51.8 16.5 48.2 16.5 42.5 Z"/></g><path d="M24 38.5 C25.5 35.8 28.5 34.5 31.5 34.5" stroke="#FFE0CF" stroke-width="2.8" stroke-linecap="round"/></svg>`,
   },
 ];
 
@@ -159,16 +159,50 @@ export function checkUsernameAvailability(raw, customStorage) {
     return { valid: true, available: true, clean: check.clean, reason: null, suggestions: [] };
   }
 
-  const base = check.clean.slice(0, 11);
-  const candidates = [`${base}7`, `${base}Star`, `${base}Paw`, `${base}24`, `Sunny${base.slice(0, 10)}`, `${base}99`];
+  const seen = new Set([key]);
   const suggestions = [];
-  for (const cand of candidates) {
+  const tryAdd = (cand) => {
     const trimmed = cand.slice(0, 16);
-    if (USERNAME_RE.test(trimmed) && !Object.prototype.hasOwnProperty.call(accounts, trimmed.toLowerCase())) {
+    const lower = trimmed.toLowerCase();
+    if (
+      USERNAME_RE.test(trimmed) &&
+      !seen.has(lower) &&
+      !Object.prototype.hasOwnProperty.call(accounts, lower)
+    ) {
+      seen.add(lower);
       suggestions.push(trimmed);
-      if (suggestions.length === 3) break;
+      return true;
     }
+    return false;
+  };
+
+  const withSuffix = (sfx) => `${check.clean.slice(0, Math.max(2, 16 - sfx.length))}${sfx}`;
+  const withPrefix = (pfx) => `${pfx}${check.clean.slice(0, Math.max(2, 16 - pfx.length))}`;
+
+  const themedCandidates = [
+    withSuffix("7"),
+    withSuffix("Star"),
+    withSuffix("Paw"),
+    withSuffix("24"),
+    withPrefix("Sunny"),
+    withSuffix("99"),
+    withSuffix("Sun"),
+    withSuffix("Sky"),
+    withSuffix("Joy"),
+    withSuffix("Spark"),
+    withPrefix("Happy"),
+    withSuffix("Buddy"),
+  ];
+
+  for (const cand of themedCandidates) {
+    tryAdd(cand);
+    if (suggestions.length === 3) break;
   }
+
+  for (let n = 2; suggestions.length < 3 && n < 10000; n++) {
+    tryAdd(withSuffix(String(n)));
+  }
+
   return { valid: true, available: false, clean: check.clean, reason: "taken", suggestions };
 }
 
@@ -388,9 +422,16 @@ function roundRectPath(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-export async function downloadPawPassPng({ username, pin, stickers, backupCode, parsleySrc }) {
+export async function downloadPawPassPng({
+  username,
+  pin,
+  stickers,
+  backupCode,
+  bannerBgSrc = "./assets/ui/pawpass_name_banner_bg.jpg",
+  stampSrc = "./assets/ui/pawpass_stamp.png",
+}) {
   const W = 1200;
-  const H = 680;
+  const H = 560;
   const canvas = document.createElement("canvas");
   canvas.width = W;
   canvas.height = H;
@@ -401,158 +442,298 @@ export async function downloadPawPassPng({ username, pin, stickers, backupCode, 
   ctx.fillStyle = "#FFF0F6";
   ctx.fillRect(0, 0, W, H);
 
-  // Ticket shadow + warm cream card with tan border
-  const tx = 64;
-  const ty = 54;
-  const tw = W - 128;
-  const th = H - 108;
+  const tx = 56;
+  const ty = 52;
+  const tw = W - 112;
+  const th = H - 104;
+  const stubW = 312;
+  const seamX = tx + tw - stubW;
+  const headH = 88;
 
+  // Flat-matte 2-tone outer drop lip
+  roundRectPath(ctx, tx, ty + 10, tw, th, 36);
+  ctx.fillStyle = "#D1A35D";
+  ctx.fill();
+
+  // Clip inside main ticket shell
   ctx.save();
-  roundRectPath(ctx, tx, ty + 10, tw, th, 42);
-  ctx.fillStyle = "#D4A359";
-  ctx.fill();
+  roundRectPath(ctx, tx, ty, tw, th, 36);
+  ctx.clip();
 
-  roundRectPath(ctx, tx, ty, tw, th, 42);
-  ctx.fillStyle = "#FFFDF4";
-  ctx.fill();
-  ctx.lineWidth = 10;
+  // Main paper + butter-gold stub paper
+  ctx.fillStyle = "#FFFDF7";
+  ctx.fillRect(tx, ty, tw - stubW, th);
+  ctx.fillStyle = "#FFF8DF";
+  ctx.fillRect(seamX, ty, stubW, th);
+
+  // Clean solid header bands
+  ctx.fillStyle = "#7750D6";
+  ctx.fillRect(tx, ty, tw - stubW, headH);
+  ctx.fillStyle = "#5B37B5";
+  ctx.fillRect(tx, ty + headH - 6, tw - stubW, 6);
+
+  ctx.fillStyle = "#F6D472";
+  ctx.fillRect(seamX, ty, stubW, headH);
+  ctx.fillStyle = "#DFAF3D";
+  ctx.fillRect(seamX, ty + headH - 6, stubW, 6);
+
+  // Vertical dashed perforation seam
+  ctx.save();
+  ctx.setLineDash([12, 10]);
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = "#D8B272";
+  ctx.beginPath();
+  ctx.moveTo(seamX, ty + 18);
+  ctx.lineTo(seamX, ty + th - 18);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.restore(); // end clip
+
+  // Outer warm tan border
+  roundRectPath(ctx, tx, ty, tw, th, 36);
+  ctx.lineWidth = 9;
   ctx.strokeStyle = "#E2BC84";
   ctx.stroke();
 
-  // Ticket notches on left & right edges
-  ctx.fillStyle = "#FFF0F6";
-  ctx.beginPath();
-  ctx.arc(tx, ty + th / 2, 26, -Math.PI / 2, Math.PI / 2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(tx + tw, ty + th / 2, 26, Math.PI / 2, -Math.PI / 2);
-  ctx.fill();
-  ctx.restore();
-
-  // Header ribbon
-  roundRectPath(ctx, tx + 42, ty + 34, tw - 84, 72, 36);
-  ctx.fillStyle = "#ECE3FF";
-  ctx.fill();
-  ctx.fillStyle = "#261569";
-  ctx.font = "800 34px Fredoka, Nunito, sans-serif";
-  ctx.textBaseline = "middle";
-  ctx.fillText("PAWFSLEY EXPLORER PASS", tx + 76, ty + 72);
-
-  // Left Parsley Portrait Box
-  const px = tx + 52;
-  const py = ty + 134;
-  const pw = 310;
-  const ph = 310;
-  roundRectPath(ctx, px, py, pw, ph, 34);
-  ctx.fillStyle = "#F0E6FF";
-  ctx.fill();
-  ctx.lineWidth = 6;
-  ctx.strokeStyle = "#C3AEF0";
-  ctx.stroke();
-
-  const parsleyImg = await loadImage(parsleySrc);
-  if (parsleyImg) {
-    const scale = Math.min((pw - 24) / parsleyImg.width, (ph - 24) / parsleyImg.height);
-    const dw = parsleyImg.width * scale;
-    const dh = parsleyImg.height * scale;
-    ctx.drawImage(parsleyImg, px + (pw - dw) / 2, py + ph - dh - 14, dw, dh);
-  }
-
-  // Right Info Rows
-  const rx = px + pw + 44;
-  const labelW = 195;
-  const valX = rx + labelW + 18;
-
-  const drawLabelPill = (text, y) => {
-    roundRectPath(ctx, rx, y, labelW, 56, 20);
-    ctx.fillStyle = "#ECE3FF";
+  // Top & Bottom semicircular perforation notches
+  const drawNotch = (cx, cy, startA, endA) => {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, 20, startA, endA);
+    ctx.fillStyle = "#FFF0F6";
     ctx.fill();
-    ctx.fillStyle = "#261569";
-    ctx.font = "800 20px Fredoka, Nunito, sans-serif";
-    ctx.textBaseline = "middle";
-    ctx.fillText(text, rx + 20, y + 29);
-  };
-
-  // Row 1: Username
-  drawLabelPill("USERNAME:", py + 10);
-  roundRectPath(ctx, valX, py + 10, 390, 56, 18);
-  ctx.fillStyle = "#FFFFFF";
-  ctx.fill();
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = "#C3AEF0";
-  ctx.stroke();
-  ctx.fillStyle = "#261569";
-  ctx.font = "800 30px Fredoka, Nunito, sans-serif";
-  ctx.fillText(String(username), valX + 20, py + 39);
-
-  // Row 2: 4-Digit Code
-  drawLabelPill("4-DIGIT CODE:", py + 92);
-  const digits = String(pin).padEnd(4, "•").slice(0, 4).split("");
-  digits.forEach((d, idx) => {
-    const dx = valX + idx * 92;
-    roundRectPath(ctx, dx, py + 90, 76, 60, 18);
-    ctx.fillStyle = "#FFFFFF";
-    ctx.fill();
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = "#B89EEB";
+    ctx.lineWidth = 8;
+    ctx.strokeStyle = "#E2BC84";
     ctx.stroke();
-    ctx.fillStyle = "#261569";
-    ctx.font = "800 34px Fredoka, Nunito, sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText(d, dx + 38, py + 122);
-    ctx.textAlign = "left";
-  });
+    ctx.restore();
+  };
+  drawNotch(seamX, ty, 0, Math.PI);
+  drawNotch(seamX, ty + th, Math.PI, Math.PI * 2);
 
-  // Row 3: 3 Secret Stickers
-  drawLabelPill("SECRET STICKERS:", py + 174);
-  roundRectPath(ctx, valX, py + 170, 390, 68, 20);
-  ctx.fillStyle = "#FFFFFF";
-  ctx.fill();
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = "#C3AEF0";
-  ctx.stroke();
-
-  const stickerImgs = await Promise.all(
-    (stickers || []).map(async (id) => {
+  // Load images in parallel
+  const [bannerBgImg, stampImg, ...stickerImgs] = await Promise.all([
+    loadImage(bannerBgSrc),
+    loadImage(stampSrc),
+    ...(stickers || []).map(async (id) => {
       const item = getStickerById(id);
       if (!item) return null;
       return loadImage(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(item.svg)}`);
     }),
-  );
-  stickerImgs.forEach((sim, idx) => {
-    const sx = valX + 26 + idx * 124;
-    if (sim) ctx.drawImage(sim, sx, py + 178, 52, 52);
-    if (idx < stickerImgs.length - 1) {
-      ctx.fillStyle = "#6E49C9";
-      ctx.font = "800 28px Fredoka, Nunito, sans-serif";
-      ctx.fillText("+", sx + 74, py + 206);
-    }
-  });
+  ]);
 
-  // Row 4: Backup Code
-  drawLabelPill("BACKUP CODE:", py + 258);
-  roundRectPath(ctx, valX, py + 258, 220, 52, 18);
+  // Crisp vector paw coin emblem in header (zero blur at any scale)
+  const coinCx = tx + 55;
+  const coinCy = ty + 43;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(coinCx, coinCy, 25, 0, Math.PI * 2);
+  ctx.fillStyle = "#FDE672";
+  ctx.fill();
+  ctx.lineWidth = 3.5;
+  ctx.strokeStyle = "#E0AD2B";
+  ctx.stroke();
+
+  const drawToe = (ox, oy, rx, ry, rot) => {
+    ctx.save();
+    ctx.translate(coinCx + ox, coinCy + oy);
+    ctx.rotate(rot);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "#C692F7";
+    ctx.fill();
+    ctx.lineWidth = 2.8;
+    ctx.strokeStyle = "#5B28A8";
+    ctx.stroke();
+    ctx.restore();
+  };
+  drawToe(-11.5, -4.5, 3.8, 4.7, -0.32);
+  drawToe(-4.2, -10.5, 4, 5, -0.12);
+  drawToe(4.4, -10.5, 4, 5, 0.12);
+  drawToe(11.5, -4.2, 3.8, 4.7, 0.32);
+
+  ctx.beginPath();
+  ctx.ellipse(coinCx, coinCy + 5.5, 10.5, 7.5, 0, 0, Math.PI * 2);
+  ctx.fillStyle = "#C692F7";
+  ctx.fill();
+  ctx.lineWidth = 2.8;
+  ctx.strokeStyle = "#5B28A8";
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = "800 30px Fredoka, Nunito, sans-serif";
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "left";
+  ctx.fillText("PAWFSLEY EXPLORER PASS", tx + 98, ty + 43);
+
+  roundRectPath(ctx, seamX - 152, ty + 25, 122, 36, 18);
+  ctx.fillStyle = "#5B37B5";
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = "rgba(255,255,255,0.35)";
+  ctx.stroke();
   ctx.fillStyle = "#FFF4CC";
+  ctx.font = "800 16px Fredoka, Nunito, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("PASS #001", seamX - 91, ty + 44);
+
+  // Stub Header
+  ctx.fillStyle = "#4A2D00";
+  ctx.font = "800 22px Fredoka, Nunito, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("BACKUP STUB", seamX + stubW / 2, ty + 43);
+
+  // Main Body: Full-Width Explorer Identity Banner with Custom Passport Backdrop Image
+  const bxMain = tx + 34;
+  const byBanner = ty + headH + 28;
+  const bwMain = seamX - tx - 68;
+  const bhBanner = 114;
+
+  ctx.save();
+  roundRectPath(ctx, bxMain, byBanner, bwMain, bhBanner, 24);
+  ctx.fillStyle = "#F6F2FF";
+  ctx.fill();
+  ctx.clip();
+  if (bannerBgImg) {
+    const scale = Math.max(bwMain / bannerBgImg.width, bhBanner / bannerBgImg.height);
+    const dw = bannerBgImg.width * scale;
+    const dh = bannerBgImg.height * scale;
+    ctx.drawImage(bannerBgImg, bxMain + bwMain - dw, byBanner + (bhBanner - dh) / 2, dw, dh);
+  }
+  ctx.restore();
+
+  roundRectPath(ctx, bxMain, byBanner, bwMain, bhBanner, 24);
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = "#DDD0F7";
+  ctx.stroke();
+
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#7460A3";
+  ctx.font = "800 16px Fredoka, Nunito, sans-serif";
+  ctx.fillText("EXPLORER NAME", bxMain + 28, byBanner + 34);
+  ctx.fillStyle = "#24125F";
+  ctx.font = "800 42px Fredoka, Nunito, sans-serif";
+  ctx.fillText(String(username), bxMain + 28, byBanner + 76);
+
+  // Main Body Row 2: Two Equal-Height Rounded Credential Trays
+  const trayY = byBanner + bhBanner + 22;
+  const trayH = 166;
+  const trayGap = 22;
+  const leftTrayW = Math.round((bwMain - trayGap) * 0.54);
+  const rightTrayW = bwMain - trayGap - leftTrayW;
+  const rightTrayX = bxMain + leftTrayW + trayGap;
+
+  // Left Tray: 4-Digit Secret Code
+  roundRectPath(ctx, bxMain, trayY, leftTrayW, trayH, 24);
+  ctx.fillStyle = "#FFFFFF";
   ctx.fill();
   ctx.lineWidth = 4;
-  ctx.strokeStyle = "#E6B83C";
+  ctx.strokeStyle = "#E6DCF8";
+  ctx.stroke();
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#7460A3";
+  ctx.font = "800 15px Fredoka, Nunito, sans-serif";
+  ctx.fillText("4-DIGIT SECRET CODE", bxMain + leftTrayW / 2, trayY + 34);
+
+  const digits = String(pin).padEnd(4, "•").slice(0, 4).split("");
+  const digitStartX = bxMain + (leftTrayW - (4 * 58 + 3 * 12)) / 2;
+  digits.forEach((d, idx) => {
+    const dx = digitStartX + idx * 70;
+    const dy = trayY + 62;
+    roundRectPath(ctx, dx, dy + 4, 58, 62, 16);
+    ctx.fillStyle = "#D9CDF7";
+    ctx.fill();
+    roundRectPath(ctx, dx, dy, 58, 62, 16);
+    ctx.fillStyle = "#FAF7FF";
+    ctx.fill();
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = "#C5B4EF";
+    ctx.stroke();
+    ctx.fillStyle = "#261569";
+    ctx.font = "800 30px Fredoka, Nunito, sans-serif";
+    ctx.fillText(d, dx + 29, dy + 33);
+  });
+
+  // Right Tray: 3 Secret Stickers
+  roundRectPath(ctx, rightTrayX, trayY, rightTrayW, trayH, 24);
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fill();
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = "#E6DCF8";
+  ctx.stroke();
+
+  ctx.fillStyle = "#7460A3";
+  ctx.font = "800 15px Fredoka, Nunito, sans-serif";
+  ctx.fillText("3 SECRET STICKERS", rightTrayX + rightTrayW / 2, trayY + 34);
+
+  const pickPalette = [
+    { border: "#7750D6", bg: "#F6F1FF", lip: "#5B37B5" },
+    { border: "#1DB88F", bg: "#EEFCF7", lip: "#128C6C" },
+    { border: "#36A8E8", bg: "#EEF8FF", lip: "#1D86C4" },
+  ];
+  const stStartX = rightTrayX + (rightTrayW - (3 * 62 + 2 * 16)) / 2;
+  stickerImgs.forEach((sim, idx) => {
+    const pal = pickPalette[idx % pickPalette.length];
+    const sx = stStartX + idx * 78;
+    const sy = trayY + 62;
+    roundRectPath(ctx, sx, sy + 4, 62, 62, 16);
+    ctx.fillStyle = pal.lip;
+    ctx.fill();
+    roundRectPath(ctx, sx, sy, 62, 62, 16);
+    ctx.fillStyle = pal.bg;
+    ctx.fill();
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = pal.border;
+    ctx.stroke();
+    if (sim) ctx.drawImage(sim, sx + 11, sy + 11, 40, 40);
+    ctx.beginPath();
+    ctx.arc(sx + 58, sy + 4, 12, 0, Math.PI * 2);
+    ctx.fillStyle = pal.border;
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "#FFFFFF";
+    ctx.stroke();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "800 13px Fredoka, Nunito, sans-serif";
+    ctx.fillText(String(idx + 1), sx + 58, sy + 5);
+  });
+
+  // Right Official Stamp & Backup Stub Content
+  const stubCx = seamX + stubW / 2;
+  if (stampImg) {
+    ctx.save();
+    ctx.translate(stubCx, ty + headH + 104);
+    ctx.rotate(-0.105); // -6 deg playful tilt
+    ctx.drawImage(stampImg, -72, -72, 144, 144);
+    ctx.restore();
+  }
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#7C5812";
+  ctx.font = "800 15px Fredoka, Nunito, sans-serif";
+  ctx.fillText("BACKUP CODE", stubCx, ty + headH + 206);
+
+  const bx = seamX + 30;
+  const by = ty + headH + 224;
+  const bw = stubW - 60;
+  roundRectPath(ctx, bx, by + 5, bw, 56, 16);
+  ctx.fillStyle = "#E2BA60";
+  ctx.fill();
+  roundRectPath(ctx, bx, by, bw, 56, 16);
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fill();
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = "#E0AD38";
   ctx.stroke();
   ctx.fillStyle = "#261569";
-  ctx.font = "800 26px Fredoka, Nunito, sans-serif";
-  ctx.fillText(String(backupCode || ""), valX + 24, py + 286);
+  ctx.font = "800 28px Fredoka, Nunito, sans-serif";
+  ctx.fillText(String(backupCode || ""), stubCx, by + 30);
 
-  // Footer note
-  ctx.strokeStyle = "#E4D7F9";
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(tx + 52, ty + th - 76);
-  ctx.lineTo(tx + tw - 52, ty + th - 76);
-  ctx.stroke();
-
-  ctx.fillStyle = "#4B3C7A";
-  ctx.font = "700 22px Nunito, sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText("Log in on any phone or laptop  •  Keep this Paw Pass safe with a grown-up!", W / 2, ty + th - 38);
+  ctx.fillStyle = "#6A4D19";
+  ctx.font = "700 16px Nunito, sans-serif";
+  ctx.fillText("Keep safe with a grown-up!", stubCx, ty + th - 32);
 
   const link = document.createElement("a");
   link.download = `pawfsley-pass-${String(username).toLowerCase().replace(/[^a-z0-9_-]/g, "") || "explorer"}.png`;

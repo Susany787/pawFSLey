@@ -80,10 +80,11 @@
     margin-top: 0.55rem;
   }
   .practice-arcade-grid {
-    margin-top: 0.38rem;
+    margin-top: 0.25rem;
+    margin-bottom: 1.5rem;
   }
   .practice-arcade-btn {
-    max-height: 9.6rem;
+    max-height: 8.8rem;
   }
 }
 
@@ -126,7 +127,7 @@
   align-items: center;
   gap: 0.5rem;
   font-family: var(--font-display);
-  font-size: var(--t-card-title);
+  font-size: clamp(2rem, 2.1vw, 1.85rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.02em;
@@ -134,16 +135,15 @@
   line-height: 1.1;
 }
 .practice-quest-title img {
-  width: 2rem;
-  height: 2rem;
+  width: 3rem;
+  height: 3rem;
   object-fit: contain;
 }
-
 .practice-quest-rows {
-  margin-top: 0.75rem;
+  margin-top: 0.85rem;
   display: flex;
   flex-direction: column;
-  gap: 0.52rem;
+  gap: 0.58rem;
 }
 .practice-quest-row {
   position: relative;
@@ -151,7 +151,7 @@
   align-items: center;
   gap: 0.75rem;
   border-radius: 9999px;
-  padding: 0.48rem 0.95rem;
+  padding: 0.58rem 1rem;
   border: 2.5px dashed #c7bedf;
   background: #f2effa;
 }
@@ -175,20 +175,21 @@
 .practice-quest-name {
   flex: 1;
   font-family: var(--font-display);
-  font-size: var(--t-item-title);
+  font-size: clamp(1.08rem, 1.45vw, 1.28rem);
   font-weight: 700;
+  line-height: 1.2;
   color: var(--ui-ink-strong);
 }
 .practice-next-chip {
   display: inline-flex;
   align-items: center;
-  height: 1.7rem;
-  padding: 0 0.75rem;
+  height: 1.9rem;
+  padding: 0 0.85rem;
   border-radius: 9999px;
   background: var(--cel-gold);
   color: var(--ui-ink-strong);
   font-family: var(--font-display);
-  font-size: 0.76rem;
+  font-size: 0.88rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -217,6 +218,19 @@
   object-fit: contain;
 }
 
+.practice-quest-card .ui-pill {
+  font-size: 0.98rem;
+  padding: 0.42rem 0.85rem;
+}
+.practice-quest-card .cel-btn {
+  min-height: 3.45rem;
+  padding: 0.7rem 1.25rem;
+  font-size: clamp(1rem, 1.45vw, 1.25rem);
+}
+.practice-reward-tag {
+  font-size: 1rem;
+}
+
 /* Right: MY STREAK */
 .practice-streak-card {
   position: relative;
@@ -227,7 +241,7 @@
   text-align: center;
   border-radius: var(--ui-card-radius);
   border: var(--ui-card-border) solid var(--cel-yellow);
-  background: #fffbe8;
+  background: #FEF1CF;
   padding: 1.25rem 1.25rem 1.1rem;
   box-shadow: 0 var(--ui-card-lip) 0 0 var(--cel-yellow-lip);
 }
@@ -237,7 +251,7 @@
 }
 .practice-cal-rings {
   position: absolute;
-  top: -1.15rem;
+  top: -0.35rem;
   left: 2.2rem;
   right: 2.2rem;
   display: flex;
@@ -246,12 +260,38 @@
   z-index: 5;
 }
 .practice-cal-rings span {
-  width: 1.05rem;
-  height: 2.25rem;
+  position: relative;
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 50%;
+  background: #f5d367;
+  border: 2px solid #f5d367;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.practice-cal-rings span::before {
+  content: "";
+  position: absolute;
+  bottom: 0.25rem;
+  width: 0.95rem;
+  height: 2.3rem;
   border-radius: 9999px;
-  background: #f5b93d;
-  border: 3px solid #b87414;
-  box-shadow: 0 3px 0 0 #945a0c;
+  background: #F5D367;
+  border: 2px solid #F5D367;
+  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.15);
+  z-index: 2;
+}
+.practice-streak-card > .practice-card-head {
+  margin-top: 0.55rem;
+}
+.practice-streak-card > .practice-card-head .home-card-title {
+  font-size: clamp(2rem, 2.1vw, 1.9rem);
+}
+.practice-streak-card > .practice-card-head .ui-pill {
+  font-size: 1rem;
+  padding: 0.42rem 0.85rem;
 }
 
 .practice-flame-wrap {
@@ -261,8 +301,8 @@
   align-items: center;
 }
 .practice-flame-icon {
-  width: 4.9rem;
-  height: 4.9rem;
+  width: 5rem;
+  height: 5rem;
   object-fit: contain;
 }
 .practice-streak-count {
@@ -276,15 +316,11 @@
 }
 .practice-week-pad {
   width: 100%;
-  border-radius: 1.05rem;
-  border: 2px solid #f0da9f;
-  background: rgba(255, 255, 255, 0.82);
-  padding: 0.55rem 0.5rem;
 }
 .practice-week-list {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 0.2rem;
+  gap: 0.1rem;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -293,37 +329,40 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.22rem;
+  gap: 0.25rem;
 }
 .practice-day-icon {
-  width: clamp(1.85rem, 2.25vw, 2.25rem);
-  height: clamp(1.85rem, 2.25vw, 2.25rem);
+  width: clamp(3.5rem, 2.6vw, 2.65rem);
+  height: clamp(3.5rem, 2.6vw, 2.65rem);
   object-fit: contain;
 }
 .practice-day-letter {
   font-family: var(--font-display);
-  font-size: 0.8rem;
+  font-size: 1.3rem;
   font-weight: 700;
   color: var(--ui-ink-strong);
 }
 .practice-streak-hint {
   margin-top: 0.45rem;
-  font-size: 0.86rem;
+  font-size: 1rem;
   font-weight: 700;
   color: var(--ui-ink-body);
 }
 
 /* 4 Arcade Practice Mode Cards */
 .practice-modes-heading {
-  margin-top: 1.05rem;
+  margin-top: 1.55rem;
+  margin-bottom: 1.15rem;
   font-family: var(--font-display);
-  font-size: var(--t-section-h2);
+  font-size: clamp(1.75rem, 2.35vw, 2.2rem);
   font-weight: 700;
+  line-height: 1.12;
   color: var(--ui-ink-strong);
 }
 .dark .practice-modes-heading { color: var(--ink); }
 .practice-arcade-grid {
-  margin-top: 0.6rem;
+  margin-top: 0.25rem;
+  margin-bottom: 1.5rem;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.85rem;
@@ -336,7 +375,7 @@
 }
 .practice-arcade-btn {
   width: 100%;
-  aspect-ratio: 1200 / 818;
+  aspect-ratio: 1200 / 667;
 }
 .practice-arcade-btn.is-locked-mode {
   opacity: 0.72;
@@ -546,7 +585,7 @@
 .qv-num-badge--2 { background: #ec6b88; box-shadow: 0 2px 0 0 #c44a66; }
 .qv-num-badge--3 { background: #36a4dc; box-shadow: 0 2px 0 0 #217eb0; }
 
-/* SignVideo Player Stage (Clean Matte 2-Tone Frame) */
+/* SignVideo Player Stage */
 .qv-video-wrap {
   width: 100%;
   max-width: 34rem;
@@ -1377,8 +1416,7 @@
   .qv-bank-card { width: 9.8rem; min-height: 7.1rem; }
 }
 
-
-/* OUT OF HEARTS / HEARTS RECHARGING MODAL */
+/* Out of Hours Card */
 .ooh-wrap {
   width: 100%;
   display: flex;
@@ -1624,7 +1662,7 @@
 }
 .dark .qv-eyebrow { color: var(--ink-soft); }
 
-/* Mode 1 (Name the Sign): Taller, Roomier, High-Affordance Game Tiles */
+/* Mode 1 (Name the Sign) */
 .qv-choice-grid {
   max-width: 50rem;
   gap: 1.1rem;
@@ -1647,7 +1685,7 @@
   font-size: clamp(1.18rem, 1.6vw, 1.35rem);
 }
 
-/* Mode 3 (Match Pairs): Open Center Gutter & Generous Row Spacing */
+/* Mode 3 (Match Pairs) */
 .qv-shell--match {
   gap: 1.55rem;
 }
@@ -1676,7 +1714,7 @@
   gap: 0.85rem;
 }
 
-/* Mode 4 (Build a Conversation): Airy Symmetry & Roomier Sign Tiles */
+/* Mode 4 (Build a Conversation) */
 .qv-shell--build {
   gap: 1.7rem;
 }
@@ -1717,4 +1755,50 @@
   .qv-bank-row { gap: 1.15rem; }
   .qv-slot-card,
   .qv-bank-card { width: 10.2rem; min-height: 7.5rem; }
+}
+/* Practice dashboard refinements */
+@media (max-width: 639px) {
+  .practice-quest-title {
+    font-size: clamp(1.12rem, 4.4vw, 1.45rem);
+  }
+  .practice-quest-title img {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+  .practice-quest-name {
+    font-size: 1.02rem;
+  }
+  .practice-quest-row {
+    gap: 0.55rem;
+    padding: 0.48rem 0.7rem;
+  }
+  .practice-quest-check {
+    width: 1.7rem;
+    height: 1.7rem;
+  }
+  .practice-quest-card .ui-pill {
+    font-size: 0.82rem;
+    padding: 0.35rem 0.65rem;
+  }
+  .practice-quest-card .cel-btn {
+    min-height: 3rem;
+    font-size: 0.95rem;
+    padding: 0.6rem 0.8rem;
+  }
+  .practice-streak-card > .practice-card-head {
+    margin-top: 0.45rem;
+  }
+  .practice-day-icon {
+    width: clamp(2.1rem, 8vw, 2.5rem);
+    height: clamp(2.1rem, 8vw, 2.5rem);
+  }
+  .practice-day-letter {
+    font-size: 0.78rem;
+  }
+  .practice-arcade-btn {
+    max-width: none;
+  }
+  .practice-modes-heading {
+    font-size: clamp(1.5rem, 5vw, 1.9rem);
+  }
 }
