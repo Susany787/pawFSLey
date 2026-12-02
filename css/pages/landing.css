@@ -257,8 +257,17 @@
   color: #261569;
 }
 .ob-title--xl {
-  font-size: clamp(2.1rem, 3.4vw, 2.8rem);
-  letter-spacing: -0.01em;
+  font-size: clamp(2.35rem, 3.8vw, 3.1rem);
+  letter-spacing: -0.015em;
+  line-height: 1.08;
+}
+.ob-explorer-stage {
+  gap: 1.5rem;
+  padding: 0.4rem 1.25rem 1.1rem;
+}
+.ob-explorer-stage .ob-head {
+  width: 100%;
+  margin: 0;
 }
 .dark .ob-title { color: var(--ink); }
 .ob-sub {
