@@ -132,6 +132,16 @@ export const img = {
   prologueP2: "./assets/prologue-p2.jpg",
   prologueP3: "./assets/prologue-p3.jpg",
   prologueP4: "./assets/prologue-p4.jpg",
+  comics: {
+    prologue: {
+      girl: {
+        p1: "./assets/comics/prologue/girl/prologue_girl_p1.mp4",
+        p2: "./assets/comics/prologue/girl/prologue_girl_p2.mp4",
+        p3: "./assets/comics/prologue/girl/prologue_girl_p3.mp4",
+        p4: "./assets/comics/prologue/girl/prologue_girl_p4.mp4",
+      },
+    },
+  },
 
   covers: [
     "./assets/ui/library/book_01_alphabet.png",

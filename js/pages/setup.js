@@ -17,17 +17,35 @@ function readDraftAuth() {
   }
 }
 
-const PROLOGUE_SHOTS = [
-  { page: 1, src: img.prologueP1, aspect: "637 / 503", panelLabel: "Panel 1", cx: 35, cy: 27, zoom: 1.56 },
-  { page: 1, src: img.prologueP1, aspect: "637 / 503", panelLabel: "Panel 2", cx: 81, cy: 27, zoom: 2.15 },
-  { page: 1, src: img.prologueP1, aspect: "637 / 503", panelLabel: "Panel 3", cx: 20, cy: 73, zoom: 2.15 },
-  { page: 1, src: img.prologueP1, aspect: "637 / 503", panelLabel: "Panel 4", cx: 65, cy: 73, zoom: 1.58 },
-  { page: 2, src: img.prologueP2, aspect: "638 / 511", panelLabel: "Panel 5", cx: 21, cy: 27, zoom: 2.15 },
-  { page: 2, src: img.prologueP2, aspect: "638 / 511", panelLabel: "Panel 6", cx: 66, cy: 27, zoom: 1.66 },
-  { page: 2, src: img.prologueP2, aspect: "638 / 511", panelLabel: "Panel 7", cx: 29, cy: 73, zoom: 1.88 },
-  { page: 2, src: img.prologueP2, aspect: "638 / 511", panelLabel: "Panel 8", cx: 74, cy: 73, zoom: 2.05 },
-  { page: 3, src: img.prologueP3, aspect: "640 / 492", panelLabel: "Panel 9", cx: 52, cy: 36, zoom: 1.18 },
+const GIRL_PROLOGUE_SHOTS = [
+  { page: 1, mediaType: "video", src: img.comics.prologue.girl.p1, aspect: "944 / 754", ar: 944 / 754, panelLabel: "Panel 1", cx: 34, cy: 27.5, zoom: 1.52 },
+  { page: 1, mediaType: "video", src: img.comics.prologue.girl.p1, aspect: "944 / 754", ar: 944 / 754, panelLabel: "Panel 2", cx: 79.5, cy: 27.5, zoom: 1.88 },
+  { page: 1, mediaType: "video", src: img.comics.prologue.girl.p1, aspect: "944 / 754", ar: 944 / 754, panelLabel: "Panel 3", cx: 20.5, cy: 72.5, zoom: 1.88 },
+  { page: 1, mediaType: "video", src: img.comics.prologue.girl.p1, aspect: "944 / 754", ar: 944 / 754, panelLabel: "Panel 4", cx: 66, cy: 72.5, zoom: 1.52 },
+  { page: 2, mediaType: "video", src: img.comics.prologue.girl.p2, aspect: "944 / 754", ar: 944 / 754, panelLabel: "Panel 5", cx: 25, cy: 28.5, zoom: 1.88 },
+  { page: 2, mediaType: "video", src: img.comics.prologue.girl.p2, aspect: "944 / 754", ar: 944 / 754, panelLabel: "Panel 6", cx: 69.5, cy: 28.5, zoom: 1.68 },
+  { page: 2, mediaType: "video", src: img.comics.prologue.girl.p2, aspect: "944 / 754", ar: 944 / 754, panelLabel: "Panel 7", cx: 28.5, cy: 71.5, zoom: 1.72 },
+  { page: 2, mediaType: "video", src: img.comics.prologue.girl.p2, aspect: "944 / 754", ar: 944 / 754, panelLabel: "Panel 8", cx: 74, cy: 67, zoom: 1.62 },
+  { page: 3, mediaType: "video", src: img.comics.prologue.girl.p3, aspect: "944 / 754", ar: 944 / 754, panelLabel: "Panel 9", cx: 50, cy: 48, zoom: 1.06 },
 ];
+
+const DEFAULT_PROLOGUE_SHOTS = [
+  { page: 1, mediaType: "image", src: img.prologueP1, aspect: "637 / 503", ar: 637 / 503, panelLabel: "Panel 1", cx: 34, cy: 27.5, zoom: 1.52 },
+  { page: 1, mediaType: "image", src: img.prologueP1, aspect: "637 / 503", ar: 637 / 503, panelLabel: "Panel 2", cx: 79.5, cy: 27.5, zoom: 1.88 },
+  { page: 1, mediaType: "image", src: img.prologueP1, aspect: "637 / 503", ar: 637 / 503, panelLabel: "Panel 3", cx: 20.5, cy: 72.5, zoom: 1.88 },
+  { page: 1, mediaType: "image", src: img.prologueP1, aspect: "637 / 503", ar: 637 / 503, panelLabel: "Panel 4", cx: 66, cy: 72.5, zoom: 1.52 },
+  { page: 2, mediaType: "image", src: img.prologueP2, aspect: "638 / 511", ar: 638 / 511, panelLabel: "Panel 5", cx: 25, cy: 28.5, zoom: 1.88 },
+  { page: 2, mediaType: "image", src: img.prologueP2, aspect: "638 / 511", ar: 638 / 511, panelLabel: "Panel 6", cx: 69.5, cy: 28.5, zoom: 1.68 },
+  { page: 2, mediaType: "image", src: img.prologueP2, aspect: "638 / 511", ar: 638 / 511, panelLabel: "Panel 7", cx: 28.5, cy: 71.5, zoom: 1.72 },
+  { page: 2, mediaType: "image", src: img.prologueP2, aspect: "638 / 511", ar: 638 / 511, panelLabel: "Panel 8", cx: 74, cy: 67, zoom: 1.62 },
+  { page: 3, mediaType: "image", src: img.prologueP3, aspect: "640 / 492", ar: 640 / 492, panelLabel: "Panel 9", cx: 50, cy: 48, zoom: 1.06 },
+];
+
+function getPrologueShots(chosenGender) {
+  return chosenGender === "girl" ? GIRL_PROLOGUE_SHOTS : DEFAULT_PROLOGUE_SHOTS;
+}
+
+const PROLOGUE_SHOT_COUNT = GIRL_PROLOGUE_SHOTS.length;
 
 const STARTER_NAMES = ["Pip", "Mochi", "Bituin", "Sunny"];
 
@@ -44,7 +62,7 @@ function renderOnboardingStepper(step, shotIdx) {
   const items = [
     { key: "reminder", label: tl ? "Paalala" : "Reminder", ico: `<svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>` },
     { key: "explorer", label: tl ? "Explorer" : "Explorer", ico: `<svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>` },
-    { key: "story", label: t("story"), ico: icons.bookOpen("size-4"), sub: step === 2 ? `${shotIdx + 1}/${PROLOGUE_SHOTS.length}` : "" },
+    { key: "story", label: t("story"), ico: icons.bookOpen("size-4"), sub: step === 2 ? `${shotIdx + 1}/${PROLOGUE_SHOT_COUNT}` : "" },
     { key: "nickname", label: tl ? "Palayaw" : "Nickname", ico: `<svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>` },
   ];
   const doneAll = step >= 4;
@@ -155,10 +173,10 @@ export function mountSetupPage(root, signal) {
           if (signal.aborted) return;
           cloudPhase = "idle";
           wideView = false;
-          const comicImg = root.querySelector("[data-comic-img]");
-          const shot = PROLOGUE_SHOTS[shotIdx];
-          if (comicImg && shot) {
-            comicImg.style.transform = cameraTransform(shot.cx, shot.cy, shot.zoom, false);
+          const comicMedia = root.querySelector("[data-comic-media]");
+          const shot = getPrologueShots(gender ?? "girl")[shotIdx];
+          if (comicMedia && shot) {
+            comicMedia.style.transform = cameraTransform(shot.cx, shot.cy, shot.zoom, false);
           }
           const toggleBtn = root.querySelector("[data-toggle-wide]");
           if (toggleBtn) {
@@ -254,7 +272,29 @@ export function mountSetupPage(root, signal) {
     const chosenGender = gender ?? "girl";
     const neighbor = neighborName(chosenGender);
     const neighborAvatar = chosenGender === "girl" ? img.leoAvatar : img.miaAvatar;
-    const shot = PROLOGUE_SHOTS[shotIdx];
+    const shots = getPrologueShots(chosenGender);
+    const shot = shots[shotIdx];
+    const isGirlComic = chosenGender === "girl";
+    const finaleSrc = isGirlComic ? img.comics.prologue.girl.p4 : img.prologueP4;
+    const finaleAspect = isGirlComic ? "944 / 754" : "615 / 425";
+    const finaleAr = isGirlComic ? 944 / 754 : 615 / 425;
+    const finaleOverlays = isGirlComic
+      ? {
+          reply: "left:20.5%;top:12.5%;width:21%;height:15%;padding:0.15rem",
+          replyText: "font-size:clamp(9px,1.28vw,13.5px);font-weight:800;line-height:1.12;color:#1F1A36",
+          neighbor: "left:50%;top:26.5%;width:22.2%;height:15%;padding:0.18rem",
+          neighborText: "font-size:clamp(7px,0.92vw,10px);font-weight:700;line-height:1.2;color:#1F1A36",
+          caption: "left:61%;top:71.2%;width:31%;height:6.8%;padding:0 0.35rem",
+          captionText: "font-size:clamp(7px,0.88vw,9.5px);font-weight:800;line-height:1.14;color:#1F1A36",
+        }
+      : {
+          reply: "left:18.8%;top:6%;width:22.5%;height:21%;padding:0.25rem",
+          replyText: "font-size:clamp(10px,1.9vw,18px);font-weight:800;line-height:1.15;color:#1F1A36",
+          neighbor: "left:50%;top:21%;width:24.5%;height:21.5%;padding:0.35rem",
+          neighborText: "font-size:clamp(8px,1.38vw,13px);font-weight:700;line-height:1.3;color:#1F1A36",
+          caption: "left:62%;top:78%;width:32.4%;height:9.4%;padding:0 0.5rem",
+          captionText: "font-size:clamp(7.5px,1.2vw,11.5px);font-weight:800;line-height:1.2;color:#1F1A36",
+        };
     const replyCtaLabel = tl
       ? `SABIHIN: “AKO SI ${(clean || "...").toUpperCase()}!”`
       : `SAY “AKO SI ${(clean || "...").toUpperCase()}!”`;
@@ -380,8 +420,8 @@ export function mountSetupPage(root, signal) {
               <section class="gp-docked-phase">
                 <div class="ob-comic-stage">
                   <div class="ob-comic-meta-bar">
-                    <span class="gp-day-pill">
-                      ${esc(tl ? `PROLOGO KOMIKS · KAHON ${shotIdx + 1} NG ${PROLOGUE_SHOTS.length}` : `PROLOGUE COMIC · PANEL ${shotIdx + 1} OF ${PROLOGUE_SHOTS.length}`)}
+                    <span class="gp-day-pill" data-story-pill>
+                      ${esc(tl ? `PROLOGO KOMIKS · KAHON ${shotIdx + 1} NG ${shots.length}` : `PROLOGUE COMIC · PANEL ${shotIdx + 1} OF ${shots.length}`)}
                     </span>
                     <button type="button" data-toggle-wide class="qv-btn-secondary ob-wide-toggle ${wideView ? "is-active" : ""}">
                       ${icons.maximize("size-4")}
@@ -390,8 +430,12 @@ export function mountSetupPage(root, signal) {
                   </div>
 
                   <div class="ob-prologue-frame">
-                    <div class="comic-viewport ob-prologue-viewport" style="aspect-ratio:${shot.aspect}">
-                      <img data-comic-img src="${shot.src}" alt="Prologue comic ${shot.panelLabel}" draggable="false" style="transform:${cameraTransform(shot.cx, shot.cy, shot.zoom, wideView)}" />
+                    <div class="comic-viewport ob-prologue-viewport" style="aspect-ratio:${shot.aspect};--comic-ar:${shot.ar.toFixed(4)}">
+                      ${
+                        shot.mediaType === "video"
+                          ? `<video data-comic-media src="${shot.src}" autoplay loop muted playsinline preload="auto" aria-label="Prologue comic ${shot.panelLabel}" style="transform:${cameraTransform(shot.cx, shot.cy, shot.zoom, wideView)}"></video>`
+                          : `<img data-comic-media src="${shot.src}" alt="Prologue comic ${shot.panelLabel}" draggable="false" style="transform:${cameraTransform(shot.cx, shot.cy, shot.zoom, wideView)}" />`
+                      }
                     </div>
                   </div>
                 </div>
@@ -407,16 +451,18 @@ export function mountSetupPage(root, signal) {
 
                     <div class="qv-dock-center">
                       <div class="gp-dots gp-dots--center" aria-label="Comic panel progress">
-                        ${PROLOGUE_SHOTS.map(
-                          (p, idx) =>
-                            `<button type="button" data-jump-shot="${idx}" aria-label="Jump to ${p.panelLabel}" class="gp-dot is-btn ${idx === shotIdx ? "is-active" : idx < shotIdx ? "is-done" : ""}"></button>`,
-                        ).join("")}
+                        ${shots
+                          .map(
+                            (p, idx) =>
+                              `<button type="button" data-jump-shot="${idx}" aria-label="Jump to ${p.panelLabel}" class="gp-dot is-btn ${idx === shotIdx ? "is-active" : idx < shotIdx ? "is-done" : ""}"></button>`,
+                          )
+                          .join("")}
                       </div>
                     </div>
 
                     <div class="qv-dock-right">
                       <button type="button" data-next-shot class="cel-btn cel-btn--purple qv-dock-cta" autofocus>
-                        <span>${esc(shotIdx === PROLOGUE_SHOTS.length - 1 ? (tl ? `SAGUTIN SI ${neighbor.toUpperCase()}!` : `ANSWER ${neighbor.toUpperCase()}!`) : tl ? "SUSUNOD NA KAHON" : "NEXT PANEL")}</span>
+                        <span data-next-shot-label>${esc(shotIdx === shots.length - 1 ? (tl ? `SAGUTIN SI ${neighbor.toUpperCase()}!` : `ANSWER ${neighbor.toUpperCase()}!`) : tl ? "SUSUNOD NA KAHON" : "NEXT PANEL")}</span>
                         ${icons.arrowRight("size-5")}
                       </button>
                     </div>
@@ -508,18 +554,22 @@ export function mountSetupPage(root, signal) {
                   </span>
 
                   <div class="ob-prologue-frame ob-finale-frame">
-                    <div class="comic-viewport ob-prologue-viewport ob-finale-viewport" style="aspect-ratio:615 / 425">
-                      <img src="${img.prologueP4}" alt="Comic scene with ${esc(clean)} and ${esc(neighbor)}" draggable="false" />
-                      <div class="comic-overlay animate-pop" style="left:18.8%;top:6%;width:22.5%;height:21%;padding:0.25rem">
-                        <p class="font-display" style="font-size:clamp(10px,1.9vw,18px);font-weight:800;line-height:1.15;color:#1F1A36">Ako si ${esc(clean)}!</p>
+                    <div class="comic-viewport ob-prologue-viewport ob-finale-viewport" style="aspect-ratio:${finaleAspect};--comic-ar:${finaleAr.toFixed(4)}">
+                      ${
+                        isGirlComic
+                          ? `<video src="${finaleSrc}" autoplay loop muted playsinline preload="auto" aria-label="Comic scene with ${esc(clean)} and ${esc(neighbor)}"></video>`
+                          : `<img src="${finaleSrc}" alt="Comic scene with ${esc(clean)} and ${esc(neighbor)}" draggable="false" />`
+                      }
+                      <div class="comic-overlay animate-pop" style="${finaleOverlays.reply}">
+                        <p class="font-display" style="${finaleOverlays.replyText}">Ako si ${esc(clean)}!</p>
                       </div>
-                      <div class="comic-overlay animate-pop" style="left:50%;top:21%;width:24.5%;height:21.5%;padding:0.35rem">
-                        <p style="font-size:clamp(8px,1.38vw,13px);font-weight:700;line-height:1.3;color:#1F1A36">
+                      <div class="comic-overlay animate-pop" style="${finaleOverlays.neighbor}">
+                        <p style="${finaleOverlays.neighborText}">
                           Masaya akong makilala ka, ${esc(clean)}! Ako naman si ${esc(neighbor)}. Tara na!
                         </p>
                       </div>
-                      <div class="comic-overlay" style="left:62%;top:78%;width:32.4%;height:9.4%;padding:0 0.5rem">
-                        <p style="font-size:clamp(7.5px,1.2vw,11.5px);font-weight:800;line-height:1.2;color:#1F1A36">
+                      <div class="comic-overlay" style="${finaleOverlays.caption}">
+                        <p style="${finaleOverlays.captionText}">
                           Sa wakas, makikilala mo na ang pamilya ni ${esc(neighbor)}!
                         </p>
                       </div>
@@ -559,16 +609,66 @@ export function mountSetupPage(root, signal) {
 
     paintCloud();
 
+    const goToShot = (nextIdx) => {
+      const prevShot = shots[shotIdx];
+      const nextShot = shots[nextIdx];
+      shotIdx = nextIdx;
+      wideView = false;
+
+      // Smoothly pan in-place when staying on the same comic page (zero video reload/flicker)
+      if (step === 2 && prevShot && nextShot && prevShot.src === nextShot.src) {
+        const comicMedia = root.querySelector("[data-comic-media]");
+        if (comicMedia) {
+          comicMedia.style.transform = cameraTransform(nextShot.cx, nextShot.cy, nextShot.zoom, false);
+        }
+        const pill = root.querySelector("[data-story-pill]");
+        if (pill) {
+          pill.textContent = tl
+            ? `PROLOGO KOMIKS · KAHON ${shotIdx + 1} NG ${shots.length}`
+            : `PROLOGUE COMIC · PANEL ${shotIdx + 1} OF ${shots.length}`;
+        }
+        const stepSub = root.querySelector(".gp-step-pill.is-active .gp-step-sub");
+        if (stepSub) stepSub.textContent = `${shotIdx + 1}/${shots.length}`;
+        const toggleBtn = root.querySelector("[data-toggle-wide]");
+        if (toggleBtn) {
+          toggleBtn.classList.remove("is-active");
+          const labelSpan = toggleBtn.querySelector("span");
+          if (labelSpan) labelSpan.textContent = tl ? "Buong Pahina" : "Full Page";
+        }
+        const prevBtn = root.querySelector("[data-prev-shot]");
+        if (prevBtn) prevBtn.disabled = shotIdx === 0;
+        const nextLabel = root.querySelector("[data-next-shot-label]");
+        if (nextLabel) {
+          nextLabel.textContent =
+            shotIdx === shots.length - 1
+              ? tl
+                ? `SAGUTIN SI ${neighbor.toUpperCase()}!`
+                : `ANSWER ${neighbor.toUpperCase()}!`
+              : tl
+                ? "SUSUNOD NA KAHON"
+                : "NEXT PANEL";
+        }
+        root.querySelectorAll("[data-jump-shot]").forEach((dot) => {
+          const idx = Number(dot.getAttribute("data-jump-shot"));
+          dot.classList.toggle("is-active", idx === shotIdx);
+          dot.classList.toggle("is-done", idx < shotIdx);
+        });
+        return;
+      }
+
+      paint();
+    };
+
     root.querySelector("[data-setup-back]")?.addEventListener("click", () => {
       sfx.tap();
       if (step === 1) step = 0;
       else if (step === 2) {
         if (shotIdx > 0) {
-          wideView = false;
-          shotIdx -= 1;
+          goToShot(shotIdx - 1);
+          return;
         } else step = 1;
       } else if (step === 3) {
-        shotIdx = PROLOGUE_SHOTS.length - 1;
+        shotIdx = shots.length - 1;
         wideView = false;
         step = 2;
       } else if (step === 4) {
@@ -604,10 +704,10 @@ export function mountSetupPage(root, signal) {
     root.querySelector("[data-toggle-wide]")?.addEventListener("click", () => {
       sfx.tap();
       wideView = !wideView;
-      const comicImg = root.querySelector("[data-comic-img]");
-      const curShot = PROLOGUE_SHOTS[shotIdx];
-      if (comicImg && curShot) {
-        comicImg.style.transform = cameraTransform(curShot.cx, curShot.cy, curShot.zoom, wideView);
+      const comicMedia = root.querySelector("[data-comic-media]");
+      const curShot = shots[shotIdx];
+      if (comicMedia && curShot) {
+        comicMedia.style.transform = cameraTransform(curShot.cx, curShot.cy, curShot.zoom, wideView);
       }
       const toggleBtn = root.querySelector("[data-toggle-wide]");
       if (toggleBtn) {
@@ -621,25 +721,23 @@ export function mountSetupPage(root, signal) {
     root.querySelector("[data-prev-shot]")?.addEventListener("click", () => {
       if (shotIdx > 0) {
         sfx.tap();
-        wideView = false;
-        shotIdx -= 1;
-        paint();
+        goToShot(shotIdx - 1);
       }
     });
     root.querySelectorAll("[data-jump-shot]").forEach((btn) => {
       btn.addEventListener("click", () => {
         sfx.tap();
-        wideView = false;
-        shotIdx = Number(btn.getAttribute("data-jump-shot"));
-        paint();
+        goToShot(Number(btn.getAttribute("data-jump-shot")));
       });
     });
     root.querySelector("[data-next-shot]")?.addEventListener("click", () => {
       sfx.tap();
-      wideView = false;
-      if (shotIdx < PROLOGUE_SHOTS.length - 1) shotIdx += 1;
-      else step = 3;
-      paint();
+      if (shotIdx < shots.length - 1) goToShot(shotIdx + 1);
+      else {
+        wideView = false;
+        step = 3;
+        paint();
+      }
     });
 
     const nickInput = root.querySelector("#nickname");
@@ -698,7 +796,7 @@ export function mountSetupPage(root, signal) {
       if (e.key === "ArrowRight" || e.key === "Enter") {
         e.preventDefault();
         wideView = false;
-        if (shotIdx < PROLOGUE_SHOTS.length - 1) shotIdx += 1;
+        if (shotIdx < PROLOGUE_SHOT_COUNT - 1) shotIdx += 1;
         else step = 3;
         paint();
       } else if (e.key === "ArrowLeft" && shotIdx > 0) {
