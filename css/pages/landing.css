@@ -608,7 +608,7 @@
   line-height: 1;
 }
 
-/* 4. Cloud Loading Transition Overlay (Dreamy Sky Curtain) */
+/* 4. Cloud Loading Transition Overlay (Dreamy Sky Curtain with Cloud Swoosh) */
 .ob-cloud-overlay {
   position: absolute;
   inset: 0;
@@ -618,7 +618,10 @@
   justify-content: center;
   overflow: hidden;
   background: linear-gradient(180deg, #42c2ff 0%, #83dbff 58%, #bdeeff 100%);
-  transition: opacity 0.55s ease;
+  transition: opacity 0.65s ease;
+}
+.ob-cloud-overlay.is-in {
+  animation: obCloudSkyIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 .ob-cloud-overlay.is-out {
   opacity: 0;
@@ -631,6 +634,35 @@
   height: 100%;
   pointer-events: none;
 }
+.ob-cloud-left,
+.ob-cloud-right,
+.ob-cloud-bottom {
+  transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ob-cloud-overlay.is-in .ob-cloud-left {
+  animation: obCloudLeftIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.ob-cloud-overlay.is-in .ob-cloud-right {
+  animation: obCloudRightIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.ob-cloud-overlay.is-in .ob-cloud-bottom {
+  animation: obCloudBottomIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.ob-cloud-overlay.is-hold .ob-cloud-left {
+  animation: obCloudDriftLeft 2.4s ease-in-out infinite alternate;
+}
+.ob-cloud-overlay.is-hold .ob-cloud-right {
+  animation: obCloudDriftRight 2.4s ease-in-out infinite alternate;
+}
+.ob-cloud-overlay.is-out .ob-cloud-left {
+  transform: translateX(-340px);
+}
+.ob-cloud-overlay.is-out .ob-cloud-right {
+  transform: translateX(340px);
+}
+.ob-cloud-overlay.is-out .ob-cloud-bottom {
+  transform: translateY(260px);
+}
 .ob-cloud-center {
   position: relative;
   z-index: 5;
@@ -640,6 +672,42 @@
   text-align: center;
   gap: 0.9rem;
   padding: 1.5rem;
+  transition: opacity 0.38s ease, transform 0.38s ease;
+}
+.ob-cloud-overlay.is-in .ob-cloud-center {
+  animation: obCloudCenterPop 0.45s cubic-bezier(0.34, 1.45, 0.64, 1) 0.22s both;
+}
+.ob-cloud-overlay.is-out .ob-cloud-center {
+  opacity: 0;
+  transform: scale(0.92);
+}
+@keyframes obCloudSkyIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes obCloudLeftIn {
+  from { transform: translateX(-360px); }
+  to   { transform: translateX(0); }
+}
+@keyframes obCloudRightIn {
+  from { transform: translateX(360px); }
+  to   { transform: translateX(0); }
+}
+@keyframes obCloudBottomIn {
+  from { transform: translateY(280px); }
+  to   { transform: translateY(0); }
+}
+@keyframes obCloudDriftLeft {
+  from { transform: translateX(0); }
+  to   { transform: translateX(18px); }
+}
+@keyframes obCloudDriftRight {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-18px); }
+}
+@keyframes obCloudCenterPop {
+  from { opacity: 0; transform: translateY(18px) scale(0.86); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 .ob-cloud-logo {
   width: clamp(9.5rem, 24vw, 13.5rem);

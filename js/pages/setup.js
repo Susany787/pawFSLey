@@ -180,6 +180,12 @@ export function mountSetupPage(root, signal) {
       return;
     }
 
+    const existing = slot.querySelector(".ob-cloud-overlay");
+    if (existing) {
+      existing.className = `ob-cloud-overlay is-${cloudPhase}`;
+      return;
+    }
+
     const renderLoadingPaw = (colorClass) => `
       <span class="ob-cloud-paw ${colorClass}">
         <svg viewBox="0 0 56 52" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
