@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { actions, getActiveAccount, getGame, resetStoreCacheForTests, switchAccount } from "../js/core/store.js";
+import { actions, getActiveAccount, getGame, logOutAccount, resetStoreCacheForTests, switchAccount } from "../js/core/store.js";
 
 function createMemoryStorage() {
   const map = new Map();
@@ -75,4 +75,24 @@ test("migrates legacy single-slot pawfsley:v1 save into its per-account slot", (
   assert.equal(getActiveAccount(), "legacyuser");
   assert.deepEqual(state.completedLevels, [1, 2, 3]);
   assert.ok(storage.getItem("pawfsley:v1:legacyuser"));
+});
+
+test("logOutAccount clears active session without deleting saved progress", () => {
+  const storage = createMemoryStorage();
+  globalThis.localStorage = storage;
+  resetStoreCacheForTests();
+
+  switchAccount("RainExplorer", { reset: true });
+  actions.setProfile({ mode: "together", gender: "girl", nickname: "Rain", username: "RainExplorer", authMethod: "pawpass" });
+  actions.completeLevel(1);
+  actions.completeLevel(2);
+
+  logOutAccount();
+  assert.equal(getActiveAccount(), "");
+  assert.equal(getGame().profile, null);
+  assert.equal(getGame().completedLevels.length, 0);
+
+  const restored = switchAccount("RainExplorer");
+  assert.equal(restored.profile?.nickname, "Rain");
+  assert.deepEqual(restored.completedLevels, [1, 2]);
 });

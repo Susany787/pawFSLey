@@ -80,7 +80,6 @@ export function mountCluePhase(container, { level, onSolved }, signal) {
 
               <article class="gp-cream-card gp-lesson-card--docked">
                 <div class="gp-card-top gp-card-top--center">
-                  <span class="gp-day-pill">${esc(t("dayOf", { day: level.day }).toUpperCase())}</span>
                   <p class="gp-eyebrow">${esc(t("clue"))}</p>
                   <h2 class="gp-heading">${esc(tx(clue.helper))}</h2>
                   <p class="gp-body gp-body--story">${esc(t("watchClue"))}. <strong>${esc(t("whereNext"))}</strong></p>
