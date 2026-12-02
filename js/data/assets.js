@@ -46,6 +46,7 @@ export const img = {
     starIcon: "./assets/ui/map/star_icon.png",
     checkedBox: "./assets/ui/map/checked_box.png",
     uncheckedBox: "./assets/ui/map/unchecked_box.png",
+    sceneLocked: "./assets/ui/map/scene_locked.png",
   },
 
   practice: {
@@ -145,6 +146,7 @@ export const img = {
     "./assets/ui/map/scene_06_zoo.png",
     "./assets/ui/map/scene_07_farm.png",
     "./assets/ui/map/scene_08_clinic.png",
-    "./assets/scene-fiesta.jpg",
+    "./assets/ui/map/scene_09_plasa_ng_bayan.png",
+    "./assets/ui/map/scene_10_pasko_piyesta.png",
   ],
 };

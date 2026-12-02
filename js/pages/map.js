@@ -88,7 +88,9 @@ export function mountMapPage(root) {
     const level = getLevel(selected);
     const done = g.completedLevels.includes(selected);
     const unlocked = isLevelUnlocked(selected, g.completedLevels);
-    const stagePreviewImg = unlocked ? level.scene || img.mapPlaces[selected] : img.coverLocked;
+    const stagePreviewImg = unlocked
+      ? img.scenes[selected - 1] || level.scene || img.mapPlaces[selected]
+      : img.map.sceneLocked;
     const { count: questCount } = getQuestSummary();
 
     const sessionGoals = [
