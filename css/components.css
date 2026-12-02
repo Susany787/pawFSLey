@@ -814,7 +814,7 @@
 
 .welcome-hero-logo {
   display: block;
-  width: clamp(12rem, min(32vw, 42dvh), 20.5rem);
+  width: clamp(12rem, min(26vw, 41dvh), 28rem);
   height: auto;
   aspect-ratio: 1 / 1;
   object-fit: contain;
@@ -823,18 +823,34 @@
 }
 
 .welcome-paw-layer {
-  width: min(78vw, 68rem);
+  width: min(78vw, 112rem);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: end;
   justify-items: center;
-  gap: clamp(1.25rem, 4vw, 3.5rem);
-  transform: translate(-1%, 5%);
+  gap: clamp(1.25rem, 4vw, 5.5rem);
+  transform: translate(-1%, 4.5%);
   pointer-events: none;
 }
 .welcome-paw-layer .paw-cta {
   pointer-events: auto;
-  width: min(100%, 41.5dvh, 18.5rem);
+  width: clamp(13rem, min(23vw, 40.5dvh), 27.5rem);
+}
+@media (min-width: 640px) and (max-width: 1024px) and (orientation: portrait) {
+  .welcome-hero-overlay {
+    padding: 8dvh 1.5rem 6dvh;
+  }
+  .welcome-hero-logo {
+    width: clamp(15rem, 42vw, 22rem);
+  }
+  .welcome-paw-layer {
+    width: 90vw;
+    gap: 2rem;
+    transform: none;
+  }
+  .welcome-paw-layer .paw-cta {
+    width: min(100%, 38vw, 19rem);
+  }
 }
 @media (max-width: 639px) {
   .welcome-bg-img {
