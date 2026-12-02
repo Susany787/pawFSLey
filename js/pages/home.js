@@ -1,5 +1,6 @@
 import { bindAppShell, renderAppShell } from "../components/AppShell.js";
-import { renderHeartCooldownBanner } from "../components/HeartPill.js";
+import { getHeartStatus } from "../components/HeartPill.js";
+import { closeOutOfHeartsModal, openOutOfHeartsModal, refreshOutOfHeartsModal } from "../components/OutOfHearts.js";
 import { mountSignVideo } from "../components/SignVideo.js";
 import {
   MODE_LABEL,
@@ -13,6 +14,7 @@ import { icons } from "../components/icons.js";
 import { esc } from "../core/html.js";
 import { hrefFor } from "../core/router.js";
 import { DAILY_QUEST_GOAL } from "../core/rules.js";
+import { sfx } from "../core/sound.js";
 import { currentLevelId, getGame } from "../core/store.js";
 import { img } from "../data/assets.js";
 import { BADGES, LEVELS, getLevel } from "../data/content.js";
@@ -44,7 +46,6 @@ export function mountHomePage(root, signal) {
     const ctaText = g.completedLevels.length > 0 && !allDone ? t("continueBtn") : t("start");
 
     const bodyHtml = `
-      ${renderHeartCooldownBanner(false, "margin-bottom:0.95rem")}
       <div class="home-scrapbook-grid">
         <section class="home-postcard" aria-labelledby="next-stop">
           <span class="postcard-tape postcard-tape--left" aria-hidden="true"></span>
@@ -102,7 +103,7 @@ export function mountHomePage(root, signal) {
             ${
               allDone
                 ? `<a href="${hrefFor("/map")}" class="cel-btn cel-btn--purple" data-sfx="primary">${PLAY_SVG}<span>${esc(t("replayAny"))}</span></a>`
-                : `<a href="${hrefFor(`/level/${level.id}`)}" class="cel-btn cel-btn--purple" data-sfx="primary">${PLAY_SVG}<span>${esc(ctaText)}</span></a>`
+                : `<a href="${hrefFor(`/level/${level.id}`)}" data-home-start-btn class="cel-btn cel-btn--purple" data-sfx="primary">${PLAY_SVG}<span>${esc(ctaText)}</span></a>`
             }
           </div>
         </section>
@@ -205,8 +206,23 @@ export function mountHomePage(root, signal) {
       bodyHtml,
     });
     
-    bindAppShell(root, paint);
+    bindAppShell(root, () => {
+      refreshOutOfHeartsModal();
+      paint();
+    });
     bindSpritePressStates(root);
+
+    root.querySelector("[data-home-start-btn]")?.addEventListener("click", (e) => {
+      if (getHeartStatus().out) {
+        e.preventDefault();
+        sfx.wrong();
+        openOutOfHeartsModal({
+          continueHref: hrefFor(`/level/${level.id}`),
+          continueLabel: ctaText,
+          dismissLabel: t("goHome"),
+        });
+      }
+    });
 
     root.querySelector("[data-open-sotd]")?.addEventListener("click", () => {
       modalOpen = true;
@@ -231,5 +247,8 @@ export function mountHomePage(root, signal) {
   };
 
   paint();
-  signal.addEventListener("abort", () => videoAc?.abort());
+  signal.addEventListener("abort", () => {
+    videoAc?.abort();
+    closeOutOfHeartsModal();
+  });
 }

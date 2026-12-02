@@ -1,6 +1,7 @@
 import { esc } from "../core/html.js";
 import { hrefFor } from "../core/router.js";
 import { formatCountdown } from "../core/rules.js";
+import { sfx } from "../core/sound.js";
 import { t } from "../data/i18n.js";
 import { getHeartStatus } from "./HeartPill.js";
 import { icons } from "./icons.js";
@@ -92,12 +93,26 @@ function renderBandagedHeartRing({ out, cooldownProgress }) {
   `;
 }
 
-export function renderOutOfHearts(hasRetry = true) {
+export function renderOutOfHearts(hasRetry = true, options = {}) {
   const { out, msLeft, cooldownProgress } = getHeartStatus();
   const formatted = formatCountdown(msLeft);
+  const { dismissible = false, continueHref = "", continueLabel = "", dismissLabel = "" } = options;
+
+  const readyAction = continueHref
+    ? `<a href="${esc(continueHref)}" data-ooh-nav class="cel-btn cel-btn--purple ooh-primary-btn"><span>${esc(continueLabel || t("start"))}</span></a>`
+    : hasRetry
+      ? `<button type="button" data-out-retry class="cel-btn cel-btn--teal ooh-primary-btn">
+           ${icons.rotateCcw("size-5")} <span>${esc(t("restartQuiz"))}</span>
+         </button>`
+      : "";
+
+  const secondaryText = dismissLabel || t("backToMap");
+  const secondaryAction = dismissible
+    ? `<button type="button" data-ooh-close class="ooh-map-link">${esc(secondaryText)}</button>`
+    : `<a href="${hrefFor("/map")}" class="ooh-map-link">${esc(secondaryText)}</a>`;
 
   return `
-    <div class="ooh-backdrop" role="presentation">
+    <div class="ooh-backdrop" role="presentation" ${dismissible ? "data-ooh-backdrop" : ""}>
       <section
         role="dialog"
         aria-modal="true"
@@ -114,23 +129,81 @@ export function renderOutOfHearts(hasRetry = true) {
         </div>
 
         <div class="ooh-right-panel">
-          <h2 id="ooh-modal-title" class="ooh-title">${esc(out ? t("outTitle") : t("heartsReadyTitle"))}</h2>
-          <p class="ooh-sub">${esc(out ? t("outBody") : t("heartsReadyBody"))}</p>
+          <div class="ooh-right-copy">
+            <h2 id="ooh-modal-title" class="ooh-title">${esc(out ? t("outTitle") : t("heartsReadyTitle"))}</h2>
+            <p class="ooh-sub">${esc(out ? t("outBody") : t("heartsReadyBody"))}</p>
+          </div>
+
+          ${out ? `
+            <div class="ooh-tip-panel">
+              <span class="ooh-tip-ico" aria-hidden="true">${icons.sparkles("size-4")}</span>
+              <span>${esc(t("outTip"))}</span>
+            </div>
+          ` : ""}
 
           <div class="ooh-actions">
             ${out ? `
-              <a href="${hrefFor("/practice")}" class="cel-btn cel-btn--teal ooh-primary-btn" autofocus>
+              <a href="${hrefFor("/practice")}" data-ooh-nav class="cel-btn cel-btn--teal ooh-primary-btn">
                 <span>${esc(t("practiceFreeBtn"))}</span>
               </a>
-            ` : hasRetry ? `
-              <button type="button" data-out-retry class="cel-btn cel-btn--teal ooh-primary-btn" autofocus>
-                ${icons.rotateCcw("size-5")} <span>${esc(t("restartQuiz"))}</span>
-              </button>
-            ` : ""}
-            <a href="${hrefFor("/map")}" class="ooh-map-link">${esc(t("backToMap"))}</a>
+            ` : readyAction}
+            ${secondaryAction}
           </div>
         </div>
       </section>
     </div>
   `;
+}
+
+const PORTAL_ID = "pawfsley-ooh-portal";
+let activePortalOpts = null;
+let prevBodyOverflow = "";
+
+function onPortalKeyDown(e) {
+  if (e.key === "Escape") closeOutOfHeartsModal();
+}
+
+function mountPortalMarkup(opts) {
+  let portal = document.getElementById(PORTAL_ID);
+  if (!portal) {
+    portal = document.createElement("div");
+    portal.id = PORTAL_ID;
+    document.body.appendChild(portal);
+  }
+
+  portal.innerHTML = renderOutOfHearts(false, { ...opts, dismissible: true });
+
+  portal.querySelector("[data-ooh-close]")?.addEventListener("click", () => {
+    sfx.select();
+    closeOutOfHeartsModal();
+  });
+  portal.querySelector("[data-ooh-backdrop]")?.addEventListener("click", (e) => {
+    if (e.target === e.currentTarget) closeOutOfHeartsModal();
+  });
+  portal.querySelectorAll("[data-ooh-nav]").forEach((el) => {
+    el.addEventListener("click", () => closeOutOfHeartsModal());
+  });
+}
+
+export function openOutOfHeartsModal(options = {}) {
+  if (!activePortalOpts) {
+    prevBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onPortalKeyDown);
+  }
+  activePortalOpts = options;
+  mountPortalMarkup(options);
+}
+
+export function refreshOutOfHeartsModal() {
+  if (!activePortalOpts) return;
+  mountPortalMarkup(activePortalOpts);
+}
+
+export function closeOutOfHeartsModal() {
+  if (!activePortalOpts && !document.getElementById(PORTAL_ID)) return;
+  activePortalOpts = null;
+  window.removeEventListener("keydown", onPortalKeyDown);
+  document.body.style.overflow = prevBodyOverflow;
+  document.getElementById(PORTAL_ID)?.remove();
 }

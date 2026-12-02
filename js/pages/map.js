@@ -1,5 +1,7 @@
 import { bindAppShell, renderAppShell } from "../components/AppShell.js";
-import { renderHeartCooldownBanner } from "../components/HeartPill.js";
+import { getHeartStatus } from "../components/HeartPill.js";
+import { closeOutOfHeartsModal, openOutOfHeartsModal, refreshOutOfHeartsModal } from "../components/OutOfHearts.js";
+import { renderLegendPawIcon, renderPawButton3D } from "../components/PawButton3D.js";
 import { bindSpritePressStates, getQuestSummary } from "../components/UiWidgets.js";
 import { icons } from "../components/icons.js";
 import { esc } from "../core/html.js";
@@ -12,6 +14,7 @@ import { LEVELS, getLevel } from "../data/content.js";
 import { currentLang, t, tx } from "../data/i18n.js";
 
 const SEEN_STAGES_KEY = "pawfsley:seenStages";
+const ZONE_SLIDE_MS = 520;
 
 const PLAY_SVG =
   '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.5 4.8c0-1 1.1-1.6 1.9-1l11.2 7.2c.7.5.7 1.5 0 2L8.4 20.2c-.8.6-1.9 0-1.9-1V4.8z"/></svg>';
@@ -24,8 +27,8 @@ const PAPERCLIP_SVG = `
 
 const SPOTS = {
   1: { x: 10.5, y: 38, zone: 0 },
-  2: { x: 26.5, y: 45, zone: 0 },
-  3: { x: 18.0, y: 71, zone: 0 },
+  2: { x: 18.0, y: 71, zone: 0 },
+  3: { x: 26.5, y: 45, zone: 0 },
   4: { x: 45.0, y: 54, zone: 1 },
   5: { x: 54.0, y: 44, zone: 1 },
   6: { x: 61.5, y: 70, zone: 1 },
@@ -59,6 +62,156 @@ function writeSeenStages(ids) {
   }
 }
 
+function buildSessionGoals(game, questCount, lang) {
+  const isTl = lang === "tl";
+  return [
+    {
+      done: game.completedLevels.length >= 1,
+      label: isTl ? "Tapusin ang 1 Hintuan" : "Finish 1 Story Stop",
+      sub: `${Math.min(game.completedLevels.length, 1)} / 1 ${isTl ? "hintuan" : "stop"}`,
+    },
+    {
+      done: game.learnedSigns.length >= 5,
+      label: isTl ? "Matuto ng 5 Senyas" : "Learn 5 FSL Signs",
+      sub: `${Math.min(game.learnedSigns.length, 5)} / 5 ${isTl ? "senyas" : "signs"}`,
+    },
+    {
+      done: questCount >= 1,
+      label: isTl ? "Magsanay ng 1 Quest" : "Complete 1 Daily Quest",
+      sub: `${Math.min(questCount, 1)} / 1 ${isTl ? "pagsasanay" : `of ${DAILY_QUEST_GOAL}`}`,
+    },
+  ];
+}
+
+function renderMapStop(level, game, selectedId, newlyUnlockedIds) {
+  const spot = SPOTS[level.id];
+  if (!spot) return "";
+
+  const isDone = game.completedLevels.includes(level.id);
+  const isOpen = isLevelUnlocked(level.id, game.completedLevels);
+  const status = isDone ? t("completed") : isOpen ? t("available") : t("locked");
+  const pawState = isDone ? "done" : isOpen ? "open" : "locked";
+  const placeSrc = isOpen ? img.mapPlaces[level.id] : "";
+  const isDropping = isOpen && newlyUnlockedIds.has(level.id);
+
+  return `
+    <button
+      type="button"
+      data-level="${level.id}"
+      data-sfx="${isOpen ? "select" : "wrong"}"
+      aria-label="${esc(`${t("levelN", { n: level.id })}: ${tx(level.place)} (${status})`)}"
+      aria-pressed="${selectedId === level.id}"
+      class="map-paw-btn map-stop-anchor is-${pawState} ${placeSrc ? "has-place" : ""} ${selectedId === level.id ? "is-selected" : ""}"
+      style="left:${spot.x}%;top:${spot.y}%"
+    >
+      <span class="map-stop-visual">
+        <span class="map-paw-sprite">
+          ${renderPawButton3D({ state: pawState, levelNum: level.id })}
+        </span>
+        ${
+          placeSrc
+            ? `<span class="map-place-art ${isDropping ? "is-dropping" : ""}" aria-hidden="true">
+                 <img src="${esc(placeSrc)}" alt="" draggable="false" />
+               </span>`
+            : ""
+        }
+      </span>
+      <span class="map-spot-tag">${level.id}. ${esc(tx(level.place))}</span>
+    </button>
+  `;
+}
+
+function renderExplorerCard(level, { done, unlocked }) {
+  const stagePreviewImg = unlocked
+    ? img.scenes[level.id - 1] || level.scene || img.mapPlaces[level.id]
+    : img.map.sceneLocked;
+
+  const statusKey = done ? "done" : unlocked ? "open" : "locked";
+  const statusLabel = done ? t("completed") : unlocked ? t("available") : t("locked");
+
+  const ctaHtml = unlocked
+    ? done
+      ? `<a href="${hrefFor(`/level/${level.id}`)}" data-map-start-btn class="cel-btn cel-btn--green map-explorer-cta" data-sfx="primary">${icons.rotateCcw("size-5")}<span>${esc(t("replay"))}</span></a>`
+      : `<a href="${hrefFor(`/level/${level.id}`)}" data-map-start-btn class="cel-btn cel-btn--purple map-explorer-cta" data-sfx="primary">${PLAY_SVG}<span>${esc(t("start"))}</span></a>`
+    : `<button type="button" class="cel-btn cel-btn--locked map-explorer-cta" disabled>${icons.lock("size-5")}<span>${esc(t("locked"))}</span></button>`;
+
+  return `
+    <aside class="map-explorer-card" aria-label="${esc(tx(level.place))}">
+      <div class="map-explorer-body">
+        <div class="map-preview-window ${unlocked ? "" : "is-locked"}">
+          <img src="${esc(stagePreviewImg)}" alt="" draggable="false" />
+        </div>
+
+        <div class="map-explorer-meta">
+          <span class="map-explorer-eyebrow">${esc(t("levelN", { n: level.id }))}</span>
+          <span class="map-explorer-status map-explorer-status--${statusKey}">${esc(statusLabel)}</span>
+        </div>
+
+        <h2 class="map-explorer-title">${esc(tx(level.place))}</h2>
+
+        <div class="map-explorer-topic-wrap">
+          <span class="home-topic-pill">
+            <img
+              class="home-topic-pill-paw"
+              src="${esc(img.home.pawWatermark)}"
+              alt=""
+              aria-hidden="true"
+              draggable="false"
+            />
+            <span class="home-topic-pill-inner">${esc(tx(level.topic))}</span>
+          </span>
+        </div>
+
+        <p class="map-explorer-desc">
+          ${esc(unlocked ? tx(level.description) : t("lockedHint"))}
+        </p>
+      </div>
+
+      ${ctaHtml}
+    </aside>
+  `;
+}
+
+function renderSessionGoalsCard(sessionGoals, lang) {
+  return `
+    <section class="session-goals-card" aria-labelledby="session-goals-title">
+      ${PAPERCLIP_SVG}
+
+      <div class="session-goals-head">
+        <div class="session-goals-title-wrap">
+          <img src="${esc(img.map.starIcon)}" alt="" draggable="false" />
+          <h2 id="session-goals-title" class="session-goals-title">
+            ${lang === "tl" ? "MGA LAYUNIN" : "SESSION GOALS"}
+          </h2>
+        </div>
+      </div>
+
+      <span class="session-goals-divider" aria-hidden="true"></span>
+
+      <ul class="session-goals-grid">
+        ${sessionGoals
+          .map(
+            (sg) => `
+              <li class="session-goal-item ${sg.done ? "is-done" : ""}">
+                <img
+                  class="session-goal-box"
+                  src="${esc(sg.done ? img.map.checkedBox : img.map.uncheckedBox)}"
+                  alt=""
+                  draggable="false"
+                />
+                <div class="session-goal-text">
+                  <span class="session-goal-label">${esc(sg.label)}</span>
+                  <span class="session-goal-sub">${esc(sg.sub)}</span>
+                </div>
+              </li>
+            `,
+          )
+          .join("")}
+      </ul>
+    </section>
+  `;
+}
+
 export function mountMapPage(root) {
   const gInitial = getGame();
   let selected = currentLevelId(gInitial);
@@ -73,91 +226,58 @@ export function mountMapPage(root) {
   }
 
   let playedDropSound = false;
-  let initialScrollDone = false;
+  let scrollAnimFrame = 0;
+
+  const cancelScrollAnim = () => {
+    if (scrollAnimFrame) {
+      window.cancelAnimationFrame(scrollAnimFrame);
+      scrollAnimFrame = 0;
+    }
+  };
 
   const scrollToZone = (scroller, z, smooth = true) => {
     if (!scroller) return;
+    cancelScrollAnim();
     const maxScroll = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
-    const target = Math.round((maxScroll / 2) * z);
-    scroller.scrollTo({ left: target, behavior: smooth ? "smooth" : "auto" });
+    const target = Math.round((maxScroll / (ZONES.length - 1)) * z);
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+
+    if (!smooth || reduceMotion) {
+      scroller.scrollLeft = target;
+      return;
+    }
+
+    const start = scroller.scrollLeft;
+    const distance = target - start;
+    if (Math.abs(distance) < 1) {
+      scroller.scrollLeft = target;
+      return;
+    }
+
+    const startTime = performance.now();
+    const step = (now) => {
+      const progress = Math.min(1, (now - startTime) / ZONE_SLIDE_MS);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      scroller.scrollLeft = start + distance * eased;
+      if (progress < 1) {
+        scrollAnimFrame = window.requestAnimationFrame(step);
+      } else {
+        scroller.scrollLeft = target;
+        scrollAnimFrame = 0;
+      }
+    };
+    scrollAnimFrame = window.requestAnimationFrame(step);
   };
 
-  const paint = (smoothMapScroll = true) => {
+  const paint = (preservedScrollLeft = null) => {
     const g = getGame();
     const lang = currentLang();
     const level = getLevel(selected);
     const done = g.completedLevels.includes(selected);
     const unlocked = isLevelUnlocked(selected, g.completedLevels);
-    const stagePreviewImg = unlocked
-      ? img.scenes[selected - 1] || level.scene || img.mapPlaces[selected]
-      : img.map.sceneLocked;
     const { count: questCount } = getQuestSummary();
-
-    const sessionGoals = [
-      {
-        done: g.completedLevels.length >= 1,
-        label: lang === "tl" ? "Tapusin ang 1 Hintuan" : "Finish 1 Story Stop",
-        sub: `${Math.min(g.completedLevels.length, 1)} / 1 ${lang === "tl" ? "hintuan" : "stop"}`,
-      },
-      {
-        done: g.learnedSigns.length >= 5,
-        label: lang === "tl" ? "Matuto ng 5 Senyas" : "Learn 5 FSL Signs",
-        sub: `${Math.min(g.learnedSigns.length, 5)} / 5 ${lang === "tl" ? "senyas" : "signs"}`,
-      },
-      {
-        done: questCount >= 1,
-        label: lang === "tl" ? "Magsanay ng 1 Quest" : "Complete 1 Daily Quest",
-        sub: `${Math.min(questCount, 1)} / 1 ${lang === "tl" ? "pagsasanay" : `of ${DAILY_QUEST_GOAL}`}`,
-      },
-    ];
-
-    const stopsHtml = LEVELS.map((l) => {
-      const spot = SPOTS[l.id];
-      if (!spot) return "";
-
-      const isDone = g.completedLevels.includes(l.id);
-      const isOpen = isLevelUnlocked(l.id, g.completedLevels);
-      const status = isDone ? t("completed") : isOpen ? t("available") : t("locked");
-      const stateCls = isDone ? "is-done" : isOpen ? "is-open" : "is-locked";
-      const restImg = isDone ? img.mapButtons.done : isOpen ? img.mapButtons.open : img.mapButtons.locked;
-      const pressImg = isDone
-        ? img.mapButtons.donePressed
-        : isOpen
-          ? img.mapButtons.openPressed
-          : img.mapButtons.lockedPressed;
-
-      const badgeInner = isDone ? icons.check("size-4") : isOpen ? l.id : icons.lock("size-4");
-      const placeSrc = isOpen ? img.mapPlaces[l.id] : "";
-      const isDropping = isOpen && newlyUnlockedIds.has(l.id);
-
-      return `
-        <button
-          type="button"
-          data-level="${l.id}"
-          data-sfx="${isOpen ? "select" : "wrong"}"
-          aria-label="${esc(`${t("levelN", { n: l.id })}: ${tx(l.place)} — ${status}`)}"
-          aria-pressed="${selected === l.id}"
-          class="map-paw-btn map-stop-anchor ${stateCls} ${placeSrc ? "has-place" : ""} ${selected === l.id ? "is-selected" : ""}"
-          style="left:${spot.x}%;top:${spot.y}%"
-        >
-          <span class="map-stop-visual">
-            <span class="map-paw-sprite">
-              <img class="paw-img-rest" src="${esc(restImg)}" alt="" draggable="false" />
-              <img class="paw-img-press" src="${esc(pressImg)}" alt="" draggable="false" />
-              <span class="map-paw-overlay">${badgeInner}</span>
-            </span>
-            ${
-              placeSrc
-                ? `<span class="map-place-art ${isDropping ? "is-dropping" : ""}" aria-hidden="true">
-                     <img src="${esc(placeSrc)}" alt="" draggable="false" />
-                   </span>`
-                : ""
-            }
-          </span>
-          <span class="map-spot-tag">${l.id}. ${esc(tx(l.place))}</span>
-        </button>
-      `;
-    }).join("");
+    const sessionGoals = buildSessionGoals(g, questCount, lang);
+    const stopsHtml = LEVELS.map((l) => renderMapStop(l, g, selected, newlyUnlockedIds)).join("");
 
     const bodyHtml = `
       <div class="map-page-stack">
@@ -194,7 +314,7 @@ export function mountMapPage(root) {
 
             <div class="map-bottom-bar">
               <span class="cel-paw-pill cel-paw-pill--butter">
-                <span class="cel-paw-pill-inner">
+                <span class="cel-paw-pill-inner" data-map-zone-label>
                   ${esc(ZONES[activeZone][lang] || ZONES[activeZone].en)}
                 </span>
               </span>
@@ -217,100 +337,27 @@ export function mountMapPage(root) {
 
               <div class="map-legend-row" aria-label="Map legend">
                 <span class="map-legend-chip map-legend-chip--done">
-                  <img src="/assets/ui/map/label_completed.png" alt="" draggable="false" />
+                  ${renderLegendPawIcon("done")}
                   ${esc(t("completed"))}
                 </span>
 
                 <span class="map-legend-chip map-legend-chip--open">
-                  <img src="/assets/ui/map/label_available.png" alt="" draggable="false" />
+                  ${renderLegendPawIcon("open")}
                   ${esc(t("available"))}
                 </span>
 
                 <span class="map-legend-chip map-legend-chip--locked">
-                  <img src="/assets/ui/map/label_locked.png" alt="" draggable="false" />
+                  ${renderLegendPawIcon("locked")}
                   ${esc(t("locked"))}
                 </span>
               </div>
             </div>
           </div>
 
-          <aside class="map-explorer-card">
-            <div>
-              <div class="map-preview-window ${unlocked ? "" : "is-locked"}">
-                <img src="${esc(stagePreviewImg)}" alt="" draggable="false" />
-              </div>
-
-              <p class="map-explorer-eyebrow">
-                ${esc(t("levelN", { n: level.id }))}
-              </p>
-
-              <div class="map-explorer-topic-wrap">
-                <span class="home-topic-pill">
-                  <img
-                    class="home-topic-pill-paw"
-                    src="${esc(img.home.pawWatermark)}"
-                    alt=""
-                    aria-hidden="true"
-                    draggable="false"
-                  />
-                  <span class="home-topic-pill-inner">${esc(tx(level.topic))}</span>
-                </span>
-              </div>
-
-              <h2 class="map-explorer-title">${esc(tx(level.place))}</h2>
-
-              <p class="map-explorer-desc">
-                ${esc(unlocked ? tx(level.description) : t("lockedHint"))}
-              </p>
-
-              ${unlocked ? renderHeartCooldownBanner(true, "margin-top:0.65rem") : ""}
-            </div>
-
-            ${
-              unlocked
-                ? done
-                  ? `<a href="${hrefFor(`/level/${level.id}`)}" class="cel-btn cel-btn--green" data-sfx="primary">${icons.rotateCcw("size-5")}<span>${esc(t("replay"))}</span></a>`
-                  : `<a href="${hrefFor(`/level/${level.id}`)}" class="cel-btn cel-btn--purple" data-sfx="primary">${PLAY_SVG}<span>${esc(t("start"))}</span></a>`
-                : `<button type="button" class="cel-btn cel-btn--locked" disabled>${icons.lock("size-5")}<span>${esc(t("locked"))}</span></button>`
-            }
-          </aside>
+          ${renderExplorerCard(level, { done, unlocked })}
         </div>
 
-        <section class="session-goals-card" aria-labelledby="session-goals-title">
-          ${PAPERCLIP_SVG}
-
-          <div class="session-goals-head">
-            <div class="session-goals-title-wrap">
-              <img src="${esc(img.map.starIcon)}" alt="" draggable="false" />
-              <h2 id="session-goals-title" class="session-goals-title">
-                ${lang === "tl" ? "MGA LAYUNIN" : "SESSION GOALS"}
-              </h2>
-            </div>
-          </div>
-
-          <span class="session-goals-divider" aria-hidden="true"></span>
-
-          <ul class="session-goals-grid">
-            ${sessionGoals
-              .map(
-                (sg) => `
-                  <li class="session-goal-item ${sg.done ? "is-done" : ""}">
-                    <img
-                      class="session-goal-box"
-                      src="${esc(sg.done ? img.map.checkedBox : img.map.uncheckedBox)}"
-                      alt=""
-                      draggable="false"
-                    />
-                    <div class="session-goal-text">
-                      <span class="session-goal-label">${esc(sg.label)}</span>
-                      <span class="session-goal-sub">${esc(sg.sub)}</span>
-                    </div>
-                  </li>
-                `,
-              )
-              .join("")}
-          </ul>
-        </section>
+        ${renderSessionGoalsCard(sessionGoals, lang)}
       </div>
     `;
 
@@ -321,53 +368,93 @@ export function mountMapPage(root) {
       bodyHtml,
     });
 
-    bindAppShell(root, paint);
+    bindAppShell(root, () => {
+      refreshOutOfHeartsModal();
+      const currentScroller = root.querySelector("[data-map-scroller]");
+      paint(currentScroller ? currentScroller.scrollLeft : null);
+    });
     bindSpritePressStates(root);
 
     const scroller = root.querySelector("[data-map-scroller]");
+    const prevBtn = root.querySelector("[data-map-prev]");
+    const nextBtn = root.querySelector("[data-map-next]");
+    const zoneLabel = root.querySelector("[data-map-zone-label]");
+    const zoneDots = root.querySelectorAll("[data-map-zone]");
 
-    root.querySelector("[data-map-prev]")?.addEventListener("click", () => {
-      if (activeZone > 0) {
-        activeZone -= 1;
-        paint();
-        scrollToZone(root.querySelector("[data-map-scroller]"), activeZone, true);
+    const syncZoneChrome = (z) => {
+      if (prevBtn) prevBtn.disabled = z <= 0;
+      if (nextBtn) nextBtn.disabled = z >= ZONES.length - 1;
+      if (zoneLabel) {
+        zoneLabel.textContent = ZONES[z][lang] || ZONES[z].en;
+        zoneLabel.classList.remove("is-zone-pop");
+        void zoneLabel.offsetWidth;
+        zoneLabel.classList.add("is-zone-pop");
       }
-    });
-
-    root.querySelector("[data-map-next]")?.addEventListener("click", () => {
-      if (activeZone < ZONES.length - 1) {
-        activeZone += 1;
-        paint();
-        scrollToZone(root.querySelector("[data-map-scroller]"), activeZone, true);
-      }
-    });
-
-    root.querySelectorAll("[data-map-zone]").forEach((dot) => {
-      dot.addEventListener("click", () => {
-        activeZone = Number(dot.getAttribute("data-map-zone"));
-        paint();
-        scrollToZone(root.querySelector("[data-map-scroller]"), activeZone, true);
+      zoneDots.forEach((dot, idx) => {
+        const isCurrent = idx === z;
+        dot.classList.toggle("is-active", isCurrent);
+        dot.setAttribute("aria-selected", String(isCurrent));
       });
+    };
+
+    const goToZone = (nextZone) => {
+      const clamped = Math.max(0, Math.min(ZONES.length - 1, nextZone));
+      if (clamped === activeZone) return;
+      activeZone = clamped;
+      syncZoneChrome(activeZone);
+      scrollToZone(scroller, activeZone, true);
+    };
+
+    prevBtn?.addEventListener("click", () => goToZone(activeZone - 1));
+    nextBtn?.addEventListener("click", () => goToZone(activeZone + 1));
+
+    zoneDots.forEach((dot) => {
+      dot.addEventListener("click", () => {
+        goToZone(Number(dot.getAttribute("data-map-zone")));
+      });
+    });
+
+    root.querySelector("[data-map-start-btn]")?.addEventListener("click", (e) => {
+      if (getHeartStatus().out) {
+        e.preventDefault();
+        sfx.wrong();
+        openOutOfHeartsModal({
+          continueHref: hrefFor(`/level/${level.id}`),
+          continueLabel: done ? t("replay") : t("start"),
+          dismissLabel: t("backToMap"),
+        });
+      }
     });
 
     root.querySelectorAll("[data-level]").forEach((btn) => {
-      btn.addEventListener("pointerdown", () => btn.classList.add("is-pressed"));
-
+      const press = () => btn.classList.add("is-pressed");
       const release = () => btn.classList.remove("is-pressed");
+
+      btn.addEventListener("pointerdown", press);
       btn.addEventListener("pointerup", release);
       btn.addEventListener("pointerleave", release);
       btn.addEventListener("pointercancel", release);
+      btn.addEventListener("keydown", (e) => {
+        if (e.key === " " || e.key === "Enter") press();
+      });
+      btn.addEventListener("keyup", release);
+      btn.addEventListener("blur", release);
 
       btn.addEventListener("click", () => {
+        const currentScroll = scroller ? scroller.scrollLeft : null;
         selected = Number(btn.getAttribute("data-level"));
         activeZone = SPOTS[selected]?.zone ?? activeZone;
         newlyUnlockedIds.clear();
-        paint();
+        paint(currentScroll);
       });
     });
 
-    scrollToZone(scroller, activeZone, false);
-    initialScrollDone = true;
+    if (typeof preservedScrollLeft === "number" && scroller) {
+      scroller.scrollLeft = preservedScrollLeft;
+      scrollToZone(scroller, activeZone, true);
+    } else {
+      scrollToZone(scroller, activeZone, false);
+    }
 
     if (newlyUnlockedIds.size > 0 && !playedDropSound) {
       playedDropSound = true;
@@ -375,5 +462,10 @@ export function mountMapPage(root) {
     }
   };
 
-  paint(false);
+  paint(null);
+
+  return () => {
+    cancelScrollAnim();
+    closeOutOfHeartsModal();
+  };
 }
