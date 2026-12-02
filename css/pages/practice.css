@@ -1226,7 +1226,7 @@
 }
 .qv-slot-card .sv-tile,
 .qv-bank-card .sv-tile {
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 1 / 1;
 }
 .qv-slot-card .sv-tile-emoji,
 .qv-bank-card .sv-tile-emoji {
@@ -1746,7 +1746,7 @@
 .qv-slot-card,
 .qv-bank-card {
   width: 10.8rem;
-  min-height: 8.2rem;
+  min-height: 12.5rem;
   padding: 0.55rem 0.65rem 0.7rem;
   border-radius: 1.25rem;
 }

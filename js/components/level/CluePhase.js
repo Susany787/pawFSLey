@@ -11,7 +11,7 @@ import { icons } from "../icons.js";
 function renderClueDock({ status, canCheck, out }) {
   const toneCls = status === "correct" ? "is-correct" : status === "wrong" ? "is-wrong" : "is-idle";
 
-  let leftHtml = `<span class="qv-dock-hint">${esc(t("dockKeysHint"))}</span>`;
+  let leftHtml = `<span class="qv-dock-hint">${esc(t("clueKeysHint"))}</span>`;
   if (status === "correct") {
     leftHtml = `
       <div class="qv-dock-feedback is-correct" role="status" aria-live="polite">
@@ -224,6 +224,31 @@ export function mountCluePhase(container, { level, onSolved }, signal) {
     });
     container.querySelector("[data-clue-solved]")?.addEventListener("click", onSolved);
   };
+
+    window.addEventListener("keydown", (e) => {
+    if (stage !== "answer" || failed || e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
+    if (e.target instanceof HTMLElement && (e.target.matches("input, textarea, select") || e.target.isContentEditable)) return;
+
+    if (status === "idle" && /^[1-9]$/.test(e.key)) {
+      const btn = container.querySelectorAll("[data-clue-opt]")[Number(e.key) - 1];
+      if (btn && !btn.disabled) {
+        e.preventDefault();
+        btn.click();
+      }
+    }
+
+    if (e.key === "Enter") {
+      if (e.target instanceof HTMLElement && e.target.closest("button, a")) return;
+
+      const selector = status === "correct" ? "[data-clue-solved]" : status === "wrong" ? "[data-clue-retry]" : "[data-clue-check]";
+      const btn = container.querySelector(selector);
+
+      if (btn && !btn.disabled) {
+        e.preventDefault();
+        btn.click();
+      }
+    }
+  }, { signal });
 
   paint();
   signal?.addEventListener("abort", () => videoAc?.abort());
