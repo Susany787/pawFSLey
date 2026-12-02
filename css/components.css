@@ -571,60 +571,23 @@
   place-items: center;
   width: 100%;
   aspect-ratio: 1 / 1;
-  transition: transform 0.14s ease, filter 0.14s ease;
+  transition: transform 0.16s cubic-bezier(0.22, 1.35, 0.36, 1), filter 0.16s ease;
 }
 .map-paw-btn:hover .map-paw-sprite {
-  transform: translateY(-2px) scale(1.07);
+  transform: scale(1.04);
+}
+.map-paw-btn:active .map-paw-sprite,
+.map-paw-btn.is-pressed .map-paw-sprite {
+  transform: scale(0.985);
+}
+.map-paw-btn.is-locked:hover .map-paw-sprite {
+  transform: scale(1.02);
 }
 .map-paw-btn.is-open:not(.is-selected) .map-paw-sprite {
-  animation: pawBeacon 2s ease-in-out infinite;
+  animation: pawBeacon 2.2s ease-in-out infinite;
 }
 .map-paw-btn.is-selected .map-paw-sprite {
-  filter: drop-shadow(0 0 6px #ffd44d) drop-shadow(0 0 2px #ffffff);
-}
-
-.map-paw-sprite img {
-  grid-area: 1 / 1;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  pointer-events: none;
-  filter: drop-shadow(0 3px 5px rgba(38, 29, 79, 0.28));
-}
-.paw-img-press {
-  opacity: 0;
-}
-.map-paw-btn:active .paw-img-rest,
-.map-paw-btn.is-pressed .paw-img-rest {
-  opacity: 0;
-}
-.map-paw-btn:active .paw-img-press,
-.map-paw-btn.is-pressed .paw-img-press {
-  opacity: 1;
-}
-
-.map-paw-overlay {
-  grid-area: 1 / 1;
-  z-index: 2;
-  margin-top: 26%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-display);
-  font-size: clamp(0.9rem, 1.4vw, 1.15rem);
-  font-weight: 700;
-  color: #ffffff;
-  text-shadow: 0 1.5px 2px rgba(45, 16, 84, 0.72);
-  pointer-events: none;
-  transition: transform 0.08s ease;
-}
-.map-paw-btn:active .map-paw-overlay,
-.map-paw-btn.is-pressed .map-paw-overlay {
-  transform: translateY(3px) scale(0.95);
-}
-.map-paw-btn.is-locked .map-paw-overlay {
-  color: #4b4f68;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+  filter: drop-shadow(0 0 6px rgba(255, 212, 77, 0.95)) drop-shadow(0 0 2px #ffffff);
 }
 
 .map-spot-tag {

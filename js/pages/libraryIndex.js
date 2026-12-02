@@ -1,8 +1,11 @@
 import { bindAppShell, renderAppShell } from "../components/AppShell.js";
+import { getHeartStatus } from "../components/HeartPill.js";
+import { closeOutOfHeartsModal, openOutOfHeartsModal, refreshOutOfHeartsModal } from "../components/OutOfHearts.js";
 import { icons } from "../components/icons.js";
 import { esc } from "../core/html.js";
 import { hrefFor } from "../core/router.js";
 import { isLevelUnlocked } from "../core/rules.js";
+import { sfx } from "../core/sound.js";
 import { getGame } from "../core/store.js";
 import { img } from "../data/assets.js";
 import { LESSON_LEVELS } from "../data/content.js";
@@ -55,7 +58,7 @@ export function mountLibraryIndexPage(root) {
           <div class="shelf-book-slot ${isNext ? "is-next" : done ? "is-done" : "is-locked"}">
             ${
               href
-                ? `<a href="${href}" class="shelf-book-link" aria-label="${esc(label)}" data-sfx="${isNext ? "primary" : "select"}">${coverMarkup}</a>`
+                ? `<a href="${href}" ${isNext ? `data-library-next-level="${l.id}"` : ""} class="shelf-book-link" aria-label="${esc(label)}" data-sfx="${isNext ? "primary" : "select"}">${coverMarkup}</a>`
                 : `<div class="shelf-book-link" aria-label="${esc(label)}">${coverMarkup}</div>`
             }
             <div class="library-mobile-plate">
@@ -153,7 +156,25 @@ export function mountLibraryIndexPage(root) {
       subtitle: t("librarySub"),
       bodyHtml,
     });
-    bindAppShell(root, paint);
+    bindAppShell(root, () => {
+      refreshOutOfHeartsModal();
+      paint();
+    });
+
+    root.querySelectorAll("[data-library-next-level]").forEach((link) => {
+      link.addEventListener("click", (e) => {
+        if (getHeartStatus().out) {
+          e.preventDefault();
+          sfx.wrong();
+          const levelId = link.getAttribute("data-library-next-level");
+          openOutOfHeartsModal({
+            continueHref: hrefFor(`/level/${levelId}`),
+            continueLabel: t("start"),
+            dismissLabel: t("back"),
+          });
+        }
+      });
+    });
 
     root.querySelector("[data-shelf-prev]")?.addEventListener("click", () => {
       if (page > 0) {
@@ -175,4 +196,8 @@ export function mountLibraryIndexPage(root) {
     });
   };
   paint();
+
+  return () => {
+    closeOutOfHeartsModal();
+  };
 }

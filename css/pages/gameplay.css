@@ -1307,24 +1307,24 @@
   user-select: none;
 }
 .ooh-backdrop {
-  position: absolute;
+  position: fixed;
   inset: 0;
-  z-index: 40;
+  z-index: 120;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 1.25rem;
-  background: rgba(45, 28, 99, 0.36);
-  backdrop-filter: blur(4px);
+  background: rgba(45, 28, 99, 0.38);
+  backdrop-filter: blur(5px);
 }
 .ooh-modal {
   width: 100%;
-  max-width: 46.5rem;
+  max-width: 43.5rem;
   display: grid;
-  grid-template-columns: 15.25rem minmax(0, 1fr);
-  gap: 1.85rem;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  gap: 1.65rem;
   align-items: center;
-  padding: 1.25rem 2.25rem 1.25rem 1.25rem;
+  padding: 1.2rem 1.9rem 1.2rem 1.2rem;
   border-radius: 2rem;
   border: 5px solid #bca6f2;
   background: #fffdf8;
@@ -1393,31 +1393,65 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  justify-content: center;
   text-align: left;
-  gap: 0.7rem;
+  padding: 0.4rem 0;
+  gap: 1.1rem;
+}
+.ooh-right-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.55rem;
 }
 .ooh-right-panel .ooh-title {
   margin: 0;
-  font-size: clamp(1.85rem, 2.8vw, 2.3rem);
-  line-height: 1.1;
+  font-size: clamp(1.8rem, 2.6vw, 2.2rem);
+  line-height: 1.12;
 }
 .ooh-right-panel .ooh-sub {
   margin: 0;
   max-width: 24.5rem;
-  font-size: 1.04rem;
-  font-weight: 700;
-  line-height: 1.48;
-  color: #3d2f6b;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #4b3e73;
 }
 .dark .ooh-right-panel .ooh-sub {
   color: var(--ink-soft);
 }
+.ooh-tip-panel {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  max-width: 23.5rem;
+  padding: 0.65rem 1rem;
+  border-radius: 0.95rem;
+  border: 1.5px solid #f2d98d;
+  background: #fff6d9;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #6b470c;
+  box-sizing: border-box;
+}
+.ooh-tip-ico {
+  display: inline-flex;
+  color: #d98c14;
+  flex-shrink: 0;
+}
+.dark .ooh-tip-panel {
+  background: var(--stage);
+  border-color: var(--border);
+  color: var(--ink);
+}
 .ooh-actions {
-  margin-top: 0.6rem;
+  margin-top: 0.3rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 1.25rem;
+  gap: 1.35rem;
 }
 .ooh-actions .ooh-primary-btn {
   width: auto;
@@ -1432,7 +1466,9 @@
   display: inline-flex;
   align-items: center;
   padding: 0.45rem 0.7rem;
+  border: 0;
   border-radius: 0.75rem;
+  background: transparent;
   font-family: var(--font-display);
   font-size: 1.08rem;
   font-weight: 700;
@@ -1440,6 +1476,7 @@
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 4px;
+  cursor: pointer;
   transition: background-color 0.14s ease, color 0.14s ease, transform 0.12s ease;
 }
 .ooh-map-link:hover {
@@ -1478,6 +1515,9 @@
   .ooh-right-panel {
     align-items: center;
     text-align: center;
+  }
+  .ooh-right-copy {
+    align-items: center;
   }
   .ooh-actions {
     width: 100%;
