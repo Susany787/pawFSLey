@@ -894,7 +894,7 @@ export const LEVELS = [
   {
     id: 9,
     day: 3,
-    topic: { en: "Christmas and Community Celebrations", tl: "Pasko at mga Pagdiriwang sa Komunidad" },
+    place: { en: "Plaza", tl: "Plasa" },
     topic: { en: "Christmas Celebrations", tl: "Pagdiriwang ng Pasko" },
     description: {
       en: "Help prepare the town plaza for Christmas, learn festive FSL signs, and discover a new trail leading to Parsley.",
