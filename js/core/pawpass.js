@@ -427,7 +427,7 @@ export async function downloadPawPassPng({
   pin,
   stickers,
   backupCode,
-  trailSrc = "./assets/ui/pawpass_trail.png",
+  bannerBgSrc = "./assets/ui/pawpass_name_banner_bg.jpg",
   stampSrc = "./assets/ui/pawpass_stamp.png",
   logoSrc = "./assets/logo.png",
 }) {
@@ -513,8 +513,8 @@ export async function downloadPawPassPng({
   drawNotch(seamX, ty + th, Math.PI, Math.PI * 2);
 
   // Load images in parallel
-  const [trailImg, stampImg, logoImg, ...stickerImgs] = await Promise.all([
-    loadImage(trailSrc),
+  const [bannerBgImg, stampImg, logoImg, ...stickerImgs] = await Promise.all([
+    loadImage(bannerBgSrc),
     loadImage(stampSrc),
     loadImage(logoSrc),
     ...(stickers || []).map(async (id) => {
@@ -586,7 +586,7 @@ export async function downloadPawPassPng({
   ctx.textAlign = "center";
   ctx.fillText("BACKUP STUB", seamX + stubW / 2, ty + 43);
 
-  // Main Body: Full-Width Explorer Identity Banner with Passport Guilloche & Paw-Trail Backdrop
+  // Main Body: Full-Width Explorer Identity Banner with Custom Passport Backdrop Image
   const bxMain = tx + 34;
   const byBanner = ty + headH + 28;
   const bwMain = seamX - tx - 68;
@@ -594,127 +594,15 @@ export async function downloadPawPassPng({
 
   ctx.save();
   roundRectPath(ctx, bxMain, byBanner, bwMain, bhBanner, 24);
-  const bannerGrad = ctx.createLinearGradient(bxMain, byBanner, bxMain + bwMain, byBanner + bhBanner);
-  bannerGrad.addColorStop(0, "#F7F3FF");
-  bannerGrad.addColorStop(0.58, "#F1EAFF");
-  bannerGrad.addColorStop(1, "#FFF6E2");
-  ctx.fillStyle = bannerGrad;
+  ctx.fillStyle = "#F6F2FF";
   ctx.fill();
   ctx.clip();
-
-  // Passport guilloche wave ribbons
-  const drawWave = (yOff, color, lw, alpha) => {
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.strokeStyle = color;
-    ctx.lineWidth = lw;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(bxMain + bwMain * 0.34, byBanner + bhBanner + yOff);
-    ctx.bezierCurveTo(
-      bxMain + bwMain * 0.52,
-      byBanner + bhBanner * 0.45 + yOff,
-      bxMain + bwMain * 0.68,
-      byBanner + bhBanner * 0.25 + yOff,
-      bxMain + bwMain + 10,
-      byBanner + yOff - 4,
-    );
-    ctx.stroke();
-    ctx.restore();
-  };
-  drawWave(2, "#D9CAFA", 2.5, 0.85);
-  drawWave(14, "#E5DAFC", 2, 0.9);
-  drawWave(26, "#F3D99B", 2.2, 0.78);
-
-  // Dashed explorer trail
-  ctx.save();
-  ctx.globalAlpha = 0.75;
-  ctx.strokeStyle = "#C4AEF2";
-  ctx.lineWidth = 2.6;
-  ctx.setLineDash([7, 8]);
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.moveTo(bxMain + bwMain * 0.46, byBanner + bhBanner * 0.78);
-  ctx.bezierCurveTo(
-    bxMain + bwMain * 0.58,
-    byBanner + bhBanner * 0.56,
-    bxMain + bwMain * 0.71,
-    byBanner + bhBanner * 0.44,
-    bxMain + bwMain * 0.86,
-    byBanner + bhBanner * 0.34,
-  );
-  ctx.stroke();
-  ctx.restore();
-
-  // Stepping pastel paw prints
-  const drawMiniPaw = (px, py, rot, sc, fill, alpha) => {
-    ctx.save();
-    ctx.translate(px, py);
-    ctx.rotate(rot);
-    ctx.scale(sc, sc);
-    ctx.globalAlpha = alpha;
-    ctx.fillStyle = fill;
-    ctx.beginPath();
-    ctx.ellipse(0, 6, 9, 7, 0, 0, Math.PI * 2);
-    ctx.fill();
-    for (const [cx, cy, r] of [
-      [-9, -4, 3.6],
-      [-3, -9, 3.8],
-      [4, -9, 3.8],
-      [9.5, -3.5, 3.6],
-    ]) {
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
-  };
-  drawMiniPaw(bxMain + bwMain * 0.53, byBanner + bhBanner * 0.67, -0.32, 0.9, "#C9B3F6", 0.68);
-  drawMiniPaw(bxMain + bwMain * 0.64, byBanner + bhBanner * 0.52, -0.18, 0.98, "#8EE0C6", 0.7);
-  drawMiniPaw(bxMain + bwMain * 0.76, byBanner + bhBanner * 0.35, -0.1, 1.05, "#F3CA6B", 0.75);
-
-  // Embossed Explorer Club compass seal watermark on far right
-  const sealX = bxMain + bwMain - 46;
-  const sealY = byBanner + bhBanner / 2;
-  ctx.save();
-  ctx.translate(sealX, sealY);
-  ctx.globalAlpha = 0.36;
-  ctx.beginPath();
-  ctx.arc(0, 0, 44, 0, Math.PI * 2);
-  ctx.setLineDash([6, 5]);
-  ctx.strokeStyle = "#9B7BE3";
-  ctx.lineWidth = 2.8;
-  ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.beginPath();
-  ctx.arc(0, 0, 34, 0, Math.PI * 2);
-  ctx.strokeStyle = "#D9A83E";
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(0, 0, 22, 0, Math.PI * 2);
-  ctx.fillStyle = "#EFE6FF";
-  ctx.fill();
-  ctx.strokeStyle = "#B69CED";
-  ctx.lineWidth = 1.8;
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(0, -30);
-  ctx.lineTo(5.5, -6.5);
-  ctx.lineTo(29, 0);
-  ctx.lineTo(5.5, 6.5);
-  ctx.lineTo(0, 30);
-  ctx.lineTo(-5.5, 6.5);
-  ctx.lineTo(-29, 0);
-  ctx.lineTo(-5.5, -6.5);
-  ctx.closePath();
-  ctx.fillStyle = "#B598EE";
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(0, 0, 5.2, 0, Math.PI * 2);
-  ctx.fillStyle = "#F6C85A";
-  ctx.fill();
-  ctx.restore();
+  if (bannerBgImg) {
+    const scale = Math.max(bwMain / bannerBgImg.width, bhBanner / bannerBgImg.height);
+    const dw = bannerBgImg.width * scale;
+    const dh = bannerBgImg.height * scale;
+    ctx.drawImage(bannerBgImg, bxMain + bwMain - dw, byBanner + (bhBanner - dh) / 2, dw, dh);
+  }
   ctx.restore();
 
   roundRectPath(ctx, bxMain, byBanner, bwMain, bhBanner, 24);

@@ -2025,11 +2025,14 @@
   min-height: 5.1rem;
   overflow: hidden;
 }
-.pp-banner-bg-svg {
+.pp-banner-bg-svg,
+.pp-banner-bg-img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  object-fit: cover;
+  object-position: right center;
   pointer-events: none;
   user-select: none;
   z-index: 1;

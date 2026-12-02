@@ -447,38 +447,13 @@ export function mountWelcomePage(root, signal) {
 
                     <div class="pp-ticket-body">
                       <div class="pp-pass-identity-banner">
-                        <svg class="pp-banner-bg-svg" viewBox="0 0 560 96" preserveAspectRatio="xMaxYMid slice" fill="none" aria-hidden="true">
-                          <!-- Subtle passport security guilloche ribbons -->
-                          <path d="M180 98 C255 62, 325 22, 412 34 C475 43, 515 16, 566 -6" stroke="#D9CAFA" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
-                          <path d="M205 104 C282 70, 344 36, 428 48 C488 57, 526 32, 570 10" stroke="#E5DAFC" stroke-width="1.6" stroke-linecap="round" opacity="0.9"/>
-                          <path d="M235 108 C312 78, 368 50, 446 62 C500 70, 535 50, 572 32" stroke="#F3D99B" stroke-width="1.8" stroke-linecap="round" opacity="0.75"/>
-                          <!-- Dashed explorer route trail -->
-                          <path d="M258 76 C305 56, 355 58, 398 40 C430 26, 456 26, 480 34" stroke="#C4AEF2" stroke-width="2.2" stroke-dasharray="5 6" stroke-linecap="round" opacity="0.75"/>
-                          <!-- Stepping pastel paw prints echoing the 3 pass colors -->
-                          <g transform="translate(292 64) rotate(-18) scale(0.72)" fill="#C9B3F6" opacity="0.65">
-                            <ellipse cx="0" cy="6" rx="9" ry="7"/>
-                            <circle cx="-9" cy="-4" r="3.6"/><circle cx="-3" cy="-9" r="3.8"/>
-                            <circle cx="4" cy="-9" r="3.8"/><circle cx="9.5" cy="-3.5" r="3.6"/>
-                          </g>
-                          <g transform="translate(356 50) rotate(-10) scale(0.78)" fill="#8EE0C6" opacity="0.68">
-                            <ellipse cx="0" cy="6" rx="9" ry="7"/>
-                            <circle cx="-9" cy="-4" r="3.6"/><circle cx="-3" cy="-9" r="3.8"/>
-                            <circle cx="4" cy="-9" r="3.8"/><circle cx="9.5" cy="-3.5" r="3.6"/>
-                          </g>
-                          <g transform="translate(422 33) rotate(-6) scale(0.84)" fill="#F3CA6B" opacity="0.72">
-                            <ellipse cx="0" cy="6" rx="9" ry="7"/>
-                            <circle cx="-9" cy="-4" r="3.6"/><circle cx="-3" cy="-9" r="3.8"/>
-                            <circle cx="4" cy="-9" r="3.8"/><circle cx="9.5" cy="-3.5" r="3.6"/>
-                          </g>
-                          <!-- Embossed Explorer Club compass seal watermark on far right -->
-                          <g transform="translate(514 48)" opacity="0.34">
-                            <circle cx="0" cy="0" r="38" stroke="#9B7BE3" stroke-width="2.4" stroke-dasharray="5 4"/>
-                            <circle cx="0" cy="0" r="29" stroke="#D9A83E" stroke-width="1.8"/>
-                            <circle cx="0" cy="0" r="19" fill="#EFE6FF" stroke="#B69CED" stroke-width="1.6"/>
-                            <path d="M0 -26 L4.5 -5.5 L25 0 L4.5 5.5 L0 26 L-4.5 5.5 L-25 0 L-4.5 -5.5 Z" fill="#B598EE"/>
-                            <circle cx="0" cy="0" r="4.5" fill="#F6C85A"/>
-                          </g>
-                        </svg>
+                        <img
+                          src="${img.pawpassNameBannerBg}"
+                          alt=""
+                          class="pp-banner-bg-img"
+                          aria-hidden="true"
+                          draggable="false"
+                        />
                         <div class="pp-pass-identity-copy">
                           <span class="pp-pass-label">${lang === "tl" ? "PANGALAN NG EXPLORER" : "EXPLORER NAME"}</span>
                           <span class="pp-pass-username">${esc(createdPass.username)}</span>
@@ -992,7 +967,7 @@ export function mountWelcomePage(root, signal) {
           pin: createdPass.pin,
           stickers: createdPass.stickers,
           backupCode: createdPass.backupCode,
-          trailSrc: img.pawpassTrail,
+          bannerBgSrc: img.pawpassNameBannerBg,
           stampSrc: img.pawpassStamp,
           logoSrc: img.logo,
         });
