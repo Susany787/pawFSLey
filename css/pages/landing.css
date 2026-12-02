@@ -2405,7 +2405,7 @@
   text-transform: uppercase;
 }
 .pp-mode-toggle {
-  margin-top: 0.75rem;
+  margin-top: 1.15rem;
 }
 
 /* Tablet / Narrow Split-Ticket Breakpoint (<= 760px) */
@@ -2541,7 +2541,7 @@
     aspect-ratio: 1 / 0.72;
   }
   .pp-mode-toggle {
-    margin-top: 0.4rem;
+    margin-top: 0.9rem;
   }
   .pp-ready-stage {
     padding: 0.35rem 1.25rem 1rem;
