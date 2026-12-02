@@ -3,7 +3,7 @@ import { icons } from "../components/icons.js";
 import { esc } from "../core/html.js";
 import { hrefFor, navigate } from "../core/router.js";
 import { sfx } from "../core/sound.js";
-import { actions, getGame } from "../core/store.js";
+import { actions, getGame, switchAccount } from "../core/store.js";
 import { img } from "../data/assets.js";
 import { neighborName } from "../data/content.js";
 import { currentLang, t } from "../data/i18n.js";
@@ -105,6 +105,16 @@ function renderOnboardingStepper(step, shotIdx) {
 const InfoCircleIcon = `
   <span class="ob-info-ico" aria-hidden="true">i</span>
 `;
+
+function renderSetupLangPill(lang) {
+  return `
+    <div class="pp-lang-pill" role="group" aria-label="Language">
+      <button type="button" data-lang="en" class="pp-lang-seg is-left ${lang === "en" ? "is-active" : ""}" aria-pressed="${lang === "en"}">ENG</button>
+      <span class="pp-lang-sep" aria-hidden="true"></span>
+      <button type="button" data-lang="tl" class="pp-lang-seg is-right ${lang === "tl" ? "is-active" : ""}" aria-pressed="${lang === "tl"}">TAG</button>
+    </div>
+  `;
+}
 
 export function mountSetupPage(root, signal) {
   const initialDraft = readDraftAuth();
@@ -229,12 +239,13 @@ export function mountSetupPage(root, signal) {
     const clean = nickname.trim().slice(0, 16);
     if (!gender || !clean) return;
     const draft = readDraftAuth();
-    if (getGame().profile) actions.resetAll();
+    const accountUsername = draft.username || clean;
+    switchAccount(accountUsername, { reset: true });
     actions.setProfile({
       mode: "together",
       gender,
       nickname: clean,
-      username: draft.username || clean,
+      username: accountUsername,
       authMethod: draft.authMethod || "pawpass",
     });
     navigate(dest);
@@ -283,7 +294,7 @@ export function mountSetupPage(root, signal) {
 
             ${renderOnboardingStepper(step, shotIdx)}
 
-            <img src="${img.logo}" alt="PawFSLey" class="ob-mini-logo" draggable="false" />
+            ${renderSetupLangPill(currentLang())}
           </div>
 
           <div class="game-frame-body">
@@ -581,6 +592,17 @@ export function mountSetupPage(root, signal) {
     `;
 
     paintCloud();
+
+    root.querySelectorAll("[data-lang]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextLang = btn.getAttribute("data-lang");
+        if (nextLang && nextLang !== currentLang()) {
+          sfx.tap();
+          actions.setSettings({ lang: nextLang });
+          paint();
+        }
+      });
+    });
 
     const syncComicCamera = () => {
       const curShot = shots[shotIdx];
