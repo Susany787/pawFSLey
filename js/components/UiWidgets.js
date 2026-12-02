@@ -77,18 +77,44 @@ export function renderSignsRing(compact = false) {
   const n = g.learnedSigns.length;
   const r = 34;
   const c = 2 * Math.PI * r;
-  const pct = n / TOTAL_SIGNS;
+  const pct = Math.min(1, n / TOTAL_SIGNS);
+  const progress = c * pct;
+  const segment = progress / 3;
+  const overlap = 6;
   const size = compact ? "4rem" : "6rem";
 
+  const colors = ["#F472B6", "#FB7185", "#FCD34D"];
+
+  const ringSegments = [2, 1, 0].map((i) => {
+  const color = colors[i];
+    const offset = i * (segment - overlap);
+    const length = Math.min(segment + overlap, progress - offset);
+
+    return `
+      <circle
+        cx="45"
+        cy="45"
+        r="${r}"
+        fill="none"
+        stroke="${color}"
+        stroke-width="12"
+        stroke-linecap="round"
+        stroke-dasharray="${Math.max(0, length)} ${c}"
+        stroke-dashoffset="${-offset}"
+        transform="rotate(-90 45 45)"
+      />
+    `;
+  }).join("");
+
   return `
-    <div style="display:flex;flex-direction:column;align-items:center;gap:0.35rem;border-radius:1rem;border:2px solid color-mix(in oklab, var(--snow) 35%, transparent);background:var(--teal);padding:0.75rem;color:var(--teal-foreground);box-shadow:var(--shadow-chunky-sm)">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:0.35rem;border-radius:1rem;border:none;background:#69DFC7;padding:0.75rem;color:#1C5B4E;box-shadow:0 5px 0 #3DB8A0">
       <svg viewBox="0 0 90 90" style="width:${size};height:${size}" role="img" aria-label="${n} / ${TOTAL_SIGNS}">
-        <circle cx="45" cy="45" r="${r}" stroke-width="12" fill="none" stroke="color-mix(in oklab, var(--surface) 65%, transparent)" />
-        <circle cx="45" cy="45" r="${r}" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="${c * pct} ${c}" transform="rotate(-90 45 45)" stroke="var(--butter)" style="transition:all 0.7s ease" />
-        <circle cx="45" cy="45" r="24" fill="color-mix(in oklab, var(--surface) 95%, transparent)" />
-        <text x="45" y="53" text-anchor="middle" fill="var(--ink)" class="font-display" style="font-size:24px;font-weight:800">${n}</text>
+        <circle cx="45" cy="45" r="${r}" stroke-width="12" fill="none" stroke="rgba(255,255,255,0.35)" />
+        ${ringSegments}
+        <circle cx="45" cy="45" r="24" fill="#69DFC7" />
+        <text x="45" y="53" text-anchor="middle" fill="#FFFFFF" class="font-display" style="font-size:24px;font-weight:800">${n}</text>
       </svg>
-      <span style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.04em">
+      <span style="font-family:Nunito,sans-serif;font-size:0.72rem;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;color:#1C5B4E">
         ${tl ? `sa ${TOTAL_SIGNS} senyas` : `of ${TOTAL_SIGNS} signs`}
       </span>
     </div>

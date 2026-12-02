@@ -47,6 +47,7 @@ export const img = {
     signVideoIcon: "./assets/ui/home/sign-video-icon.png",
     sparkles: "./assets/ui/home/sparkles.png",
     pawWatermark: "./assets/ui/home/home-paw-watermark.png",
+    finalParsleyFound: "./assets/ui/map/scene_final_parsley_found.png",
   },
 
   map: {

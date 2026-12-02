@@ -52,7 +52,7 @@
 
 /*  PURE-CSS SHARED COMPONENTS  */
 
-/* 1. Unified Pill Utility (single source of truth across all screens) */
+/* 1. Unified Pill Utility */
 .ui-pill {
   display: inline-flex;
   align-items: center;

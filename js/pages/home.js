@@ -53,8 +53,7 @@ export function mountHomePage(root, signal) {
 
           <div>
             <div class="home-postcard-photo">
-              <img class="home-scene-img" src="${esc(allDone ? img.scenes[8] : level.scene)}" alt="" draggable="false" />
-              ${allDone ? `<img src="${img.parsley}" alt="Parsley" class="animate-bob" style="position:absolute;bottom:0.5rem;right:1rem;width:6.2rem" />` : ""}
+              <img class="home-scene-img" src="${esc(allDone ? img.home.finalParsleyFound : level.scene)}" alt="" draggable="false" />
             </div>
               <div class="home-postcard-body">
                 <img
@@ -102,7 +101,7 @@ export function mountHomePage(root, signal) {
           <div class="home-cta-wrap">
             ${
               allDone
-                ? `<a href="${hrefFor("/map")}" class="cel-btn cel-btn--purple" data-sfx="primary">${PLAY_SVG}<span>${esc(t("replayAny"))}</span></a>`
+                ? `<a href="${hrefFor("/map")}" class="cel-btn cel-btn--green home-replay-cta" data-sfx="primary">${icons.rotateCcw("size-5")}<span>${esc(t("replayBtn"))}</span></a>`
                 : `<a href="${hrefFor(`/level/${level.id}`)}" data-home-start-btn class="cel-btn cel-btn--purple" data-sfx="primary">${PLAY_SVG}<span>${esc(ctaText)}</span></a>`
             }
           </div>
@@ -124,7 +123,7 @@ export function mountHomePage(root, signal) {
                 ${shown
                   .map((b) => {
                     const has = g.badges.includes(b.id);
-                    const artSrc = has ? img.badges.byId[b.id] || img.badges.badgeEmpty : img.badges.badgeEmpty;
+                    const artSrc = has ? img.badges.byId[b.id] : img.badges.emptyById[b.id];
                     return `
                       <div class="home-badge-slot" title="${esc(tx(b.label))}">
                         <img src="${esc(artSrc)}" alt="${esc(tx(b.label))}" draggable="false" />
