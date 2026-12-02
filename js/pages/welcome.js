@@ -562,7 +562,7 @@ export function mountWelcomePage(root, signal) {
             </header>
 
             <div class="ob-auth-stage">
-              <section class="ob-auth-card pp-auth-card animate-pop">
+              <section class="ob-auth-card pp-auth-card pp-login-card animate-pop">
                 ${renderPeekingParsley()}
 
                 <h1 class="ob-auth-title">${esc(t("logInTitle"))}</h1>
@@ -703,7 +703,7 @@ export function mountWelcomePage(root, signal) {
             </header>
 
             <div class="ob-auth-stage">
-              <section class="ob-auth-card pp-auth-card animate-pop">
+              <section class="ob-auth-card pp-auth-card pp-login-card animate-pop">
                 ${renderPeekingParsley()}
 
                 <h1 class="ob-auth-title">${esc(t("resetPinTitle"))}</h1>
