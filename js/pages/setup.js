@@ -428,10 +428,13 @@ export function mountSetupPage(root, signal) {
             ${step === 3 ? `
               <form data-nick-form class="gp-docked-phase animate-pop">
                 <div class="ob-center-stage ob-nick-stage">
-                  <!-- Top Row: Neighbor Question Comic Bubble -->
+                  <!-- Top Row: Neighbor Question Comic Bubble (Left -> Right) -->
                   <div class="ob-nick-row ob-nick-row--neighbor">
-                    <div class="ob-nick-avatar ob-nick-avatar--sm">
-                      <img src="${neighborAvatar}" alt="${esc(neighbor)}" draggable="false" />
+                    <div class="ob-nick-speaker-col">
+                      <div class="ob-nick-avatar">
+                        <img src="${neighborAvatar}" alt="${esc(neighbor)}" draggable="false" />
+                      </div>
+                      <span class="ob-nick-gender-tag ob-nick-gender-tag--neighbor">${esc(neighbor)}</span>
                     </div>
                     <div class="ob-speech ob-speech--neighbor">
                       <span class="ob-speech-tag is-coral">${esc(tl ? `TANONG NI ${neighbor.toUpperCase()}` : `${neighbor.toUpperCase()} ASKS`)}</span>
@@ -439,17 +442,13 @@ export function mountSetupPage(root, signal) {
                     </div>
                   </div>
 
-                  <!-- Bottom Hero Row: Your Interactive Comic Reply Bubble -->
+                  <!-- Bottom Hero Row: Your Interactive Comic Reply Bubble (Right -> Left) -->
                   <div class="ob-nick-row ob-nick-row--player">
-                    <div class="ob-nick-player-col">
-                      <div class="ob-nick-avatar ob-nick-avatar--lg">
-                        ${renderPlayerAvatar(chosenGender, "width:100%;height:100%")}
-                      </div>
-                      <span class="ob-nick-gender-tag ob-nick-gender-tag--${chosenGender}">${esc(t(chosenGender))}</span>
-                    </div>
-
                     <div class="ob-speech ob-speech--reply">
-                      <span class="ob-speech-tag is-lavender">${esc(tl ? "ANG IYONG SAGOT SA KOMIKS" : "YOUR COMIC REPLY")}</span>
+                      <div class="ob-speech-head-row">
+                        <span class="ob-speech-tag is-lavender">${esc(tl ? "ANG IYONG SAGOT SA KOMIKS" : "YOUR COMIC REPLY")}</span>
+                        <span class="ob-nick-help">${esc(t("nicknameHelp"))}</span>
+                      </div>
 
                       <div class="ob-nick-sentence">
                         <span class="ob-nick-static">“Ako si</span>
@@ -465,14 +464,22 @@ export function mountSetupPage(root, signal) {
                         <span class="ob-nick-static">!”</span>
                       </div>
 
-                      <div class="ob-nick-chips" role="group" aria-label="${esc(tl ? "Halimbawa ng palayaw" : "Nickname ideas")}">
-                        ${STARTER_NAMES.map(
-                          (idea, idx) =>
-                            `<button type="button" data-nick-chip="${idea}" class="ob-nick-chip ob-nick-chip--${idx} ${clean.toLowerCase() === idea.toLowerCase() ? "is-active" : ""}">${idea}</button>`,
-                        ).join("")}
+                      <div class="ob-nick-ideas-row">
+                        <span class="ob-nick-ideas-label">${esc(tl ? "Subukan:" : "Quick ideas:")}</span>
+                        <div class="ob-nick-chips" role="group" aria-label="${esc(tl ? "Halimbawa ng palayaw" : "Nickname ideas")}">
+                          ${STARTER_NAMES.map(
+                            (idea, idx) =>
+                              `<button type="button" data-nick-chip="${idea}" class="ob-nick-chip ob-nick-chip--${idx} ${clean.toLowerCase() === idea.toLowerCase() ? "is-active" : ""}">${idea}</button>`,
+                          ).join("")}
+                        </div>
                       </div>
+                    </div>
 
-                      <p class="ob-nick-help">${esc(t("nicknameHelp"))}</p>
+                    <div class="ob-nick-speaker-col">
+                      <div class="ob-nick-avatar">
+                        ${renderPlayerAvatar(chosenGender, "width:100%;height:100%")}
+                      </div>
+                      <span class="ob-nick-gender-tag ob-nick-gender-tag--${chosenGender}">${esc(t(chosenGender))}</span>
                     </div>
                   </div>
                 </div>
