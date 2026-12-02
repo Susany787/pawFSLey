@@ -969,7 +969,6 @@ export function mountWelcomePage(root, signal) {
           backupCode: createdPass.backupCode,
           bannerBgSrc: img.pawpassNameBannerBg,
           stampSrc: img.pawpassStamp,
-          logoSrc: img.logo,
         });
         passCardSaved = true;
         const btn = root.querySelector("[data-download-pass]");

@@ -429,7 +429,6 @@ export async function downloadPawPassPng({
   backupCode,
   bannerBgSrc = "./assets/ui/pawpass_name_banner_bg.jpg",
   stampSrc = "./assets/ui/pawpass_stamp.png",
-  logoSrc = "./assets/logo.png",
 }) {
   const W = 1200;
   const H = 560;
@@ -513,10 +512,9 @@ export async function downloadPawPassPng({
   drawNotch(seamX, ty + th, Math.PI, Math.PI * 2);
 
   // Load images in parallel
-  const [bannerBgImg, stampImg, logoImg, ...stickerImgs] = await Promise.all([
+  const [bannerBgImg, stampImg, ...stickerImgs] = await Promise.all([
     loadImage(bannerBgSrc),
     loadImage(stampSrc),
-    loadImage(logoSrc),
     ...(stickers || []).map(async (id) => {
       const item = getStickerById(id);
       if (!item) return null;

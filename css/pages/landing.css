@@ -2101,7 +2101,6 @@
   min-height: 5.1rem;
   overflow: hidden;
 }
-.pp-banner-bg-svg,
 .pp-banner-bg-img {
   position: absolute;
   inset: 0;
@@ -2137,19 +2136,6 @@
   line-height: 1.08;
   word-break: break-word;
 }
-.pp-banner-bg-art {
-  position: absolute;
-  right: 0.9rem;
-  top: 50%;
-  transform: translateY(-50%);
-  width: clamp(9.5rem, 24vw, 13.5rem);
-  height: auto;
-  max-height: 82%;
-  object-fit: contain;
-  pointer-events: none;
-  z-index: 1;
-}
-
 /* Side-by-Side Equal-Height Credential Trays */
 .pp-pass-trays {
   display: grid;

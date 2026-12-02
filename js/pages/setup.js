@@ -17,35 +17,40 @@ function readDraftAuth() {
   }
 }
 
-const GIRL_PROLOGUE_SHOTS = [
-  { page: 1, mediaType: "image", src: img.comics.prologue.girl.p1, aspect: "1024 / 819", ar: 1024 / 819, panelLabel: "Panel 1", cx: 34, cy: 27.5, zoom: 2.08 },
-  { page: 1, mediaType: "image", src: img.comics.prologue.girl.p1, aspect: "1024 / 819", ar: 1024 / 819, panelLabel: "Panel 2", cx: 80, cy: 27, zoom: 2.04 },
-  { page: 1, mediaType: "image", src: img.comics.prologue.girl.p1, aspect: "1024 / 819", ar: 1024 / 819, panelLabel: "Panel 3", cx: 20.5, cy: 72, zoom: 2.08 },
-  { page: 1, mediaType: "image", src: img.comics.prologue.girl.p1, aspect: "1024 / 819", ar: 1024 / 819, panelLabel: "Panel 4", cx: 66, cy: 72, zoom: 2.08 },
-  { page: 2, mediaType: "image", src: img.comics.prologue.girl.p2, aspect: "1024 / 819", ar: 1024 / 819, panelLabel: "Panel 5", cx: 25, cy: 28.5, zoom: 2.08 },
-  { page: 2, mediaType: "image", src: img.comics.prologue.girl.p2, aspect: "1024 / 819", ar: 1024 / 819, panelLabel: "Panel 6", cx: 70, cy: 27, zoom: 2.02 },
-  { page: 2, mediaType: "image", src: img.comics.prologue.girl.p2, aspect: "1024 / 819", ar: 1024 / 819, panelLabel: "Panel 7", cx: 28.5, cy: 71.5, zoom: 2.08 },
-  { page: 2, mediaType: "image", src: img.comics.prologue.girl.p2, aspect: "1024 / 819", ar: 1024 / 819, panelLabel: "Panel 8", cx: 75, cy: 66.5, zoom: 1.76 },
-  { page: 3, mediaType: "image", src: img.comics.prologue.girl.p3, aspect: "1024 / 819", ar: 1024 / 819, panelLabel: "Panel 9", cx: 50, cy: 46.5, zoom: 1.35 },
+const PROLOGUE_PANEL_LAYOUT = [
+  { page: 1, key: "p1", panelLabel: "Panel 1", cx: 34, cy: 27.5, zoom: 2.08 },
+  { page: 1, key: "p1", panelLabel: "Panel 2", cx: 80, cy: 27, zoom: 2.04 },
+  { page: 1, key: "p1", panelLabel: "Panel 3", cx: 20.5, cy: 72, zoom: 2.08 },
+  { page: 1, key: "p1", panelLabel: "Panel 4", cx: 66, cy: 72, zoom: 2.08 },
+  { page: 2, key: "p2", panelLabel: "Panel 5", cx: 25, cy: 28.5, zoom: 2.08 },
+  { page: 2, key: "p2", panelLabel: "Panel 6", cx: 70, cy: 27, zoom: 2.02 },
+  { page: 2, key: "p2", panelLabel: "Panel 7", cx: 28.5, cy: 71.5, zoom: 2.08 },
+  { page: 2, key: "p2", panelLabel: "Panel 8", cx: 75, cy: 66.5, zoom: 1.76 },
+  { page: 3, key: "p3", panelLabel: "Panel 9", cx: 50, cy: 46.5, zoom: 1.35 },
 ];
 
-const BOY_PROLOGUE_SHOTS = [
-  { page: 1, mediaType: "image", src: img.comics.prologue.boy.p1, aspect: "1024 / 819", ar: 1024 / 819, panelLabel: "Panel 1", cx: 34, cy: 27.5, zoom: 2.08 },
-  { page: 1, mediaType: "image", src: img.comics.prologue.boy.p1, aspect: "1024 / 819", ar: 1024 / 819, panelLabel: "Panel 2", cx: 80, cy: 27, zoom: 2.04 },
-  { page: 1, mediaType: "image", src: img.comics.prologue.boy.p1, aspect: "1024 / 819", ar: 1024 / 819, panelLabel: "Panel 3", cx: 20.5, cy: 72, zoom: 2.08 },
-  { page: 1, mediaType: "image", src: img.comics.prologue.boy.p1, aspect: "1024 / 819", ar: 1024 / 819, panelLabel: "Panel 4", cx: 66, cy: 72, zoom: 2.08 },
-  { page: 2, mediaType: "image", src: img.comics.prologue.boy.p2, aspect: "1024 / 819", ar: 1024 / 819, panelLabel: "Panel 5", cx: 25, cy: 28.5, zoom: 2.08 },
-  { page: 2, mediaType: "image", src: img.comics.prologue.boy.p2, aspect: "1024 / 819", ar: 1024 / 819, panelLabel: "Panel 6", cx: 70, cy: 27, zoom: 2.02 },
-  { page: 2, mediaType: "image", src: img.comics.prologue.boy.p2, aspect: "1024 / 819", ar: 1024 / 819, panelLabel: "Panel 7", cx: 28.5, cy: 71.5, zoom: 2.08 },
-  { page: 2, mediaType: "image", src: img.comics.prologue.boy.p2, aspect: "1024 / 819", ar: 1024 / 819, panelLabel: "Panel 8", cx: 75, cy: 66.5, zoom: 1.76 },
-  { page: 3, mediaType: "image", src: img.comics.prologue.boy.p3, aspect: "1024 / 819", ar: 1024 / 819, panelLabel: "Panel 9", cx: 50, cy: 46.5, zoom: 1.35 },
-];
+function buildPrologueShots(pages) {
+  return PROLOGUE_PANEL_LAYOUT.map((slot) => ({
+    page: slot.page,
+    mediaType: "image",
+    src: pages[slot.key],
+    aspect: "1024 / 819",
+    ar: 1024 / 819,
+    panelLabel: slot.panelLabel,
+    cx: slot.cx,
+    cy: slot.cy,
+    zoom: slot.zoom,
+  }));
+}
+
+const GIRL_PROLOGUE_SHOTS = buildPrologueShots(img.comics.prologue.girl);
+const BOY_PROLOGUE_SHOTS = buildPrologueShots(img.comics.prologue.boy);
 
 function getPrologueShots(chosenGender) {
   return chosenGender === "girl" ? GIRL_PROLOGUE_SHOTS : BOY_PROLOGUE_SHOTS;
 }
 
-const PROLOGUE_SHOT_COUNT = GIRL_PROLOGUE_SHOTS.length;
+const PROLOGUE_SHOT_COUNT = PROLOGUE_PANEL_LAYOUT.length;
 
 const STARTER_NAMES = ["Sam", "Alex", "Riley", "Shelly"];
 
@@ -96,51 +101,6 @@ function renderOnboardingStepper(step, shotIdx) {
     </nav>
   `;
 }
-
-const ReminderPawsArt = `
-  <svg class="ob-rem-art" viewBox="0 0 220 118" fill="none" aria-hidden="true">
-    <!-- Soft curved sandy trail -->
-    <path d="M12 102 C65 72, 145 72, 208 98" stroke="#FCE7BD" stroke-width="26" stroke-linecap="round" />
-    <!-- Big purple paw (Parent / Teacher) -->
-    <g transform="translate(82 62) rotate(-14)">
-      <ellipse cx="0" cy="11" rx="20" ry="16" fill="#7D54D6" />
-      <circle cx="-21" cy="-8" r="8.2" fill="#7D54D6" />
-      <circle cx="-7" cy="-19" r="9" fill="#7D54D6" />
-      <circle cx="9" cy="-19" r="9" fill="#7D54D6" />
-      <circle cx="22" cy="-7" r="8.2" fill="#7D54D6" />
-    </g>
-    <!-- Little coral paw (Kid aged 7-11) -->
-    <g transform="translate(148 69) rotate(12)">
-      <ellipse cx="0" cy="8" rx="14" ry="11.5" fill="#FF6687" />
-      <circle cx="-15" cy="-6" r="5.8" fill="#FF6687" />
-      <circle cx="-5" cy="-14" r="6.4" fill="#FF6687" />
-      <circle cx="6" cy="-14" r="6.4" fill="#FF6687" />
-      <circle cx="16" cy="-5" r="5.8" fill="#FF6687" />
-    </g>
-  </svg>
-`;
-
-const ReminderKindnessArt = `
-  <svg class="ob-rem-art" viewBox="0 0 220 118" fill="none" aria-hidden="true">
-    <!-- Sunny butter speech bubble (FSL waving hand) -->
-    <g transform="translate(16 14)">
-      <rect x="0" y="0" width="96" height="68" rx="22" fill="#FFE78C" stroke="#E0AD2B" stroke-width="3.2" />
-      <path d="M26 68 L18 84 L42 68 Z" fill="#FFE78C" stroke="#E0AD2B" stroke-width="3.2" stroke-linejoin="round" />
-      <rect x="20" y="64" width="24" height="6" fill="#FFE78C" />
-      <!-- Friendly flat matte waving hand -->
-      <g transform="translate(48 36)">
-        <path d="M-12 6 V-11 C-12 -14 -8 -14 -8 -11 V-3 C-8 -16 -3 -16 -3 -12 V-4 C-3 -17 2 -17 2 -12 V-4 C2 -14 7 -14 7 -10 V3 C10 -1 15 0 14 5 C12 13 6 19 -2 19 C-10 19 -12 13 -12 6 Z" fill="#FFCCB0" stroke="#7A422E" stroke-width="2.6" stroke-linejoin="round" />
-      </g>
-    </g>
-    <!-- Soft lavender speech bubble (Warm coral heart) -->
-    <g transform="translate(110 26)">
-      <rect x="0" y="0" width="94" height="66" rx="22" fill="#EFE8FF" stroke="#A68EEB" stroke-width="3.2" />
-      <path d="M68 66 L76 82 L52 66 Z" fill="#EFE8FF" stroke="#A68EEB" stroke-width="3.2" stroke-linejoin="round" />
-      <rect x="50" y="62" width="24" height="6" fill="#EFE8FF" />
-      <path d="M47 49 C47 49 28 38 28 26 C28 19.5 33 15 39 15 C43 15 46 17.5 47 20 C48 17.5 51 15 55 15 C61 15 66 19.5 66 26 C66 38 47 49 47 49 Z" fill="#FF6184" stroke="#B6294B" stroke-width="2.6" stroke-linejoin="round" />
-    </g>
-  </svg>
-`;
 
 const InfoCircleIcon = `
   <span class="ob-info-ico" aria-hidden="true">i</span>
