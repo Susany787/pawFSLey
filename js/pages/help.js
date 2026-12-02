@@ -1,84 +1,195 @@
 import { bindAppShell, renderAppShell } from "../components/AppShell.js";
-import { bindHttpStatusLab, renderHttpStatusLab } from "../components/HttpStatusLab.js";
-import { icons } from "../components/icons.js";
 import { esc } from "../core/html.js";
+import { sfx } from "../core/sound.js";
+import { img } from "../data/assets.js";
 import { currentLang, t } from "../data/i18n.js";
 
-const ITEMS = [
+const TRAIL_STEPS = [
   {
-    icon: "map",
-    en: ["Follow the trail", "Each level is a place in town: watch the story, learn 5 signs, pass the quiz, then find the clue to the next place."],
-    tl: ["Sundan ang bakas", "Bawat antas ay isang lugar: panoorin ang kuwento, alamin ang 5 senyas, pumasa sa quiz, at hanapin ang clue sa susunod na lugar."],
+    art: img.map.compass,
+    en: ["Follow the Paw Trail", "Each stop in town has a comic story, new FSL signs to learn, a quick quiz, and a clue to the next place."],
+    tl: ["Sundan ang Paw Trail", "Bawat lugar sa bayan ay may komiks, bagong senyas sa FSL, mabilis na quiz, at clue sa susunod na hintuan."],
   },
   {
-    icon: "heart",
-    en: ["Hearts", "You have 5 hearts. A wrong answer in a quiz or clue costs 1. Run out and they refill after 3 minutes."],
-    tl: ["Puso", "May 5 puso ka. Bawas 1 sa bawat maling sagot sa quiz o clue. Kapag naubos, babalik ito pagkalipas ng 3 minuto."],
+    art: img.home.signVideoIcon,
+    en: ["Watch & Slow Down", "Use Replay or Slow motion on any sign video to study every handshape at your own pace."],
+    tl: ["Panoorin at Bagalan", "Gamitin ang Ulitin o Mabagal sa kahit anong video para masundan ang bawat galaw ng kamay."],
   },
   {
-    icon: "video",
-    en: ["Watch the signs", "Use Replay and Slow to watch a sign again, as many times as you like."],
-    tl: ["Panoorin ang senyas", "Gamitin ang Ulitin at Mabagal para panoorin ulit ang senyas kahit ilang beses."],
+    art: img.practice.targetIcon,
+    en: ["5 Hearts & Free Practice", "Wrong quiz or clue answers use 1 heart (all 5 refill after 3 minutes). Practice is always free and grows your daily streak."],
+    tl: ["5 Puso at Libreng Practice", "Bawas 1 puso sa maling sagot sa quiz (babalik ang 5 sa 3 minuto). Laging libre ang Practice para sa streak mo."],
   },
   {
-    icon: "target",
-    en: ["Practice & Daily Quest", "Practice never costs hearts. Finish 3 activities a day for your Daily Quest and keep your streak going."],
-    tl: ["Pagsasanay at Quest", "Walang bawas na puso sa pagsasanay. Tapusin ang 3 gawain bawat araw para sa Quest at streak mo."],
-  },
-  {
-    icon: "bookOpen",
-    en: ["Library", "Every level you finish adds a book of signs you can review any time."],
-    tl: ["Aklatan", "Bawat antas na matapos mo ay may aklat ng senyas na mababalikan mo anumang oras."],
+    art: img.badges.byId["found-parsley"],
+    en: ["Unlock Books & Badges", "Finishing a level unlocks its sign book in your Library and earns Place Pins and Story Honors in Badges."],
+    tl: ["Magbukas ng Libro at Badge", "Bawat natapos na antas ay nagbubukas ng aklat sa Library at nagbibigay ng Place Pins at Story Honors."],
   },
 ];
 
-const KEYS = [
-  ["1 – 4", { en: "Pick an answer", tl: "Pumili ng sagot" }],
-  ["Enter", { en: "Check / Next", tl: "Suriin / Susunod" }],
-  ["R", { en: "Replay the sign", tl: "Ulitin ang senyas" }],
-  ["S", { en: "Slow motion", tl: "Mabagal" }],
-  ["Space", { en: "Play / Pause", tl: "I-play / I-pause" }],
-  ["← →", { en: "Previous / next sign in lessons", tl: "Nakaraan / susunod na senyas" }],
+const KEY_INFO = {
+  "1": { badge: "1 – 4", tone: "purple", en: "Pick answer choice 1, 2, 3, or 4 in a quiz", tl: "Pumili ng sagot 1, 2, 3, o 4 sa quiz" },
+  "2": { badge: "1 – 4", tone: "purple", en: "Pick answer choice 1, 2, 3, or 4 in a quiz", tl: "Pumili ng sagot 1, 2, 3, o 4 sa quiz" },
+  "3": { badge: "1 – 4", tone: "purple", en: "Pick answer choice 1, 2, 3, or 4 in a quiz", tl: "Pumili ng sagot 1, 2, 3, o 4 sa quiz" },
+  "4": { badge: "1 – 4", tone: "purple", en: "Pick answer choice 1, 2, 3, or 4 in a quiz", tl: "Pumili ng sagot 1, 2, 3, o 4 sa quiz" },
+  r: { badge: "R", tone: "coral", en: "Replay the sign video from the start", tl: "Ulitin ang video ng senyas mula sa simula" },
+  s: { badge: "S", tone: "teal", en: "Toggle Slow motion for easier handshape viewing", tl: "I-toggle ang Mabagal para mas malinaw ang senyas" },
+  enter: { badge: "Enter ↵", tone: "mint", en: "Check your answer or go to the next step", tl: "Suriin ang sagot o pumunta sa susunod" },
+  " ": { badge: "Space", tone: "amber", en: "Play or pause the current sign video", tl: "I-play o i-pause ang video ng senyas" },
+  arrowleft: { badge: "← →", tone: "sky", en: "Move to the previous or next sign in lessons", tl: "Lumipat sa nakaraan o susunod na senyas" },
+  arrowright: { badge: "← →", tone: "sky", en: "Move to the previous or next sign in lessons", tl: "Lumipat sa nakaraan o susunod na senyas" },
+};
+
+const LEGEND_ITEMS = [
+  { key: "1–4", tone: "purple", en: "Pick answer", tl: "Pumili ng sagot" },
+  { key: "Space", tone: "amber", en: "Play / Pause", tl: "I-play / I-pause" },
+  { key: "Enter", tone: "mint", en: "Check / Next", tl: "Suriin / Susunod" },
+  { key: "R", tone: "coral", en: "Replay sign", tl: "Ulitin ang senyas" },
+  { key: "← →", tone: "sky", en: "Prev / Next sign", tl: "Nakaraan / Susunod" },
+  { key: "S", tone: "teal", en: "Slow motion", tl: "Mabagal" },
 ];
 
-export function mountHelpPage(root) {
-  const labState = { loadingCode: null, result: null, fetchError: null };
+function renderKey(match, label, tone, extraCls = "") {
+  return `<button type="button" class="help-kb-key help-kb-key--${tone} ${extraCls}" data-kb-key="${esc(match)}">${esc(label)}</button>`;
+}
+
+function renderBlanks(count) {
+  return Array.from({ length: count }, () => `<span class="help-kb-blank" aria-hidden="true"></span>`).join("");
+}
+
+export function mountHelpPage(root, signal) {
+  const pulseTimers = new Map();
+
+  const updateReadout = (key) => {
+    const info = KEY_INFO[key];
+    if (!info) return;
+    const lang = currentLang();
+    const badgeEl = root.querySelector("[data-kb-badge]");
+    const textEl = root.querySelector("[data-kb-text]");
+    if (badgeEl) badgeEl.textContent = info.badge;
+    if (textEl) textEl.textContent = info[lang] || info.en;
+  };
+
+  const pressKeycap = (btn) => {
+    if (!btn) return;
+    const key = btn.getAttribute("data-kb-key");
+    btn.classList.add("is-pressed");
+    updateReadout(key);
+    sfx.tap();
+
+    const prev = pulseTimers.get(btn);
+    if (prev) window.clearTimeout(prev);
+    const tid = window.setTimeout(() => {
+      btn.classList.remove("is-pressed");
+      pulseTimers.delete(btn);
+    }, 200);
+    pulseTimers.set(btn, tid);
+  };
+
+  const onKeyDown = (e) => {
+    const tag = document.activeElement?.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
+    const key = e.key.toLowerCase();
+    const btn = Array.from(root.querySelectorAll("[data-kb-key]")).find(
+      (el) => el.getAttribute("data-kb-key") === key,
+    );
+    if (btn) {
+      if (key === " ") e.preventDefault();
+      pressKeycap(btn);
+    }
+  };
 
   const paint = () => {
     const lang = currentLang();
+    const isTl = lang === "tl";
+
     const bodyHtml = `
-      <div class="help-grid">
-        ${ITEMS.map(
-          (it) => `
-          <section class="card-surface" style="display:flex;gap:1rem">
-            <span style="display:flex;width:3rem;height:3rem;flex-shrink:0;align-items:center;justify-content:center;border-radius:1rem;border:1px solid var(--border);background:var(--butter);color:var(--ink)">
-              ${icons[it.icon]("size-6")}
-            </span>
-            <div>
-              <h2 class="font-display" style="font-size:1.35rem;font-weight:700;color:var(--ink)">${esc(it[lang][0])}</h2>
-              <p style="margin-top:0.25rem;font-size:0.95rem;line-height:1.55;color:var(--ink-soft)">${esc(it[lang][1])}</p>
-            </div>
-          </section>
-        `,
-        ).join("")}
+      <div class="help-book-wrap">
+        <div class="help-book-cover">
+          <span class="help-book-ribbon" aria-hidden="true"></span>
 
-        <section class="card-lavender help-col-span-2">
-          <h2 class="font-display" style="display:flex;align-items:center;gap:0.5rem;font-size:1.5rem;font-weight:700;color:var(--ink)">
-            ${icons.keyboard("size-6")} ${lang === "tl" ? "Mga shortcut sa keyboard" : "Keyboard shortcuts"}
-          </h2>
-          <dl style="margin-top:0.75rem;display:grid;gap:0.5rem;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr))">
-            ${KEYS.map(
-              ([k, d]) => `
-              <div style="display:flex;align-items:center;gap:0.75rem">
-                <dt><kbd class="font-display" style="border-radius:0.5rem;border:2px solid var(--lavender);border-bottom-width:4px;background:var(--surface);padding:0.25rem 0.625rem;font-weight:700;color:var(--ink)">${esc(k)}</kbd></dt>
-                <dd style="color:var(--ink)">${esc(d[lang])}</dd>
+          <div class="help-book-spread">
+            <section class="help-book-page help-book-page--left" aria-labelledby="help-guide-heading">
+              <header class="help-page-head">
+                <div>
+                  <p class="help-page-kicker">${isTl ? "GABAY NG EXPLORER" : "EXPLORER FIELD GUIDE"}</p>
+                  <h2 id="help-guide-heading" class="help-page-title">
+                    ${isTl ? "Paano Hanapin si Parsley" : "How the Adventure Works"}
+                  </h2>
+                </div>
+              </header>
+
+              <ol class="help-trail-list">
+                ${TRAIL_STEPS.map(
+                  (step) => `
+                    <li class="help-trail-step">
+                      <span class="help-trail-art" aria-hidden="true">
+                        <img src="${esc(step.art)}" alt="" draggable="false" />
+                      </span>
+                      <div class="help-trail-copy">
+                        <h3 class="help-trail-title">${esc(step[lang][0])}</h3>
+                        <p class="help-trail-desc">${esc(step[lang][1])}</p>
+                      </div>
+                    </li>
+                  `,
+                ).join("")}
+              </ol>
+            </section>
+
+            <section class="help-book-page help-book-page--right" aria-labelledby="help-kb-heading">
+              <header class="help-page-head">
+                <div>
+                  <p class="help-page-kicker">${isTl ? "SUBUKAN SA KEYBOARD" : "TRY IT OUT"}</p>
+                  <h2 id="help-kb-heading" class="help-page-title">
+                    ${isTl ? "Mga Kontrol sa Keyboard" : "Keyboard Controls"}
+                  </h2>
+                </div>
+              </header>
+
+              <div class="help-kb-board" role="group" aria-label="Interactive keyboard shortcuts">
+                <div class="help-kb-row">
+                  ${renderKey("1", "1", "purple")}
+                  ${renderKey("2", "2", "purple")}
+                  ${renderKey("3", "3", "purple")}
+                  ${renderKey("4", "4", "purple")}
+                  ${renderBlanks(4)}
+                </div>
+                <div class="help-kb-row">
+                  ${renderBlanks(1)}
+                  ${renderKey("r", "R", "coral")}
+                  ${renderKey("s", "S", "teal")}
+                  ${renderBlanks(2)}
+                  ${renderKey("enter", "Enter ↵", "mint", "help-kb-key--enter")}
+                </div>
+                <div class="help-kb-row">
+                  ${renderBlanks(1)}
+                  ${renderKey(" ", "Space", "amber", "help-kb-key--space")}
+                  ${renderKey("arrowleft", "←", "sky")}
+                  ${renderKey("arrowright", "→", "sky")}
+                </div>
               </div>
-            `,
-            ).join("")}
-          </dl>
-        </section>
 
-        ${renderHttpStatusLab(labState)}
+              <div class="help-kb-readout" aria-live="polite">
+                <span class="help-kb-readout-badge" data-kb-badge>${isTl ? "TIP" : "TRY A KEY"}</span>
+                <p class="help-kb-readout-text" data-kb-text>
+                  ${isTl ? "Pindutin ang makulay na key sa itaas o sa keyboard mo!" : "Tap any colored keycap above or press it on your keyboard!"}
+                </p>
+              </div>
+
+              <ul class="help-kb-legend">
+                ${LEGEND_ITEMS.map(
+                  (item) => `
+                    <li class="help-kb-legend-item">
+                      <span class="help-kb-dot help-kb-dot--${item.tone}" aria-hidden="true"></span>
+                      <span class="help-kb-legend-key">${esc(item.key)}</span>
+                      <span>${esc(item[lang] || item.en)}</span>
+                    </li>
+                  `,
+                ).join("")}
+              </ul>
+            </section>
+          </div>
+        </div>
       </div>
     `;
 
@@ -88,8 +199,19 @@ export function mountHelpPage(root) {
       bodyHtml,
     });
     bindAppShell(root, paint);
-    bindHttpStatusLab(root, labState, paint);
+
+    root.querySelectorAll("[data-kb-key]").forEach((btn) => {
+      btn.addEventListener("click", () => pressKeycap(btn));
+      btn.addEventListener("mouseenter", () => updateReadout(btn.getAttribute("data-kb-key")));
+    });
   };
 
   paint();
+  window.addEventListener("keydown", onKeyDown, signal ? { signal } : undefined);
+
+  return () => {
+    window.removeEventListener("keydown", onKeyDown);
+    pulseTimers.forEach((tid) => window.clearTimeout(tid));
+    pulseTimers.clear();
+  };
 }

@@ -176,6 +176,33 @@ export function switchAccount(username, { reset = false } = {}) {
   return state;
 }
 
+export function logOutAccount() {
+  const prevSettings = loaded ? state.settings : load().settings;
+  const storage = getStorage();
+  if (storage) {
+    try {
+      storage.removeItem(ACTIVE_USER_KEY);
+    } catch {
+    }
+  }
+  try {
+    if (typeof window !== "undefined" && window.sessionStorage) {
+      window.sessionStorage.removeItem("pawfsley:draftAuth");
+    }
+  } catch {
+  }
+  activeAccount = "";
+  loaded = true;
+  state = {
+    ...structuredClone(DEFAULT_STATE),
+    hydrated: true,
+    settings: sanitizeSettings(prevSettings, DEFAULT_STATE.settings),
+  };
+  syncDocumentThemeAndLang(state);
+  listeners.forEach((fn) => fn(state));
+  return state;
+}
+
 export function resetStoreCacheForTests() {
   state = structuredClone(DEFAULT_STATE);
   loaded = false;

@@ -33,11 +33,6 @@ export function mountStoryPhase(container, level, onDone, signal) {
     container.innerHTML = `
       <section class="gp-story-open">
         <div class="gp-story-stage">
-          <div class="gp-story-meta">
-            <span class="gp-day-pill">${esc(t("dayOf", { day: level.day }).toUpperCase())}</span>
-            <span class="gp-story-place">${esc(t("levelN", { n: level.id }))} · ${esc(tx(level.place))}</span>
-          </div>
-
           <div class="gp-comic-frame animate-pop">
             <div class="gp-comic-inner ${hasEmbeddedComic ? "is-comic-art" : "is-scene-art"}">
               <img src="${esc(storyImage)}" alt="${esc(captionText)}" draggable="false" />

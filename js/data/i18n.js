@@ -223,6 +223,11 @@ export const dict = {
   yesReset: { en: "Yes, reset", tl: "Oo, i-reset" },
   cancel: { en: "Cancel", tl: "Kanselahin" },
   player: { en: "Player", tl: "Manlalaro" },
+  explorerAccount: { en: "Paw Pass Explorer", tl: "Paw Pass Explorer" },
+  logOut: { en: "Log out", tl: "Mag-log out" },
+  logOutNote: { en: "Your progress stays safely saved to your Paw Pass.", tl: "Ligtas na naka-save ang progreso mo sa iyong Paw Pass." },
+  levelsProgress: { en: "{done}/{total} Levels", tl: "{done}/{total} Antas" },
+  badgesProgress: { en: "{done}/{total} Badges", tl: "{done}/{total} Badges" },
   help: { en: "Help", tl: "Tulong" },
   helpTitle: { en: "HOW TO PLAY", tl: "PAANO MAGLARO" },
 };
