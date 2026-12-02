@@ -808,7 +808,7 @@ export function mountWelcomePage(root, signal) {
       if (!avail) {
         const idleHint = tl
           ? "Pumili ng masayang palayaw (hindi kailangan ang tunay na pangalan)."
-          : "Pick a fun explorer name — no real name needed!";
+          : "Pick a fun explorer name (no real name needed).";
         fb.innerHTML = `<p class="pp-hint-idle">${esc(idleHint)}</p>`;
       } else if (!avail.valid) {
         const msg = avail.reason === "short" ? t("usernameShort") : t("usernameChars");
@@ -817,11 +817,11 @@ export function mountWelcomePage(root, signal) {
         const hasSuggestions = avail.suggestions.length > 0;
         const takenShort = hasSuggestions
           ? tl
-            ? "May gumagamit na — subukan:"
-            : "Already taken — try:"
+            ? "May gumagamit na. Subukan:"
+            : "Already taken. Try:"
           : tl
-            ? "May gumagamit na — mag-type ng ibang pangalan!"
-            : "Already taken — try another name!";
+            ? "May gumagamit na. Mag-type ng ibang pangalan!"
+            : "Already taken. Try another name!";
         fb.innerHTML = `
           <div class="pp-taken-bar">
             <span class="pp-hint-warn">${esc(takenShort)}</span>
