@@ -69,9 +69,12 @@ describe("quiz & progression", () => {
     assert.equal(canResetProgress([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]), true);
   });
 
-  it("content keeps 10 levels, 158 signs, and 13 badges", () => {
+  it("content keeps 10 levels, 159 unique signs, and 13 badges", () => {
     assert.equal(LEVELS.length, 10);
-    assert.equal(TOTAL_SIGNS, 158);
+    assert.equal(TOTAL_SIGNS, 159);
     assert.equal(BADGES.length, 13);
+
+    const allIds = LEVELS.flatMap((l) => l.signs.map((s) => s.id));
+    assert.equal(new Set(allIds).size, allIds.length);
   });
 });

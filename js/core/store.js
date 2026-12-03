@@ -1,4 +1,4 @@
-import { BADGES, LEVELS } from "../data/content.js";
+import { ALL_SIGNS, BADGES, LEVELS } from "../data/content.js";
 import { MAX_HEARTS, carryIntoClue, dayKey, loseHeart, recordActivityDay, settleHearts } from "./rules.js";
 import { sanitizeProfile, sanitizeSettings, sanitizeStoredState } from "./security.js";
 
@@ -6,6 +6,7 @@ const LEGACY_KEY = "pawfsley:v1";
 const ACCOUNT_KEY_PREFIX = "pawfsley:v1:";
 const ACTIVE_USER_KEY = "pawfsley:active-user-v1";
 const VALID_BADGE_IDS = new Set(BADGES.map((b) => b.id));
+const VALID_SIGN_IDS = new Set(ALL_SIGNS.map((s) => s.id));
 
 export const DEFAULT_STATE = {
   hydrated: false,
@@ -61,13 +62,30 @@ function writeRawJson(storage, key, value) {
   }
 }
 
+function backfillLearnedSigns(completedLevels, learnedSigns) {
+  if (!Array.isArray(completedLevels) || completedLevels.length === 0) return learnedSigns;
+  const merged = new Set(learnedSigns);
+  for (const levelId of completedLevels) {
+    const level = LEVELS.find((l) => l.id === levelId);
+    if (!level) continue;
+    for (const sign of level.signs) {
+      merged.add(sign.id);
+    }
+  }
+  return Array.from(merged);
+}
+
 function hydrateFromSaved(saved) {
+  const cleaned = sanitizeStoredState(saved, DEFAULT_STATE, {
+    maxLevels: LEVELS.length,
+    maxHearts: MAX_HEARTS,
+    maxSigns: ALL_SIGNS.length,
+    validSignIds: VALID_SIGN_IDS,
+    validBadgeIds: VALID_BADGE_IDS,
+  });
   return {
-    ...sanitizeStoredState(saved, DEFAULT_STATE, {
-      maxLevels: LEVELS.length,
-      maxHearts: MAX_HEARTS,
-      validBadgeIds: VALID_BADGE_IDS,
-    }),
+    ...cleaned,
+    learnedSigns: backfillLearnedSigns(cleaned.completedLevels, cleaned.learnedSigns),
     hydrated: true,
   };
 }

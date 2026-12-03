@@ -95,6 +95,13 @@ export function sanitizeStoredState(raw, defaults, limits = {}) {
   const maxLevels = Number.isInteger(limits.maxLevels) ? limits.maxLevels : 10;
   const maxHearts = Number.isInteger(limits.maxHearts) ? limits.maxHearts : 5;
   const validBadgeIds = limits.validBadgeIds instanceof Set ? limits.validBadgeIds : null;
+  const validSignIds = limits.validSignIds instanceof Set ? limits.validSignIds : null;
+  const maxSigns =
+    Number.isInteger(limits.maxSigns) && limits.maxSigns > 0
+      ? limits.maxSigns
+      : validSignIds
+        ? validSignIds.size
+        : 500;
 
   const completedLevels = Array.isArray(raw.completedLevels)
     ? Array.from(
@@ -109,9 +116,9 @@ export function sanitizeStoredState(raw, defaults, limits = {}) {
         new Set(
           raw.learnedSigns
             .map((id) => sanitizeText(id, 48))
-            .filter((id) => /^[a-z0-9_-]+$/i.test(id)),
+            .filter((id) => (validSignIds ? validSignIds.has(id) : /^[a-z0-9_-]+$/i.test(id))),
         ),
-      ).slice(0, 120)
+      ).slice(0, maxSigns)
     : [];
 
   const badges = Array.isArray(raw.badges)
