@@ -5,14 +5,16 @@ import {
   COOLDOWN_MS,
   canResetProgress,
   carryIntoClue,
+  getDailyQuestModes,
   isLevelUnlocked,
   loseHeart,
   pickQuiz,
+  reconcileTodayStreak,
   recordActivityDay,
   settleHearts,
   visibleStreak,
 } from "../js/core/rules.js";
-import { BADGES, LEVELS, TOTAL_SIGNS } from "../js/data/content.js";
+import { BADGES, DAILY_QUEST_MODES, LEVELS, PRACTICE_MODES, TOTAL_SIGNS } from "../js/data/content.js";
 
 describe("hearts & 3-minute cooldown", () => {
   it("a wrong answer costs one heart", () => {
@@ -59,6 +61,61 @@ describe("quiz & progression", () => {
     assert.equal(visibleStreak(s, "2026-04-11"), 2);
     assert.equal(visibleStreak(s, "2026-04-12"), 2);
     assert.equal(visibleStreak(s, "2026-04-13"), 0);
+  });
+
+  it("reconcileTodayStreak clears false today activity when no Daily Quest stage was completed", () => {
+    const soloToday = { count: 1, lastDate: "2026-12-03", activeDays: ["2026-12-03"] };
+    assert.deepEqual(reconcileTodayStreak(soloToday, "2026-12-03", false), {
+      count: 0,
+      lastDate: null,
+      activeDays: [],
+    });
+
+    const carried = {
+      count: 3,
+      lastDate: "2026-12-03",
+      activeDays: ["2026-12-01", "2026-12-02", "2026-12-03"],
+    };
+    assert.deepEqual(reconcileTodayStreak(carried, "2026-12-03", false), {
+      count: 2,
+      lastDate: "2026-12-02",
+      activeDays: ["2026-12-01", "2026-12-02"],
+    });
+
+    assert.deepEqual(reconcileTodayStreak(soloToday, "2026-12-03", true), soloToday);
+  });
+
+  it("getDailyQuestModes shuffles deterministically per day and includes build-conversation only when available", () => {
+    const lockedDay1 = getDailyQuestModes("2026-12-03", DAILY_QUEST_MODES);
+    assert.equal(lockedDay1.length, 3);
+    assert.deepEqual(lockedDay1, getDailyQuestModes("2026-12-03", DAILY_QUEST_MODES));
+    assert.equal(lockedDay1.includes("build-conversation"), false);
+
+    const lockedOrders = new Set();
+    const unlockedOrders = new Set();
+    let sawBuildConversation = false;
+    for (let day = 1; day <= 14; day += 1) {
+      const key = `2026-12-${String(day).padStart(2, "0")}`;
+      const locked = getDailyQuestModes(key, DAILY_QUEST_MODES);
+      const unlocked = getDailyQuestModes(key, PRACTICE_MODES);
+      assert.equal(locked.length, 3);
+      assert.equal(unlocked.length, 3);
+      assert.equal(locked.includes("build-conversation"), false);
+      if (unlocked.includes("build-conversation")) sawBuildConversation = true;
+      lockedOrders.add(locked.join(","));
+      unlockedOrders.add(unlocked.join(","));
+    }
+    assert.ok(lockedOrders.size > 1, "locked 3-mode quest should shuffle across days");
+    assert.ok(unlockedOrders.size > 1, "unlocked 4-mode quest should shuffle across days");
+    assert.equal(sawBuildConversation, true);
+
+    // Mid-day unlock preserves already completed mode in today's 3-mode list.
+    for (let day = 1; day <= 14; day += 1) {
+      const key = `2026-12-${String(day).padStart(2, "0")}`;
+      const unlockedWithDone = getDailyQuestModes(key, PRACTICE_MODES, ["name-the-sign"]);
+      assert.equal(unlockedWithDone.length, 3);
+      assert.equal(unlockedWithDone.includes("name-the-sign"), true);
+    }
   });
 
   it("unlocks levels sequentially and requires all 10 to reset", () => {

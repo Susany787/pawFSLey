@@ -1,9 +1,9 @@
 import { esc } from "../core/html.js";
 import { hrefFor } from "../core/router.js";
-import { DAILY_QUEST_GOAL, dayKey, visibleStreak } from "../core/rules.js";
-import { getGame, questDoneToday } from "../core/store.js";
+import { DAILY_QUEST_GOAL, dayKey, reconcileTodayStreak, visibleStreak } from "../core/rules.js";
+import { dailyQuestModesFor, getGame, questDoneToday } from "../core/store.js";
 import { img } from "../data/assets.js";
-import { ALL_SIGNS, DAILY_QUEST_MODES, LEVELS, TOTAL_SIGNS } from "../data/content.js";
+import { ALL_SIGNS, LEVELS, TOTAL_SIGNS } from "../data/content.js";
 import { currentLang, t, tx } from "../data/i18n.js";
 import { icons } from "./icons.js";
 
@@ -129,10 +129,13 @@ export function renderSignsRing(compact = false) {
 
 export function getQuestSummary() {
   const g = getGame();
-  const done = questDoneToday(g).filter((m) => DAILY_QUEST_MODES.includes(m));
-  const streak = visibleStreak(g.streak, dayKey(new Date()));
-  const next = DAILY_QUEST_MODES.find((m) => !done.includes(m));
-  return { done, streak, next, count: Math.min(done.length, DAILY_QUEST_GOAL) };
+  const todayKey = dayKey(new Date());
+  const modes = dailyQuestModesFor(g, todayKey);
+  const done = questDoneToday(g).filter((m) => modes.includes(m));
+  const streakState = reconcileTodayStreak(g.streak, todayKey, done.length > 0);
+  const streak = visibleStreak(streakState, todayKey);
+  const next = modes.find((m) => !done.includes(m));
+  return { modes, done, streak, streakState, next, count: Math.min(done.length, modes.length) };
 }
 
 export function renderQuestBar(count) {
@@ -152,10 +155,10 @@ export function renderStreakChip(n) {
 }
 
 export function renderQuestList() {
-  const { done, next } = getQuestSummary();
+  const { modes, done, next } = getQuestSummary();
   return `
     <ul style="display:flex;flex-direction:column;gap:0.75rem">
-      ${DAILY_QUEST_MODES.map((m) => {
+      ${modes.map((m) => {
         const isDone = done.includes(m);
         return `
           <li style="display:flex;align-items:center;gap:0.75rem;border-radius:1rem;border:3px solid ${isDone ? "var(--forest)" : "var(--mint-bar)"};background:var(--surface);padding:0.75rem 1rem">

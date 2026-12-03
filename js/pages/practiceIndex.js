@@ -12,7 +12,7 @@ import { hrefFor } from "../core/router.js";
 import { DAILY_QUEST_GOAL, dayKey } from "../core/rules.js";
 import { currentLevelId, getGame } from "../core/store.js";
 import { img } from "../data/assets.js";
-import { DAILY_QUEST_MODES, PRACTICE_MODES } from "../data/content.js";
+import { PRACTICE_MODES } from "../data/content.js";
 import { currentLang, t } from "../data/i18n.js";
 
 const WEEK = { en: ["M", "T", "W", "TH", "F", "S", "S"], tl: ["L", "M", "M", "H", "B", "S", "L"] };
@@ -32,7 +32,7 @@ export function mountPracticeIndexPage(root) {
   const paint = () => {
     const g = getGame();
     const lang = currentLang();
-    const { done, count, streak, next } = getQuestSummary();
+    const { modes, done, count, streak, streakState, next } = getQuestSummary();
     const unlocked = g.completedLevels.length > 0;
     const conversationUnlocked = getAvailableConversations(g).length > 0;
     const today = new Date();
@@ -44,12 +44,12 @@ export function mountPracticeIndexPage(root) {
       const key = dayKey(d);
       return {
         key,
-        active: g.streak.activeDays.includes(key),
+        active: streakState.activeDays.includes(key),
         isToday: key === dayKey(today),
       };
     });
 
-    const questRowsHtml = DAILY_QUEST_MODES.map((m) => {
+    const questRowsHtml = modes.map((m) => {
       const isDone = done.includes(m);
       const isNext = !isDone && m === next;
       const cls = isDone ? "is-done" : isNext ? "is-next" : "";

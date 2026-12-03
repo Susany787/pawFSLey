@@ -64,6 +64,57 @@ export function visibleStreak(s, today) {
   return 0;
 }
 
+export function reconcileTodayStreak(s, today, hasQuestDoneToday) {
+  if (hasQuestDoneToday) return s;
+  const hadToday = s.lastDate === today || s.activeDays.includes(today);
+  if (!hadToday) return s;
+
+  const activeDays = s.activeDays.filter((d) => d !== today).sort();
+  if (activeDays.length === 0) {
+    return { count: 0, lastDate: null, activeDays: [] };
+  }
+
+  const lastDate = activeDays[activeDays.length - 1];
+  let count = 1;
+  let cursor = lastDate;
+  const daySet = new Set(activeDays);
+  while (daySet.has(prevDayKey(cursor))) {
+    cursor = prevDayKey(cursor);
+    count += 1;
+  }
+  return { count, lastDate, activeDays: activeDays.slice(-30) };
+}
+
+function seededRng(seedStr) {
+  let h = 2166136261;
+  for (let i = 0; i < seedStr.length; i++) {
+    h ^= seedStr.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  let a = h >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export function getDailyQuestModes(dateKey, availableModes, doneToday = [], goal = DAILY_QUEST_GOAL) {
+  const pool = Array.from(new Set(availableModes));
+  const count = Math.min(goal, pool.length);
+  const picked = shuffle(pool, seededRng(`daily-quest:${dateKey}:${pool.length}`)).slice(0, count);
+  const validDone = Array.from(new Set(doneToday.filter((m) => pool.includes(m))));
+  for (const doneMode of validDone) {
+    if (picked.includes(doneMode)) continue;
+    const replaceIdx = picked.findLastIndex((m) => !validDone.includes(m));
+    if (replaceIdx >= 0) {
+      picked[replaceIdx] = doneMode;
+    }
+  }
+  return picked;
+}
+
 export function shuffle(arr, rng = Math.random) {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {

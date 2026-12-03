@@ -116,7 +116,7 @@ export const dict = {
   myStreak: { en: "MY STREAK", tl: "STREAK KO" },
   dayStreak: { en: "{n}-day streak", tl: "{n} araw na sunod-sunod" },
   keepStreak: { en: "Finish today's quest to keep it going.", tl: "Tapusin ang quest ngayon para tuloy-tuloy." },
-  noStreak: { en: "Play today to start a streak!", tl: "Maglaro ngayon para magsimula ng streak!" },
+  noStreak: { en: "start a streak!", tl: "Simulan ang streak!" },
   mapTitle: { en: "PAW TRAIL", tl: "BAKAS NG PAA" },
   mapSub: { en: "Follow the paw prints to find Parsley!", tl: "Sundan ang bakas para mahanap si Parsley!" },
   completed: { en: "Completed", tl: "Tapos na" },

@@ -522,12 +522,13 @@
   background: #ef6330;
   color: #ffffff;
   font-family: var(--font-display);
-  font-size: clamp(0.76rem, 0.9vw, 0.9rem);
+  font-size: clamp(0.56rem, 0.9vw, 0.9rem);
   font-weight: 700;
   text-transform: uppercase;
   line-height: 1.15;
   box-shadow: 0 3px 0 0 #b83d14;
   box-sizing: border-box;
+  right: 1rem;
 }
 
 .home-streak-pill img {

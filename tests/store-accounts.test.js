@@ -1,6 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { actions, getActiveAccount, getGame, logOutAccount, resetStoreCacheForTests, switchAccount } from "../js/core/store.js";
+import { dayKey } from "../js/core/rules.js";
+import {
+  actions,
+  dailyQuestModesFor,
+  getActiveAccount,
+  getGame,
+  logOutAccount,
+  resetStoreCacheForTests,
+  switchAccount,
+} from "../js/core/store.js";
 
 function createMemoryStorage() {
   const map = new Map();
@@ -95,4 +104,85 @@ test("logOutAccount clears active session without deleting saved progress", () =
   const restored = switchAccount("RainExplorer");
   assert.equal(restored.profile?.nickname, "Rain");
   assert.deepEqual(restored.completedLevels, [1, 2]);
+});
+
+test("Story Mode levels do not grant a Daily Quest streak; completing 1 Daily Quest stage does", () => {
+  const storage = createMemoryStorage();
+  globalThis.localStorage = storage;
+  resetStoreCacheForTests();
+
+  const today = dayKey(new Date());
+  switchAccount("QuestTester", { reset: true });
+  actions.setProfile({ mode: "together", gender: "girl", nickname: "Quest", username: "QuestTester", authMethod: "pawpass" });
+
+  // Finishing Level 1 unlocks Practice but must NOT start a streak or mark today active.
+  actions.completeLevel(1);
+  assert.equal(getGame().streak.count, 0);
+  assert.equal(getGame().streak.lastDate, null);
+  assert.equal(getGame().streak.activeDays.includes(today), false);
+
+  // Before build-conversation is unlocked, Daily Quest only uses the 3 base modes.
+  const lockedModes = dailyQuestModesFor(getGame(), today);
+  assert.equal(lockedModes.length, 3);
+  assert.equal(lockedModes.includes("build-conversation"), false);
+
+  // Completing even 1 stage of today's Daily Quest starts the 1-day streak and marks today active.
+  actions.completePractice(lockedModes[0]);
+  assert.equal(getGame().streak.count, 1);
+  assert.equal(getGame().streak.lastDate, today);
+  assert.equal(getGame().streak.activeDays.includes(today), true);
+  assert.deepEqual(getGame().quest, { date: today, done: [lockedModes[0]] });
+});
+
+test("hydrating a save with a false Story Mode streak today reconciles it back to 0 when quest is 0/3", () => {
+  const storage = createMemoryStorage();
+  globalThis.localStorage = storage;
+  const today = dayKey(new Date());
+  storage.setItem("pawfsley:active-user-v1", "stalestreak");
+  storage.setItem(
+    "pawfsley:v1:stalestreak",
+    JSON.stringify({
+      profile: { mode: "together", gender: "boy", nickname: "Stale", username: "StaleStreak", authMethod: "pawpass" },
+      completedLevels: [1],
+      learnedSigns: [],
+      badges: ["level-1"],
+      hearts: 5,
+      restoreAt: null,
+      streak: { count: 1, lastDate: today, activeDays: [today] },
+      quest: { date: "", done: [] },
+      settings: { sound: true, theme: "light", lang: "en" },
+    }),
+  );
+  resetStoreCacheForTests();
+
+  const state = getGame();
+  assert.equal(state.streak.count, 0);
+  assert.equal(state.streak.lastDate, null);
+  assert.equal(state.streak.activeDays.includes(today), false);
+});
+
+test("unlocking conversations allows build-conversation to enter the Daily Quest shuffle and count for streak", () => {
+  const storage = createMemoryStorage();
+  globalThis.localStorage = storage;
+  resetStoreCacheForTests();
+
+  switchAccount("ConvoHero", { reset: true });
+  actions.setProfile({ mode: "together", gender: "girl", nickname: "Convo", username: "ConvoHero", authMethod: "pawpass" });
+  actions.completeLevel(1);
+  actions.completeLevel(2);
+
+  // Completing levels with conversations must still keep streak at 0.
+  assert.equal(getGame().streak.count, 0);
+
+  // Across a 2-week range, build-conversation should appear in the shuffled Daily Quest.
+  let foundBuildConvo = false;
+  for (let day = 1; day <= 14; day += 1) {
+    const key = `2026-12-${String(day).padStart(2, "0")}`;
+    const modes = dailyQuestModesFor(getGame(), key);
+    if (modes.includes("build-conversation")) {
+      foundBuildConvo = true;
+      break;
+    }
+  }
+  assert.equal(foundBuildConvo, true);
 });

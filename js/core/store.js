@@ -1,5 +1,16 @@
-import { BADGES, LEVELS } from "../data/content.js";
-import { MAX_HEARTS, carryIntoClue, dayKey, loseHeart, recordActivityDay, settleHearts } from "./rules.js";
+import { BADGES, DAILY_QUEST_MODES, LEVELS, PRACTICE_MODES } from "../data/content.js";
+import { getAvailableConversations } from "./questions.js";
+import {
+  DAILY_QUEST_GOAL,
+  MAX_HEARTS,
+  carryIntoClue,
+  dayKey,
+  getDailyQuestModes,
+  loseHeart,
+  reconcileTodayStreak,
+  recordActivityDay,
+  settleHearts,
+} from "./rules.js";
 import { sanitizeProfile, sanitizeSettings, sanitizeStoredState } from "./security.js";
 
 const LEGACY_KEY = "pawfsley:v1";
@@ -62,13 +73,21 @@ function writeRawJson(storage, key, value) {
 }
 
 function hydrateFromSaved(saved) {
-  return {
+  const cleaned = {
     ...sanitizeStoredState(saved, DEFAULT_STATE, {
       maxLevels: LEVELS.length,
       maxHearts: MAX_HEARTS,
       validBadgeIds: VALID_BADGE_IDS,
     }),
     hydrated: true,
+  };
+  const t = today();
+  const questModes = dailyQuestModesFor(cleaned, t);
+  const hasQuestDoneToday =
+    cleaned.quest.date === t && cleaned.quest.done.some((m) => questModes.includes(m));
+  return {
+    ...cleaned,
+    streak: reconcileTodayStreak(cleaned.streak, t, hasQuestDoneToday),
   };
 }
 
@@ -337,13 +356,14 @@ export const actions = {
         learnedSigns,
         levelProgress: nextProgress,
         badges: BADGES.map((b) => b.id).filter((id) => badges.has(id)),
-        streak: recordActivityDay(s.streak, today()),
       };
     });
   },
   completePractice(mode) {
     set((s) => {
       const t = today();
+      const questModes = dailyQuestModesFor(s, t);
+      if (!questModes.includes(mode)) return s;
       const done = s.quest.date === t ? s.quest.done : [];
       return {
         ...s,
@@ -359,6 +379,13 @@ export const actions = {
     set(() => ({ ...structuredClone(DEFAULT_STATE), hydrated: true }));
   },
 };
+
+export function dailyQuestModesFor(s, dateKey = today()) {
+  const conversationUnlocked = getAvailableConversations(s).length > 0;
+  const pool = conversationUnlocked ? PRACTICE_MODES : DAILY_QUEST_MODES;
+  const doneToday = s.quest?.date === dateKey ? s.quest.done : [];
+  return getDailyQuestModes(dateKey, pool, doneToday, DAILY_QUEST_GOAL);
+}
 
 export function questDoneToday(s) {
   return s.quest.date === today() ? s.quest.done : [];
