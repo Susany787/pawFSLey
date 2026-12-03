@@ -6,18 +6,38 @@ import { currentLang, t, tx } from "../../data/i18n.js";
 import { mountSignVideo } from "../SignVideo.js";
 import { icons } from "../icons.js";
 
-export function mountLessonViewer(container, { signs, groups = null, finishHtml = "", onFinish, restrictNavigation = false }, signal) {
-  let i = 0;
-  let furthestVisited = 0;
+export function mountLessonViewer(
+  container,
+  {
+    signs,
+    groups = null,
+    finishHtml = "",
+    onFinish,
+    restrictNavigation = false,
+    initialIndex = 0,
+    initialFurthest = 0,
+    onIndexChange = null,
+    onLearnSign = null,
+  },
+  signal,
+) {
+  const maxIndex = Math.max(0, (signs?.length ?? 1) - 1);
+  let i = Number.isInteger(initialIndex) ? Math.max(0, Math.min(maxIndex, initialIndex)) : 0;
+  let furthestVisited = Math.max(
+    i,
+    Number.isInteger(initialFurthest) ? Math.max(0, Math.min(maxIndex, initialFurthest)) : 0,
+  );
   let videoAc = null;
 
   const paint = () => {
     furthestVisited = Math.max(furthestVisited, i);
+    onIndexChange?.(i, furthestVisited);
 
     videoAc?.abort();
     videoAc = new AbortController();
     const mergedSignal = signal ? AbortSignal.any([signal, videoAc.signal]) : videoAc.signal;
     const sign = signs[i];
+    if (sign?.id) onLearnSign?.(sign.id);
     const last = i === signs.length - 1;
     const groupIndex = groups ? groups.findIndex((group) => i >= group.start && i <= group.end) : -1;
     const currentGroup = groupIndex >= 0 ? groups[groupIndex] : null;

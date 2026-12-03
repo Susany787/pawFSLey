@@ -74,9 +74,16 @@ export function renderHeartPill(size = "md") {
               </div>
             ` : ""}
           </div>
-          <p style="margin-top:0.625rem;font-size:0.75rem;line-height:1.5;color:var(--ink-soft)">
-            ${out && msLeft > 0 ? t("heartsRefillToMax") : low ? t("heartsLastOne") : t("heartsRuleNote")}
-          </p>
+          <div class="heart-popover-copy">
+            ${!out ? `
+              <p class="heart-popover-status ${low ? "is-low" : ""}">
+                ${low ? t("heartsLastTitle") : hearts >= MAX_HEARTS ? t("heartsFullStatus") : t("heartsMidStatus")}
+              </p>
+            ` : ""}
+            <p class="heart-popover-note">
+              ${out && msLeft > 0 ? t("heartsRefillToMax") : low ? t("heartsLastOne") : t("heartsRuleNote")}
+            </p>
+          </div>
           ${out ? `
             <a href="${hrefFor("/practice")}" data-close-heart-popover class="btn btn-teal btn-sm w-full" style="margin-top:0.75rem">
               ${icons.sparkles("size-4")} ${t("practiceFreeBtn")}

@@ -495,12 +495,13 @@
   min-width: 0;
 }
 .map-page-stack .map-preview-window {
+  position: relative;
   border-radius: 1rem;
   overflow: hidden;
   border: 2px solid rgba(92, 190, 171, 0.28);
   background: #e9f7fb;
 }
-.map-page-stack .map-preview-window img {
+.map-page-stack .map-preview-window > img {
   display: block;
   width: 100%;
   aspect-ratio: 16 / 10;
@@ -540,6 +541,11 @@
 .map-explorer-status--open {
   background: #ede4ff;
   color: #4d258f;
+}
+.map-explorer-status--resume {
+  background: #fff3c4;
+  color: #8a5600;
+  border: 1.5px solid #e7b93c;
 }
 .map-explorer-status--locked {
   background: #ebedf5;
@@ -605,6 +611,7 @@
 }
 .map-page-stack .map-explorer-desc {
   margin: 0.65rem 0 0;
+  min-height: 4.1rem;
   font-size: 0.88rem;
   line-height: 1.48;
   color: var(--ui-ink-body);

@@ -17,6 +17,7 @@ export const DEFAULT_STATE = {
   restoreAt: null,
   streak: { count: 0, lastDate: null, activeDays: [] },
   quest: { date: "", done: [] },
+  levelProgress: {},
   settings: { sound: true, theme: "light", lang: "en" },
 };
 
@@ -260,6 +261,64 @@ export const actions = {
     const safeIds = Array.isArray(ids) ? ids.filter((id) => typeof id === "string" && id.length <= 48) : [];
     set((s) => ({ ...s, learnedSigns: Array.from(new Set([...s.learnedSigns, ...safeIds])) }));
   },
+  saveLevelProgress(levelId, patch) {
+    if (!Number.isInteger(levelId) || levelId < 1 || levelId > LEVELS.length) return;
+    const key = String(levelId);
+    set((s) => {
+      const prev = s.levelProgress?.[key] || {
+        phaseIndex: 0,
+        highestStepIndex: 0,
+        storyPage: 0,
+        storyFurthest: 0,
+        lessonIndex: 0,
+        lessonFurthest: 0,
+        updatedAt: 0,
+      };
+      const phaseIndex = Number.isInteger(patch.phaseIndex) && patch.phaseIndex >= 0 ? patch.phaseIndex : prev.phaseIndex;
+      const highestStepIndex = Math.max(
+        prev.highestStepIndex || 0,
+        Number.isInteger(patch.highestStepIndex) ? patch.highestStepIndex : 0,
+        phaseIndex,
+      );
+      const storyPage = Number.isInteger(patch.storyPage) && patch.storyPage >= 0 ? patch.storyPage : prev.storyPage;
+      const storyFurthest = Math.max(
+        prev.storyFurthest || 0,
+        Number.isInteger(patch.storyFurthest) ? patch.storyFurthest : 0,
+        storyPage,
+      );
+      const lessonIndex = Number.isInteger(patch.lessonIndex) && patch.lessonIndex >= 0 ? patch.lessonIndex : prev.lessonIndex;
+      const lessonFurthest = Math.max(
+        prev.lessonFurthest || 0,
+        Number.isInteger(patch.lessonFurthest) ? patch.lessonFurthest : 0,
+        lessonIndex,
+      );
+      return {
+        ...s,
+        levelProgress: {
+          ...(s.levelProgress || {}),
+          [key]: {
+            phaseIndex,
+            highestStepIndex,
+            storyPage,
+            storyFurthest,
+            lessonIndex,
+            lessonFurthest,
+            updatedAt: Date.now(),
+          },
+        },
+      };
+    });
+  },
+  clearLevelProgress(levelId) {
+    if (!Number.isInteger(levelId) || levelId < 1 || levelId > LEVELS.length) return;
+    const key = String(levelId);
+    set((s) => {
+      if (!s.levelProgress?.[key]) return s;
+      const nextProgress = { ...s.levelProgress };
+      delete nextProgress[key];
+      return { ...s, levelProgress: nextProgress };
+    });
+  },
   completeLevel(levelId) {
     if (!Number.isInteger(levelId) || levelId < 1 || levelId > LEVELS.length) return;
     set((s) => {
@@ -270,10 +329,13 @@ export const actions = {
       }
       const level = LEVELS.find((l) => l.id === levelId);
       const learnedSigns = Array.from(new Set([...s.learnedSigns, ...(level?.signs.map((x) => x.id) ?? [])]));
+      const nextProgress = { ...(s.levelProgress || {}) };
+      delete nextProgress[String(levelId)];
       return {
         ...s,
         completedLevels,
         learnedSigns,
+        levelProgress: nextProgress,
         badges: BADGES.map((b) => b.id).filter((id) => badges.has(id)),
         streak: recordActivityDay(s.streak, today()),
       };
@@ -300,6 +362,11 @@ export const actions = {
 
 export function questDoneToday(s) {
   return s.quest.date === today() ? s.quest.done : [];
+}
+
+export function getLevelCheckpoint(s, levelId) {
+  const entry = s?.levelProgress?.[String(levelId)];
+  return entry && typeof entry === "object" ? entry : null;
 }
 
 export function currentLevelId(s) {
