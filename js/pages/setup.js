@@ -126,7 +126,7 @@ export function mountSetupPage(root, signal) {
   let zoomOffset = 0;
   let panX = 0;
   let panY = 0;
-  let nickname = initialDraft.username ? String(initialDraft.username).slice(0, 16) : "";
+  let nickname = "";
   let cloudPhase = "idle";
   let timerId = 0;
 

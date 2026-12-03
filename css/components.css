@@ -337,13 +337,36 @@
   right: 0;
   top: calc(100% + 0.6rem);
   z-index: 50;
-  width: 18rem;
+  width: 19rem;
   border-radius: 1rem;
   border: 2px solid var(--lavender);
   background: var(--surface);
-  padding: 1rem;
+  padding: 1.05rem 1.1rem;
   text-align: left;
   box-shadow: var(--shadow-chunky);
+}
+.heart-popover-copy {
+  margin-top: 0.75rem;
+  text-align: center;
+}
+.heart-popover-status {
+  margin: 0 0 0.25rem;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.heart-popover-status.is-low {
+  color: var(--heart-ink);
+}
+.heart-popover-note {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.48;
+  color: var(--ink-soft);
+  text-wrap: balance;
 }
 .dark .heart-popover {
   border-color: var(--border);

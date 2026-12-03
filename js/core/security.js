@@ -155,6 +155,40 @@ export function sanitizeStoredState(raw, defaults, limits = {}) {
     ? Array.from(new Set(rawQuest.done.filter((m) => ALLOWED_PRACTICE_MODES.has(m))))
     : [];
 
+  const levelProgress = {};
+  const rawProgress =
+    raw.levelProgress && typeof raw.levelProgress === "object" && !Array.isArray(raw.levelProgress)
+      ? raw.levelProgress
+      : {};
+  const clampInt = (v, max = 100) => {
+    const n = Number(v);
+    return Number.isInteger(n) && n >= 0 ? Math.min(n, max) : 0;
+  };
+  for (const [key, entry] of Object.entries(rawProgress)) {
+    const id = Number(key);
+    if (!Number.isInteger(id) || id < 1 || id > maxLevels || String(id) !== key) continue;
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) continue;
+    const phaseIndex = clampInt(entry.phaseIndex, 20);
+    const highestStepIndex = Math.max(phaseIndex, clampInt(entry.highestStepIndex, 20));
+    const storyPage = clampInt(entry.storyPage, 50);
+    const storyFurthest = Math.max(storyPage, clampInt(entry.storyFurthest, 50));
+    const lessonIndex = clampInt(entry.lessonIndex, 100);
+    const lessonFurthest = Math.max(lessonIndex, clampInt(entry.lessonFurthest, 100));
+    const updatedAt =
+      typeof entry.updatedAt === "number" && Number.isFinite(entry.updatedAt) && entry.updatedAt > 0
+        ? entry.updatedAt
+        : 0;
+    levelProgress[key] = {
+      phaseIndex,
+      highestStepIndex,
+      storyPage,
+      storyFurthest,
+      lessonIndex,
+      lessonFurthest,
+      updatedAt,
+    };
+  }
+
   return {
     ...base,
     profile: sanitizeProfile(raw.profile),
@@ -165,6 +199,7 @@ export function sanitizeStoredState(raw, defaults, limits = {}) {
     restoreAt,
     streak: { count: streakCount, lastDate, activeDays },
     quest: { date: questDate, done: questDone },
+    levelProgress,
     settings: sanitizeSettings(raw.settings, base.settings),
   };
 }

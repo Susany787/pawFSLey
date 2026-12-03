@@ -80,31 +80,37 @@ export function renderSignsRing(compact = false) {
   const pct = Math.min(1, n / TOTAL_SIGNS);
   const progress = c * pct;
   const segment = progress / 3;
-  const overlap = 6;
   const size = compact ? "4rem" : "6rem";
 
   const colors = ["#F472B6", "#FB7185", "#FCD34D"];
+  const effectiveOverlap = Math.min(6, segment * 0.45);
 
-  const ringSegments = [2, 1, 0].map((i) => {
-  const color = colors[i];
-    const offset = i * (segment - overlap);
-    const length = Math.min(segment + overlap, progress - offset);
+  const ringSegments =
+    n <= 0
+      ? ""
+      : [2, 1, 0]
+          .map((i) => {
+            const color = colors[i];
+            const offset = i * segment;
+            const segLen = segment + (i < 2 ? effectiveOverlap : 0);
+            const length = Math.max(0, Math.min(segLen, progress - offset));
 
-    return `
-      <circle
-        cx="45"
-        cy="45"
-        r="${r}"
-        fill="none"
-        stroke="${color}"
-        stroke-width="12"
-        stroke-linecap="round"
-        stroke-dasharray="${Math.max(0, length)} ${c}"
-        stroke-dashoffset="${-offset}"
-        transform="rotate(-90 45 45)"
-      />
-    `;
-  }).join("");
+            return `
+              <circle
+                cx="45"
+                cy="45"
+                r="${r}"
+                fill="none"
+                stroke="${color}"
+                stroke-width="12"
+                stroke-linecap="round"
+                stroke-dasharray="${length} ${c}"
+                stroke-dashoffset="${-offset}"
+                transform="translate(90 0) scale(-1 1) rotate(-90 45 45)"
+              />
+            `;
+          })
+          .join("");
 
   return `
     <div style="display:flex;flex-direction:column;align-items:center;gap:0.35rem;border-radius:1rem;border:none;background:#69DFC7;padding:0.75rem;color:#1C5B4E;box-shadow:0 5px 0 #3DB8A0">

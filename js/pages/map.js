@@ -8,7 +8,7 @@ import { esc } from "../core/html.js";
 import { hrefFor } from "../core/router.js";
 import { DAILY_QUEST_GOAL, isLevelUnlocked } from "../core/rules.js";
 import { sfx } from "../core/sound.js";
-import { currentLevelId, getGame } from "../core/store.js";
+import { currentLevelId, getGame, getLevelCheckpoint } from "../core/store.js";
 import { img } from "../data/assets.js";
 import { LEVELS, getLevel } from "../data/content.js";
 import { currentLang, t, tx } from "../data/i18n.js";
@@ -32,8 +32,8 @@ const SPOTS = {
   4: { x: 45.0, y: 54, zone: 1 },
   5: { x: 54.0, y: 44, zone: 1 },
   6: { x: 61.5, y: 70, zone: 1 },
-  7: { x: 74.5, y: 48, zone: 2 },
-  8: { x: 79.0, y: 73, zone: 2 },
+  7: { x: 79.0, y: 73, zone: 2 },
+  8: { x: 74.5, y: 48, zone: 2 },
   9: { x: 89.2, y: 38, zone: 2 },
   10: { x: 90.0, y: 71, zone: 2 },
 };
@@ -62,24 +62,72 @@ function writeSeenStages(ids) {
   }
 }
 
-function buildSessionGoals(game, questCount, lang) {
+function buildSessionGoals(game, level, lang) {
   const isTl = lang === "tl";
+  const levelDone = game.completedLevels.includes(level.id);
+  const cp = getLevelCheckpoint(game, level.id);
+  const flow =
+    level.flow ??
+    (level.signs.length
+      ? [
+          { type: "story" },
+          { type: "lesson" },
+          { type: "quiz" },
+          ...(level.clue ? [{ type: "clue" }] : []),
+          { type: "done" },
+        ]
+      : [{ type: "story" }, { type: "done" }]);
+
+  const storyIndices = flow
+    .map((s, idx) => (s.type === "story" ? idx : -1))
+    .filter((idx) => idx >= 0);
+  const totalStories = Math.max(1, storyIndices.length);
+  const storiesDoneCount = levelDone
+    ? totalStories
+    : cp
+      ? storyIndices.filter((idx) => cp.highestStepIndex > idx).length
+      : 0;
+  const storyDone = levelDone || storiesDoneCount >= totalStories;
+
+  const totalSigns = level.signs?.length ?? 0;
+  const learnedCount = levelDone
+    ? totalSigns
+    : (level.signs ?? []).filter((s) => game.learnedSigns.includes(s.id)).length;
+  const signsDone = totalSigns > 0 ? levelDone || learnedCount >= totalSigns : levelDone;
+
+  const quizIdx = flow.findIndex((s) => s.type === "quiz");
+  const quizDone = quizIdx >= 0 ? levelDone || Boolean(cp && cp.highestStepIndex > quizIdx) : levelDone;
+
   return [
     {
-      done: game.completedLevels.length >= 1,
-      label: isTl ? "Tapusin ang 1 Hintuan" : "Finish 1 Story Stop",
-      sub: `${Math.min(game.completedLevels.length, 1)} / 1 ${isTl ? "hintuan" : "stop"}`,
+      done: storyDone,
+      label: isTl ? `Tapusin ang Kwento ng Level ${level.id}` : `Finish Level ${level.id} Story`,
+      sub: storyDone
+        ? isTl ? "Tapos na!" : "Completed"
+        : `${storiesDoneCount} / ${totalStories} ${isTl ? "bahagi" : totalStories === 1 ? "part" : "parts"}`,
     },
-    {
-      done: game.learnedSigns.length >= 5,
-      label: isTl ? "Matuto ng 5 Senyas" : "Learn 5 FSL Signs",
-      sub: `${Math.min(game.learnedSigns.length, 5)} / 5 ${isTl ? "senyas" : "signs"}`,
-    },
-    {
-      done: questCount >= 1,
-      label: isTl ? "Magsanay ng 1 Quest" : "Complete 1 Daily Quest",
-      sub: `${Math.min(questCount, 1)} / 1 ${isTl ? "pagsasanay" : `of ${DAILY_QUEST_GOAL}`}`,
-    },
+    totalSigns > 0
+      ? {
+          done: signsDone,
+          label: isTl ? "Matuto ng mga Senyas sa FSL" : "Learn FSL Signs",
+          sub: `${learnedCount} / ${totalSigns} ${isTl ? "senyas" : "signs"}`,
+        }
+      : {
+          done: levelDone,
+          label: isTl ? "Hanapin si Parsley" : "Find Parsley",
+          sub: levelDone ? (isTl ? "Natagpuan na!" : "Found!") : isTl ? "Huling yugto" : "Final chapter",
+        },
+    quizIdx >= 0
+      ? {
+          done: quizDone,
+          label: isTl ? "Tapusin ang Quiz" : "Complete Quiz",
+          sub: quizDone ? (isTl ? "Pasado!" : "Passed!") : "0 / 1 quiz",
+        }
+      : {
+          done: levelDone,
+          label: isTl ? "Kunin ang Special Badges" : "Earn Story Honors",
+          sub: levelDone ? "3 / 3 badges" : "0 / 3 badges",
+        },
   ];
 }
 
@@ -121,18 +169,27 @@ function renderMapStop(level, game, selectedId, newlyUnlockedIds) {
   `;
 }
 
-function renderExplorerCard(level, { done, unlocked }) {
+function renderExplorerCard(level, { done, unlocked, hasCheckpoint = false }) {
   const stagePreviewImg = unlocked
     ? img.scenes[level.id - 1] || level.scene || img.mapPlaces[level.id]
     : img.map.sceneLocked;
 
-  const statusKey = done ? "done" : unlocked ? "open" : "locked";
-  const statusLabel = done ? t("completed") : unlocked ? t("available") : t("locked");
+  const statusKey = hasCheckpoint && unlocked ? "resume" : done ? "done" : unlocked ? "open" : "locked";
+  const statusLabel =
+    hasCheckpoint && unlocked
+      ? t("resumeBadge")
+      : done
+        ? t("completed")
+        : unlocked
+          ? t("available")
+          : t("locked");
 
   const ctaHtml = unlocked
-    ? done
-      ? `<a href="${hrefFor(`/level/${level.id}`)}" data-map-start-btn class="cel-btn cel-btn--green map-explorer-cta" data-sfx="primary">${icons.rotateCcw("size-5")}<span>${esc(t("replay"))}</span></a>`
-      : `<a href="${hrefFor(`/level/${level.id}`)}" data-map-start-btn class="cel-btn cel-btn--purple map-explorer-cta" data-sfx="primary">${PLAY_SVG}<span>${esc(t("start"))}</span></a>`
+    ? hasCheckpoint
+      ? `<a href="${hrefFor(`/level/${level.id}`)}" data-map-start-btn class="cel-btn cel-btn--purple map-explorer-cta" data-sfx="primary">${PLAY_SVG}<span>${esc(t("resumeBtn"))}</span></a>`
+      : done
+        ? `<a href="${hrefFor(`/level/${level.id}`)}" data-map-start-btn class="cel-btn cel-btn--green map-explorer-cta" data-sfx="primary">${icons.rotateCcw("size-5")}<span>${esc(t("replay"))}</span></a>`
+        : `<a href="${hrefFor(`/level/${level.id}`)}" data-map-start-btn class="cel-btn cel-btn--purple map-explorer-cta" data-sfx="primary">${PLAY_SVG}<span>${esc(t("start"))}</span></a>`
     : `<button type="button" class="cel-btn cel-btn--locked map-explorer-cta" disabled>${icons.lock("size-5")}<span>${esc(t("locked"))}</span></button>`;
 
   return `
@@ -140,6 +197,24 @@ function renderExplorerCard(level, { done, unlocked }) {
       <div class="map-explorer-body">
         <div class="map-preview-window ${unlocked ? "" : "is-locked"}">
           <img src="${esc(stagePreviewImg)}" alt="" draggable="false" />
+          ${
+            unlocked
+              ? `
+                <div class="home-topic-wrap home-topic-wrap--overlay map-explorer-topic-wrap">
+                  <span class="home-topic-pill">
+                    <img
+                      class="home-topic-pill-paw"
+                      src="${esc(img.home.pawWatermark)}"
+                      alt=""
+                      aria-hidden="true"
+                      draggable="false"
+                    />
+                    <span class="home-topic-pill-inner">${esc(tx(level.topic))}</span>
+                  </span>
+                </div>
+              `
+              : ""
+          }
         </div>
 
         <div class="map-explorer-meta">
@@ -148,19 +223,6 @@ function renderExplorerCard(level, { done, unlocked }) {
         </div>
 
         <h2 class="map-explorer-title">${esc(tx(level.place))}</h2>
-
-        <div class="map-explorer-topic-wrap">
-          <span class="home-topic-pill">
-            <img
-              class="home-topic-pill-paw"
-              src="${esc(img.home.pawWatermark)}"
-              alt=""
-              aria-hidden="true"
-              draggable="false"
-            />
-            <span class="home-topic-pill-inner">${esc(tx(level.topic))}</span>
-          </span>
-        </div>
 
         <p class="map-explorer-desc">
           ${esc(unlocked ? tx(level.description) : t("lockedHint"))}
@@ -214,8 +276,16 @@ function renderSessionGoalsCard(sessionGoals, lang) {
 
 export function mountMapPage(root) {
   const gInitial = getGame();
-  let selected = currentLevelId(gInitial);
-  let activeZone = SPOTS[selected]?.zone ?? 0;
+  let startAtNeighborhood = false;
+  try {
+    if (window.sessionStorage.getItem("pawfsley:mapReplayStart") === "1") {
+      startAtNeighborhood = true;
+      window.sessionStorage.removeItem("pawfsley:mapReplayStart");
+    }
+  } catch {
+  }
+  let selected = startAtNeighborhood ? 1 : currentLevelId(gInitial);
+  let activeZone = startAtNeighborhood ? 0 : (SPOTS[selected]?.zone ?? 0);
 
   const unlockedNow = LEVELS.filter((l) => isLevelUnlocked(l.id, gInitial.completedLevels)).map((l) => l.id);
   const seenBefore = readSeenStages();
@@ -275,8 +345,7 @@ export function mountMapPage(root) {
     const level = getLevel(selected);
     const done = g.completedLevels.includes(selected);
     const unlocked = isLevelUnlocked(selected, g.completedLevels);
-    const { count: questCount } = getQuestSummary();
-    const sessionGoals = buildSessionGoals(g, questCount, lang);
+    const sessionGoals = buildSessionGoals(g, level, lang);
     const stopsHtml = LEVELS.map((l) => renderMapStop(l, g, selected, newlyUnlockedIds)).join("");
 
     const bodyHtml = `
@@ -354,7 +423,7 @@ export function mountMapPage(root) {
             </div>
           </div>
 
-          ${renderExplorerCard(level, { done, unlocked })}
+          ${renderExplorerCard(level, { done, unlocked, hasCheckpoint: Boolean(getLevelCheckpoint(g, level.id)) })}
         </div>
 
         ${renderSessionGoalsCard(sessionGoals, lang)}
@@ -414,17 +483,60 @@ export function mountMapPage(root) {
       });
     });
 
-    root.querySelector("[data-map-start-btn]")?.addEventListener("click", (e) => {
-      if (getHeartStatus().out) {
-        e.preventDefault();
-        sfx.wrong();
-        openOutOfHeartsModal({
-          continueHref: hrefFor(`/level/${level.id}`),
-          continueLabel: done ? t("replay") : t("start"),
-          dismissLabel: t("backToMap"),
+    const bindStartButton = (curLevel, curDone) => {
+      root.querySelector("[data-map-start-btn]")?.addEventListener("click", (e) => {
+        if (getHeartStatus().out) {
+          e.preventDefault();
+          sfx.wrong();
+          openOutOfHeartsModal({
+            continueHref: hrefFor(`/level/${curLevel.id}`),
+            continueLabel: curDone ? t("replay") : t("start"),
+            dismissLabel: t("backToMap"),
+          });
+        }
+      });
+    };
+
+    bindStartButton(level, done);
+
+    const selectLevelInPlace = (nextId) => {
+      selected = nextId;
+      const nextZone = SPOTS[selected]?.zone ?? activeZone;
+      newlyUnlockedIds.clear();
+
+      root.querySelectorAll("[data-level]").forEach((stopBtn) => {
+        const isSel = Number(stopBtn.getAttribute("data-level")) === selected;
+        stopBtn.classList.toggle("is-selected", isSel);
+        stopBtn.setAttribute("aria-pressed", String(isSel));
+      });
+
+      const latestGame = getGame();
+      const latestLang = currentLang();
+      const nextLevel = getLevel(selected);
+      const nextDone = latestGame.completedLevels.includes(selected);
+      const nextUnlocked = isLevelUnlocked(selected, latestGame.completedLevels);
+
+      const explorerSlot = root.querySelector(".map-explorer-card");
+      if (explorerSlot) {
+        explorerSlot.outerHTML = renderExplorerCard(nextLevel, {
+          done: nextDone,
+          unlocked: nextUnlocked,
+          hasCheckpoint: Boolean(getLevelCheckpoint(latestGame, nextLevel.id)),
         });
+        bindStartButton(nextLevel, nextDone);
       }
-    });
+
+      const goalsSlot = root.querySelector(".session-goals-card");
+      if (goalsSlot) {
+        goalsSlot.outerHTML = renderSessionGoalsCard(buildSessionGoals(latestGame, nextLevel, latestLang), latestLang);
+      }
+
+      if (nextZone !== activeZone) {
+        activeZone = nextZone;
+        syncZoneChrome(activeZone);
+        scrollToZone(scroller, activeZone, true);
+      }
+    };
 
     root.querySelectorAll("[data-level]").forEach((btn) => {
       const press = () => btn.classList.add("is-pressed");
@@ -441,11 +553,7 @@ export function mountMapPage(root) {
       btn.addEventListener("blur", release);
 
       btn.addEventListener("click", () => {
-        const currentScroll = scroller ? scroller.scrollLeft : null;
-        selected = Number(btn.getAttribute("data-level"));
-        activeZone = SPOTS[selected]?.zone ?? activeZone;
-        newlyUnlockedIds.clear();
-        paint(currentScroll);
+        selectLevelInPlace(Number(btn.getAttribute("data-level")));
       });
     });
 

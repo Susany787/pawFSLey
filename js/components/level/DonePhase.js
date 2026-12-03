@@ -53,7 +53,7 @@ export function mountDonePhase(container, level) {
             ${finale ? `
               <img src="${img.parsley}" alt="Parsley" class="gp-done-parsley animate-bob" draggable="false" />
             ` : `
-              ${renderBadgeMedal({ id: `level-${level.id}`, earned: true, maxW: "12.5rem" })}
+              ${renderBadgeMedal({ id: `level-${level.id}`, earned: true, maxW: "15.5rem" })}
             `}
           </div>
 

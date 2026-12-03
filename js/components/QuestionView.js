@@ -568,11 +568,11 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
                       ${status !== "idle" ? "disabled" : ""}
                       class="qv-slot-card ${toneCls}"
                       title="${esc(tl ? "I-tap para ibalik" : "Tap to return")}"
-                      aria-label="${esc(`${tx(s.word)} — ${tl ? "I-tap para ibalik" : "Tap to remove"}`)}"
+                      aria-label="${esc(status === "correct" ? tx(s.word) : `${tl ? "Puwesto" : "Slot"} ${i + 1} (${tl ? "I-tap para ibalik" : "Tap to remove"})`)}"
                     >
                       ${status === "idle" ? `<span class="qv-slot-remove" aria-hidden="true">${icons.x("size-3")}</span>` : ""}
                       ${renderSignTile(s)}
-                      <span class="qv-slot-word">${esc(tx(s.word))}</span>
+                      ${status === "correct" ? `<span class="qv-slot-word">${esc(tx(s.word))}</span>` : ""}
                     </button>
                   `;
                 }
@@ -596,10 +596,10 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
                       data-bc-id="${esc(s.id)}"
                       ${used || status !== "idle" ? "disabled" : ""}
                       class="qv-bank-card qv-bank-tone--${i % 4} ${used ? "is-used" : ""}"
+                      aria-label="${esc(`${tl ? "Senyas" : "Sign"} ${i + 1}`)}"
                     >
                       <span class="qv-bank-corner qv-num-badge qv-num-badge--bank-${i % 4}" aria-hidden="true">${i + 1}</span>
                       ${renderSignTile(s)}
-                      <span class="qv-bank-word">${esc(tx(s.word))}</span>
                     </button>
                   `;
                 })

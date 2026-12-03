@@ -1,4 +1,5 @@
 import { bindAppShell, renderAppShell } from "../components/AppShell.js";
+import { icons } from "../components/icons.js";
 import {
   MODE_LABEL,
   bindSpritePressStates,
@@ -9,7 +10,7 @@ import { esc } from "../core/html.js";
 import { getAvailableConversations } from "../core/questions.js";
 import { hrefFor } from "../core/router.js";
 import { DAILY_QUEST_GOAL, dayKey } from "../core/rules.js";
-import { getGame } from "../core/store.js";
+import { currentLevelId, getGame } from "../core/store.js";
 import { img } from "../data/assets.js";
 import { DAILY_QUEST_MODES, PRACTICE_MODES } from "../data/content.js";
 import { currentLang, t } from "../data/i18n.js";
@@ -77,7 +78,26 @@ export function mountPracticeIndexPage(root) {
               </a>
             </div>
           `
-          : ""
+          : !conversationUnlocked
+            ? `
+              <div class="practice-conv-banner" role="status">
+                <div class="practice-conv-banner-main">
+                  <span class="practice-conv-lock-ico" aria-hidden="true">${icons.lock("size-4")}</span>
+                  <span class="practice-conv-banner-text">
+                    ${esc(
+                      lang === "tl"
+                        ? "Matuto ng mga pag-uusap sa Story Mode para ma-unlock ang Build a Conversation!"
+                        : "Learn conversations in Story Mode to unlock Build a Conversation!",
+                    )}
+                  </span>
+                </div>
+                <a href="${hrefFor(`/level/${currentLevelId(g)}`)}" class="practice-conv-cta" data-sfx="primary">
+                  <span>${esc(lang === "tl" ? "Pumunta sa Story Mode" : "Go to Story Mode")}</span>
+                  ${icons.arrowRight("size-4")}
+                </a>
+              </div>
+            `
+            : ""
       }
 
       <div class="practice-top-grid">
@@ -151,7 +171,7 @@ export function mountPracticeIndexPage(root) {
             unlocked &&
             (m !== "build-conversation" || conversationUnlocked);
 
-          return renderSpriteButton({
+          const btnHtml = renderSpriteButton({
             tag: modeUnlocked ? "a" : "button",
             href: modeUnlocked ? hrefFor(`/practice/${m}`) : "",
             className: `practice-arcade-btn ${modeUnlocked ? "" : "is-locked-mode"}`,
@@ -160,16 +180,19 @@ export function mountPracticeIndexPage(root) {
             label: t(MODE_LABEL[m]),
             disabled: !modeUnlocked,
           });
+
+          return `
+            <div class="practice-arcade-slot">
+              ${btnHtml}
+              ${
+                !modeUnlocked && unlocked
+                  ? `<span class="practice-mode-lock-pill" aria-hidden="true">${icons.lock("size-3")}<span>${esc(t("locked"))}</span></span>`
+                  : ""
+              }
+            </div>
+          `;
         }).join("")}
       </div>
-
-      ${unlocked && !conversationUnlocked
-        ? `<p role="status" style="text-align:center;margin-top:1rem">
-            🔒 ${lang === "tl"
-              ? "Matuto pa ng mga pag-uusap sa Story Mode para ma-unlock ito!"
-              : "Learn conversations in Story Mode to unlock Build a Conversation!"}
-          </p>`
-        : ""}
     `;
 
     root.innerHTML = renderAppShell({

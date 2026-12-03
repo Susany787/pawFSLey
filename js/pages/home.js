@@ -15,7 +15,7 @@ import { esc } from "../core/html.js";
 import { hrefFor } from "../core/router.js";
 import { DAILY_QUEST_GOAL } from "../core/rules.js";
 import { sfx } from "../core/sound.js";
-import { currentLevelId, getGame } from "../core/store.js";
+import { currentLevelId, getGame, getLevelCheckpoint } from "../core/store.js";
 import { img } from "../data/assets.js";
 import { BADGES, LEVELS, getLevel } from "../data/content.js";
 import { t, tx } from "../data/i18n.js";
@@ -43,7 +43,12 @@ export function mountHomePage(root, signal) {
     const earned = BADGES.filter((b) => g.badges.includes(b.id));
     const shown = [...earned.slice(-4), ...BADGES.filter((b) => !g.badges.includes(b.id))].slice(0, 4);
     const signOfDay = getSignOfDay();
-    const ctaText = g.completedLevels.length > 0 && !allDone ? t("continueBtn") : t("start");
+    const hasCheckpoint = !allDone && Boolean(getLevelCheckpoint(g, level.id));
+    const ctaText = hasCheckpoint
+      ? t("resumeBtn")
+      : g.completedLevels.length > 0 && !allDone
+        ? t("continueBtn")
+        : t("start");
 
     const bodyHtml = `
       <div class="home-scrapbook-grid">
@@ -54,6 +59,26 @@ export function mountHomePage(root, signal) {
           <div>
             <div class="home-postcard-photo">
               <img class="home-scene-img" src="${esc(allDone ? img.home.finalParsleyFound : level.scene)}" alt="" draggable="false" />
+              ${
+                !allDone
+                  ? `
+                    <div class="home-topic-wrap home-topic-wrap--overlay">
+                      <span class="home-topic-pill">
+                        <img
+                          class="home-topic-pill-paw"
+                          src="${esc(img.home.pawWatermark)}"
+                          alt=""
+                          aria-hidden="true"
+                          draggable="false"
+                        />
+                        <span class="home-topic-pill-inner">
+                          ${esc(tx(level.topic))}
+                        </span>
+                      </span>
+                    </div>
+                  `
+                  : ""
+              }
             </div>
               <div class="home-postcard-body">
                 <img
@@ -63,30 +88,12 @@ export function mountHomePage(root, signal) {
                   draggable="false"
                 />
 
-                <p id="next-stop" class="home-eyebrow">
-                  ${allDone ? esc(t("completed")) : `${esc(t("nextStop").replace(/:\s*$/, ""))} · ${esc(t("levelN", { n: level.id }))}`}
-                </p>
-
-                ${
-                  !allDone
-                    ? `
-                      <div class="home-topic-wrap">
-                        <span class="home-topic-pill">
-                          <img
-                            class="home-topic-pill-paw"
-                            src="${esc(img.home.pawWatermark)}"
-                            alt=""
-                            aria-hidden="true"
-                            draggable="false"
-                          />
-                          <span class="home-topic-pill-inner">
-                            ${esc(tx(level.topic))}
-                          </span>
-                        </span>
-                      </div>
-                    `
-                    : ""
-                }
+                <div class="home-eyebrow-row">
+                  <p id="next-stop" class="home-eyebrow">
+                    ${allDone ? esc(t("completed")) : `${esc(t("nextStop").replace(/:\s*$/, ""))} · ${esc(t("levelN", { n: level.id }))}`}
+                  </p>
+                  ${hasCheckpoint ? `<span class="home-resume-pill">${esc(t("resumeBadge"))}</span>` : ""}
+                </div>
 
                 <h2 class="home-level-heading">
                   ${allDone ? esc(t("allDone")) : esc(tx(level.place))}
@@ -201,7 +208,7 @@ export function mountHomePage(root, signal) {
       activeRoute: "/home",
       title: `<span style="white-space:nowrap">${esc(t("hi", { name: g.profile?.nickname ?? "" }))}</span>`,
       subtitle: t("homeSub"),
-      leadingHtml: `<div style="width:4.2rem;height:4.2rem;flex-shrink:0">${renderPlayerAvatar(undefined, "width:100%;height:100%")}</div>`,
+      leadingHtml: `<div class="home-header-avatar">${renderPlayerAvatar(undefined, "width:100%;height:100%")}</div>`,
       bodyHtml,
     });
     
@@ -210,6 +217,13 @@ export function mountHomePage(root, signal) {
       paint();
     });
     bindSpritePressStates(root);
+
+    root.querySelector(".home-replay-cta")?.addEventListener("click", () => {
+      try {
+        window.sessionStorage.setItem("pawfsley:mapReplayStart", "1");
+      } catch {
+      }
+    });
 
     root.querySelector("[data-home-start-btn]")?.addEventListener("click", (e) => {
       if (getHeartStatus().out) {
