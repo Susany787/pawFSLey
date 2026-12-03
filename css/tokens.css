@@ -1,8 +1,3 @@
-/*
- * PawFSLey design tokens — sky-blue frame, blush-pink panels, deep-indigo ink,
- * butter / teal / heart-pink accents and chunky offset-shadow surfaces.
- */
-
 :root {
   --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Fredoka", "Nunito", ui-sans-serif, sans-serif;

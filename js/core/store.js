@@ -83,8 +83,10 @@ function hydrateFromSaved(saved) {
     validSignIds: VALID_SIGN_IDS,
     validBadgeIds: VALID_BADGE_IDS,
   });
+  const settledHearts = settleHearts({ hearts: cleaned.hearts, restoreAt: cleaned.restoreAt }, Date.now());
   return {
     ...cleaned,
+    ...settledHearts,
     learnedSigns: backfillLearnedSigns(cleaned.completedLevels, cleaned.learnedSigns),
     hydrated: true,
   };

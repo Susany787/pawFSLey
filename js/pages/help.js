@@ -17,8 +17,8 @@ const TRAIL_STEPS = [
   },
   {
     art: img.practice.targetIcon,
-    en: ["5 Hearts & Free Practice", "Wrong quiz or clue answers use 1 heart (all 5 refill after 3 minutes). Practice is always free and grows your daily streak."],
-    tl: ["5 Puso at Libreng Practice", "Bawas 1 puso sa maling sagot sa quiz (babalik ang 5 sa 3 minuto). Laging libre ang Practice para sa streak mo."],
+    en: ["5 Hearts & Free Practice", "Wrong quiz or clue answers use 1 heart (1 heart refills every 3 minutes until full). Practice is always free and grows your daily streak."],
+    tl: ["5 Puso at Libreng Practice", "Bawas 1 puso sa maling sagot sa quiz (1 puso ang bumabalik bawat 3 minuto hanggang mapuno). Laging libre ang Practice para sa streak mo."],
   },
   {
     art: img.badges.byId["found-parsley"],
