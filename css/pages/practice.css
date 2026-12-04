@@ -963,7 +963,21 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.1rem;
+  margin: auto;
 }
+
+@media (min-width: 1024px) {
+  .qv-shell--select .qv-stage-main {
+    max-width: 96rem;
+  }
+
+  .qv-sign-grid {
+    max-width: 92rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+}
+
 @media (max-width: 520px) {
   .qv-sign-grid { gap: 0.75rem; }
 }
@@ -1913,5 +1927,118 @@
   }
   .practice-modes-heading {
     font-size: clamp(1.5rem, 5vw, 1.9rem);
+  }
+}
+/* Name the Sign — side-by-side layout */
+.qv-name-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 58rem;
+  margin: auto;
+}
+
+.qv-name-layout .qv-video-wrap {
+  width: 100%;
+  max-width: 24rem;
+  margin: 0 auto;
+}
+
+.qv-name-layout .sv-stage {
+  aspect-ratio: 1 / 1;
+  max-height: none;
+}
+
+.qv-name-layout .sv-video {
+  object-fit: contain;
+}
+
+.qv-name-layout .qv-choice-grid {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: none;
+  gap: 1rem;
+}
+
+.qv-name-layout .qv-choice-card {
+  min-height: 4.5rem;
+}
+
+@media (min-width: 768px) {
+  .qv-name-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+    gap: 2rem;
+  }
+
+  .qv-name-layout .qv-choice-grid {
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+  }
+
+  .qv-name-layout .qv-choice-card {
+    min-height: 5rem;
+  }
+}
+
+@media (min-width: 768px) and (max-height: 820px) {
+  .qv-name-layout .qv-video-wrap {
+    max-width: 22rem;
+  }
+
+  .qv-name-layout .qv-choice-card {
+    min-height: 4.35rem;
+  }
+}
+/* Build a Conversation — compact slots and larger video choices */
+.qv-shell--build .qv-slots-tray {
+  width: fit-content;
+  max-width: 100%;
+  min-height: 0;
+  padding: 0.8rem 1rem;
+  gap: 1rem;
+}
+
+.qv-shell--build .qv-slot-card {
+  width: 9rem;
+  min-height: 9rem;
+  padding: 0.45rem;
+}
+
+.qv-shell--build .qv-bank-card {
+  width: 15rem;
+  min-height: 0;
+  padding: 0.55rem;
+}
+
+.qv-shell--build .qv-bank-row {
+  gap: 1.25rem;
+}
+
+.qv-shell--build .qv-slot-card .sv-tile,
+.qv-shell--build .qv-bank-card .sv-tile {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+}
+
+@media (max-width: 1023px) {
+  .qv-shell--build .qv-bank-card {
+    width: 11rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .qv-shell--build .qv-slot-card {
+    width: 5.5rem;
+    min-height: 5.5rem;
+  }
+
+  .qv-shell--build .qv-bank-card {
+    width: 8rem;
+  }
+
+  .qv-shell--build .qv-slots-tray,
+  .qv-shell--build .qv-bank-row {
+    gap: 0.5rem;
   }
 }
