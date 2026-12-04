@@ -280,7 +280,7 @@ const clinicSymptoms = [
   s("fever", "Fever", "Lagnat", "🤒", "I have a fever.", "May lagnat ako.", clinicVideo(2, "L08_V02_01_LAGNAT")),
   s("headache", "Headache", "Sakit ng ulo", "🤕", "I have a headache.", "Masakit ang ulo ko.", clinicVideo(2, "L08_V02_02_SAKIT_NG_ULO")),
   s("cough", "Cough", "Ubo", "😷", "I have a cough.", "May ubo ako.", clinicVideo(2, "L08_V02_03_UBO")),
-  s("cold", "Cold", "Sipon", "🤧", "I have a cold.", "May sipon ako.", clinicVideo(2, "L08_V02_04_SIPON")),
+  s("cold-illness", "Cold", "Sipon", "🤧", "I have a cold.", "May sipon ako.", clinicVideo(2, "L08_V02_04_SIPON")),
   s("sore-throat", "Sore throat", "Masakit na lalamunan", "😣", "My throat hurts.", "Masakit ang lalamunan ko.", clinicVideo(2, "L08_V02_05_MASAKIT_NA_LALAMUNAN")),
   s("flu", "Flu", "Trangkaso", "🤒", "My friend has the flu.", "May trangkaso ang kaibigan ko.", clinicVideo(2, "L08_V02_06_TRANGKASO")),
   s("asthma", "Asthma", "Hika", "🫁", "My friend has asthma.", "May hika ang kaibigan ko.", clinicVideo(2, "L08_V02_07_HIKA")),

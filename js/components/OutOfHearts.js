@@ -1,6 +1,6 @@
 import { esc } from "../core/html.js";
 import { hrefFor } from "../core/router.js";
-import { formatCountdown } from "../core/rules.js";
+import { MAX_HEARTS, formatCountdown } from "../core/rules.js";
 import { sfx } from "../core/sound.js";
 import { t } from "../data/i18n.js";
 import { getHeartStatus } from "./HeartPill.js";
@@ -10,7 +10,6 @@ const RING_R = 63;
 const RING_CIRC = +(2 * Math.PI * RING_R).toFixed(2);
 
 function renderBandagedHeartRing({ out, cooldownProgress }) {
-  // Keep a small visible starter arc so kids clearly see the ring will fill clockwise
   const visualProgress = out ? Math.max(0.08, Math.min(0.98, cooldownProgress || 0.16)) : 1;
   const dashOffset = +(RING_CIRC * (1 - visualProgress)).toFixed(2);
   const trackStroke = out ? "#F9C8D7" : "#BCEEE0";
@@ -94,8 +93,9 @@ function renderBandagedHeartRing({ out, cooldownProgress }) {
 }
 
 export function renderOutOfHearts(hasRetry = true, options = {}) {
-  const { out, msLeft, cooldownProgress } = getHeartStatus();
+  const { hearts, out, msLeft, cooldownProgress } = getHeartStatus();
   const formatted = formatCountdown(msLeft);
+  const full = hearts >= MAX_HEARTS;
   const { dismissible = false, continueHref = "", continueLabel = "", dismissLabel = "" } = options;
 
   const readyAction = continueHref
@@ -124,14 +124,14 @@ export function renderOutOfHearts(hasRetry = true, options = {}) {
           ${out ? `
             <div class="ooh-timer-pill tabular-nums" data-heart-countdown aria-live="polite">${esc(formatted)}</div>
           ` : `
-            <div class="ooh-timer-pill is-ready">5 / 5</div>
+            <div class="ooh-timer-pill is-ready tabular-nums">${hearts} / ${MAX_HEARTS}</div>
           `}
         </div>
 
         <div class="ooh-right-panel">
           <div class="ooh-right-copy">
-            <h2 id="ooh-modal-title" class="ooh-title">${esc(out ? t("outTitle") : t("heartsReadyTitle"))}</h2>
-            <p class="ooh-sub">${esc(out ? t("outBody") : t("heartsReadyBody"))}</p>
+            <h2 id="ooh-modal-title" class="ooh-title">${esc(out ? t("outTitle") : full ? t("heartsReadyTitle") : t("heartRestoredTitle"))}</h2>
+            <p class="ooh-sub">${esc(out ? t("outBody") : full ? t("heartsReadyBody") : t("heartRestoredBody"))}</p>
           </div>
 
           ${out ? `

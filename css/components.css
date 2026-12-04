@@ -60,7 +60,7 @@
 }
 .dark .card-surface { border-color: var(--border); }
 
-/* Landing Page & Waving Parsley */
+/* Landing Page */
 .landing-main {
   position: relative;
   display: flex;
@@ -178,7 +178,7 @@
 }
 .flip-x { transform: scaleX(-1); }
 
-/* Setup Flow, Cloud Transition & Zooming Prologue Comic */
+/* Setup Flow */
 .setup-main {
   position: relative;
   display: flex;
@@ -275,7 +275,6 @@
 }
 .dark .cloud-card { border-color: var(--border); }
 
-/* Heart Pill, Live Popover & Cooldown Banners */
 .heart-pill-wrap {
   position: relative;
   flex-shrink: 0;
@@ -401,7 +400,6 @@
   transition: width 0.7s ease;
 }
 
-/* OutOfHearts & HttpErrorCard Shared Showcase */
 .status-card {
   width: 100%;
   max-width: 36rem;
@@ -513,7 +511,6 @@
   color: var(--ink);
 }
 
-/* Map Trail Markers & Drop-In Stage Illustrations */
 .map-scroller {
   display: flex;
   overflow-x: auto;
@@ -711,7 +708,6 @@
 }
 .dark .dialog-card { border-color: var(--border); }
 
-/* Interactive Sunny Meadow Landing Stage & Pure-Code 3D Stitched Paw Buttons */
 .landing-main.is-welcome-stage {
   padding: 0;
   min-height: 100dvh;
@@ -897,7 +893,7 @@
   }
 }
 
-/* Pure-Code 3D Matte Stitched Paw CTA Buttons (Default / Hover / Pressed / Focus) */
+/* Stitched Paw CTA buttons */
 .paw-cta {
   position: relative;
   display: block;
@@ -950,7 +946,7 @@
 .paw-svg-text.is-md { font-size: 27px; }
 .paw-svg-text.is-sm { font-size: 25px; }
 
-/* Variant 1: GET STARTED (Rich Matte Violet-Purple — Images 3, 4, 5) */
+/* GET STARTED */
 .paw-cta--start .paw-lip { fill: #6e2ea4; }
 .paw-cta--start .paw-top-fill { fill: #984bd0; }
 .paw-cta--start .paw-stitch { stroke: #dec4f8; }
@@ -974,7 +970,7 @@
 .paw-cta--start:active .paw-ground-shadow,
 .paw-cta--start.is-pressed .paw-ground-shadow { transform: scale(0.96, 0.92); opacity: 1; }
 
-/* Variant 2: I ALREADY HAVE AN ACCOUNT (Pastel Lavender Rim + Cream Pad — Images 1, 2, 6) */
+/* I ALREADY HAVE AN ACCOUNT */
 .paw-cta--account .paw-lip { fill: #9260c4; }
 .paw-cta--account .paw-top-fill { fill: #ba8ae6; }
 .paw-cta--account .paw-cream-pad { fill: #fff8de; }
@@ -1072,7 +1068,6 @@
   }
 }
 
-/* Library Option A: Uncovered 3D Storybook Cards & Below-Book Labels */
 .library-book-card {
   display: flex;
   flex-direction: column;
@@ -1258,7 +1253,7 @@
   transform: translateY(4px);
 }
 
-/* Map Tab: Explorer Field Card Panel & Scooped Top-Right Preview Window */
+/* Map Tab */
 .map-explorer-card {
   position: relative;
   display: flex;
