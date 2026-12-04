@@ -2958,3 +2958,94 @@
   gap: 0.25rem;
   text-decoration: none;
 }
+/* Clue video layout */
+.sv-card--clue .sv-stage {
+  width: 100%;
+  aspect-ratio: auto;
+  max-height: none;
+  background: transparent;
+}
+
+.sv-card--clue .sv-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  max-height: none;
+  object-fit: contain;
+  border-radius: 0.85rem;
+}
+
+.sv-card--clue .sv-stage:has(.sv-bg-img) {
+  aspect-ratio: 16 / 9;
+}
+
+.sv-clue-caption {
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 10;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.85rem;
+  background: rgba(255, 249, 238, 0.95);
+  color: #39256b;
+  border: 1.5px solid #dfc48d;
+  box-shadow: 0 2px 5px rgba(38, 29, 79, 0.12);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  pointer-events: none;
+}
+
+.dark .sv-clue-caption {
+  background: var(--stage);
+  color: var(--ink);
+}
+
+/* Clue instruction card */
+.gp-clue-card .gp-card-top {
+  align-items: center;
+  text-align: center;
+  gap: 0.85rem;
+}
+
+.gp-clue-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+  background: #ffe37a;
+  color: #b66c20;
+  border: 2px solid #e6b83c;
+  box-shadow: 0 4px 0 #d59d1c;
+  margin-bottom: 0.35rem;
+}
+
+.gp-clue-icon svg {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.gp-clue-pill {
+  background: #fce4e9;
+  color: #c94c70;
+  border-radius: 9999px;
+  padding: 0.3rem 0.9rem;
+}
+
+.gp-clue-question {
+  width: 100%;
+  padding: 1rem;
+  border-radius: 1rem;
+  background: #f0e9fc;
+  color: #51348b;
+  font-size: 1.15rem;
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.5;
+}
