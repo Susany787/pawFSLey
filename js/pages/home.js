@@ -88,12 +88,9 @@ export function mountHomePage(root, signal) {
                   draggable="false"
                 />
 
-                <div class="home-eyebrow-row">
-                  <p id="next-stop" class="home-eyebrow">
-                    ${allDone ? esc(t("completed")) : `${esc(t("nextStop").replace(/:\s*$/, ""))} · ${esc(t("levelN", { n: level.id }))}`}
-                  </p>
-                  ${hasCheckpoint ? `<span class="home-resume-pill">${esc(t("resumeBadge"))}</span>` : ""}
-                </div>
+                <p id="next-stop" class="home-eyebrow">
+                  ${allDone ? esc(t("completed")) : `${esc(t("nextStop").replace(/:\s*$/, ""))} · ${esc(t("levelN", { n: level.id }))}`}
+                </p>
 
                 <h2 class="home-level-heading">
                   ${allDone ? esc(t("allDone")) : esc(tx(level.place))}
