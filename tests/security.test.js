@@ -71,6 +71,15 @@ describe("client-side security controls", () => {
     assert.deepEqual(cleaned.completedLevels, [1, 2]);
     assert.deepEqual(cleaned.badges, ["level-1"]);
     assert.deepEqual(cleaned.settings, { sound: true, theme: "light", lang: "en" });
+
+    const manyIds = Array.from({ length: 159 }, (_, idx) => `sign-${idx + 1}`);
+    const withManySigns = sanitizeStoredState(
+      { learnedSigns: [...manyIds, "invalid-sign"] },
+      DEFAULT_STATE,
+      { validSignIds: new Set(manyIds), maxSigns: manyIds.length },
+    );
+    assert.equal(withManySigns.learnedSigns.length, 159);
+    assert.equal(withManySigns.learnedSigns.includes("invalid-sign"), false);
   });
 
   it("blocks dangerous URL schemes and protocol-relative open redirects", () => {

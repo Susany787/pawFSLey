@@ -191,19 +191,21 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
                 <h2 class="qv-title">${esc(t("qNameTheSign"))}</h2>
               </header>
 
-              <div class="qv-video-wrap" data-qv-video></div>
+              <div class="qv-name-layout">
+                <div class="qv-video-wrap" data-qv-video></div>
 
-              <div class="qv-choice-grid" data-qv-opts>
-                ${q.options
-                  .map((o, i) =>
-                    renderMcOptionCard({
-                      index: i,
-                      state: stateOf(o),
-                      label: tx(o.word),
-                      disabled: status !== "idle",
-                    }),
-                  )
-                  .join("")}
+                <div class="qv-choice-grid" data-qv-opts>
+                  ${q.options
+                    .map((o, i) =>
+                      renderMcOptionCard({
+                        index: i,
+                        state: stateOf(o),
+                        label: tx(o.word),
+                        disabled: status !== "idle",
+                      }),
+                    )
+                    .join("")}
+                </div>
               </div>
             </div>
 

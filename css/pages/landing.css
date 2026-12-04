@@ -1,10 +1,6 @@
-/* ═══════════════════════════════════════════════════════════════════════════
-   FEATURE/LANDING-PAGE — Studio Onboarding & Auth UI (Ages 7–11 + Parents)
-   Sign Up & Log In (Peeking Parsley), Reminder, Character Select,
-   Cloud Loading, Prologue Comic, Nickname Speech Bubble & Finale
-   ═══════════════════════════════════════════════════════════════════════════ */
+/* FEATURE/LANDING-PAGE */
 
-/* Shared Sky-Blue Outer Frame + Soft Blush Paw-Print Panel */
+/* Sky-Blue Outer Frame */
 .landing-main:not(.is-welcome-stage) {
   padding: 0;
   min-height: 100dvh;
@@ -166,7 +162,7 @@
   }
 }
 
-/* 1. Shared Auth Card Shell with Peeking Parsley (8px Grid + Concentric Radii) */
+/* Auth Card Shell */
 .ob-auth-stage {
   flex: 1;
   width: 100%;
@@ -280,7 +276,7 @@
 .ob-inline-link:hover { color: #6e49c9; }
 .dark .ob-inline-link { color: var(--ink); }
 
-/* 2. Shared Onboarding Center Stage & Step 1 Reminder (2 Storybook Cards) */
+/* Onboarding Center Stage */
 .ob-center-stage {
   flex: 1;
   width: 100%;
@@ -415,7 +411,7 @@
 }
 .dark .ob-rem-card-body { color: var(--ink-soft); }
 
-/* 3. Step 2 — Character Select ("Are you a...") */
+/* Step 2 — Character Select ("Are you a...") */
 .ob-char-grid {
   width: 100%;
   max-width: 49rem;
@@ -481,7 +477,7 @@
   transform: translateY(-3px) scale(0.99);
 }
 
-/* Creative Spotlight Selected State */
+/* Spotlight Selected State */
 .ob-char-card--girl.is-selected,
 .ob-char-card--girl.is-selected:hover {
   border-color: #e8567a;
@@ -524,7 +520,7 @@
   background-color: var(--surface);
 }
 
-/* Playful Flat-Matte Storybook Pinwheel Sunburst (Blooms on Selected Card) */
+/* Pinwheel Sunburst (Blooms on selected card) */
 .ob-char-sunburst {
   position: absolute;
   top: 50%;
@@ -664,7 +660,7 @@
   line-height: 1;
 }
 
-/* 4. Cloud Loading Transition Overlay (Dreamy Sky Curtain with Cloud Swoosh) */
+/* Cloud Loading Transition Overlay */
 .ob-cloud-overlay {
   position: absolute;
   inset: 0;
@@ -806,7 +802,7 @@
 .ob-cloud-paw.is-coral  { color: #ff6783; animation-delay: 160ms; }
 .ob-cloud-paw.is-mint   { color: #2cc98f; animation-delay: 320ms; }
 
-/* 5. Step 3 — Prologue Comic Reader & Step 5 Finale */
+/* Step 3: Prologue Comic Reader & Step 5 */
 .ob-comic-stage {
   position: relative;
   flex: 1;
@@ -1046,7 +1042,7 @@
   gap: 0.75rem;
 }
 
-/* 6. Step 4 — Interactive Comic Nickname Speech-Bubble Reply */
+/* Step 4: Comic Nickname Speech-Bubble Reply */
 .ob-nick-stage {
   max-width: 72rem;
   width: 100%;
@@ -1374,7 +1370,7 @@
   }
 }
 
-/* Laptop 1366x768 & 1536x705 Zero-Scroll Fit Guard for Onboarding */
+/* Laptop 1366x768 & 1536x705 */
 @media (min-width: 1024px) and (max-height: 820px) {
   .ob-auth-stage { padding: 5.5rem 1.25rem 1.85rem; }
   .ob-auth-card { padding: 1.7rem 2.35rem 1.2rem; }
@@ -1420,13 +1416,8 @@
   .ob-nick-input { height: 3.65rem; }
 }
 
+/* PAW PASS */
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   PAW PASS — Username + 4-Digit Code + 3 Secret Stickers + Explorer Pass Ticket
-   Exact ENG | TAG Split Pill, Tactile 3-State Buttons & Peeking Parsley PNG
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-/* Exact ENG | TAG Split-Pill Toggle (Matching Flat-Matte 2-Tone Purple CTA Shading) */
 .pp-lang-pill {
   display: inline-flex;
   align-items: stretch;
@@ -1470,8 +1461,6 @@
   border-radius: 9999px;
   flex-shrink: 0;
 }
-
-/* Purple Tactile Back Pill (Exact Flat-Matte 2-Tone Shading Matching Primary CTA) */
 .pp-back-pill {
   display: inline-flex;
   align-items: center;
@@ -1505,7 +1494,6 @@
   outline-offset: 3px;
 }
 
-/* Transparent Peeking Parsley PNG resting cleanly over the tan card rim */
 .ob-parsley-img {
   display: block;
   width: 100%;
@@ -1566,7 +1554,7 @@
   margin-bottom: 0;
 }
 
-/* Username input + inline green Available pill + friendly suggestions */
+/* Username input */
 .pp-user-wrap {
   position: relative;
   display: flex;
@@ -1681,7 +1669,7 @@
   transform: translateY(1px);
 }
 
-/* 4 Chunky Tactile 4-Digit Secret Code Boxes */
+/* 4-Digit Secret Code Boxes */
 .pp-pin-row {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1733,7 +1721,7 @@
   box-shadow: none;
 }
 
-/* Step 2 — 3 Secret Stickers Tray (Symmetrical 3-Column Grid: Count | Centered Slots | Clear) */
+/* Step 2-3 Secret Stickers Tray */
 .pp-sticker-tray {
   margin: 0.95rem auto 0.9rem;
   padding: 0.65rem 0.9rem;
@@ -1962,7 +1950,7 @@
   height: 100%;
 }
 
-/* Collectible Playful Paw Pass Explorer Ticket (Success Screen) */
+/* Paw Pass Explorer Ticket (Success Screen) */
 .pp-ready-stage {
   padding: 0.35rem 1.25rem 1.35rem;
 }
@@ -1990,7 +1978,6 @@
   line-height: 1.1;
 }
 
-/* Main 2-part ticket shell */
 .pp-ticket {
   --ticket-stub-w: 15.25rem;
   position: relative;
@@ -2003,8 +1990,6 @@
   box-shadow: 0 7px 0 0 #d1a35d, 0 18px 32px rgba(45, 28, 99, 0.11);
   overflow: visible;
 }
-
-/* Top & Bottom semicircular perforation cutouts aligned to the seam */
 .pp-ticket-notch {
   position: absolute;
   right: calc(var(--ticket-stub-w) - 0.9rem);
@@ -2026,7 +2011,7 @@
   border-radius: 9999px 9999px 0 0;
 }
 
-/* Left Main Pass */
+/* Main Pass */
 .pp-ticket-main {
   display: flex;
   flex-direction: column;
@@ -2077,7 +2062,7 @@
   color: #fff4cc;
 }
 
-/* Main Pass Body: Full-Width Identity Banner + Matching Side-by-Side Trays */
+/* Main Pass */
 .pp-ticket-body {
   flex: 1;
   display: flex;
@@ -2086,8 +2071,6 @@
   gap: 0.95rem;
   padding: 1.2rem 1.35rem 1.25rem;
 }
-
-/* Playful Explorer Identity Banner with Passport Guilloche & Paw-Trail Backdrop */
 .pp-pass-identity-banner {
   position: relative;
   display: flex;
@@ -2136,7 +2119,6 @@
   line-height: 1.08;
   word-break: break-word;
 }
-/* Side-by-Side Equal-Height Credential Trays */
 .pp-pass-trays {
   display: grid;
   grid-template-columns: 1.18fr 1fr;
@@ -2176,7 +2158,6 @@
   color: #261569;
 }
 
-/* Color-coded Sticker Badges matching Step 2 (#1 Purple, #2 Mint, #3 Sky-Blue) */
 .pp-ticket-stickers {
   display: inline-flex;
   align-items: center;
@@ -2235,8 +2216,6 @@
   display: inline-flex;
 }
 .pp-mini-sticker svg { width: 100%; height: 100%; }
-
-/* Right Tear-Off Official Stamp & Backup Stub */
 .pp-ticket-stub {
   position: relative;
   display: flex;
@@ -2322,7 +2301,7 @@
   color: #6a4d19;
 }
 
-/* Action Buttons Below Ticket (Generous Spacing + 3-State Flat-Matte 2-Tone Physics) */
+/* Action buttons below Ticket */
 .pp-ready-actions {
   display: flex;
   flex-wrap: wrap;
@@ -2392,7 +2371,6 @@
   font-size: 1.08rem;
 }
 
-/* Login Card Spacious Typography & Recovery Link */
 .pp-login-card {
   max-width: 37rem;
   padding: 2.5rem 2.75rem 1.85rem;
@@ -2470,7 +2448,7 @@
   margin-top: 1.15rem;
 }
 
-/* Tablet / Narrow Split-Ticket Breakpoint (<= 760px) */
+/* Tablet Breakpoint (<= 760px) */
 @media (max-width: 760px) {
   .pp-ticket {
     grid-template-columns: 1fr;
@@ -2497,7 +2475,7 @@
   }
 }
 
-/* Mobile Responsive Polish (<= 680px) */
+/* Mobile (<= 680px) */
 @media (max-width: 680px) {
   .pp-auth-card {
     padding: 2.15rem 1.2rem 1.35rem;
@@ -2554,7 +2532,7 @@
   }
 }
 
-/* Laptop 1366x768 Zero-Scroll Guard for Paw Pass */
+/* Laptop 1366x768 */
 @media (min-width: 1024px) and (max-height: 820px) {
   .pp-auth-card {
     padding: 2.35rem 2.35rem 1.6rem;
@@ -2617,7 +2595,6 @@
   }
 }
 
-/* Compact Laptop Viewport (e.g. 1366x615 with browser toolbars) — Keep Spacious Card Zero-Scroll */
 @media (min-width: 1024px) and (max-height: 680px) {
   .ob-auth-stage {
     padding: 4.85rem 1.25rem 0.65rem;

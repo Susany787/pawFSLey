@@ -78,11 +78,13 @@ export function mountCluePhase(container, { level, onSolved }, signal) {
             <div class="gp-split gp-split--lesson">
               <div class="gp-lesson-video" data-clue-video></div>
 
-              <article class="gp-cream-card gp-lesson-card--docked">
+              <article class="gp-cream-card gp-lesson-card--docked gp-clue-card">
                 <div class="gp-card-top gp-card-top--center">
-                  <p class="gp-eyebrow">${esc(t("clue"))}</p>
+                  <div class="gp-clue-icon" aria-hidden="true">${icons.search("size-8")}</div>
+                  <p class="gp-eyebrow gp-clue-pill">${esc(t("clue"))}</p>
                   <h2 class="gp-heading">${esc(tx(clue.helper))}</h2>
-                  <p class="gp-body gp-body--story">${esc(t("watchClue"))}. <strong>${esc(t("whereNext"))}</strong></p>
+                  <p class="gp-body">${esc(t("watchClue"))}!</p>
+                  <div class="gp-clue-question">${esc(t("whereNext"))}</div>
 
                   ${hint ? `
                     <div class="gp-hint-callout animate-pop" role="status">
@@ -113,7 +115,7 @@ export function mountCluePhase(container, { level, onSolved }, signal) {
         ${overlayHtml}
       `;
 
-      mountSignVideo(container.querySelector("[data-clue-video]"), { sign: clue.video ? { video: clue.video } : undefined, image: level.scene, caption: tx(clue.signed) }, mergedSignal);
+      mountSignVideo(container.querySelector("[data-clue-video]"), { sign: clue.video ? { video: clue.video } : undefined, image: level.scene, caption: tx(clue.signed), clueLayout: true }, mergedSignal);
       container.querySelector("[data-clue-hint]")?.addEventListener("click", () => {
         sfx.tap();
         actions.loseHeart();
@@ -177,7 +179,7 @@ export function mountCluePhase(container, { level, onSolved }, signal) {
       ${overlayHtml}
     `;
 
-    mountSignVideo(container.querySelector("[data-clue-video]"), { sign: clue.video ? { video: clue.video } : undefined, image: level.scene, caption: tx(clue.signed) }, mergedSignal);
+    mountSignVideo(container.querySelector("[data-clue-video]"), { sign: clue.video ? { video: clue.video } : undefined, image: level.scene, caption: tx(clue.signed), clueLayout: true }, mergedSignal);
     
     if (failed) {
       container.querySelector("[data-out-retry]")?.addEventListener("click", () => {

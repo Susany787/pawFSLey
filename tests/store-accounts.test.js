@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { actions, getActiveAccount, getGame, logOutAccount, resetStoreCacheForTests, switchAccount } from "../js/core/store.js";
+import { ALL_SIGNS, TOTAL_SIGNS } from "../js/data/content.js";
 
 function createMemoryStorage() {
   const map = new Map();
@@ -45,6 +46,7 @@ test("creating a new account keeps existing account progress intact and restores
   assert.equal(restored.profile?.nickname, "Hero");
   assert.equal(restored.completedLevels.length, 10);
   assert.equal(restored.badges.length, 13);
+  assert.equal(restored.learnedSigns.length, TOTAL_SIGNS);
 
   const freshAgain = switchAccount("FreshKid");
   assert.equal(freshAgain.profile?.nickname, "Fresh");
@@ -95,4 +97,31 @@ test("logOutAccount clears active session without deleting saved progress", () =
   const restored = switchAccount("RainExplorer");
   assert.equal(restored.profile?.nickname, "Rain");
   assert.deepEqual(restored.completedLevels, [1, 2]);
+});
+
+test("recovers previously 120-truncated learnedSigns from completedLevels on load", () => {
+  const storage = createMemoryStorage();
+  globalThis.localStorage = storage;
+  const truncatedSigns = ALL_SIGNS.slice(0, 120).map((s) => s.id);
+  storage.setItem("pawfsley:active-user-v1", "fullclear");
+  storage.setItem(
+    "pawfsley:v1:fullclear",
+    JSON.stringify({
+      profile: { mode: "together", gender: "girl", nickname: "FullClear", username: "FullClear", authMethod: "pawpass" },
+      completedLevels: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+      learnedSigns: truncatedSigns,
+      badges: [],
+      hearts: 5,
+      restoreAt: null,
+      streak: { count: 0, lastDate: null, activeDays: [] },
+      quest: { date: "", done: [] },
+      settings: { sound: true, theme: "light", lang: "en" },
+    }),
+  );
+  resetStoreCacheForTests();
+
+  const state = getGame();
+  assert.equal(state.learnedSigns.length, TOTAL_SIGNS);
+  assert.ok(state.learnedSigns.includes("cold"));
+  assert.ok(state.learnedSigns.includes("cold-illness"));
 });

@@ -16,7 +16,7 @@ export function renderSignTile(sign, extraStyle = "") {
   `;
 }
 
-export function mountSignVideo(container, { sign, caption, image, hotkeys = false }, signal) {
+export function mountSignVideo(container, { sign, caption, image, hotkeys = false, clueLayout = false }, signal) {
   let playing = true;
   let slow = false;
   let progress = 0;
@@ -27,7 +27,7 @@ export function mountSignVideo(container, { sign, caption, image, hotkeys = fals
 
   const paint = () => {
     container.innerHTML = `
-      <div class="sv-card">
+      <div class="sv-card ${clueLayout ? "sv-card--clue" : ""}">
         <div class="sv-stage">
           ${src ? `
             <video data-sv-video src="${esc(src)}" autoplay muted playsinline class="sv-video"></video>
@@ -36,7 +36,7 @@ export function mountSignVideo(container, { sign, caption, image, hotkeys = fals
             <span class="sv-status-tag">${esc(t("videoSoon"))}</span>
             ${sign ? `<span data-sv-emoji class="sv-hero-emoji ${playing ? "animate-wiggle" : ""}" aria-hidden="true">${esc(sign.emoji)}</span>` : ""}
           `}
-          ${caption ? `<span class="sv-caption">${esc(caption)}</span>` : ""}
+          ${caption ? `<span class="${clueLayout ? "sv-clue-caption" : "sv-caption"}">${esc(caption)}</span>` : ""}
         </div>
 
         ${videos.length > 1 ? `
