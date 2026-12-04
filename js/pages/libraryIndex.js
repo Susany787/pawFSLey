@@ -17,6 +17,7 @@ export function mountLibraryIndexPage(root) {
   const gInit = getGame();
   const nextIdx = LESSON_LEVELS.findIndex((l) => !gInit.completedLevels.includes(l.id));
   let page = nextIdx >= PAGE_SIZE ? 1 : 0;
+  let slideDir = "";
 
   const paint = () => {
     const g = getGame();
@@ -100,8 +101,8 @@ export function mountLibraryIndexPage(root) {
           </div>
         </div>
 
-        <section class="library-shelf-stage" aria-label="Storybook shelf">
-          <div class="library-shelf-books-row">
+        <section class="library-shelf-stage ${slice.length === 4 ? "is-four" : ""}" aria-label="Storybook shelf">
+          <div class="library-shelf-books-row ${slideDir ? `is-slide-${slideDir}` : ""}">
             ${booksHtml}
           </div>
 
@@ -109,7 +110,7 @@ export function mountLibraryIndexPage(root) {
             <img class="library-prop library-prop--plant" src="${esc(img.library.propPlant)}" alt="" draggable="false" />
             <img class="library-prop library-prop--lamp" src="${esc(img.library.propLamp)}" alt="" draggable="false" />
             <img class="library-plank-img" src="${esc(img.library.woodShelf)}" alt="" draggable="false" />
-            <div class="library-bookplates-row">${platesHtml}</div>
+            <div class="library-bookplates-row ${slideDir ? `is-slide-${slideDir}` : ""}">${platesHtml}</div>
           </div>
 
           <div class="library-nav-dock">
@@ -176,21 +177,28 @@ export function mountLibraryIndexPage(root) {
       });
     });
 
+    slideDir = "";
+
     root.querySelector("[data-shelf-prev]")?.addEventListener("click", () => {
       if (page > 0) {
         page -= 1;
+        slideDir = "prev";
         paint();
       }
     });
     root.querySelector("[data-shelf-next]")?.addEventListener("click", () => {
       if (page < totalPages - 1) {
         page += 1;
+        slideDir = "next";
         paint();
       }
     });
     root.querySelectorAll("[data-shelf-page]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        page = Number(btn.getAttribute("data-shelf-page"));
+        const target = Number(btn.getAttribute("data-shelf-page"));
+        if (target === page) return;
+        slideDir = target > page ? "next" : "prev";
+        page = target;
         paint();
       });
     });

@@ -83,11 +83,11 @@
 .library-shelf-stage {
   position: relative;
   margin: 0;
-  padding: 2.2rem 0.25rem 0.25rem;
+  padding: 3.15rem 0.25rem 0.25rem;
 }
 @media (min-width: 900px) {
   .library-shelf-stage {
-    padding: 2.35rem 1.25rem 0.25rem;
+    padding: 3.45rem 1.25rem 0.25rem;
   }
 }
 
@@ -110,7 +110,11 @@
   .library-shelf-books-row {
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 0.9rem;
-    padding: 0 5.6rem;
+    padding: 0 6.4rem;
+  }
+  .library-shelf-stage.is-four .library-shelf-books-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 0 calc(6.4rem + (100% - 12.8rem) * 0.1);
   }
 }
 
@@ -187,33 +191,38 @@
 
 .library-prop {
   position: absolute;
-  bottom: 74%;
+  bottom: 72%;
   z-index: 5;
   pointer-events: none;
   object-fit: contain;
   filter: drop-shadow(0 6px 10px rgba(53, 39, 104, 0.2));
 }
 .library-prop--plant {
-  left: 2.6rem;
-  width: 5.5rem;
-  height: 5.5rem;
-}
-.library-prop--lamp {
-  right: 2.4rem;
+  left: 1.55rem;
   width: 6.8rem;
   height: 6.8rem;
+}
+.library-prop--lamp {
+  right: 2.15rem;
+  width: 9.2rem;
+  height: 9.2rem;
 }
 
 .library-bookplates-row {
   position: absolute;
-  left: 5.6rem;
-  right: 5.6rem;
+  left: 6.4rem;
+  right: 6.4rem;
   top: 32%;
   z-index: 6;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.9rem;
   pointer-events: none;
+}
+.library-shelf-stage.is-four .library-bookplates-row {
+  left: calc(6.4rem + (100% - 12.8rem) * 0.1);
+  right: calc(6.4rem + (100% - 12.8rem) * 0.1);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .cel-bookplate {
   position: relative;
@@ -336,5 +345,42 @@
   .library-dot-btn {
     width: 0.82rem;
     height: 0.82rem;
+  }
+}
+
+@keyframes librarySlideFromRight {
+  from {
+    opacity: 0;
+    transform: translateX(3.25rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes librarySlideFromLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-3.25rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.library-shelf-books-row.is-slide-next,
+.library-bookplates-row.is-slide-next {
+  animation: librarySlideFromRight 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.library-shelf-books-row.is-slide-prev,
+.library-bookplates-row.is-slide-prev {
+  animation: librarySlideFromLeft 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .library-shelf-books-row.is-slide-next,
+  .library-bookplates-row.is-slide-next,
+  .library-shelf-books-row.is-slide-prev,
+  .library-bookplates-row.is-slide-prev {
+    animation: none;
   }
 }
