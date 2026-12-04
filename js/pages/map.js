@@ -174,15 +174,8 @@ function renderExplorerCard(level, { done, unlocked, hasCheckpoint = false }) {
     ? img.scenes[level.id - 1] || level.scene || img.mapPlaces[level.id]
     : img.map.sceneLocked;
 
-  const statusKey = hasCheckpoint && unlocked ? "resume" : done ? "done" : unlocked ? "open" : "locked";
-  const statusLabel =
-    hasCheckpoint && unlocked
-      ? t("resumeBadge")
-      : done
-        ? t("completed")
-        : unlocked
-          ? t("available")
-          : t("locked");
+  const statusKey = done ? "done" : unlocked ? "open" : "locked";
+  const statusLabel = done ? t("completed") : unlocked ? t("available") : t("locked");
 
   const ctaHtml = unlocked
     ? hasCheckpoint
@@ -219,7 +212,6 @@ function renderExplorerCard(level, { done, unlocked, hasCheckpoint = false }) {
 
         <div class="map-explorer-meta">
           <span class="map-explorer-eyebrow">${esc(t("levelN", { n: level.id }))}</span>
-          <span class="map-explorer-status map-explorer-status--${statusKey}">${esc(statusLabel)}</span>
         </div>
 
         <h2 class="map-explorer-title">${esc(tx(level.place))}</h2>
