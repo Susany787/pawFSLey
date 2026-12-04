@@ -1446,10 +1446,32 @@
 /* Practice Complete Celebration Card */
 .pm-done-wrap {
   width: 100%;
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1rem 0;
+  padding: 1rem;
+}
+
+.game-panel:has(.pm-done-wrap) {
+  position: relative;
+}
+
+.game-panel:has(.pm-done-wrap) > .game-topbar {
+  position: absolute;
+  inset: 0 0 auto;
+  max-width: none;
+  margin: 0;
+}
+
+.game-panel:has(.pm-done-wrap) > .game-frame-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 4.5rem 0;
 }
 .pm-done-card {
   width: 100%;
@@ -1993,7 +2015,7 @@
 /* Build a Conversation — compact slots and larger video choices */
 .qv-shell--build .qv-slots-tray {
   width: fit-content;
-  max-width: 100%;
+  max-width: 100%;npm.cmd tes
   min-height: 0;
   padding: 0.8rem 1rem;
   gap: 1rem;
