@@ -1700,7 +1700,8 @@
   position: relative;
   width: 100%;
   max-width: 68rem;
-  margin: 0 auto;
+  margin: auto;
+  transform: translateY(-1.5rem);
 }
 
 .help-book-cover {
