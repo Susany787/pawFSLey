@@ -1,7 +1,7 @@
 import { renderGameFrame } from "../components/GameFrame.js";
 import { renderHttpErrorCard } from "../components/HttpErrorCard.js";
 import { mountQuestionView } from "../components/QuestionView.js";
-import { MODE_LABEL, getQuestSummary, renderConfetti } from "../components/UiWidgets.js";
+import { MODE_LABEL, getQuestSummary, renderConfetti, renderPlayerAvatar } from "../components/UiWidgets.js";
 import { icons } from "../components/icons.js";
 import { esc } from "../core/html.js";
 import { makeQuestion, getAvailableConversations } from "../core/questions.js";
@@ -100,14 +100,9 @@ export function mountPracticeModePage(root, mode, signal) {
         "build-conversation": "sky",
       }[mode] || "purple";
       const streakVal = streak > 0
-        ? (tl ? `${streak} ARAW` : `${streak} ${streak === 1 ? "DAY" : "DAYS"}`)
+        ? (tl ? `${streak} ${streak === 1 ? "ARAW" : "ARAW"}` : `${streak} ${streak === 1 ? "DAY" : "DAYS"}`)
         : (tl ? "Simulan!" : "Started!");
-      const practicedVal = mode === "build-conversation"
-        ? (tl ? `${totalRounds} Usapan` : `${totalRounds} Chats`)
-        : `${totalRounds}`;
-      const practicedLabel = mode === "build-conversation"
-        ? (tl ? "Nasanay" : "Practiced")
-        : (tl ? "Senyas na Nasanay" : "Signs Practiced");
+      const roundsLabel = tl ? "Mga Tanong" : "Rounds Done";
       const backPracticeLabel = tl ? "Bumalik sa Practice" : "Back to Practice";
 
       root.innerHTML = renderGameFrame({
@@ -121,12 +116,18 @@ export function mountPracticeModePage(root, mode, signal) {
 
               <div class="pm-done-stage animate-pop">
                 <div class="pm-done-hero-row">
-                  <img class="pm-done-trophy animate-bob" src="${esc(img.practice.trophyIcon)}" alt="" aria-hidden="true" draggable="false" />
+                  <img class="pm-done-sparkle pm-done-sparkle--l" src="${esc(img.home.sparkles)}" alt="" aria-hidden="true" draggable="false" />
+                  <div class="pm-done-avatar-wrap animate-bob">
+                    ${renderPlayerAvatar(undefined, "width:100%;height:100%")}
+                    <span class="pm-done-avatar-check" aria-hidden="true">${icons.check("size-5")}</span>
+                  </div>
+                  <img class="pm-done-sparkle pm-done-sparkle--r" src="${esc(img.home.sparkles)}" alt="" aria-hidden="true" draggable="false" />
                 </div>
 
                 <span class="pm-done-mode-pill pm-done-mode-pill--${modeTheme}">${esc(t(MODE_LABEL[mode]))}</span>
 
                 <h1 class="pm-done-title">${esc(t("practiceDone"))}</h1>
+                <p class="pm-done-sub">${esc(t("practiceSub"))}</p>
 
                 <div class="pm-done-ticket" role="list" aria-label="Practice summary">
                   <div class="pm-done-ticket-cell" role="listitem">
@@ -142,9 +143,9 @@ export function mountPracticeModePage(root, mode, signal) {
                   </div>
 
                   <div class="pm-done-ticket-cell" role="listitem">
-                    <img class="pm-done-ticket-art" src="${esc(img.library.iconOpenBook)}" alt="" aria-hidden="true" draggable="false" />
-                    <strong class="pm-done-ticket-val">${esc(practicedVal)}</strong>
-                    <span class="pm-done-ticket-lbl">${esc(practicedLabel)}</span>
+                    <img class="pm-done-ticket-art" src="${esc(img.map.starIcon)}" alt="" aria-hidden="true" draggable="false" />
+                    <strong class="pm-done-ticket-val">${totalRounds} / ${totalRounds}</strong>
+                    <span class="pm-done-ticket-lbl">${esc(roundsLabel)}</span>
                   </div>
                 </div>
               </div>

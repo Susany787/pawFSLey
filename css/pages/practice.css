@@ -1523,12 +1523,28 @@
   gap: 1.1rem;
 }
 
-.pm-done-trophy {
-  width: 9rem;
-  height: 9rem;
-  object-fit: contain;
+.pm-done-avatar-wrap {
+  position: relative;
+  width: 6.75rem;
+  height: 6.75rem;
   flex-shrink: 0;
-  filter: drop-shadow(0 6px 0 rgba(45, 29, 94, 0.12));
+  filter: drop-shadow(0 6px 0 rgba(45, 29, 94, 0.14));
+}
+
+.pm-done-avatar-check {
+  position: absolute;
+  right: -0.1rem;
+  bottom: 0.05rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: 9999px;
+  background: var(--cel-teal-cta);
+  border: 3px solid #fffdf4;
+  box-shadow: 0 3px 0 0 var(--cel-teal-cta-lip);
+  color: #ffffff;
 }
 
 .pm-done-sparkle {
