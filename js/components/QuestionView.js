@@ -368,7 +368,6 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
             <header class="qv-head">
               <div class="qv-head-row">
                 <h2 class="qv-title">${esc(t("qMatchPairs"))}</h2>
-                <span class="qv-match-pill tabular-nums">${matched.length} / ${q.pairs.length} ${esc(tl ? "tugma" : "matched")}</span>
               </div>
             </header>
 
