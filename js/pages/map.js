@@ -171,7 +171,7 @@ function renderMapStop(level, game, selectedId, newlyUnlockedIds) {
 
 function renderExplorerCard(level, { done, unlocked, hasCheckpoint = false }) {
   const stagePreviewImg = unlocked
-    ? img.scenes[level.id - 1] || level.scene || img.mapPlaces[level.id]
+    ? img.mapPreviews?.[level.id] || img.scenes[level.id - 1] || level.scene || img.mapPlaces[level.id]
     : img.map.sceneLocked;
 
   const statusKey = done ? "done" : unlocked ? "open" : "locked";

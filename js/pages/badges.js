@@ -77,7 +77,10 @@ export function mountBadgesPage(root) {
     root.innerHTML = renderAppShell({
       activeRoute: "/badges",
       title: esc(t("badgesTitle")),
-      subtitle: t("badgesSub", { n: g.badges.length }),
+      subtitle:
+        lang === "tl"
+          ? "Mangolekta ng Place Pins at Story Honors habang naglalakbay sa bayan."
+          : "Collect Place Pins and Story Honors as you explore town.",
       bodyHtml,
     });
     bindAppShell(root, paint);
