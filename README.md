@@ -2,86 +2,133 @@
 
 An interactive story-driven web game for kids aged 7–11 to learn **Filipino Sign Language (FSL)** while following paw prints across 10 Filipino neighborhood stops to reunite with Parsley the puppy.
 
-Built with **pure HTML, CSS, and Vanilla JavaScript (ES Modules)** — **zero third-party runtime dependencies**, responsive across Mobile, Tablet, Laptop, and Desktop, and hardened with OWASP security controls.
+Built with **plain HTML, CSS, and Vanilla JavaScript (ES Modules)**: no framework, no build step, and no npm dependencies.
+
+## Team & Course
+
+| | |
+| --- | --- |
+| **Section** | CS 3103 |
+| **Members** | `[Member 1]`, `[Member 2]`, `[Member 3]` |
+| **Course** | IT 321 - HUMAN COMPUTER INTERACTION / IT 314 - WEB SYSTEMS AND TECHNOLOGY |
+| **School** | Batangas State University — College of Informatics and Computing Sciences |
 
 ## Key Features
 
-- **Interactive Prologue & Story Adventure:** 10 sequential story stops (Home, School, Playground, Karinderya, Beach, Zoo, Farm, Clinic, Town Plaza, Fiesta) teaching **50 Filipino Sign Language (FSL) signs**.
-- **Pure-CSS Cel-Shaded Design System:** Custom matte 2-tone scrapbook UI (`css/cozy-ui.css`) with strong visual hierarchy, responsive breakpoints (`390px`–`1440px+`), and zero cropped UI assets.
-- **Paw Trail Interactive Map:** Visual trail progression with completed/available/locked paw stops, Explorer Field Card preview, and live session goals.
-- **Practice Arcade & Daily Quests:** 4 heart-free mini-games (*Name the Sign*, *Sign Selection*, *Match Pairs*, *Build a Conversation*) plus a 7-day activity streak tracker.
-- **Storybook Sign Library:** Collectible illustrated FSL workbooks that unlock as players progress, complete with sign flashcards and gold completion stamps.
-- **Badges & Rewards Cabinet:** 10 Place Pins + 3 Story Honors celebrating milestones.
-- **Accessibility & Localization:** Bilingual **English / Tagalog** toggle, **Light / Dark mode**, heart cooldown system (5 hearts + 3-minute refill), Web Audio sound effects, and keyboard navigation.
+- **Story adventure:** 10 stops, each with a comic story, FSL lessons, a quiz, and a clue to the next place.
+- **159 FSL signs:** 169 sign videos, including alternate variations, with Replay and Slow motion.
+- **Paw Pass accounts:** local profiles protected by a 4-digit PIN, with sticker and backup-code recovery.
+- **Practice arcade:** four heart-free practice modes, a Daily Quest checklist, and a weekly streak calendar.
+- **Hearts:** 5 hearts; one heart regenerates every 3 minutes until full.
+- **Paw Trail map, Sign Library, and Badges:** track progress, revisit signs, and collect 13 badges.
+- **Settings & accessibility:** English / Tagalog, Light / Dark mode, sound effects, and keyboard shortcuts.
 
-## Security Implementation
+## Architecture
 
-PawFSLey enforces defense-in-depth security controls documented in [`SECURITY.md`](./SECURITY.md) and verified by automated tests in [`tests/security.test.js`](./tests/security.test.js):
+PawFSLey is a **client-side Single Page Application (SPA)**. All game logic runs in the browser. For local use it is served by a small **zero-dependency Node.js static server** (`server.js`); it can also be served by any static host. There is no database and no front-end framework.
 
-- **OWASP HTTP Security Headers** (`server.js` & production [`_headers`](./_headers)): Strict `Content-Security-Policy` (`script-src 'self'`, `frame-ancestors 'none'`, `object-src 'none'`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, and `HSTS`.
-- **XSS Protection:** Zero inline `<script>` tags or `on*=` handlers; all dynamic text escaped via `esc()`.
-- **Tamper-Resistant Client State:** `localStorage` hydration validates schemas, clamps out-of-range values, sanitizes player nicknames, and blocks prototype pollution (`__proto__`).
-- **Server Hardening:** Path-traversal & dotfile/source blocking (`/.git`, `/server.js`, `/package.json`, `/tests/` → `403`), HTTP method allowlisting (`405`), malformed URI handling (`400`), and sliding-window rate limiting on `/api/status` (`429`).
+```text
+Browser (Vanilla JS ES Modules)
+├─ Presentation → css/, js/components/, js/pages/
+│                 screens, comic reader, quiz UI, widgets
+├─ Application  → js/core/
+│                 router, store, game rules, quiz builder, Paw Pass auth, sanitizers, sound
+├─ Data         → js/data/, assets/
+│                 10 levels, 159 signs, comic panels, EN/TL text, images, videos
+└─ Persistence  → localStorage
+                  per-account progress, Paw Pass accounts, encrypted recovery vault
+        │  HTTP
+Server → server.js (Node.js) or a static host using _headers / netlify.toml
+         static files, video byte-range streaming, security headers
+```
+
+**How it fits together**
+
+- **Routing:** a hash-based router (`js/core/router.js`, URLs like `#/home`, `#/level/3`). `js/main.js` matches the route, checks that a player profile exists, and mounts the page. It also accepts clean paths and GitHub Pages sub-paths.
+- **Rendering:** each page is a `mount…Page(root)` function that builds HTML from template strings and escapes dynamic text with `esc()`. There is no virtual DOM.
+- **State:** `js/core/store.js` is a small observable store (`getGame`, `actions`, `subscribe`). It saves one game state per Paw Pass account in `localStorage` and validates it with `sanitizeStoredState` when loading.
+- **Game rules:** `js/core/rules.js` and `js/core/questions.js` hold pure functions (hearts timer, streaks, quiz picking, unlocking). They have no DOM code, so they are unit tested directly.
+- **Content as data:** levels, signs, quiz groups, and badges live in `js/data/content.js`, with comic panels in `comicPanels.js` and text in `i18n.js`.
+- **Authentication:** Paw Pass creates local accounts with a username and PIN. Players can recover access with their secret sticker sequence or a backup code from their Paw Pass Card.
+- **Server:** the local Node.js server serves static files and video byte ranges, and applies security headers. The game has no application API or backend.
+- **External resources:** the only third-party requests are the Google Fonts stylesheet and font files.
+
+**Known limitations**
+
+- Progress and accounts live only in the browser's `localStorage`; nothing syncs across devices.
+- The heart timer, streaks, and PIN lockout are enforced in the browser, so someone who edits local storage or the device clock can bypass them.
+
+## Security
+
+Security measures are documented in [`SECURITY.md`](./SECURITY.md) and covered by `tests/security.test.js` and `tests/pawpass.test.js`:
+
+- **Security headers:** Content-Security-Policy, `X-Frame-Options`, `X-Content-Type-Options`, and more, sent by `server.js` and defined for static hosts in [`_headers`](./_headers).
+- **XSS prevention:** no inline scripts or `on*=` handlers; dynamic text is escaped with `esc()`.
+- **Stored data:** saved game data is validated and sanitized when loaded.
+- **Paw Pass:** basic protection for children's local profiles (salted SHA-256 PIN hash, AES-GCM recovery vault, browser-side lockout), not a replacement for server-side authentication.
+- **Server:** blocks dotfiles and source files, allows only expected HTTP methods, and returns generic error pages without exposing stack traces.
 
 ## Project Structure
 
 ```text
-pawfsley-fsl-adventure/
-├── index.html                  # App entry point
-├── server.js                   # Hardened zero-dependency Node.js server + /api/status
-├── _headers                    # Production OWASP security headers (Cloudflare Pages / Netlify)
-├── netlify.toml                # Static SPA hosting configuration
-├── SECURITY.md                 # Security controls & verification guide
-├── assets/                     # Optimized artwork (only active runtime media — zero unused files)
-│   ├── map/buttons/            # Paw trail state sprites
-│   └── ui/                     # Badges, Home, Library, Map, Places, and Practice artwork
+pawFSLey/
+├── index.html                    # App entry point
+├── server.js                     # Zero-dependency Node.js static server
+├── _headers                      # Security headers for Cloudflare Pages / Netlify
+├── netlify.toml                  # Static SPA hosting configuration
+├── SECURITY.md                   # Security notes and known limitations
+├── assets/
+│   ├── clues/                    # Level clue media
+│   ├── comics/                   # Story comic illustrations
+│   ├── ui/                       # Badges, Home, Library, Map, Places, Practice artwork
+│   ├── videos/                   # FSL sign videos for Levels 1–9
+│   └── logo.png and prologue-*.jpg
 ├── css/
-│   ├── tokens.css              # Light & Dark palette tokens, shadows, motion
-│   ├── base.css                # Typography, patterns, accessible defaults
-│   ├── layout.css              # Responsive shell, sidebar, mobile/tablet/desktop grids
-│   ├── components.css          # Gameplay modals, quizzes, hearts, HTTP error cards
-│   └── cozy-ui.css             # Pure-CSS matte 2-tone cel-shaded UI design system
+│   ├── tokens.css                # Color tokens (light/dark), shadows, motion
+│   ├── base.css                  # Typography and defaults
+│   ├── layout.css                # Responsive shell and grids
+│   ├── components.css            # Modals, quizzes, hearts, error cards
+│   └── pages/                    # One stylesheet per area (home, map, gameplay, practice, ...)
 ├── js/
-│   ├── main.js                 # App boot, router dispatch, 1s cooldown tick
-│   ├── core/                   # Security, store, rules, questions, router, sound, HTTP status
-│   ├── data/                   # Clean asset registry, 10 levels / 50 signs, EN/TL i18n
-│   ├── components/             # AppShell, GameFrame, SignVideo, Quiz/Story/Clue phases
-│   └── pages/                  # Welcome, Setup, Home, Map, Level, Practice, Library, Badges, Settings, Help
-└── tests/                      # Automated unit & security tests (`node --test`)
+│   ├── main.js                   # App boot, route dispatch, heart-timer tick
+│   ├── core/                     # router, store, rules, questions, Paw Pass, security, sound
+│   ├── data/                     # content, comic panels, i18n, asset registry
+│   ├── components/               # AppShell, GameFrame, HeartPill, SignVideo, QuestionView, ...
+│   │   └── level/                # Story, Lesson, Quiz, Clue, and Done phases
+│   └── pages/                    # Welcome, Setup, Home, Map, Level, Practice, Library, Badges, Settings, Help
+└── tests/                        # Node.js test suites (node --test)
+```
+
+## Running Locally & Testing
+
+**Requires Node.js 18 or newer** (developed and tested on Node 24; 18 is the minimum for the built-in test runner and `fetch`/`Response`).
+
+```sh
+# Start the local server (http://localhost:8080; tries the next port if busy)
+npm start
+
+# Run the automated tests (37 at the time of writing)
+npm test
 ```
 
 ## Git Branching Strategy
 
 | Branch | Purpose |
 | --- | --- |
-| `main` | Production-ready release branch deployed to live hosting |
-| `staging` | Integration branch for QA & responsive verification before release |
-| `feature/design-system` | Pure-CSS matte 2-tone cel-shaded UI & responsive layout system |
-| `feature/home-dashboard` | Home scrapbook postcard, badges pinboard, daily quest & sign of the day |
-| `feature/paw-trail-map` | Interactive Paw Trail map, Explorer Field Card & session goals |
-| `feature/practice-arcade` | Daily Quest clipboard, weekly streak calendar, 5-segment HUD & 4 practice modes |
-| `feature/gameplay` | 4-pill Story/Lesson/Quiz/Clue stepper, no-skip first-play Story, Lesson flashcards, Clue, Hearts Recharging & Level Done |
-| `feature/storybook-library` | Wooden bookshelf, gold-rivet bookplates & stitched pagination |
-| `feature/badges-rewards` | Place Pins & Story Honors collection cabinet |
-| `feature/security-and-hosting` | OWASP security headers, state sanitization, server hardening, tests & hosting config |
+| `main` | Release branch |
+| `staging` | Integration branch for QA before release |
+| `feature/design-system` | Shared CSS design system and responsive layout |
+| `feature/landing-page` | Welcome screen and Paw Pass sign-up / login / recovery |
+| `feature/home-dashboard` | Home dashboard |
+| `feature/paw-trail-map` | Paw Trail map |
+| `feature/practice-arcade` | Practice modes, Daily Quest, streak calendar |
+| `feature/gameplay` | Story / Lesson / Quiz / Clue flow, hearts, sign videos |
+| `feature/storybook-library` | Sign Library |
+| `feature/badges-rewards` | Badges cabinet |
+| `feature/settings` | Settings dashboard and Paw Pass vault |
+| `feature/ui-ux-polish` | Typography, layout, and celebration-screen polish |
+| `feature/security-and-hosting` | Security headers, sanitizing, server hardening, hosting config |
 
-## Running Locally & Testing
+## Hosting
 
-```sh
-# Start hardened local server (defaults to http://localhost:8080)
-npm start
-
-# Run all 25 automated unit & security tests
-npm test
-```
-
-## Deploying Live (Free Hosting)
-
-Because PawFSLey uses zero build tools and ships with [`_headers`](./_headers) and [`netlify.toml`](./netlify.toml), it deploys in under 60 seconds:
-
-1. **Cloudflare Pages (Recommended — full security headers via `_headers`):**
-   Connect your GitHub repo → Framework preset: `None` → Build command: *(empty)* → Output directory: `.` → Deploy.
-2. **Netlify (full security headers via `_headers` + `netlify.toml`):**
-   Import from GitHub → Publish directory: `.` → Deploy.
-3. **GitHub Pages:**
-   Repository **Settings → Pages → Source: Deploy from branch (`main` / root `/`)**.
+The project needs no build step. [`_headers`](./_headers) and [`netlify.toml`](./netlify.toml) are ready for Cloudflare Pages or Netlify (build command: empty, publish directory: `.`), and the router also works on GitHub Pages. Account data remains local to the browser on every host.

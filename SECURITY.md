@@ -1,46 +1,42 @@
-# Security Implementation — PawFSLey
+# Security Notes — PawFSLey
 
-PawFSLey is designed as a **zero-dependency, privacy-first children's educational web application** with defense-in-depth protections aligned with **OWASP Top 10** best practices.
+PawFSLey is a client-side educational web app. Accounts and game progress are stored in browser `localStorage`; the local server only serves static files and does not authenticate users or sync data.
 
-## 1. HTTP Security Headers (`server.js` & `_headers`)
+## HTTP security headers
 
-Every response served by the Node.js server (`server.js`) and static edge hosts (Cloudflare Pages / Netlify via `_headers`) includes:
+`server.js` sends the headers defined in `js/core/security.js`. Static deployments use [`_headers`](./_headers), which also sets HSTS.
 
-| Header | Policy | Threat Mitigated |
-| --- | --- | --- |
-| `Content-Security-Policy` | `default-src 'self'; script-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'` | Blocks XSS, unauthorized inline script execution, code injection, and clickjacking |
-| `X-Frame-Options` | `DENY` | Prevents clickjacking / UI redressing inside third-party `<iframe>`s |
-| `X-Content-Type-Options` | `nosniff` | Prevents MIME-type confusion / drive-by script execution |
-| `Referrer-Policy` | `strict-origin-when-cross-origin` | Limits referrer leakage on outbound navigation |
-| `Permissions-Policy` | `camera=(), microphone=(), geolocation=(), payment=(), usb=()` | Disables sensitive browser hardware APIs not required by the app |
-| `Cross-Origin-Opener-Policy` | `same-origin` | Isolates browsing context from cross-origin popups |
-| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains` (production `_headers`) | Enforces HTTPS on deployed hosts |
+The Content Security Policy restricts scripts to the site, allows inline styles and Google Fonts, and limits fonts, images, media, and connections to the documented sources. Other headers prevent framing, MIME sniffing, and unwanted browser capabilities.
 
-## 2. XSS Prevention & Output Encoding (`js/core/html.js`, `js/core/security.js`)
+## Input and stored data
 
-- **Strict CSP (`script-src 'self'`):** Zero inline `<script>` blocks and zero inline `on*=` event handlers anywhere in the codebase.
-- **Contextual HTML Escaping:** All dynamic user data (nicknames, route params, HTTP error messages, i18n text) is passed through `esc()` (`&`, `<`, `>`, `"`, `'`) before DOM interpolation.
-- **Safe URL Validation:** `safeExternalUrl()` rejects dangerous protocols (`javascript:`, `data:`, `vbscript:`) and protocol-relative open redirects (`//evil.example`).
+- Dynamic text is escaped with `esc()` before it is placed in HTML.
+- `sanitizeStoredState` bounds progress values and accepts only known sign IDs, badge IDs, practice modes, theme and language values, and valid profile fields.
+- Profile authentication methods are allowlisted (`pawpass`, `email`, and `guest`). Usernames are retained only when they meet Paw Pass rules: 2–16 ASCII letters, digits, underscores, or hyphens.
+- These checks help with malformed or corrupted data; they do not prevent a device owner from editing local storage.
 
-## 3. Input Validation & Tamper-Resistant State (`js/core/security.js`, `js/core/store.js`)
+## Paw Pass accounts
 
-- **Profile Sanitization (`sanitizeProfile`):** Strips ASCII control characters, normalizes whitespace, caps nicknames to 16 characters, validates email syntax, and enforces strict allowlists for `gender`, `mode`, and `authMethod`.
-- **Storage Schema Validation (`sanitizeStoredState`):** Rebuilds loaded `localStorage` data into a clean object using allowlisted fields—mitigating **prototype pollution** (`__proto__`, `constructor`) and clamping out-of-range `hearts` (`0–5`), `completedLevels` (`1–10`), `badges`, `theme`, and `lang`.
+Paw Pass is local profile protection, not server-side authentication. A player uses a username and 4-digit PIN. Account recovery accepts the player's ordered secret stickers or a generated `PAW-XXX` backup code from the Paw Pass Card. PINs, sticker sequences, and backup codes are stored as salted SHA-256 hashes. The recovery vault encrypts the sticker sequence and backup code with AES-GCM using a key derived from the PIN and account salt.
 
-## 4. Server Hardening (`server.js`)
+Login, vault unlock, sticker recovery, and backup-code recovery each track failures in a separate per-username local-storage bucket. Three failed attempts start a 15-minute lockout for that operation. Correct attempts are refused while the relevant lockout is active; successful login, vault unlock, or recovery clears that operation's failure count. Unknown usernames are also counted for login and recovery attempts.
 
-- **Path Traversal & Sensitive File Blocking (`isBlockedPath`):** Blocks `..`, null bytes (`\0`), backslashes, dotfiles (`/.git`, `/.env`, `/.wrangler`, `/.vscode`), and non-public files (`/server.js`, `/package.json`, `/tests/`, `/node_modules/`) with HTTP `403 Forbidden`.
-- **HTTP Method Enforcement:** Only allows `GET`/`HEAD` for static pages and `GET`/`HEAD`/`POST` for `/api/status`; all other verbs return `405 Method Not Allowed` with an explicit `Allow` header.
-- **Malformed URI Handling:** Catches invalid percent-encoding cleanly with `400 Bad Request` rather than leaking stack traces.
-- **API Rate Limiting (`createRateLimiter`):** Protects `/api/status` with a per-IP sliding window (`60 req / 60s`), returning `429 Too Many Requests` and `Retry-After`.
-- **Zero Third-Party Runtime Dependencies:** Eliminates supply-chain risk from external npm packages.
+Hash comparisons use a constant-time comparison helper, and unknown login/recovery usernames perform a dummy hash. Because this logic runs in the browser, someone with control of the browser can change the clock or local storage to bypass lockouts.
 
-## 5. Verification
+## Local server
 
-Run the automated security and game-logic test suite:
+- Dotfiles, path traversal, backslashes, null bytes, server source, package metadata, documentation, hosting configuration, tests, and `node_modules` are blocked.
+- Static content permits only `GET` and `HEAD`; other methods receive `405` with an `Allow` header.
+- Invalid percent encoding receives `400`, missing assets receive `404`, and unexpected server errors return a generic page without a stack trace.
+- The server has no application API endpoint. It has no npm runtime dependencies.
 
-```sh
-npm test
-```
+## Known limitations
 
-Inspect `tests/security.test.js` for live HTTP header checks, path-traversal/dotfile attack tests, method-enforcement tests, rate-limiter tests, XSS escaping tests, and prototype-pollution state tests.
+- Accounts, progress, and lockout state are stored in one browser and are not synced. Local storage and browser-side timers are not trusted enforcement boundaries.
+- A 4-digit PIN has only 10,000 combinations. Secrets use one round of SHA-256 without a slow key-derivation function, so someone with the stored hashes can attempt offline guessing.
+- Backup codes have a small search space (`PAW-` plus three characters). The per-username lockout slows guesses through the app, but cannot prevent offline analysis or local-storage tampering.
+- The CSP permits inline styles for the existing UI. Google Fonts are loaded for typography.
+
+## Verification
+
+Run `npm test` to execute the Node.js tests. The security tests cover headers, blocked paths, method checks, escaping, and profile/state sanitization. Paw Pass tests cover account creation, secret hashing, login and recovery lockouts, backup recovery, and the encrypted vault.

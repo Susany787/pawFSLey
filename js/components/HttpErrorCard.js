@@ -1,5 +1,5 @@
 import { esc } from "../core/html.js";
-import { getHttpStatusMeta } from "../core/http-status.js";
+import { getHttpStatusMeta } from "../core/error-status.js";
 import { hrefFor } from "../core/router.js";
 import { currentLang } from "../data/i18n.js";
 import { renderStatusArt } from "./StatusArt.js";
@@ -19,14 +19,13 @@ export function renderHttpErrorCard({
   const tl = currentLang() === "tl";
   const meta = getHttpStatusMeta(code);
 
-  const toneClass = meta.category === "2xx" ? "tone-2xx" : meta.category === "4xx" ? "tone-4xx" : "tone-5xx";
-  const artKind =
-    meta.category === "2xx" ? "2xx" : meta.code === 403 ? "403" : meta.category === "4xx" ? "404" : "500";
+  const toneClass = meta.category === "4xx" ? "tone-4xx" : "tone-5xx";
+  const artKind = meta.code === 403 ? "403" : meta.category === "4xx" ? "404" : "500";
   const artHtml = renderStatusArt(artKind);
 
   return `
     <section
-      role="${meta.category === "2xx" ? "status" : "alert"}"
+      role="alert"
       class="status-card"
       style="${fullWidth ? "max-width:none" : ""}"
     >

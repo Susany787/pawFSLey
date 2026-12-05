@@ -484,13 +484,14 @@ export async function verifyRecovery({ username, stickers, backupCode }, { stora
   if (!clean) return { ok: false, error: "mismatch" };
 
   const usingBackup = typeof backupCode === "string" && backupCode.trim().length > 0;
+  const recoveryBucket = usingBackup ? "backup" : "recover";
+  const lock = getLockState(recoveryBucket, key, now, storage);
+  if (lock.locked) {
+    return { ok: false, error: "locked", remainingMin: lock.remainingMin };
+  }
   if (!usingBackup) {
     if (!Array.isArray(stickers) || stickers.length !== STICKER_REQUIRED_COUNT || !stickers.every((id) => VALID_STICKER_IDS.has(id))) {
       return { ok: false, error: "mismatch" };
-    }
-    const lock = getLockState("recover", key, now, storage);
-    if (lock.locked) {
-      return { ok: false, error: "locked", remainingMin: lock.remainingMin };
     }
   }
 
@@ -498,22 +499,22 @@ export async function verifyRecovery({ username, stickers, backupCode }, { stora
   const record = Object.prototype.hasOwnProperty.call(accounts, key) ? accounts[key] : null;
   if (!record) {
     await hashSecret("0000000000000000", "stickers", "dummy");
-    if (!usingBackup) {
-      const res = recordFailure("recover", key, now, storage);
-      return res.locked
-        ? { ok: false, error: "locked", remainingMin: res.remainingMin }
-        : { ok: false, error: "mismatch", attemptsLeft: res.attemptsLeft };
-    }
-    return { ok: false, error: "mismatch" };
+    const res = recordFailure(recoveryBucket, key, now, storage);
+    return res.locked
+      ? { ok: false, error: "locked", remainingMin: res.remainingMin }
+      : { ok: false, error: "mismatch", attemptsLeft: res.attemptsLeft };
   }
 
   if (usingBackup) {
     const normalizedCode = backupCode.trim().toUpperCase();
     const candidateHash = await hashSecret(record.salt, "backup", normalizedCode);
     if (!safeEqual(candidateHash, record.backupHash)) {
-      return { ok: false, error: "mismatch" };
+      const res = recordFailure(recoveryBucket, key, now, storage);
+      return res.locked
+        ? { ok: false, error: "locked", remainingMin: res.remainingMin }
+        : { ok: false, error: "mismatch", attemptsLeft: res.attemptsLeft };
     }
-    clearFailures("recover", key, storage);
+    clearFailures(recoveryBucket, key, storage);
     clearFailures("login", key, storage);
     return { ok: true, username: record.username };
   }
