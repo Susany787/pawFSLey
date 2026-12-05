@@ -70,6 +70,20 @@ function renderProfileCard(g) {
   if (!g.profile) return "";
   const isTl = currentLang() === "tl";
   const username = g.profile.username || getActiveAccount() || "";
+  const levelsDone = g.completedLevels.length;
+  const pct = Math.min(100, Math.round((levelsDone / LEVELS.length) * 100));
+  const rankLabel =
+    levelsDone >= LEVELS.length
+      ? isTl
+        ? "Parsley Rescuer"
+        : "Parsley Rescuer"
+      : levelsDone >= 5
+        ? isTl
+          ? "Trail Pathfinder"
+          : "Trail Pathfinder"
+        : isTl
+          ? "Paw Trail Scout"
+          : "Paw Trail Scout";
 
   return `
     <section class="settings-profile-card" aria-label="${esc(t("explorerAccount"))}">
@@ -83,24 +97,36 @@ function renderProfileCard(g) {
 
       <div class="settings-pass-hero">
         <img src="${esc(img.pawpassNameBannerBg)}" alt="" class="settings-pass-hero-bg" aria-hidden="true" draggable="false" />
-        <div class="settings-avatar-wrap">${renderPlayerAvatar(undefined, "width:100%;height:100%")}</div>
-        <div class="settings-profile-info">
-          <h2 class="settings-profile-name">${esc(g.profile.nickname)}</h2>
-          <p class="settings-profile-role">${esc(t(g.profile.gender))}</p>
-          <div class="settings-pass-chips" aria-label="${esc(isTl ? "Progreso" : "Progress")}">
-            <span class="settings-pass-chip is-levels">
-              ${icons.map("size-3.5")}
-              <strong class="tabular-nums">${g.completedLevels.length}/${LEVELS.length}</strong>
-              <span>${esc(isTl ? "Antas" : "Levels")}</span>
-            </span>
-            <span class="settings-pass-chip is-badges">
-              ${icons.award("size-3.5")}
-              <strong class="tabular-nums">${g.badges.length}/${BADGES.length}</strong>
-              <span>${esc(isTl ? "Badges" : "Badges")}</span>
-            </span>
+
+        <div class="settings-pass-id-row">
+          <div class="settings-avatar-wrap">${renderPlayerAvatar(undefined, "width:100%;height:100%")}</div>
+          <div class="settings-profile-info">
+            <h2 class="settings-profile-name">${esc(g.profile.nickname)}</h2>
+            <p class="settings-profile-role">${esc(t(g.profile.gender))} · ${esc(rankLabel)}</p>
+          </div>
+          <img src="${esc(img.pawpassStamp)}" alt="" class="settings-pass-stamp" aria-hidden="true" draggable="false" />
+        </div>
+
+        <div class="settings-pass-progress-box" aria-label="${esc(isTl ? "Progreso" : "Progress")}">
+          <div class="settings-pass-progress-head">
+            <span class="settings-pass-progress-label">${esc(isTl ? "Progreso sa Paw Trail" : "Paw Trail Progress")}</span>
+            <div class="settings-pass-chips">
+              <span class="settings-pass-chip is-levels">
+                ${icons.map("size-3.5")}
+                <strong class="tabular-nums">${levelsDone}/${LEVELS.length}</strong>
+                <span>${esc(isTl ? "Antas" : "Levels")}</span>
+              </span>
+              <span class="settings-pass-chip is-badges">
+                ${icons.award("size-3.5")}
+                <strong class="tabular-nums">${g.badges.length}/${BADGES.length}</strong>
+                <span>${esc(isTl ? "Badges" : "Badges")}</span>
+              </span>
+            </div>
+          </div>
+          <div class="settings-pass-bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">
+            <span class="settings-pass-bar-fill" style="width:${Math.max(pct, levelsDone > 0 ? 10 : 4)}%"></span>
           </div>
         </div>
-        <img src="${esc(img.pawpassStamp)}" alt="" class="settings-pass-stamp" aria-hidden="true" draggable="false" />
       </div>
 
       <div class="settings-pass-foot">

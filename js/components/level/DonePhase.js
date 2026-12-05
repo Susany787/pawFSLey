@@ -31,77 +31,163 @@ function renderStatHouseSvg() {
   `;
 }
 
+function renderFinaleBody({ isReplay, rewards, game }) {
+  const placesDone = game.completedLevels.length;
+  const totalPlaces = LEVELS.length;
+  const signsDone = game.learnedSigns.length;
+  const badgesDone = game.badges.length;
+  const totalBadges = BADGES.length;
+  const subKey = isReplay ? "finaleBannerSubReplay" : "finaleBannerSub";
+
+  return `
+    <div class="gp-fin-wrap animate-pop">
+      <header class="gp-fin-header">
+        <div class="gp-fin-title-row">
+          <img class="gp-fin-sparkle gp-fin-sparkle--left" src="${esc(img.home.sparkles)}" alt="" aria-hidden="true" draggable="false" />
+          <h2 class="gp-fin-title">${esc(t("finaleBannerTitle"))}</h2>
+          <img class="gp-fin-sparkle gp-fin-sparkle--right" src="${esc(img.home.sparkles)}" alt="" aria-hidden="true" draggable="false" />
+        </div>
+        <p class="gp-fin-subtitle">${esc(t(subKey))}</p>
+      </header>
+
+      <div class="gp-fin-desk">
+        <div class="gp-fin-polaroid-col">
+          <div class="gp-fin-polaroid">
+            <span class="gp-fin-tape gp-fin-tape--coral" aria-hidden="true"></span>
+            <span class="gp-fin-tape gp-fin-tape--mint" aria-hidden="true"></span>
+
+            <div class="gp-fin-photo-frame">
+              <img
+                src="${esc(img.home.finalParsleyFound)}"
+                alt="Parsley found and smiling"
+                class="gp-fin-photo"
+                draggable="false"
+              />
+            </div>
+
+            <div class="gp-fin-polaroid-caption">
+              <img class="gp-fin-cap-paw" src="${esc(img.home.pawWatermark)}" alt="" aria-hidden="true" draggable="false" />
+              <span>${esc(t("finalePhotoCaption"))}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="gp-fin-right">
+          <div class="gp-fin-ticket" role="list" aria-label="Adventure summary">
+            <div class="gp-fin-ticket-cell" role="listitem">
+              <img class="gp-fin-stat-art" src="${esc(img.map.compass)}" alt="" aria-hidden="true" draggable="false" />
+              <div class="gp-fin-ticket-copy">
+                <strong class="gp-fin-stat-val">${placesDone} / ${totalPlaces}</strong>
+                <span class="gp-fin-stat-lbl">${esc(t("finalePlacesVisited"))}</span>
+              </div>
+            </div>
+
+            <div class="gp-fin-ticket-cell" role="listitem">
+              <img class="gp-fin-stat-art" src="${esc(img.library.iconOpenBook)}" alt="" aria-hidden="true" draggable="false" />
+              <div class="gp-fin-ticket-copy">
+                <strong class="gp-fin-stat-val">${signsDone}</strong>
+                <span class="gp-fin-stat-lbl">${esc(t("finaleSignsLearned"))}</span>
+              </div>
+            </div>
+
+            <div class="gp-fin-ticket-cell" role="listitem">
+              <img class="gp-fin-stat-art" src="${esc(img.map.starIcon)}" alt="" aria-hidden="true" draggable="false" />
+              <div class="gp-fin-ticket-copy">
+                <strong class="gp-fin-stat-val">${badgesDone} / ${totalBadges}</strong>
+                <span class="gp-fin-stat-lbl">${esc(t("finaleBadgesEarned"))}</span>
+              </div>
+            </div>
+          </div>
+
+          <section class="gp-fin-pinboard" aria-label="${esc(t("finaleStoryHonors"))}">
+            <span class="gp-fin-tack gp-fin-tack--l" aria-hidden="true"></span>
+            <span class="gp-fin-tack gp-fin-tack--r" aria-hidden="true"></span>
+
+            <div class="gp-fin-pinboard-sheet">
+              <div class="gp-fin-honors-banner-wrap">
+                <img
+                  class="gp-fin-honors-banner"
+                  src="${esc(img.badges.bannerStoryHonors)}"
+                  alt="${esc(t("finaleStoryHonors"))}"
+                  draggable="false"
+                />
+              </div>
+
+              <div class="gp-fin-honors-grid">
+                ${rewards
+                  .map(
+                    (b) => `
+                      <div class="gp-fin-honor-item">
+                        <div class="gp-fin-honor-badge">
+                          <img src="${esc(img.badges.byId[b.id])}" alt="${esc(tx(b.label))}" class="gp-fin-honor-img" draggable="false" />
+                        </div>
+                        <span class="gp-fin-honor-name">${esc(tx(b.label))}</span>
+                      </div>
+                    `,
+                  )
+                  .join("")}
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 export function mountDonePhase(container, level) {
   const isReplay = getGame().completedLevels.includes(level.id);
 
   actions.completeLevel(level.id);
   sfx.win();
 
+  const game = getGame();
   const finale = level.id === LEVELS.length;
   const next = LEVELS.find((l) => l.id === level.id + 1);
   const rewards = BADGES.filter((b) => b.kind === "reward");
   const placeName = tx(level.place);
 
   container.innerHTML = `
-    <section class="gp-done-open">
-      <div class="gp-done-canvas">
+    <section class="gp-done-open ${finale ? "is-finale" : ""}">
+      <div class="gp-done-canvas ${finale ? "gp-done-canvas--finale" : ""}">
         <div class="gp-done-glow" aria-hidden="true"></div>
-        ${renderConfetti(30)}
+        ${renderConfetti(finale ? 36 : 30)}
 
-        <div class="gp-done-content animate-pop">
-          <div class="gp-done-hero">
-            ${finale ? `
-              <img src="${img.parsley}" alt="Parsley" class="gp-done-parsley animate-bob" draggable="false" />
-            ` : `
+        ${finale ? renderFinaleBody({ isReplay, rewards, game }) : `
+          <div class="gp-done-content animate-pop">
+            <div class="gp-done-hero">
               ${renderBadgeMedal({ id: `level-${level.id}`, earned: true, maxW: "15.5rem" })}
-            `}
+            </div>
+
+            <h2 class="gp-done-title">
+              ${esc(t(isReplay ? "levelReplayed" : "levelDone", { n: level.id }))}
+            </h2>
+
+            <p class="gp-done-sub">
+              ${esc(t(isReplay ? "replayReview" : "newBadge"))}
+            </p>
+
+            ${level.signs.length > 0 ? `
+              <div class="gp-done-stats">
+                <span class="gp-done-stat">
+                  ${renderStatBookSvg()}
+                  <span>
+                    ${level.signs.length} ${esc(t(isReplay ? "signsReviewed" : "signsLearned"))}
+                  </span>
+                </span>
+                <span class="gp-done-stat-dot" aria-hidden="true">•</span>
+                <span class="gp-done-stat">
+                  ${renderStatHouseSvg()}
+                  <span>
+                    ${esc(isReplay
+                      ? t("badgeAlreadyEarned")
+                      : t("placeUnlocked", { place: placeName }))}
+                  </span>
+                </span>
+              </div>
+            ` : ""}
           </div>
-
-          <h2 class="gp-done-title">
-            ${esc(t(isReplay ? "levelReplayed" : "levelDone", { n: level.id }))}
-          </h2>
-
-          <p class="gp-done-sub">
-            ${esc(t(isReplay
-              ? (finale ? "finaleReplayed" : "replayReview")
-              : (finale ? "finaleBadges" : "newBadge")))}
-          </p>
-
-          ${level.signs.length > 0 ? `
-            <div class="gp-done-stats">
-              <span class="gp-done-stat">
-                ${renderStatBookSvg()}
-                <span>
-                  ${level.signs.length} ${esc(t(isReplay ? "signsReviewed" : "signsLearned"))}
-                </span>
-              </span>
-              <span class="gp-done-stat-dot" aria-hidden="true">•</span>
-              <span class="gp-done-stat">
-                ${renderStatHouseSvg()}
-                <span>
-                  ${esc(isReplay
-                    ? t("badgeAlreadyEarned")
-                    : t("placeUnlocked", { place: placeName }))}
-                </span>
-              </span>
-            </div>
-          ` : ""}
-
-          ${finale ? `
-            <div class="gp-finale-badges">
-              ${rewards
-                .map(
-                  (b) => `
-                <div class="gp-finale-item">
-                  ${renderBadgeMedal({ id: b.id, earned: true, maxW: "6.25rem" })}
-                  <span>${esc(tx(b.label))}</span>
-                </div>
-              `,
-                )
-                .join("")}
-            </div>
-          ` : ""}
-        </div>
+        `}
       </div>
 
       <footer class="qv-dock-bar is-idle gp-done-dock">
@@ -111,7 +197,12 @@ export function mountDonePhase(container, level) {
               ${icons.map("size-5")} <span>${esc(t("backToMap"))}</span>
             </a>
           </div>
-          <div class="qv-dock-right">
+          <div class="qv-dock-right ${finale ? "gp-fin-dock-right" : ""}">
+            ${finale ? `
+              <a href="${hrefFor("/badges")}" class="qv-btn-secondary gp-fin-badges-btn">
+                ${icons.award("size-5")} <span>${esc(t("viewAllBadges"))}</span>
+              </a>
+            ` : ""}
             ${next ? `
               <a href="${hrefFor(`/level/${next.id}`)}" class="cel-btn cel-btn--purple qv-dock-cta">
                 <span>${esc(t("continueBtn"))}</span> ${icons.arrowRight("size-5")}

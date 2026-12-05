@@ -1,14 +1,15 @@
 import { renderGameFrame } from "../components/GameFrame.js";
 import { renderHttpErrorCard } from "../components/HttpErrorCard.js";
 import { mountQuestionView } from "../components/QuestionView.js";
-import { MODE_LABEL } from "../components/UiWidgets.js";
+import { MODE_LABEL, getQuestSummary, renderConfetti, renderPlayerAvatar } from "../components/UiWidgets.js";
 import { icons } from "../components/icons.js";
 import { esc } from "../core/html.js";
 import { makeQuestion, getAvailableConversations } from "../core/questions.js";
 import { hrefFor } from "../core/router.js";
-import { shuffle } from "../core/rules.js";
+import { DAILY_QUEST_GOAL, shuffle } from "../core/rules.js";
 import { sfx } from "../core/sound.js";
 import { actions, getGame } from "../core/store.js";
+import { img } from "../data/assets.js";
 import { ALL_SIGNS, LEVELS, PRACTICE_MODES } from "../data/content.js";
 import { currentLang, t } from "../data/i18n.js";
 
@@ -89,21 +90,84 @@ export function mountPracticeModePage(root, mode, signal) {
     const mergedSignal = signal ? AbortSignal.any([signal, qAc.signal]) : qAc.signal;
 
     if (done) {
+      const tl = currentLang() === "tl";
+      const { count, streak } = getQuestSummary();
+      const totalRounds = questions.length || ROUNDS;
+      const modeTheme = {
+        "name-the-sign": "teal",
+        "sign-selection": "amber",
+        "match-pairs": "coral",
+        "build-conversation": "sky",
+      }[mode] || "purple";
+      const streakVal = streak > 0
+        ? (tl ? `${streak} ${streak === 1 ? "ARAW" : "ARAW"}` : `${streak} ${streak === 1 ? "DAY" : "DAYS"}`)
+        : (tl ? "Simulan!" : "Started!");
+      const roundsLabel = tl ? "Mga Tanong" : "Rounds Done";
+      const backPracticeLabel = tl ? "Bumalik sa Practice" : "Back to Practice";
+
       root.innerHTML = renderGameFrame({
         closeTo: "/practice",
         showHearts: false,
         bodyHtml: `
-          <section class="pm-done-wrap">
-            <div class="pm-done-card animate-pop">
-              <div class="pm-done-icon" aria-hidden="true">${icons.party("size-12")}</div>
-              <span class="pm-done-pill">${esc(t(MODE_LABEL[mode]))}</span>
-              <h1 class="pm-done-title">${esc(t("practiceDone"))}</h1>
-              <p class="pm-done-sub">${esc(t("practiceSub"))}</p>
-              <div class="pm-done-actions">
-                <button type="button" data-pm-again class="qv-btn-secondary">${icons.rotateCcw("size-4")} <span>${esc(t("practiceAgain"))}</span></button>
-                <a href="${hrefFor("/practice")}" class="cel-btn cel-btn--purple qv-cta-btn"><span>${esc(t("continueBtn"))}</span></a>
+          <section class="pm-done-open">
+            <div class="pm-done-canvas">
+              <div class="pm-done-glow" aria-hidden="true"></div>
+              ${renderConfetti(28)}
+
+              <div class="pm-done-stage animate-pop">
+                <div class="pm-done-hero-row">
+                  <img class="pm-done-sparkle pm-done-sparkle--l" src="${esc(img.home.sparkles)}" alt="" aria-hidden="true" draggable="false" />
+                  <div class="pm-done-avatar-wrap animate-bob">
+                    ${renderPlayerAvatar(undefined, "width:100%;height:100%")}
+                    <span class="pm-done-avatar-check" aria-hidden="true">${icons.check("size-5")}</span>
+                  </div>
+                  <img class="pm-done-sparkle pm-done-sparkle--r" src="${esc(img.home.sparkles)}" alt="" aria-hidden="true" draggable="false" />
+                </div>
+
+                <span class="pm-done-mode-pill pm-done-mode-pill--${modeTheme}">${esc(t(MODE_LABEL[mode]))}</span>
+
+                <h1 class="pm-done-title">${esc(t("practiceDone"))}</h1>
+                <p class="pm-done-sub">${esc(t("practiceSub"))}</p>
+
+                <div class="pm-done-ticket" role="list" aria-label="Practice summary">
+                  <div class="pm-done-ticket-cell" role="listitem">
+                    <img class="pm-done-ticket-art" src="${esc(img.practice.targetIcon)}" alt="" aria-hidden="true" draggable="false" />
+                    <strong class="pm-done-ticket-val">${count} / ${DAILY_QUEST_GOAL}</strong>
+                    <span class="pm-done-ticket-lbl">${esc(t("dailyQuest"))}</span>
+                  </div>
+
+                  <div class="pm-done-ticket-cell" role="listitem">
+                    <img class="pm-done-ticket-art" src="${esc(img.practice.flameIcon)}" alt="" aria-hidden="true" draggable="false" />
+                    <strong class="pm-done-ticket-val">${esc(streakVal)}</strong>
+                    <span class="pm-done-ticket-lbl">${esc(t("myStreak"))}</span>
+                  </div>
+
+                  <div class="pm-done-ticket-cell" role="listitem">
+                    <img class="pm-done-ticket-art" src="${esc(img.map.starIcon)}" alt="" aria-hidden="true" draggable="false" />
+                    <strong class="pm-done-ticket-val">${totalRounds} / ${totalRounds}</strong>
+                    <span class="pm-done-ticket-lbl">${esc(roundsLabel)}</span>
+                  </div>
+                </div>
               </div>
             </div>
+
+            <footer class="qv-dock-bar is-idle pm-done-dock">
+              <div class="qv-dock-inner">
+                <div class="qv-dock-left">
+                  <a href="${hrefFor("/practice")}" class="qv-btn-secondary pm-done-back-btn">
+                    ${icons.arrowLeft("size-5")} <span>${esc(backPracticeLabel)}</span>
+                  </a>
+                </div>
+                <div class="qv-dock-right pm-done-dock-right">
+                  <button type="button" data-pm-again class="qv-btn-secondary pm-done-again-btn">
+                    ${icons.rotateCcw("size-5")} <span>${esc(t("practiceAgain"))}</span>
+                  </button>
+                  <a href="${hrefFor("/practice")}" class="cel-btn cel-btn--purple qv-dock-cta">
+                    <span>${esc(t("continueBtn"))}</span> ${icons.arrowRight("size-5")}
+                  </a>
+                </div>
+              </div>
+            </footer>
           </section>
         `,
       });

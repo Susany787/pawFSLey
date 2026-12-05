@@ -21,7 +21,7 @@ const TRAIL_STEPS = [
     tl: ["5 Puso at Libreng Practice", "Bawas 1 puso sa maling sagot sa quiz (1 puso ang bumabalik bawat 3 minuto hanggang mapuno). Laging libre ang Practice para sa streak mo."],
   },
   {
-    art: img.badges.byId["found-parsley"],
+    art: img.helpBooksBadges,
     en: ["Unlock Books & Badges", "Finishing a level unlocks its sign book in your Library and earns Place Pins and Story Honors in Badges."],
     tl: ["Magbukas ng Libro at Badge", "Bawat natapos na antas ay nagbubukas ng aklat sa Library at nagbibigay ng Place Pins at Story Honors."],
   },
@@ -66,7 +66,10 @@ export function mountHelpPage(root, signal) {
     const lang = currentLang();
     const badgeEl = root.querySelector("[data-kb-badge]");
     const textEl = root.querySelector("[data-kb-text]");
-    if (badgeEl) badgeEl.textContent = info.badge;
+    if (badgeEl) {
+      badgeEl.textContent = info.badge;
+      badgeEl.className = `help-kb-readout-badge help-kb-readout-badge--${info.tone}`;
+    }
     if (textEl) textEl.textContent = info[lang] || info.en;
   };
 
@@ -196,6 +199,9 @@ export function mountHelpPage(root, signal) {
     root.innerHTML = renderAppShell({
       activeRoute: "/help",
       title: esc(t("helpTitle")),
+      subtitle: isTl
+        ? "Mabilis na gabay sa laro at mga shortcut sa keyboard."
+        : "A quick guide to the adventure and keyboard controls.",
       bodyHtml,
     });
     bindAppShell(root, paint);

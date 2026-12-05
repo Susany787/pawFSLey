@@ -6,6 +6,7 @@ export const img = {
   parsleyPeeking: "./assets/ui/parsley_peeking.png",
   pawpassStamp: "./assets/ui/pawpass_stamp.png",
   pawpassNameBannerBg: "./assets/ui/pawpass_name_banner_bg.jpg",
+  helpBooksBadges: "./assets/ui/help_books_badges.png",
   reminderTogether: "./assets/ui/reminder_together.jpg",
   reminderKindness: "./assets/ui/reminder_kindness.png",
   parsley: "./assets/parsley.jpg",
@@ -174,6 +175,10 @@ badges: {
     "./assets/ui/library/book_08_clinic.png",
     "./assets/ui/library/book_09_christmas.png",
   ],
+
+  mapPreviews: {
+    2: "./assets/ui/map/preview_02_school.jpg",
+  },
 
   scenes: [
     "./assets/ui/map/scene_01_home.png",
