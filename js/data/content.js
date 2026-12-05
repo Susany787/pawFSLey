@@ -273,7 +273,7 @@ const clinicEmergencies = [
   s("pharmacy", "Pharmacy", "Botika", "💊", "We went to the pharmacy.", "Pumunta kami sa botika.", clinicVideo(1, "L08_V01_03_BOTIKA")),
   s("ambulance", "Ambulance", "Ambulansya", "🚑", "The ambulance has arrived.", "Dumating na ang ambulansya.", clinicVideo(1, "L08_V01_04_AMBULANSYA")),
   s("accident", "Accident", "Aksidente", "⚠️", "There was an accident.", "May nangyaring aksidente.", clinicVideo(1, "L08_V01_05_AKSIDENTE")),
-  s("injured", "Injured", "Nasaktan", "🩹", "Someone got hurt.", "May nasaktan.", clinicVideo(1, "L08_V01_05_NASAKTAN")),
+  s("injured", "Injured", "Nasaktan", "🩹", "Someone got hurt.", "May nasaktan.", clinicVideo(1, "L08_V01_06_NASAKTAN")),
 ];
 
 const clinicSymptoms = [

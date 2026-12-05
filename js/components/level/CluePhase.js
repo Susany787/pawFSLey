@@ -133,7 +133,7 @@ export function mountCluePhase(container, { level, onSolved }, signal) {
     const stateOf = (id) => (id !== selected ? "idle" : status === "correct" ? "correct" : status === "wrong" ? "wrong" : "selected");
 
     container.innerHTML = `
-      <div class="qv-shell qv-shell--docked qv-shell--name ${failed ? "is-under-modal" : ""}" ${failed ? 'aria-hidden="true"' : ""}>
+      <div class="qv-shell qv-shell--docked qv-shell--name qv-shell--clue ${failed ? "is-under-modal" : ""}" ${failed ? 'aria-hidden="true"' : ""}>
         <div class="qv-stage-main">
           <header class="qv-head">
             <h2 class="qv-title">${esc(t("whereNext"))}</h2>

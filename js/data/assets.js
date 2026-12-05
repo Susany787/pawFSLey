@@ -1,4 +1,4 @@
-export const img = {
+  export const img = {
   logo: "./assets/logo.png",
   welcomeBg: "./assets/ui/welcome_meadow_bg.jpg",
   welcomeBgTablet: "./assets/ui/welcome_meadow_bg_tablet.jpg",
@@ -69,6 +69,7 @@ export const img = {
     dayEmpty: "./assets/ui/practice/day_empty.png",
     dayTodayDone: "./assets/ui/practice/day_today_done.png",
     dayTodayPending: "./assets/ui/practice/day_today_pending.png",
+    trophy: "./assets/ui/practice/trophy.png",
     modes: {
       "name-the-sign": {
         default: "./assets/ui/practice/NameTheSign_Default.png",
