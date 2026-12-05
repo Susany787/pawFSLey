@@ -1,4 +1,4 @@
-/* Cards & visual hierarchy */
+/* Card styles */
 .card-hero {
   display: flex;
   flex-direction: column;
@@ -52,7 +52,7 @@
   box-shadow: var(--shadow-soft);
 }
 
-/* Landing Page */
+/* Landing page */
 .landing-main {
   position: relative;
   display: flex;
@@ -166,7 +166,7 @@
 }
 .flip-x { transform: scaleX(-1); }
 
-/* Setup Flow */
+/* Setup flow */
 .setup-main {
   position: relative;
   display: flex;
@@ -560,7 +560,7 @@
   }
 }
 
-/* SignVideo & Question Option Cards */
+/* Sign video and question options */
 .sign-player {
   border-radius: 1rem;
   border: 2px dashed var(--cloud);
@@ -610,7 +610,7 @@
 .chip-2 { background: var(--heart); }
 .chip-3 { background: var(--sky); }
 
-/* Modal Dialog */
+/* Modal dialog */
 .dialog-backdrop {
   position: fixed;
   inset: 0;
@@ -817,7 +817,7 @@
   }
 }
 
-/* Stitched Paw CTA buttons */
+/* Stitched paw buttons */
 .paw-cta {
   position: relative;
   display: block;
@@ -870,7 +870,7 @@
 .paw-svg-text.is-md { font-size: 27px; }
 .paw-svg-text.is-sm { font-size: 25px; }
 
-/* GET STARTED */
+/* Get Started button */
 .paw-cta--start .paw-lip { fill: #6e2ea4; }
 .paw-cta--start .paw-top-fill { fill: #984bd0; }
 .paw-cta--start .paw-stitch { stroke: #dec4f8; }
@@ -894,7 +894,7 @@
 .paw-cta--start:active .paw-ground-shadow,
 .paw-cta--start.is-pressed .paw-ground-shadow { transform: scale(0.96, 0.92); opacity: 1; }
 
-/* I ALREADY HAVE AN ACCOUNT */
+/* Existing account button */
 .paw-cta--account .paw-lip { fill: #9260c4; }
 .paw-cta--account .paw-top-fill { fill: #ba8ae6; }
 .paw-cta--account .paw-cream-pad { fill: #fff8de; }
@@ -1177,7 +1177,7 @@
   transform: translateY(4px);
 }
 
-/* Map Tab */
+/* Map tab */
 .map-explorer-card {
   position: relative;
   display: flex;

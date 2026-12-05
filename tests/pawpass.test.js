@@ -31,13 +31,13 @@ test("Paw Pass account creation enforces unique case-insensitive usernames and h
   assert.equal(created.username, "Pip");
   assert.match(created.backupCode, /^PAW-[A-Z2-9]{3}$/);
 
-  // Stored JSON must NEVER contain plain-text PIN, stickers, or backup code
+  // Verify that secrets are not stored in plaintext
   const rawAccounts = storage.dump()["pawfsley:accounts-v1"];
   assert.equal(rawAccounts.includes("2468"), false);
   assert.equal(rawAccounts.includes("mango"), false);
   assert.equal(rawAccounts.includes(created.backupCode), false);
 
-  // Case-insensitive uniqueness check + suggestions
+  // Check username uniqueness and suggestions
   const dup = checkUsernameAvailability("pip", storage);
   assert.equal(dup.valid, true);
   assert.equal(dup.available, false);
@@ -62,7 +62,7 @@ test("Paw Pass login enforces 3-try 15-minute lockout and succeeds with correct 
   const f3 = await loginPawPass({ username: "Bituin", pin: "8888" }, { storage, now: 4000 });
   assert.equal(f3.error, "locked");
 
-  // Still locked even with correct PIN during cooldown
+  // Reject the correct PIN during lockout
   const duringLock = await loginPawPass({ username: "Bituin", pin: "1357" }, { storage, now: 5000 });
   assert.equal(duringLock.ok, false);
   assert.equal(duringLock.error, "locked");
@@ -88,19 +88,19 @@ test("3-Secret-Sticker recovery enforces lockout and Backup Code unlocks & reset
   assert.equal(wrongOrder.ok, false);
   assert.equal(wrongOrder.error, "mismatch");
 
-  // Lock out sticker recovery after 3 wrong tries
+  // Lock sticker recovery after three failed attempts
   await verifyRecovery({ username: "Mochi", stickers: ["mango", "sun", "paw"] }, { storage, now: 3000 });
   const locked = await verifyRecovery({ username: "Mochi", stickers: ["mango", "sun", "heart"] }, { storage, now: 4000 });
   assert.equal(locked.error, "locked");
 
-  // Backup Code still unlocks immediately for the real owner / parent
+  // Backup code recovery remains available
   const byBackup = await verifyRecovery(
     { username: "Mochi", backupCode: created.backupCode },
     { storage, now: 5000 },
   );
   assert.equal(byBackup.ok, true);
 
-  // Reset PIN and log in with new PIN
+  // Reset the PIN and verify login
   const reset = await resetPawPassPin({ username: "Mochi", newPin: "8642" }, { storage, now: 6000 });
   assert.equal(reset.ok, true);
 

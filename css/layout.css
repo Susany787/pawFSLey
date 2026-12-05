@@ -1,4 +1,4 @@
-/* AppShell: desktop sidebar + mobile bottom navigation + main panel */
+/* AppShell layout */
 .app-shell {
   min-height: 100vh;
   background: var(--sky);
@@ -295,7 +295,7 @@
   }
 }
 
-/* Reusable Grid Layouts */
+/* Reusable grid layouts */
 .home-grid {
   display: grid;
   gap: 1.25rem;

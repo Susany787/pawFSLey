@@ -19,7 +19,7 @@ export function mountQuizPhase(container, { level, onPass, onProgress }, signal)
   };
 
   const showOverlay = () => {
-    // Keep the dimmed quiz visible underneath the floating 2-column pop-up!
+    // Keep the quiz visible behind the overlay
     const existing = container.querySelector(".ooh-backdrop");
     if (existing) existing.remove();
 

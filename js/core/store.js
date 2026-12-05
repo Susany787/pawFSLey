@@ -127,7 +127,7 @@ function removeSavedThemePreferences(storage) {
       if (changed) writeRawJson(storage, key, saved);
     }
   } catch {
-    // A blocked or read-only storage area must not prevent the game from loading.
+    // Allow the game to load even if storage is unavailable
   }
 }
 

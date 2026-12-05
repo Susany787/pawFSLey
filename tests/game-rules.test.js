@@ -18,19 +18,19 @@ import { BADGES, LEVELS, TOTAL_SIGNS } from "../js/data/content.js";
 describe("hearts & 3-minute per-heart regeneration", () => {
   it("starts a 3-minute timer immediately on the first lost heart and does not reset it on further mistakes", () => {
     assert.equal(COOLDOWN_MS, 180_000);
-    // 5/5 -> 4/5 at t=0: timer starts at 3:00 
+    // First lost heart starts the 3-minute timer
     const after1 = loseHeart({ hearts: 5, restoreAt: null }, 0);
     assert.deepEqual(after1, { hearts: 4, restoreAt: 180_000 });
 
-    // Another mistake at 1:59 left -> 3/5, timer continues from 1:59 without resetting
+    // Further mistakes do not reset the timer
     const after2 = loseHeart(after1, 61_000);
     assert.deepEqual(after2, { hearts: 3, restoreAt: 180_000 });
 
-    // Timer ends at 3mins = 180k ms -> 4/5 and starts another 3-minute timer
+    // Restore one heart and start the next timer
     const regen1 = settleHearts(after2, 180_000);
     assert.deepEqual(regen1, { hearts: 4, restoreAt: 360_000 });
 
-    // Timer ends at t=360k ms -> 5/5 and timer stops
+    // Stop the timer when hearts are full
     const regen2 = settleHearts(regen1, 360_000);
     assert.deepEqual(regen2, { hearts: 5, restoreAt: null });
   });
@@ -41,16 +41,16 @@ describe("hearts & 3-minute per-heart regeneration", () => {
     h = loseHeart(h, 20_000); // 3/5
     h = loseHeart(h, 40_000); // 2/5
     h = loseHeart(h, 60_000); // 1/5
-    h = loseHeart(h, 90_000); // 0/5, ongoing timer continues without resetting
+    h = loseHeart(h, 90_000); // 0/5, timer continues
     assert.deepEqual(h, { hearts: 0, restoreAt: 180_000 });
     assert.equal(isOutOfHearts(h, 179_999), true);
 
-    // At 3mins, 1 heart restores so player can play again while remaining hearts keep regenerating
+    // Resume play after one heart restores
     assert.equal(isOutOfHearts(h, 180_000), false);
     const back1 = settleHearts(h, 180_000);
     assert.deepEqual(back1, { hearts: 1, restoreAt: 360_000 });
 
-    // Multiple 3-minute intervals elapsed restores multiple hearts one-by-one up to max
+    // Restore one heart per elapsed interval
     assert.deepEqual(settleHearts(h, 400_000), { hearts: 2, restoreAt: 540_000 });
     assert.deepEqual(settleHearts(h, 900_000), { hearts: 5, restoreAt: null });
   });

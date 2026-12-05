@@ -1,7 +1,7 @@
 /* Mobile (<640px) · Tablet (640–1023px) · Laptop (1024–1399px) · Desktop (1400px+) */
 
 :root {
-  /* Modular Type Hierarchy */
+  /* Typography scale */
   --t-hero-title: clamp(1.55rem, 2.25vw, 2.15rem);
   --t-section-h2: clamp(1.22rem, 1.55vw, 1.45rem);
   --t-card-title: clamp(1.12rem, 1.38vw, 1.35rem);
@@ -10,7 +10,7 @@
   --t-meta: clamp(0.78rem, 0.85vw, 0.85rem);
   --t-pill: clamp(0.78rem, 0.88vw, 0.88rem);
 
-  /* Unified Container & Pill Geometry */
+  /* Card and pill dimensions */
   --ui-card-radius: 1.65rem;
   --ui-card-border: 6px;
   --ui-card-lip: 7px;
@@ -50,9 +50,9 @@
   --cel-gray-lip: #979bb8;
 }
 
-/*  PURE-CSS SHARED COMPONENTS  */
+/* Shared components */
 
-/* 1. Unified Pill Utility */
+/* Pill styles */
 .ui-pill {
   display: inline-flex;
   align-items: center;
@@ -96,7 +96,7 @@
   color: #0e6659;
 }
 
-/* 2. Matte 2-Tone Paw Pill */
+/* Paw pill */
 .cel-paw-pill {
   display: inline-flex;
   align-items: center;
@@ -167,7 +167,7 @@
   padding: 0.3rem 0.45rem 0.3rem 0.1rem;
 }
 
-/* 3. 3-State Buttons */
+/* Button states */
 .cel-btn {
   position: relative;
   display: inline-flex;
@@ -304,7 +304,7 @@
   outline-offset: 6px;
 }
 
-/* 4. Arrow Button */
+/* Arrow button */
 .cel-arrow-btn {
   position: relative;
   display: inline-flex;
@@ -356,7 +356,7 @@
   border-color: #9296b0;
 }
 
-/* 5. Paperclip */
+/* Paperclip */
 .cel-paperclip {
   position: absolute;
   top: -1.05rem;
@@ -367,7 +367,7 @@
   pointer-events: none;
 }
 
-/* 6. sprite button */
+/* Sprite button */
 .sprite-btn {
   position: relative;
   display: inline-grid;

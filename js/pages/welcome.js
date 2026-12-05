@@ -219,7 +219,7 @@ function savePendingAuth(username) {
   try {
     window.sessionStorage.setItem("pawfsley:draftAuth", JSON.stringify({ username, authMethod: "pawpass" }));
   } catch {
-    /* ignore storage limits */
+    /* Ignore storage write errors */
   }
 }
 
@@ -231,7 +231,7 @@ export function mountWelcomePage(root, signal) {
   let stickers = [];
   let createdPass = null; // { username, pin, stickers, backupCode }
 
-  // Login & Recovery state
+  // Login and recovery state
   let loginUsername = "";
   let loginDigits = ["", "", "", ""];
   let showLoginPin = false;

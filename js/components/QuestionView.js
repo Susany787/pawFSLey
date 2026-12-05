@@ -104,9 +104,7 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
     return signal ? AbortSignal.any([signal, innerAc.signal]) : innerAc.signal;
   };
 
-  /* ──────────────────────────────────────────────────────────────────────────
-   * 1 & 2. NAME THE SIGN  &  SIGN SELECTION
-   * ────────────────────────────────────────────────────────────────────────── */
+  // Name the Sign and Sign Selection
   if (q.kind === "name-the-sign" || q.kind === "sign-selection") {
     let selected = null;
     let status = "idle";
@@ -152,7 +150,7 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
     const paint = () => {
       const locked = isLocked?.() ?? false;
 
-      // Preserve live SignVideo DOM element on selection updates so the sign animation does not restart
+      // Preserve video playback when updating answer choices
       if (isName && videoMounted && container.querySelector("[data-qv-opts]")) {
         const optsWrap = container.querySelector("[data-qv-opts]");
         const ctrlWrap = container.querySelector("[data-qv-ctrl]");
@@ -319,9 +317,7 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
     return;
   }
 
-  /* ──────────────────────────────────────────────────────────────────────────
-   * 3. MATCH PAIRS
-   * ────────────────────────────────────────────────────────────────────────── */
+  // Match Pairs
   if (q.kind === "match-pairs") {
     const signs = shuffle(q.pairs);
     const words = shuffle(q.pairs);
@@ -491,9 +487,7 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
     return;
   }
 
-  /* ──────────────────────────────────────────────────────────────────────────
-   * 4. BUILD A CONVERSATION
-   * ────────────────────────────────────────────────────────────────────────── */
+  // Build a Conversation
   let bank = shuffle(q.sequence);
   if (bank.length > 1 && bank.every((s, idx) => s.id === q.sequence[idx]?.id)) {
     bank = [...bank.slice(1), bank[0]];

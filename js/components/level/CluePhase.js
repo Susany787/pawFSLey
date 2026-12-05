@@ -226,7 +226,7 @@ export function mountCluePhase(container, { level, onSolved }, signal) {
     container.querySelector("[data-clue-solved]")?.addEventListener("click", onSolved);
   };
 
-    window.addEventListener("keydown", (e) => {
+  window.addEventListener("keydown", (e) => {
     if (stage !== "answer" || failed || e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
     if (e.target instanceof HTMLElement && (e.target.matches("input, textarea, select") || e.target.isContentEditable)) return;
 
