@@ -72,7 +72,7 @@ export function createServer(options = {}) {
         return;
       }
 
-      // Static & SPA routes only permit GET and HEAD
+      // Allow only GET and HEAD requests
       if (method !== "GET" && method !== "HEAD") {
         sendPlain(
           res,
@@ -148,13 +148,13 @@ export function createServer(options = {}) {
         return;
       }
 
-      // Missing static assets return strict 404
+      // Return 404 for missing static assets
       if (decodedPathname.includes(".")) {
         sendPlain(res, 404, "Not Found", "404 Not Found", {}, isHead);
         return;
       }
 
-      // Static SPA fallback for browser routes
+      // SPA fallback for browser routes
       const indexHtml = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
       const isDynamicKnown =
         /^\/(level|library|practice)\/[^/]+$/.test(decodedPathname) ||

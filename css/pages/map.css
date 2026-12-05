@@ -35,10 +35,6 @@
   padding: 0.8rem 0.85rem 0.75rem;
   box-shadow: 0 var(--ui-card-lip) 0 0 var(--cel-teal-lip);
 }
-.dark .map-stage-card {
-  background: var(--surface);
-  border-color: var(--border);
-}
 
 .map-viewport-frame {
   position: relative;
@@ -490,10 +486,6 @@
   padding: 0.9rem 1rem 1rem;
   box-shadow: 0 var(--ui-card-lip) 0 0 var(--cel-teal-lip);
 }
-.dark .map-page-stack .map-explorer-card {
-  background: var(--surface);
-  border-color: var(--border);
-}
 .map-explorer-body {
   display: flex;
   flex-direction: column;
@@ -643,10 +635,6 @@
   padding: 0.85rem 1.15rem;
   box-shadow: 0 var(--ui-card-lip) 0 0 var(--cel-tan-lip);
 }
-.dark .session-goals-card {
-  background: var(--cream);
-  border-color: var(--border);
-}
 .session-goals-head {
   display: flex;
   align-items: center;
@@ -731,9 +719,6 @@
 }
 .session-goal-item.is-done .session-goal-sub {
   color: #1f7a60;
-}
-.dark .session-goal-item.is-done .session-goal-sub {
-  color: #7de8c2;
 }
 @media (min-width: 640px) {
   .session-goals-grid {

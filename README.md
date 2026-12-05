@@ -1,31 +1,57 @@
 # PawFSLey: An FSL Adventure
 
-An interactive story-driven web game for kids aged 7–11 to learn **Filipino Sign Language (FSL)** while following paw prints across 10 Filipino neighborhood stops to reunite with Parsley the puppy.
+*Learn signs. Make friends. Find Parsley!*  ૮꒰˵• ﻌ •˵꒱ა
 
-Built with **plain HTML, CSS, and Vanilla JavaScript (ES Modules)**: no framework, no build step, and no npm dependencies.
+Oh no, little Parsley the puppy is missing! Follow the paw prints through 10 Filipino neighborhood stops, from home and school to the playground, the karinderya, the beach and even a Christmas fiesta, and meet friendly faces along the way. Every new friend teaches you a little **Filipino Sign Language (FSL)**: one hello, one smile, one sign at a time. ₊˚⊹ 𐂯
 
-## Team & Course
+PawFSLey is a story-driven web game made for kids aged 7–11, and for the siblings, parents and friends who want to play along. Ready to help bring Parsley home? ♡
 
-| | |
-| --- | --- |
-| **Section** | CS 3103 |
-| **Members** | `[Member 1]`, `[Member 2]`, `[Member 3]` |
-| **Course** | IT 321 - HUMAN COMPUTER INTERACTION / IT 314 - WEB SYSTEMS AND TECHNOLOGY |
-| **School** | Batangas State University — College of Informatics and Computing Sciences |
+Built with love using **plain HTML, CSS, and Vanilla JavaScript**! ♡
+
+## The Team ૮₍ • ᴥ • ₎ა
+
+<div align="center">⠀⠀⠀
+   
+*Made with care by three students who love stories, puppies and learning something new together.* 💜
+
+<table>
+<tr>
+    <th><b>Members</b></th>
+    <td>Abril, Rheigne</td>
+    <td>Bautista, Angelica</td>
+    <td>Estil, Susan</td>
+</tr>
+<tr>
+    <th><b>GitHub Account</b></th>
+    <td>🐾 <a href="https://github.com/rainrain-lili">@rainrain-lili</a></td>
+    <td>🐾 <a href="https://github.com/AnicaJoy118">@AnicaJoy118</a></td>
+    <td>🐾 <a href="https://github.com/Susany787">@Susany787</a></td>
+</tr>
+</table>
+
+<i> CS 3103  </i>
+
+<i> IT 321 - HUMAN COMPUTER INTERACTION / IT 314 - WEB SYSTEMS AND TECHNOLOGY </i>
+
+<i>Batangas State University — College of Informatics and Computing Sciences </i>
+
+</div>
 
 ## Key Features
 
-- **Story adventure:** 10 stops, each with a comic story, FSL lessons, a quiz, and a clue to the next place.
-- **159 FSL signs:** 169 sign videos, including alternate variations, with Replay and Slow motion.
-- **Paw Pass accounts:** local profiles protected by a 4-digit PIN, with sticker and backup-code recovery.
-- **Practice arcade:** four heart-free practice modes, a Daily Quest checklist, and a weekly streak calendar.
-- **Hearts:** 5 hearts; one heart regenerates every 3 minutes until full.
-- **Paw Trail map, Sign Library, and Badges:** track progress, revisit signs, and collect 13 badges.
-- **Settings & accessibility:** English / Tagalog, Light / Dark mode, sound effects, and keyboard shortcuts.
+- 🐾 **Story adventure:** 10 stops, each with a comic story, FSL lessons, a quiz, and a clue that leads to the next place.
+- 🤟 **159 FSL signs:** 169 sign videos, including alternate variations, with Replay and Slow motion so you can learn at your own pace.
+- 🎟️ **Paw Pass accounts:** your own pass to the adventure! Local profiles protected by a 4-digit PIN, with sticker and backup-code recovery.
+- 🎮 **Practice arcade:** four heart-free practice modes, a Daily Quest checklist, and a weekly streak calendar, so mistakes are always okay here.
+- ❤️ **Hearts:** 5 hearts keep you going, and one heart comes back every 3 minutes until full.
+- 🗺️ **Paw Trail map, Sign Library, and Badges:** follow your progress, revisit your favorite signs, and collect 13 badges.
+- ♿ **Settings & accessibility:** Light Mode, English / Tagalog, sound effects, and keyboard shortcuts.
 
 ## Architecture
 
-PawFSLey is a **client-side Single Page Application (SPA)**. All game logic runs in the browser. For local use it is served by a small **zero-dependency Node.js static server** (`server.js`); it can also be served by any static host. There is no database and no front-end framework.
+*Curious how it all works? Here's a peek behind the scenes.* 🔍
+
+PawFSLey is a **client-side Single Page Application (SPA)**. All game logic runs in the browser. For local use it is served by a small **zero-dependency Node.js static server** (`server.js`); any static host can also serve it. There is no database and no front-end framework.
 
 ```text
 Browser (Vanilla JS ES Modules)
@@ -47,10 +73,10 @@ Server → server.js (Node.js) or a static host using _headers / netlify.toml
 - **Routing:** a hash-based router (`js/core/router.js`, URLs like `#/home`, `#/level/3`). `js/main.js` matches the route, checks that a player profile exists, and mounts the page. It also accepts clean paths and GitHub Pages sub-paths.
 - **Rendering:** each page is a `mount…Page(root)` function that builds HTML from template strings and escapes dynamic text with `esc()`. There is no virtual DOM.
 - **State:** `js/core/store.js` is a small observable store (`getGame`, `actions`, `subscribe`). It saves one game state per Paw Pass account in `localStorage` and validates it with `sanitizeStoredState` when loading.
-- **Game rules:** `js/core/rules.js` and `js/core/questions.js` hold pure functions (hearts timer, streaks, quiz picking, unlocking). They have no DOM code, so they are unit tested directly.
+- **Game rules:** `js/core/rules.js` and `js/core/questions.js` hold pure functions (hearts timer, streaks, quiz picking, unlocking). They contain no DOM code, so we unit-test them directly.
 - **Content as data:** levels, signs, quiz groups, and badges live in `js/data/content.js`, with comic panels in `comicPanels.js` and text in `i18n.js`.
 - **Authentication:** Paw Pass creates local accounts with a username and PIN. Players can recover access with their secret sticker sequence or a backup code from their Paw Pass Card.
-- **Server:** the local Node.js server serves static files and video byte ranges, and applies security headers. The game has no application API or backend.
+- **Server:** the local Node.js server serves static files and video byte ranges, and applies security headers.
 - **External resources:** the only third-party requests are the Google Fonts stylesheet and font files.
 
 **Known limitations**
@@ -59,6 +85,8 @@ Server → server.js (Node.js) or a static host using _headers / netlify.toml
 - The heart timer, streaks, and PIN lockout are enforced in the browser, so someone who edits local storage or the device clock can bypass them.
 
 ## Security
+
+*Keeping our little explorers safe.* 🛡️
 
 Security measures are documented in [`SECURITY.md`](./SECURITY.md) and covered by `tests/security.test.js` and `tests/pawpass.test.js`:
 
@@ -74,17 +102,17 @@ Security measures are documented in [`SECURITY.md`](./SECURITY.md) and covered b
 pawFSLey/
 ├── index.html                    # App entry point
 ├── server.js                     # Zero-dependency Node.js static server
-├── _headers                      # Security headers for Cloudflare Pages / Netlify
+├── _headers                      # Security headers for Hosting
 ├── netlify.toml                  # Static SPA hosting configuration
 ├── SECURITY.md                   # Security notes and known limitations
 ├── assets/
 │   ├── clues/                    # Level clue media
 │   ├── comics/                   # Story comic illustrations
 │   ├── ui/                       # Badges, Home, Library, Map, Places, Practice artwork
-│   ├── videos/                   # FSL sign videos for Levels 1–9
+│   ├── videos/                   # FSL sign videos
 │   └── logo.png and prologue-*.jpg
 ├── css/
-│   ├── tokens.css                # Color tokens (light/dark), shadows, motion
+│   ├── tokens.css                # Color tokens, shadows, motion
 │   ├── base.css                  # Typography and defaults
 │   ├── layout.css                # Responsive shell and grids
 │   ├── components.css            # Modals, quizzes, hearts, error cards
@@ -101,13 +129,15 @@ pawFSLey/
 
 ## Running Locally & Testing
 
+*Want to play on your own computer? It only takes a minute.* 💻
+
 **Requires Node.js 18 or newer** (developed and tested on Node 24; 18 is the minimum for the built-in test runner and `fetch`/`Response`).
 
 ```sh
 # Start the local server (http://localhost:8080; tries the next port if busy)
 npm start
 
-# Run the automated tests (37 at the time of writing)
+# Run the automated tests
 npm test
 ```
 
@@ -131,4 +161,9 @@ npm test
 
 ## Hosting
 
-The project needs no build step. [`_headers`](./_headers) and [`netlify.toml`](./netlify.toml) are ready for Cloudflare Pages or Netlify (build command: empty, publish directory: `.`), and the router also works on GitHub Pages. Account data remains local to the browser on every host.
+(placeholder)
+
+---
+<div align="center">⠀
+<i>Thank you for visiting PawFSLey! Keep signing, keep smiling, and keep following those paw prints.* 🐾💛 ૮˶- ﻌ -˶ა⌒)ᦱ</i>
+</div>

@@ -1,4 +1,4 @@
-/*  3. PRACTICE SECTION  */
+/* Practice dashboard */
 .practice-lock-banner {
   display: flex;
   flex-wrap: wrap;
@@ -107,10 +107,6 @@
   background: #f4fffc;
   padding: 1.1rem 1.25rem 1rem;
   box-shadow: 0 var(--ui-card-lip) 0 0 var(--cel-teal-lip);
-}
-.dark .practice-quest-card {
-  background: var(--mint);
-  border-color: var(--border);
 }
 .practice-clip-handle {
   position: absolute;
@@ -251,10 +247,6 @@
   padding: 1.1rem 1.25rem 1rem;
   box-shadow: 0 var(--ui-card-lip) 0 0 var(--cel-yellow-lip);
 }
-.dark .practice-streak-card {
-  background: var(--cream);
-  border-color: var(--border);
-}
 .practice-cal-rings {
   position: absolute;
   top: -0.35rem;
@@ -368,7 +360,6 @@
   line-height: 1.15;
   color: var(--ui-ink-strong);
 }
-.dark .practice-modes-heading { color: var(--ink); }
 .practice-arcade-grid {
   margin-top: 0.2rem;
   margin-bottom: 0.35rem;
@@ -434,11 +425,6 @@
   background: #ffffff;
   box-shadow: 0 4px 0 0 #d5c7f2;
 }
-.dark .practice-conv-banner {
-  background: var(--surface);
-  border-color: var(--border);
-  box-shadow: 0 4px 0 0 rgba(0, 0, 0, 0.28);
-}
 .practice-conv-banner-main {
   display: flex;
   align-items: center;
@@ -463,9 +449,6 @@
   font-weight: 700;
   line-height: 1.3;
   color: var(--ui-ink-strong);
-}
-.dark .practice-conv-banner-text {
-  color: var(--ink);
 }
 .practice-conv-cta {
   display: inline-flex;
@@ -495,7 +478,7 @@
   box-shadow: 0 1px 0 0 var(--cel-purple-cta-lip);
 }
 
-/* PRACTICE ARCADE & QUIZ MODES */
+/* Practice and quiz modes */
 .game-panel {
   display: flex;
   flex-direction: column;
@@ -523,20 +506,10 @@
   transform: translateY(2px);
   box-shadow: 0 1px 0 0 #b7a6e8;
 }
-.dark .game-close-btn {
-  background: var(--surface);
-  border-color: var(--border);
-  color: var(--ink);
-  box-shadow: 0 3px 0 0 rgba(0, 0, 0, 0.3);
-}
 .game-progress-track {
   height: 0.95rem;
   border: 2px solid #b8ebe0;
   background: #dff7f1;
-}
-.dark .game-progress-track {
-  border-color: var(--border);
-  background: var(--stage);
 }
 .game-progress-fill {
   background: #42bfa9;
@@ -548,7 +521,6 @@
   color: var(--ui-ink-strong);
   white-space: nowrap;
 }
-.dark .game-progress-label { color: var(--ink); }
 
 .pm-free-pill {
   display: inline-flex;
@@ -565,11 +537,6 @@
   font-size: 1rem;
   font-weight: 800;
   line-height: 1;
-}
-.dark .pm-free-pill {
-  border-color: var(--border);
-  background: var(--stage);
-  color: var(--teal);
 }
 @media (max-width: 639px) {
   .pm-free-pill span { display: none; }
@@ -627,7 +594,6 @@
   justify-content: center;
   gap: 0.45rem;
 }
-.dark .qv-title { color: var(--ink); }
 
 .qv-sub {
   margin: 0;
@@ -636,7 +602,6 @@
   color: var(--ui-ink-body);
   text-align: center;
 }
-.dark .qv-sub { color: var(--ink-soft); }
 
 .qv-word-pill,
 .qv-phrase-pill {
@@ -657,10 +622,6 @@
   font-size: clamp(1.22rem, 2vw, 1.55rem);
   padding: 0.45rem 1.45rem;
 }
-.dark .qv-word-pill,
-.dark .qv-phrase-pill {
-  color: #261d4f;
-}
 
 .qv-match-pill {
   display: inline-flex;
@@ -674,13 +635,8 @@
   font-size: 0.92rem;
   font-weight: 700;
 }
-.dark .qv-match-pill {
-  background: var(--stage);
-  border-color: var(--border);
-  color: var(--ink);
-}
 
-/* Color-Coded Number Badges */
+/* Color-coded number badges */
 .qv-num-badge {
   display: inline-flex;
   align-items: center;
@@ -699,7 +655,7 @@
 .qv-num-badge--2 { background: #8e74dc; box-shadow: 0 2px 0 0 #6b50bc; }
 .qv-num-badge--3 { background: #36a4dc; box-shadow: 0 2px 0 0 #217eb0; }
 
-/* SignVideo Player Stage */
+/* Sign video player */
 .qv-video-wrap {
   width: 100%;
   max-width: 34rem;
@@ -711,11 +667,6 @@
   background: #ffffff;
   padding: 0.95rem 1.05rem 0.9rem;
   box-shadow: 0 5px 0 0 var(--cel-teal-lip);
-}
-.dark .sv-card {
-  background: var(--surface);
-  border-color: var(--border);
-  box-shadow: 0 5px 0 0 rgba(0, 0, 0, 0.32);
 }
 .sv-stage {
   position: relative;
@@ -729,7 +680,6 @@
   border-radius: 1.05rem;
   background: #eef4f7;
 }
-.dark .sv-stage { background: var(--stage); }
 .sv-video {
   width: 100%;
   height: 100%;
@@ -755,11 +705,6 @@
   font-size: 0.78rem;
   font-weight: 700;
   color: #5b3fb3;
-}
-.dark .sv-status-tag {
-  background: rgba(31, 26, 54, 0.88);
-  border-color: var(--border);
-  color: var(--ink);
 }
 .sv-hero-emoji {
   position: relative;
@@ -794,7 +739,6 @@
   border-radius: 9999px;
   background: #dfe9ee;
 }
-.dark .sv-scrub-track { background: var(--stage); }
 .sv-scrub-fill {
   height: 100%;
   border-radius: 9999px;
@@ -831,12 +775,6 @@
   background: #ffe37a;
   box-shadow: 0 2px 0 0 #d59d1c;
 }
-.dark .sv-ctrl-pill {
-  background: var(--stage);
-  border-color: var(--border);
-  color: var(--ink);
-  box-shadow: none;
-}
 .sv-play-btn {
   display: inline-flex;
   align-items: center;
@@ -854,7 +792,7 @@
 .sv-play-btn:hover { transform: translateY(-1px); }
 .sv-play-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 0 #4e2f9a; }
 
-/* Reusable Sign Tile inside Cards */
+/* Reusable sign tiles */
 .sv-tile {
   display: flex;
   aspect-ratio: 16 / 10;
@@ -865,7 +803,6 @@
   background: #eef4f7;
   overflow: hidden;
 }
-.dark .sv-tile { background: var(--stage); }
 .sv-tile-video {
   width: 100%;
   height: 100%;
@@ -876,7 +813,7 @@
   line-height: 1;
 }
 
-/* MODE 1: NAME THE SIGN */
+/* Name the Sign */
 .qv-choice-grid {
   width: 100%;
   max-width: 48rem;
@@ -942,17 +879,6 @@
   color: #ffffff;
   box-shadow: 0 4px 0 0 #b53249;
 }
-.dark .qv-choice-card {
-  background: var(--surface);
-  border-color: var(--border);
-  color: var(--ink);
-  box-shadow: 0 4px 0 0 rgba(0, 0, 0, 0.28);
-}
-.dark .qv-choice-card.is-selected {
-  background: #6e49c9;
-  border-color: #9b7ef0;
-  color: #ffffff;
-}
 .qv-choice-label {
   flex: 1;
   min-width: 0;
@@ -972,7 +898,7 @@
   color: #ffffff;
 }
 
-/* MODE 2: SIGN SELECTION */
+/* Sign Selection */
 .qv-sign-grid {
   width: 100%;
   max-width: 32rem;
@@ -1036,15 +962,6 @@
   background: #fff0f3;
   box-shadow: 0 5px 0 0 #c13951;
 }
-.dark .qv-sign-card {
-  background: var(--surface);
-  border-color: var(--border);
-  box-shadow: 0 5px 0 0 rgba(0, 0, 0, 0.3);
-}
-.dark .qv-sign-card.is-selected {
-  border-color: #9b7ef0;
-  background: #2f2454;
-}
 .qv-sign-num {
   position: absolute;
   top: 1.05rem;
@@ -1071,7 +988,7 @@
   background: #2eb67d;
 }
 
-/* MODE 3: MATCH PAIRS */
+/* Match Pairs */
 .qv-match-grid {
   width: 100%;
   max-width: 52rem;
@@ -1096,7 +1013,6 @@
   color: #6b5a96;
   padding-left: 0.35rem;
 }
-.dark .qv-col-label { color: var(--ink-soft); }
 .qv-match-stack {
   display: flex;
   flex-direction: column;
@@ -1199,25 +1115,8 @@
   display: inline-flex;
   color: #1f8d5f;
 }
-.dark .qv-match-sign,
-.dark .qv-match-word {
-  background: var(--surface);
-  border-color: var(--border);
-  color: var(--ink);
-  box-shadow: 0 4px 0 0 rgba(0, 0, 0, 0.28);
-}
-.dark .qv-match-sign.is-selected {
-  background: #2f2454;
-  border-color: #9b7ef0;
-}
-.dark .qv-match-sign.is-matched,
-.dark .qv-match-word.is-matched {
-  background: #173a2d;
-  border-color: #2eb67d;
-  color: #8ef0c3;
-}
 
-/* MODE 4: BUILD A CONVERSATION */
+/* Build a Conversation */
 .qv-slots-tray {
   width: 100%;
   max-width: 44rem;
@@ -1231,10 +1130,6 @@
   border-radius: 1.5rem;
   border: 2.5px solid #d4c6f5;
   background: #f3eeff;
-}
-.dark .qv-slots-tray {
-  background: var(--stage);
-  border-color: var(--border);
 }
 .qv-slot-card {
   display: flex;
@@ -1270,11 +1165,6 @@
   background: #fff0f3;
   box-shadow: 0 4px 0 0 #c13951;
 }
-.dark .qv-slot-card { background: var(--surface); }
-.dark .qv-slot-card.is-empty {
-  background: rgba(31, 26, 54, 0.45);
-  border-color: var(--border);
-}
 .qv-slot-num {
   font-family: var(--font-display);
   font-size: 2rem;
@@ -1289,7 +1179,6 @@
   color: var(--ui-ink-strong);
   text-align: center;
 }
-.dark .qv-slot-word { color: var(--ink); }
 
 .qv-bank-section {
   width: 100%;
@@ -1331,12 +1220,6 @@
   box-shadow: none;
   cursor: default;
 }
-.dark .qv-bank-card {
-  background: var(--surface);
-  border-color: var(--border);
-  color: var(--ink);
-  box-shadow: 0 4px 0 0 rgba(0, 0, 0, 0.28);
-}
 .qv-bank-label {
   margin-top: 0.45rem;
   display: inline-flex;
@@ -1368,7 +1251,7 @@
   }
 }
 
-/* Shared Footer, Feedback Pill & Proportional Primary CTA */
+/* Shared quiz footer and feedback */
 .qv-footer {
   width: 100%;
   display: flex;
@@ -1422,12 +1305,6 @@
   transform: translateY(2px);
   box-shadow: 0 1px 0 0 #b9a7e8;
 }
-.dark .qv-btn-secondary {
-  background: var(--surface);
-  border-color: var(--border);
-  color: var(--ink);
-  box-shadow: none;
-}
 
 .qv-feedback {
   margin: 0;
@@ -1448,18 +1325,8 @@
   background: #ffeff2;
   color: #b52e47;
 }
-.dark .qv-feedback.is-correct {
-  background: #173a2d;
-  border-color: #2eb67d;
-  color: #8ef0c3;
-}
-.dark .qv-feedback.is-wrong {
-  background: #3d1822;
-  border-color: #ea5b74;
-  color: #ff9eb0;
-}
 
-/* Practice Complete Open Celebration Stage */
+/* Practice completion */
 .pm-done-open {
   flex: 1;
   width: 100%;
@@ -1493,15 +1360,6 @@
   );
   pointer-events: none;
   z-index: 1;
-}
-
-.dark .pm-done-glow {
-  background: radial-gradient(
-    ellipse at 50% 48%,
-    rgba(130, 96, 224, 0.24) 0%,
-    rgba(130, 96, 224, 0.08) 46%,
-    transparent 74%
-  );
 }
 
 .pm-done-stage {
@@ -1626,21 +1484,12 @@
   text-shadow: 0 4px 0 #fff9ed;
 }
 
-.dark .pm-done-title {
-  color: var(--ink);
-  text-shadow: 0 4px 0 rgba(10, 6, 26, 0.55);
-}
-
 .pm-done-sub {
   margin: 0;
   font-family: var(--font-display);
   font-size: clamp(1.06rem, 1.5vw, 1.35rem);
   font-weight: 800;
   color: #1d755e;
-}
-
-.dark .pm-done-sub {
-  color: #7de8c2;
 }
 
 .pm-done-ticket {
@@ -1691,24 +1540,6 @@
   color: var(--ui-ink-body);
 }
 
-.dark .pm-done-ticket {
-  background: var(--surface);
-  border-color: var(--border);
-  box-shadow: 0 7px 0 0 rgba(10, 6, 26, 0.55);
-}
-
-.dark .pm-done-ticket-cell + .pm-done-ticket-cell {
-  border-left-color: rgba(255, 255, 255, 0.14);
-}
-
-.dark .pm-done-ticket-val {
-  color: #ffffff;
-}
-
-.dark .pm-done-ticket-lbl {
-  color: #dcd2fa;
-}
-
 .pm-done-dock-right {
   display: inline-flex;
   align-items: center;
@@ -1744,7 +1575,7 @@
   }
 }
 
-/* Laptop 1366x768 */
+/* Compact desktop layout */
 @media (min-width: 1024px) and (max-height: 820px) {
   .game-shell { padding: 0.85rem; }
   .game-panel {
@@ -1766,7 +1597,7 @@
   .qv-bank-card { width: 9.8rem; min-height: 7.1rem; }
 }
 
-/* Out of Hours Card */
+/* Out of hearts card */
 .ooh-wrap {
   width: 100%;
   display: flex;
@@ -1792,11 +1623,6 @@
   border-color: var(--cel-teal);
   box-shadow: 0 6px 0 0 var(--cel-teal-lip);
 }
-.dark .ooh-card {
-  background: var(--surface);
-  border-color: var(--border);
-  box-shadow: 0 6px 0 0 rgba(0, 0, 0, 0.35);
-}
 .ooh-emblem {
   width: 5.5rem;
   height: 5.5rem;
@@ -1814,7 +1640,6 @@
   line-height: 1.15;
   color: var(--ui-ink-strong);
 }
-.dark .ooh-title { color: var(--ink); }
 .ooh-sub {
   margin: -0.25rem 0 0;
   max-width: 24rem;
@@ -1823,7 +1648,6 @@
   line-height: 1.45;
   color: var(--ui-ink-body);
 }
-.dark .ooh-sub { color: var(--ink-soft); }
 
 .ooh-meter-box {
   width: 100%;
@@ -1840,10 +1664,6 @@
   border-color: #b7eadf;
   background: #e9fbf5;
 }
-.dark .ooh-meter-box {
-  background: var(--stage);
-  border-color: var(--border);
-}
 .ooh-timer-row {
   display: flex;
   flex-wrap: wrap;
@@ -1859,7 +1679,6 @@
   line-height: 1;
   color: var(--ui-ink-strong);
 }
-.dark .ooh-countdown { color: var(--ink); }
 .ooh-divider {
   width: 2px;
   height: 1.9rem;
@@ -1878,7 +1697,6 @@
   border-radius: 9999px;
   background: #f8cfd9;
 }
-.dark .ooh-track { background: rgba(255, 255, 255, 0.12); }
 .ooh-fill {
   height: 100%;
   border-radius: 9999px;
@@ -1891,7 +1709,6 @@
   font-weight: 600;
   color: var(--ui-ink-body);
 }
-.dark .ooh-hint { color: var(--ink-soft); }
 
 .ooh-primary-btn {
   width: 100%;
@@ -1935,12 +1752,6 @@
   font-weight: 800;
   white-space: nowrap;
 }
-.dark .game-mode-tag {
-  background: var(--surface);
-  border-color: var(--border);
-  box-shadow: 0 3px 0 0 rgba(0, 0, 0, 0.3);
-  color: var(--ink);
-}
 @media (max-width: 720px) {
   .game-mode-tag { display: none; }
 }
@@ -1977,18 +1788,6 @@
   background: #6e49c9;
   transform: scaleY(1.12);
 }
-.dark .game-seg {
-  border-color: var(--border);
-  background: var(--stage);
-}
-.dark .game-seg.is-done {
-  border-color: #42bfa9;
-  background: #42bfa9;
-}
-.dark .game-seg.is-current {
-  border-color: #9b7ef0;
-  background: #7d59db;
-}
 .game-seg-count {
   flex-shrink: 0;
   font-family: var(--font-display);
@@ -1996,7 +1795,6 @@
   font-weight: 900;
   color: var(--ui-ink-strong);
 }
-.dark .game-seg-count { color: var(--ink); }
 
 .pm-stage .qv-title {
   font-size: clamp(1.85rem, 3vw, 2.7rem);
@@ -2017,9 +1815,8 @@
   letter-spacing: 0.06em;
   color: #6b589c;
 }
-.dark .qv-eyebrow { color: var(--ink-soft); }
 
-/* Mode 1 (Name the Sign) */
+/* Name the Sign layout */
 .qv-choice-grid {
   max-width: 50rem;
   gap: 1.1rem;
@@ -2042,7 +1839,7 @@
   font-size: clamp(1.18rem, 1.6vw, 1.35rem);
 }
 
-/* Mode 3 (Match Pairs) */
+/* Match Pairs layout */
 .qv-shell--match {
   gap: 1.55rem;
 }
@@ -2071,7 +1868,7 @@
   gap: 0;
 }
 
-/* Mode 4 (Build a Conversation) */
+/* Build a Conversation layout */
 .qv-shell--build {
   gap: 1.7rem;
 }
@@ -2095,7 +1892,7 @@
   margin-top: 0.35rem;
 }
 
-/* Laptop 1366x768 */
+/* Compact desktop layout */
 @media (min-width: 1024px) and (max-height: 820px) {
   .qv-shell { gap: 1.15rem; }
   .qv-shell--match { gap: 1.05rem; }

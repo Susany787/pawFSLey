@@ -1,6 +1,4 @@
-// Security-hardened Paw Pass account, salted SHA-256 secret hashing,
-// 3-Secret-Sticker + Backup-Code recovery, lockout protection, and PNG Pass Card export.
-
+// Local Paw Pass authentication, recovery, and PNG card export
 const ACCOUNTS_KEY = "pawfsley:accounts-v1";
 const LOCKOUT_KEY = "pawfsley:auth-lockout-v1";
 
@@ -92,7 +90,7 @@ function writeJson(key, value, customStorage) {
   try {
     store.setItem(key, JSON.stringify(value));
   } catch {
-    /* ignore quota errors */
+    /* Ignore storage write errors */
   }
 }
 
@@ -458,7 +456,7 @@ export async function loginPawPass({ username, pin }, { storage, now = Date.now(
   const accounts = readJson(ACCOUNTS_KEY, {}, storage);
   const record = Object.prototype.hasOwnProperty.call(accounts, key) ? accounts[key] : null;
   if (!record) {
-    // Still compute a dummy hash to avoid obvious timing differences and enforce lockout cleanly
+    // Compute a dummy hash to reduce timing differences
     await hashSecret("0000000000000000", "pin", String(pin));
     const res = recordFailure("login", key, now, storage);
     return res.locked
@@ -593,7 +591,7 @@ export async function downloadPawPassPng({
   const ctx = canvas.getContext("2d");
   if (!ctx) return false;
 
-  // Soft blush backdrop
+  // Background
   ctx.fillStyle = "#FFF0F6";
   ctx.fillRect(0, 0, W, H);
 
@@ -605,23 +603,23 @@ export async function downloadPawPassPng({
   const seamX = tx + tw - stubW;
   const headH = 88;
 
-  // Flat-matte 2-tone outer drop lip
+  // Ticket shadow
   roundRectPath(ctx, tx, ty + 10, tw, th, 36);
   ctx.fillStyle = "#D1A35D";
   ctx.fill();
 
-  // Clip inside main ticket shell
+  // Clip to ticket shape
   ctx.save();
   roundRectPath(ctx, tx, ty, tw, th, 36);
   ctx.clip();
 
-  // Main paper + butter-gold stub paper
+  // Ticket and stub backgrounds
   ctx.fillStyle = "#FFFDF7";
   ctx.fillRect(tx, ty, tw - stubW, th);
   ctx.fillStyle = "#FFF8DF";
   ctx.fillRect(seamX, ty, stubW, th);
 
-  // Clean solid header bands
+  // Header bands
   ctx.fillStyle = "#7750D6";
   ctx.fillRect(tx, ty, tw - stubW, headH);
   ctx.fillStyle = "#5B37B5";
@@ -632,7 +630,7 @@ export async function downloadPawPassPng({
   ctx.fillStyle = "#DFAF3D";
   ctx.fillRect(seamX, ty + headH - 6, stubW, 6);
 
-  // Vertical dashed perforation seam
+  // Perforation seam
   ctx.save();
   ctx.setLineDash([12, 10]);
   ctx.lineWidth = 5;
@@ -643,15 +641,15 @@ export async function downloadPawPassPng({
   ctx.stroke();
   ctx.restore();
 
-  ctx.restore(); // end clip
+  ctx.restore(); // End clipping
 
-  // Outer warm tan border
+  // Ticket border
   roundRectPath(ctx, tx, ty, tw, th, 36);
   ctx.lineWidth = 9;
   ctx.strokeStyle = "#E2BC84";
   ctx.stroke();
 
-  // Top & Bottom semicircular perforation notches
+  // Perforation notches
   const drawNotch = (cx, cy, startA, endA) => {
     ctx.save();
     ctx.beginPath();
@@ -710,13 +708,13 @@ export async function downloadPawPassPng({
   ctx.textAlign = "center";
   ctx.fillText("PASS #001", seamX - 91, ty + 44);
 
-  // Stub Header
+  // Stub header
   ctx.fillStyle = "#4A2D00";
   ctx.font = "800 22px Fredoka, Nunito, sans-serif";
   ctx.textAlign = "center";
   ctx.fillText("BACKUP STUB", seamX + stubW / 2, ty + 43);
 
-  // Main Body: Full-Width Explorer Identity Banner with Custom Passport Backdrop Image
+  // Explorer name banner
   const bxMain = tx + 34;
   const byBanner = ty + headH + 28;
   const bwMain = seamX - tx - 68;
@@ -748,7 +746,7 @@ export async function downloadPawPassPng({
   ctx.font = "800 42px Fredoka, Nunito, sans-serif";
   ctx.fillText(String(username), bxMain + 28, byBanner + 76);
 
-  // Main Body Row 2: Two Equal-Height Rounded Credential Trays
+  // Credential trays
   const trayY = byBanner + bhBanner + 22;
   const trayH = 166;
   const trayGap = 22;
@@ -756,7 +754,7 @@ export async function downloadPawPassPng({
   const rightTrayW = bwMain - trayGap - leftTrayW;
   const rightTrayX = bxMain + leftTrayW + trayGap;
 
-  // Left Tray: 4-Digit Secret Code
+  // Left tray: PIN
   roundRectPath(ctx, bxMain, trayY, leftTrayW, trayH, 24);
   ctx.fillStyle = "#FFFFFF";
   ctx.fill();
@@ -788,7 +786,7 @@ export async function downloadPawPassPng({
     ctx.fillText(d, dx + 29, dy + 33);
   });
 
-  // Right Tray: 3 Secret Stickers
+  // Right tray: secret stickers
   roundRectPath(ctx, rightTrayX, trayY, rightTrayW, trayH, 24);
   ctx.fillStyle = "#FFFFFF";
   ctx.fill();
@@ -832,12 +830,12 @@ export async function downloadPawPassPng({
     ctx.fillText(String(idx + 1), sx + 58, sy + 5);
   });
 
-  // Right Official Stamp & Backup Stub Content
+  // Stamp and backup code
   const stubCx = seamX + stubW / 2;
   if (stampImg) {
     ctx.save();
     ctx.translate(stubCx, ty + headH + 104);
-    ctx.rotate(-0.105); // -6 deg playful tilt
+    ctx.rotate(-0.105); // Rotate by approximately -6 degrees
     ctx.drawImage(stampImg, -72, -72, 144, 144);
     ctx.restore();
   }
@@ -873,4 +871,3 @@ export async function downloadPawPassPng({
   link.click();
   return true;
 }
-

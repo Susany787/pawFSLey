@@ -11,7 +11,7 @@ The Content Security Policy restricts scripts to the site, allows inline styles 
 ## Input and stored data
 
 - Dynamic text is escaped with `esc()` before it is placed in HTML.
-- `sanitizeStoredState` bounds progress values and accepts only known sign IDs, badge IDs, practice modes, theme and language values, and valid profile fields.
+- `sanitizeStoredState` bounds progress values and accepts only known sign IDs, badge IDs, practice modes, language values, and valid profile fields.
 - Profile authentication methods are allowlisted (`pawpass`, `email`, and `guest`). Usernames are retained only when they meet Paw Pass rules: 2–16 ASCII letters, digits, underscores, or hyphens.
 - These checks help with malformed or corrupted data; they do not prevent a device owner from editing local storage.
 

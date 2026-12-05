@@ -58,7 +58,7 @@ function writeSeenStages(ids) {
   try {
     window.localStorage.setItem(SEEN_STAGES_KEY, JSON.stringify([...new Set(ids)]));
   } catch {
-    /* ignore storage limits */
+    /* Ignore storage write errors */
   }
 }
 

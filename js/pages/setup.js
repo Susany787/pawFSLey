@@ -205,17 +205,17 @@ export function mountSetupPage(root, signal) {
     slot.innerHTML = `
       <div class="ob-cloud-overlay is-${cloudPhase}" role="status" aria-live="polite">
         <svg class="ob-cloud-bg-svg" viewBox="0 0 1366 768" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
-          <!-- Upper left drifting cloud -->
+          <!-- Upper left cloud -->
           <g class="ob-cloud-left">
             <path d="M-40 230 C10 155 110 140 165 185 C215 115 335 125 365 210 C420 220 435 280 390 315 L-40 315 Z" fill="#E6EBF9" />
             <path d="M-40 212 C15 135 115 120 170 168 C218 98 335 110 362 195 C415 205 425 262 382 292 L-40 292 Z" fill="#FFFDF8" />
           </g>
-          <!-- Upper right drifting cloud -->
+          <!-- Upper right cloud -->
           <g class="ob-cloud-right">
             <path d="M1406 250 C1340 160 1220 150 1165 205 C1105 140 995 160 975 245 C930 260 925 320 975 340 L1406 340 Z" fill="#E6EBF9" />
             <path d="M1406 232 C1340 145 1225 136 1170 190 C1110 125 1002 145 982 230 C940 244 935 300 982 318 L1406 318 Z" fill="#FFFDF8" />
           </g>
-          <!-- Lower sweeping storybook cloud banks -->
+          <!-- Lower clouds -->
           <g class="ob-cloud-bottom">
             <path d="M-40 480 C30 430 135 455 165 530 C230 490 325 515 350 585 C425 555 515 585 545 655 C625 620 740 620 820 655 C850 585 940 555 1015 585 C1045 510 1155 480 1225 525 C1260 445 1355 430 1406 470 L1406 790 L-40 790 Z" fill="#DFE8FA" />
             <path d="M-40 510 C30 465 128 490 158 560 C225 522 315 548 342 615 C420 585 508 615 540 682 C622 650 744 650 826 682 C858 615 948 585 1022 615 C1055 542 1160 515 1228 558 C1265 482 1355 468 1406 502 L1406 790 L-40 790 Z" fill="#FFFDF8" />
@@ -460,7 +460,7 @@ export function mountSetupPage(root, signal) {
             ${step === 3 ? `
               <form data-nick-form class="gp-docked-phase animate-pop">
                 <div class="ob-center-stage ob-nick-stage">
-                  <!-- Top Row: Neighbor Question Comic Bubble (Left -> Right) -->
+                  <!-- Neighbor's question -->
                   <div class="ob-nick-row ob-nick-row--neighbor">
                     <div class="ob-nick-speaker-col">
                       <div class="ob-nick-avatar">
@@ -474,7 +474,7 @@ export function mountSetupPage(root, signal) {
                     </div>
                   </div>
 
-                  <!-- Bottom Hero Row: Your Interactive Comic Reply Bubble (Right -> Left) -->
+                  <!-- Player's reply -->
                   <div class="ob-nick-row ob-nick-row--player">
                     <div class="ob-speech ob-speech--reply">
                       <div class="ob-speech-head-row">
@@ -635,7 +635,7 @@ export function mountSetupPage(root, signal) {
       panX = 0;
       panY = 0;
 
-      // Smoothly pan in-place when staying on the same comic page (zero reload/flicker)
+      // Pan between panels without reloading the page
       if (step === 2 && prevShot && nextShot && prevShot.src === nextShot.src) {
         syncComicCamera();
         const pill = root.querySelector("[data-story-pill]");

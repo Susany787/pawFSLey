@@ -6,7 +6,6 @@ const EMAIL_RE = /^[^\s@<>]{1,64}@[^\s@<>]{1,120}\.[^\s@<>]{2,24}$/;
 const ALLOWED_GENDERS = new Set(["girl", "boy"]);
 const ALLOWED_MODES = new Set(["together", "solo"]);
 const ALLOWED_AUTH_METHODS = new Set(["email", "pawpass", "guest"]);
-const ALLOWED_THEMES = new Set(["light", "dark"]);
 const ALLOWED_LANGS = new Set(["en", "tl"]);
 const ALLOWED_PRACTICE_MODES = new Set([
   "name-the-sign",
@@ -83,11 +82,10 @@ export function sanitizeProfile(raw) {
   return profile;
 }
 
-export function sanitizeSettings(raw, fallback = { sound: true, theme: "light", lang: "en" }) {
+export function sanitizeSettings(raw, fallback = { sound: true, lang: "en" }) {
   const src = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
   return {
     sound: typeof src.sound === "boolean" ? src.sound : fallback.sound,
-    theme: ALLOWED_THEMES.has(src.theme) ? src.theme : fallback.theme,
     lang: ALLOWED_LANGS.has(src.lang) ? src.lang : fallback.lang,
   };
 }

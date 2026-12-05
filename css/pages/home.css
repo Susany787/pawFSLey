@@ -1,6 +1,4 @@
-/*  1. HOME SECTION
-    Responsive layout: Mobile / tablet (<1024px), Laptop / desktop (>=1024px)
-*/
+/* Home layout */
 
 [data-shell-body]:has(.home-scrapbook-grid) {
   flex: 1 1 auto;
@@ -29,7 +27,7 @@
   min-width: 0;
 }
 
-/* Left Postcard Card */
+/* Left postcard */
 .home-postcard {
   position: relative;
   display: flex;
@@ -44,11 +42,6 @@
   padding: var(--ui-card-pad);
   box-shadow: 0 var(--ui-card-lip) 0 0 var(--cel-yellow-lip);
   box-sizing: border-box;
-}
-
-.dark .home-postcard {
-  background: var(--surface);
-  border-color: var(--border);
 }
 
 .postcard-tape {
@@ -247,9 +240,6 @@
   overflow-wrap: anywhere;
 }
 
-.dark .home-level-heading { color: var(--ink); }
-.dark .home-level-desc { color: var(--ink-soft); }
-
 .home-cta-wrap {
   margin-top: 0.35rem;
   padding-top: 0.25rem;
@@ -342,7 +332,7 @@
   outline-color: #c6e8b8;
 }
 
-/* Right-side Home cards */
+/* Dashboard cards */
 .home-right-stack {
   display: flex;
   flex-direction: column;
@@ -352,7 +342,7 @@
   min-width: 0;
 }
 
-/* Right Card 1: My Badges Pinboard */
+/* My Badges */
 .home-pinboard {
   position: relative;
   flex: 0 0 auto;
@@ -367,11 +357,6 @@
   padding: 0.85rem 1rem;
   box-shadow: 0 var(--ui-card-lip) 0 0 var(--cel-purple-lip);
   box-sizing: border-box;
-}
-
-.dark .home-pinboard {
-  background: var(--lavender-soft);
-  border-color: var(--border);
 }
 
 .home-pinboard-inner {
@@ -415,8 +400,6 @@
   line-height: 1.1;
 }
 
-.dark .home-card-title { color: var(--ink); }
-
 .home-view-all {
   flex-shrink: 0;
   font-family: var(--font-display);
@@ -454,7 +437,7 @@
   font-weight: 800;
 }
 
-/* Right Card 2: Daily Quest */
+/* Daily Quest */
 .home-notepad {
   position: relative;
   flex: 0 0 auto;
@@ -471,11 +454,6 @@
   box-shadow: 0 var(--ui-card-lip) 0 0 var(--cel-teal-lip);
   box-sizing: border-box;
   transition: none;
-}
-
-.dark .home-notepad {
-  background: var(--mint);
-  border-color: var(--border);
 }
 
 .notepad-spirals {
@@ -603,7 +581,7 @@
   color: var(--ui-ink-strong);
 }
 
-/* Right Card 3: Sign of the Day */
+/* Sign of the Day */
 .home-flashcard {
   position: relative;
   flex: 0 0 auto;
@@ -621,11 +599,6 @@
   box-shadow: 0 var(--ui-card-lip) 0 0 var(--cel-tan-lip);
   box-sizing: border-box;
   transition: none;
-}
-
-.dark .home-flashcard {
-  background: var(--cream);
-  border-color: var(--border);
 }
 
 .home-flashcard-head {
@@ -886,7 +859,7 @@
   }
 }
 
-/* Laptop / desktop */
+/* Desktop layout */
 @media (min-width: 1024px) {
   .home-scrapbook-grid {
     grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);

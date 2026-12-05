@@ -1,5 +1,4 @@
-/** Hash-first SPA router that also supports clean pathname & GitHub Pages subpath hosting. */
-
+// Hash-based SPA router with pathname and GitHub Pages support
 const routeListeners = new Set();
 
 function safeDecode(segment) {

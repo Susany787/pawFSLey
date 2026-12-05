@@ -87,20 +87,7 @@ svg {
   background-size: 280px 280px;
 }
 
-.dark .paw-pattern {
-  background-image: url("/assets/ui/paw-pattern.png");
-  background-repeat: repeat;
-  background-size: 280px 280px;
-}
-
 .paw-bg {
-  background-color: var(--surface);
-  background-image: url("/assets/ui/paw-pattern.png");
-  background-repeat: repeat;
-  background-size: 280px 280px;
-}
-
-.dark .paw-bg {
   background-color: var(--surface);
   background-image: url("/assets/ui/paw-pattern.png");
   background-repeat: repeat;
@@ -198,7 +185,6 @@ svg {
 }
 .btn-soft:hover { background: var(--lavender); transform: translateY(-1px); }
 .btn-soft:active { transform: translateY(2px); box-shadow: none; }
-.dark .btn-soft { border-color: var(--border); box-shadow: 0 3px 0 0 var(--shade); }
 
 .btn-outline {
   border: 2px solid var(--border);
@@ -222,7 +208,7 @@ svg {
 .w-full { width: 100%; }
 .flex-1 { flex: 1 1 0%; }
 
-/* Explicit icon & utility sizes */
+/* Icon and utility sizes */
 .size-3 { width: 0.75rem; height: 0.75rem; flex-shrink: 0; }
 .size-4 { width: 1rem; height: 1rem; flex-shrink: 0; }
 .size-5 { width: 1.25rem; height: 1.25rem; flex-shrink: 0; }

@@ -219,7 +219,7 @@ function savePendingAuth(username) {
   try {
     window.sessionStorage.setItem("pawfsley:draftAuth", JSON.stringify({ username, authMethod: "pawpass" }));
   } catch {
-    /* ignore storage limits */
+    /* Ignore storage write errors */
   }
 }
 
@@ -231,7 +231,7 @@ export function mountWelcomePage(root, signal) {
   let stickers = [];
   let createdPass = null; // { username, pin, stickers, backupCode }
 
-  // Login & Recovery state
+  // Login and recovery state
   let loginUsername = "";
   let loginDigits = ["", "", "", ""];
   let showLoginPin = false;
@@ -439,7 +439,7 @@ export function mountWelcomePage(root, signal) {
                   <div class="pp-ticket-main">
                     <div class="pp-ticket-header">
                       <div class="pp-ticket-brand-group">
-                        <img src="${esc(img.logo)}" alt="" class="pp-ticket-coin" aria-hidden="true" draggable="false" />
+                        <img src="${esc(img.logo)}" alt="" class="pp-ticket-logo" aria-hidden="true" draggable="false" />
                         <span class="pp-ticket-brand">${esc(t("passCardHeader"))}</span>
                       </div>
                       <span class="pp-ticket-pass-no">PASS #001</span>

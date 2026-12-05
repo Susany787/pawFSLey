@@ -1,5 +1,4 @@
-/** HTTP error metadata and error resolver used by app error screens. */
-
+// HTTP error metadata and resolution
 export const HTTP_STATUS_CATALOG = {
   403: {
     code: 403,
@@ -74,4 +73,3 @@ export function resolveHttpError(error) {
   }
   return { code: 500, detail: "Unexpected application error." };
 }
-
