@@ -74,7 +74,8 @@ describe("client-side security controls", () => {
     assert.equal(cleaned.hearts, 5);
     assert.deepEqual(cleaned.completedLevels, [1, 2]);
     assert.deepEqual(cleaned.badges, ["level-1"]);
-    assert.deepEqual(cleaned.settings, { sound: true, theme: "light", lang: "en" });
+    assert.deepEqual(cleaned.settings, { sound: true, lang: "en" });
+    assert.equal(Object.hasOwn(cleaned.settings, "theme"), false);
 
     const manyIds = Array.from({ length: 159 }, (_, idx) => `sign-${idx + 1}`);
     const withManySigns = sanitizeStoredState(

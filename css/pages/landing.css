@@ -63,10 +63,6 @@
   font-weight: 800;
   letter-spacing: 0.01em;
 }
-.dark .ob-panel .qv-dock-bar {
-  border-top-color: var(--border);
-  box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.25);
-}
 @media (min-width: 768px) {
   .ob-shell {
     padding: 0.75rem;
@@ -182,11 +178,6 @@
   box-shadow: 0 7px 0 0 #d1a362, 0 16px 36px rgba(45, 28, 99, 0.11);
   text-align: center;
 }
-.dark .ob-auth-card {
-  background: var(--surface);
-  border-color: var(--border);
-  box-shadow: 0 7px 0 0 rgba(0, 0, 0, 0.32);
-}
 .ob-parsley-wrap {
   position: absolute;
   top: -6.5rem;
@@ -204,14 +195,12 @@
   line-height: 1.12;
   color: #261569;
 }
-.dark .ob-auth-title { color: var(--ink); }
 .ob-auth-sub {
   margin: 0.45rem 0 0;
   font-size: 1rem;
   font-weight: 700;
   color: #5b4d8a;
 }
-.dark .ob-auth-sub { color: var(--ink-soft); }
 
 .ob-field-label {
   display: block;
@@ -223,7 +212,6 @@
   text-transform: uppercase;
   color: #2d1c63;
 }
-.dark .ob-field-label { color: var(--ink-soft); }
 .ob-input {
   width: 100%;
   min-height: 3.35rem;
@@ -243,11 +231,6 @@
   border-color: #6e49c9;
   box-shadow: 0 0 0 4px rgba(110, 73, 201, 0.14);
 }
-.dark .ob-input {
-  background: var(--stage);
-  border-color: var(--border);
-  color: var(--ink);
-}
 
 .ob-submit-btn {
   margin-top: 0.5rem;
@@ -260,7 +243,6 @@
   font-weight: 700;
   color: #5b4d8a;
 }
-.dark .ob-auth-switch { color: var(--ink-soft); }
 .ob-inline-link {
   border: 0;
   background: transparent;
@@ -274,7 +256,6 @@
   cursor: pointer;
 }
 .ob-inline-link:hover { color: #6e49c9; }
-.dark .ob-inline-link { color: var(--ink); }
 
 /* Onboarding Center Stage */
 .ob-center-stage {
@@ -318,14 +299,12 @@
   width: 100%;
   margin: -0.85rem 0 0.35rem;
 }
-.dark .ob-title { color: var(--ink); }
 .ob-sub {
   margin: 0;
   font-size: 1.1rem;
   font-weight: 700;
   color: #5d4f8c;
 }
-.dark .ob-sub { color: var(--ink-soft); }
 
 .ob-rem-grid {
   width: 100%;
@@ -353,10 +332,6 @@
   border-color: #f27b96;
   box-shadow: 0 5px 0 0 #d45674;
 }
-.dark .ob-rem-card {
-  background: var(--surface);
-  box-shadow: 0 5px 0 0 rgba(0, 0, 0, 0.3);
-}
 .ob-rem-art-band {
   position: relative;
   width: 100%;
@@ -372,10 +347,6 @@
 .ob-rem-card.is-coral .ob-rem-art-band {
   background: #ffebf0;
   border-bottom-color: #fbd8e2;
-}
-.dark .ob-rem-art-band {
-  background: var(--stage);
-  border-bottom-color: var(--border);
 }
 .ob-rem-art-img {
   width: 100%;
@@ -399,7 +370,6 @@
   letter-spacing: -0.01em;
   color: #24125f;
 }
-.dark .ob-rem-card-title { color: var(--ink); }
 .ob-rem-card-body {
   margin: 0 auto;
   max-width: 34ch;
@@ -409,7 +379,6 @@
   color: #5b4d8a;
   text-wrap: balance;
 }
-.dark .ob-rem-card-body { color: var(--ink-soft); }
 
 /* Step 2 — Character Select ("Are you a...") */
 .ob-char-grid {
@@ -500,10 +469,6 @@
   outline: 3px solid var(--cel-gold);
   outline-offset: 4px;
 }
-.dark .ob-char-card,
-.dark .ob-char-inner {
-  background: var(--surface);
-}
 
 .ob-char-art-area {
   position: relative;
@@ -515,9 +480,6 @@
   padding: 0.9rem 1.25rem;
   overflow: hidden;
   background-color: #ffffff;
-}
-.dark .ob-char-art-area {
-  background-color: var(--surface);
 }
 
 /* Pinwheel Sunburst (Blooms on selected card) */
@@ -612,10 +574,6 @@
   background: #7750d6;
   border-top-color: #5b37b5;
 }
-.dark .ob-char-label-band {
-  background: var(--surface);
-  border-top-color: var(--border);
-}
 .ob-char-name {
   position: relative;
   z-index: 1;
@@ -630,7 +588,6 @@
 .ob-char-card.is-selected .ob-char-name {
   color: #ffffff;
 }
-.dark .ob-char-name { color: var(--ink); }
 
 .ob-dock-info {
   display: inline-flex;
@@ -642,7 +599,6 @@
   letter-spacing: 0.01em;
   color: #3a2a6b;
 }
-.dark .ob-dock-info { color: var(--ink-soft); }
 .ob-info-ico {
   display: inline-flex;
   align-items: center;
@@ -1031,13 +987,11 @@
   color: #261569;
   line-height: 1.15;
 }
-.dark .ob-finale-title { color: var(--ink); }
 .ob-finale-sub {
   font-size: 0.92rem;
   font-weight: 700;
   color: #5b4d8a;
 }
-.dark .ob-finale-sub { color: var(--ink-soft); }
 .ob-finale-actions {
   gap: 0.75rem;
 }
@@ -1178,12 +1132,6 @@
   border-bottom: 11px solid transparent;
   border-left: 16px solid #ffffff;
 }
-.dark .ob-speech--neighbor,
-.dark .ob-speech--reply {
-  background: var(--surface);
-}
-.dark .ob-speech--neighbor::after { border-right-color: var(--surface); }
-.dark .ob-speech--reply::after { border-left-color: var(--surface); }
 .ob-speech-head-row {
   display: flex;
   flex-wrap: wrap;
@@ -1218,7 +1166,6 @@
   line-height: 1.26;
   color: #261569;
 }
-.dark .ob-speech-quote { color: var(--ink); }
 
 .ob-nick-sentence {
   margin-top: 0.95rem;
@@ -1233,7 +1180,6 @@
   font-weight: 700;
   color: #261569;
 }
-.dark .ob-nick-static { color: var(--ink); }
 .ob-nick-input {
   flex: 1;
   min-width: 12rem;
@@ -1253,11 +1199,6 @@
   border-color: #6e49c9;
   background: #f7f3ff;
   box-shadow: 0 0 0 4px rgba(110, 73, 201, 0.16);
-}
-.dark .ob-nick-input {
-  background: var(--stage);
-  border-color: var(--border);
-  color: var(--ink);
 }
 
 .ob-nick-ideas-row {
@@ -1713,12 +1654,6 @@
 .pp-pin-box.is-filled {
   border-color: #9d80e6;
   background: #f6f1ff;
-}
-.dark .pp-pin-box {
-  background: var(--stage);
-  border-color: var(--border);
-  color: var(--ink);
-  box-shadow: none;
 }
 
 /* Step 2-3 Secret Stickers Tray */

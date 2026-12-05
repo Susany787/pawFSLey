@@ -87,20 +87,7 @@ svg {
   background-size: 280px 280px;
 }
 
-.dark .paw-pattern {
-  background-image: url("/assets/ui/paw-pattern.png");
-  background-repeat: repeat;
-  background-size: 280px 280px;
-}
-
 .paw-bg {
-  background-color: var(--surface);
-  background-image: url("/assets/ui/paw-pattern.png");
-  background-repeat: repeat;
-  background-size: 280px 280px;
-}
-
-.dark .paw-bg {
   background-color: var(--surface);
   background-image: url("/assets/ui/paw-pattern.png");
   background-repeat: repeat;
@@ -198,7 +185,6 @@ svg {
 }
 .btn-soft:hover { background: var(--lavender); transform: translateY(-1px); }
 .btn-soft:active { transform: translateY(2px); box-shadow: none; }
-.dark .btn-soft { border-color: var(--border); box-shadow: 0 3px 0 0 var(--shade); }
 
 .btn-outline {
   border: 2px solid var(--border);

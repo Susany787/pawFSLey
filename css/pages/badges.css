@@ -39,11 +39,6 @@
   border: var(--ui-card-border) solid var(--cel-yellow);
   box-shadow: 0 var(--ui-card-lip) 0 0 var(--cel-yellow-lip);
 }
-.dark .badges-pins-card,
-.dark .badges-honors-card {
-  background: var(--surface);
-  border-color: var(--border);
-}
 
 .badges-card-head {
   display: flex;
@@ -147,9 +142,6 @@
   background: #ece5f6;
   color: #6f618c;
 }
-.dark .place-pin-label { color: var(--ink); }
-.dark .place-pin-item.is-earned .place-pin-label,
-.dark .place-pin-item.is-locked .place-pin-label { background: var(--surface); }
 
 .honors-stack {
   flex: 1;
@@ -193,10 +185,6 @@
   box-shadow: 0 4px 0 rgba(124, 102, 168, 0.1);
 }
 .honor-row.is-locked::before { background: #b8a5cf; }
-.dark .honor-row {
-  background: var(--surface);
-  border-color: var(--border);
-}
 .honor-medal-wrap {
   position: relative;
   display: grid;
@@ -234,9 +222,6 @@
   color: var(--ink-soft);
   line-height: 1.4;
 }
-.dark .honor-title { color: var(--ink); }
-.dark .honor-desc { color: var(--ink-soft); }
-.dark .honor-medal-wrap { background: var(--surface-2, var(--surface)); }
 
 @media (max-width: 639px) {
   .badges-split { grid-template-columns: minmax(0, 1fr); }

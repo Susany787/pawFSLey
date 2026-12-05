@@ -6,6 +6,12 @@ import { ALL_SIGNS, TOTAL_SIGNS } from "../js/data/content.js";
 function createMemoryStorage() {
   const map = new Map();
   return {
+    get length() {
+      return map.size;
+    },
+    key(i) {
+      return [...map.keys()][i] ?? null;
+    },
     getItem(k) {
       return map.has(k) ? map.get(k) : null;
     },
@@ -20,6 +26,64 @@ function createMemoryStorage() {
     },
   };
 }
+
+test("removes saved theme preferences while preserving progress, account data, and other storage", () => {
+  const storage = createMemoryStorage();
+  globalThis.localStorage = storage;
+  const activeSave = {
+    profile: { mode: "together", gender: "girl", nickname: "Mochi", username: "Mochi", authMethod: "pawpass", theme: "dark" },
+    completedLevels: [1, 2],
+    learnedSigns: ["dog", "hello"],
+    badges: ["level-1"],
+    hearts: 3,
+    restoreAt: null,
+    streak: { count: 4, lastDate: "2026-12-04", activeDays: ["2026-12-04"] },
+    quest: { date: "2026-12-04", done: ["name-the-sign"] },
+    levelProgress: { 2: { phaseIndex: 1, highestStepIndex: 1, storyPage: 2, storyFurthest: 2, lessonIndex: 0, lessonFurthest: 0, updatedAt: 100 } },
+    settings: { sound: false, theme: "dark", lang: "tl" },
+  };
+  storage.setItem("pawfsley:active-user-v1", "mochi");
+  storage.setItem("pawfsley:v1:mochi", JSON.stringify(activeSave));
+  storage.setItem("pawfsley:v1:other", JSON.stringify({ profile: null, settings: { sound: true, theme: "dark", lang: "en" } }));
+  storage.setItem("pawfsley:v1", JSON.stringify({ settings: { sound: true, theme: "dark", lang: "en" } }));
+  storage.setItem("pawfsley:accounts-v1", '{"mochi":{"pinHash":"keep"}}');
+  storage.setItem("unrelated:key", "keep this too");
+
+  const toggles = [];
+  globalThis.document = {
+    documentElement: {
+      classList: { toggle: (...args) => toggles.push(args) },
+      lang: "",
+    },
+  };
+  resetStoreCacheForTests();
+  const state = getGame();
+
+  assert.deepEqual(state.settings, { sound: false, lang: "tl" });
+  assert.equal(Object.hasOwn(state.settings, "theme"), false);
+  assert.deepEqual(state.completedLevels, [1, 2]);
+  assert.ok(state.learnedSigns.includes("dog"));
+  assert.ok(state.learnedSigns.includes("hello"));
+  assert.deepEqual(state.badges, ["level-1"]);
+  assert.equal(state.hearts, 3);
+  assert.equal(state.streak.count, 4);
+  assert.equal(state.profile.username, "Mochi");
+  const migratedActiveSave = JSON.parse(storage.getItem("pawfsley:v1:mochi"));
+  const expectedActiveSave = structuredClone(activeSave);
+  delete expectedActiveSave.settings.theme;
+  delete expectedActiveSave.profile.theme;
+  assert.deepEqual(migratedActiveSave, expectedActiveSave);
+  assert.equal(JSON.parse(storage.getItem("pawfsley:v1:other")).settings.theme, undefined);
+  assert.equal(JSON.parse(storage.getItem("pawfsley:v1")).settings.theme, undefined);
+  assert.equal(storage.getItem("pawfsley:accounts-v1"), '{"mochi":{"pinHash":"keep"}}');
+  assert.equal(storage.getItem("unrelated:key"), "keep this too");
+  assert.deepEqual(toggles, []);
+  assert.equal(globalThis.document.documentElement.lang, "tl");
+
+  delete globalThis.document;
+  delete globalThis.localStorage;
+  resetStoreCacheForTests();
+});
 
 test("creating a new account keeps existing account progress intact and restores it on re-login", () => {
   const storage = createMemoryStorage();
@@ -68,7 +132,7 @@ test("migrates legacy single-slot pawfsley:v1 save into its per-account slot", (
       restoreAt: null,
       streak: { count: 2, lastDate: "2026-12-01", activeDays: ["2026-12-01"] },
       quest: { date: "", done: [] },
-      settings: { sound: true, theme: "light", lang: "en" },
+      settings: { sound: true, lang: "en" },
     }),
   );
   resetStoreCacheForTests();
@@ -115,7 +179,7 @@ test("recovers previously 120-truncated learnedSigns from completedLevels on loa
       restoreAt: null,
       streak: { count: 0, lastDate: null, activeDays: [] },
       quest: { date: "", done: [] },
-      settings: { sound: true, theme: "light", lang: "en" },
+      settings: { sound: true, lang: "en" },
     }),
   );
   resetStoreCacheForTests();

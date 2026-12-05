@@ -61,40 +61,6 @@
   );
 }
 
-.dark {
-  --sky: oklch(0.165 0.016 258);
-  --panel: oklch(0.205 0.015 262);
-  --ink: oklch(0.94 0.01 260);
-  --ink-soft: oklch(0.73 0.018 262);
-  --shade: oklch(0.09 0.015 260);
-  --brand: oklch(0.58 0.14 278);
-  --lavender: oklch(0.32 0.025 268);
-  --lavender-soft: oklch(0.238 0.016 264);
-  --butter: oklch(0.268 0.022 264);
-  --butter-foreground: oklch(0.95 0.03 85);
-  --teal: oklch(0.232 0.02 225);
-  --teal-foreground: oklch(0.91 0.02 200);
-  --teal-deep: oklch(0.74 0.035 190);
-  --forest: oklch(0.87 0.025 190);
-  --mint: oklch(0.238 0.016 264);
-  --mint-bar: oklch(0.18 0.015 260);
-  --orange: oklch(0.76 0.1 72);
-  --flame: oklch(0.58 0.13 36);
-  --heart-soft: oklch(0.25 0.025 10);
-  --heart-ink: oklch(0.84 0.08 12);
-  --cream: oklch(0.238 0.016 264);
-  --brown: oklch(0.88 0.03 78);
-  --cloud: oklch(0.32 0.012 255);
-  --surface: oklch(0.245 0.016 264);
-  --stage: oklch(0.19 0.014 260);
-  --muted-foreground: oklch(0.7 0.015 262);
-  --border: oklch(0.305 0.016 264);
-
-  --shadow-chunky: 0 6px 0 0 color-mix(in oklab, var(--shade) 85%, transparent);
-  --shadow-chunky-sm: 0 3px 0 0 color-mix(in oklab, var(--shade) 80%, transparent);
-  --shadow-soft: 0 8px 22px -10px rgba(0, 0, 0, 0.55);
-}
-
 @keyframes bob {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-6px); }

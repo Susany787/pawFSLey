@@ -616,19 +616,6 @@ export function mountSettingsPage(root, signal) {
                 }),
               })}
               ${renderPrefRow({
-                icon: g.settings.theme === "dark" ? icons.moon("size-5") : icons.sun("size-5"),
-                title: t("theme"),
-                controlHtml: renderSegmented({
-                  label: t("theme"),
-                  value: g.settings.theme,
-                  attr: "data-set-theme",
-                  options: [
-                    { v: "light", label: t("light"), icon: icons.sun("size-4") },
-                    { v: "dark", label: t("dark"), icon: icons.moon("size-4") },
-                  ],
-                }),
-              })}
-              ${renderPrefRow({
                 icon: icons.languages("size-5"),
                 title: t("language"),
                 note: t("languageNote"),
@@ -681,8 +668,8 @@ export function mountSettingsPage(root, signal) {
       activeRoute: "/settings",
       title: esc(t("settingsTitle")),
       subtitle: isTl
-        ? "Ayusin ang iyong Paw Pass, tunog, tema, at wika."
-        : "Manage your Paw Pass, sound, theme, and language.",
+        ? "Ayusin ang iyong Paw Pass, tunog, at wika."
+        : "Manage your Paw Pass, sound, and language.",
       bodyHtml,
     });
     bindAppShell(root, paint);
@@ -702,12 +689,6 @@ export function mountSettingsPage(root, signal) {
         const nextSound = btn.getAttribute("data-set-sound") === "on";
         actions.setSettings({ sound: nextSound });
         if (nextSound) sfx.toggle();
-        paint();
-      });
-    });
-    root.querySelectorAll("[data-set-theme]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        actions.setSettings({ theme: btn.getAttribute("data-set-theme") });
         paint();
       });
     });

@@ -198,19 +198,6 @@ export const icons = {
       cls,
     ),
 
-  sun: (cls) =>
-    svg(
-      `<circle cx="12" cy="12" r="4.5" fill="var(--butter)"/>
-       <path d="M12 2.5v2M12 19.5v2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M2.5 12h2M19.5 12h2M5.2 18.8l1.4-1.4M17.4 6.6l1.4-1.4"/>`,
-      cls,
-    ),
-
-  moon: (cls) =>
-    svg(
-      `<path d="M13 3.2a7 7 0 0 0 7.8 9.8A8.5 8.5 0 1 1 13 3.2Z" fill="var(--lavender)"/>`,
-      cls,
-    ),
-
   languages: (cls) =>
     svg(`<path d="m5 8 6 6M4 14l6-6 2-3M2.5 5h11.5M7 2.5v2.5m14.5 16.5-4.5-9.5-4.5 9.5M14 18h6"/>`, cls),
 

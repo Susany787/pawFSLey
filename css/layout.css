@@ -18,9 +18,6 @@
   padding: 1.25rem 1rem 2rem;
   box-shadow: var(--shadow-soft);
 }
-.dark .app-main {
-  border-color: var(--border);
-}
 
 .app-header {
   display: flex;
@@ -41,9 +38,6 @@
   background: transparent;
   padding: 0;
   box-shadow: 0 3px 0 rgba(28, 68, 105, 0.22);
-}
-.dark .mobile-brand-logo {
-  border-color: var(--border);
 }
 .mobile-brand-logo img {
   width: 100%;
@@ -66,18 +60,12 @@
   color: var(--ink);
   text-shadow: 0 2px 0 rgba(255, 255, 255, 0.78);
 }
-.dark .app-title {
-  text-shadow: none;
-}
 .app-subtitle {
   margin: 0.2rem 0 0;
   font-size: clamp(0.95rem, 1.05vw, 1.02rem);
   font-weight: 600;
   line-height: 1.35;
   color: #52427d;
-}
-.dark .app-subtitle {
-  color: var(--ink-soft);
 }
 
 .mobile-nav {
@@ -148,9 +136,6 @@
     filter: drop-shadow(0 5px 8px rgba(20, 62, 102, 0.22));
     transition: transform 0.18s ease;
   }
-  .dark .sidebar-logo {
-    border-color: var(--border);
-  }
   .sidebar-logo:hover {
     transform: scale(1.05);
   }
@@ -178,16 +163,9 @@
     color: color-mix(in oklab, var(--snow) 95%, transparent);
     transition: transform 0.14s ease, background-color 0.14s ease;
   }
-  .dark .sidebar-link {
-    color: var(--ink-soft);
-  }
   .sidebar-link:hover {
     background: color-mix(in oklab, var(--snow) 15%, transparent);
     color: var(--snow);
-  }
-  .dark .sidebar-link:hover {
-    background: color-mix(in oklab, var(--surface) 60%, transparent);
-    color: var(--ink);
   }
   .sidebar-link:active {
     transform: translateY(2px) scale(0.98);
@@ -198,9 +176,6 @@
     color: var(--ink);
     font-weight: 700;
     box-shadow: var(--shadow-chunky-sm);
-  }
-  .dark .sidebar-link.is-active {
-    border: 1px solid var(--border);
   }
   .sidebar-dot {
     display: none;

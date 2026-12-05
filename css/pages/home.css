@@ -46,11 +46,6 @@
   box-sizing: border-box;
 }
 
-.dark .home-postcard {
-  background: var(--surface);
-  border-color: var(--border);
-}
-
 .postcard-tape {
   position: absolute;
   top: -0.6rem;
@@ -247,9 +242,6 @@
   overflow-wrap: anywhere;
 }
 
-.dark .home-level-heading { color: var(--ink); }
-.dark .home-level-desc { color: var(--ink-soft); }
-
 .home-cta-wrap {
   margin-top: 0.35rem;
   padding-top: 0.25rem;
@@ -369,11 +361,6 @@
   box-sizing: border-box;
 }
 
-.dark .home-pinboard {
-  background: var(--lavender-soft);
-  border-color: var(--border);
-}
-
 .home-pinboard-inner {
   min-width: 0;
   border-radius: 1.05rem;
@@ -414,8 +401,6 @@
   color: var(--ui-ink-strong);
   line-height: 1.1;
 }
-
-.dark .home-card-title { color: var(--ink); }
 
 .home-view-all {
   flex-shrink: 0;
@@ -471,11 +456,6 @@
   box-shadow: 0 var(--ui-card-lip) 0 0 var(--cel-teal-lip);
   box-sizing: border-box;
   transition: none;
-}
-
-.dark .home-notepad {
-  background: var(--mint);
-  border-color: var(--border);
 }
 
 .notepad-spirals {
@@ -621,11 +601,6 @@
   box-shadow: 0 var(--ui-card-lip) 0 0 var(--cel-tan-lip);
   box-sizing: border-box;
   transition: none;
-}
-
-.dark .home-flashcard {
-  background: var(--cream);
-  border-color: var(--border);
 }
 
 .home-flashcard-head {

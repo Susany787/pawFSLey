@@ -439,7 +439,7 @@ export function mountWelcomePage(root, signal) {
                   <div class="pp-ticket-main">
                     <div class="pp-ticket-header">
                       <div class="pp-ticket-brand-group">
-                        <img src="${esc(img.logo)}" alt="" class="pp-ticket-coin" aria-hidden="true" draggable="false" />
+                        <img src="${esc(img.logo)}" alt="" class="pp-ticket-logo" aria-hidden="true" draggable="false" />
                         <span class="pp-ticket-brand">${esc(t("passCardHeader"))}</span>
                       </div>
                       <span class="pp-ticket-pass-no">PASS #001</span>

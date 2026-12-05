@@ -110,7 +110,7 @@ export function classifyButtonSound(el) {
   // Settings toggles, language switch, audio/video controls, popovers, & modals
   if (
     el.matches(
-      '[role="radio"], [data-lang-toggle], [data-heart-toggle], [data-toggle-wide], [data-sv-replay], [data-sv-toggle], [data-sv-slow], [data-open-sotd], [data-close-sotd], [data-set-sound], [data-set-theme], [data-set-lang], [data-nick-chip]',
+      '[role="radio"], [data-lang-toggle], [data-heart-toggle], [data-toggle-wide], [data-sv-replay], [data-sv-toggle], [data-sv-slow], [data-open-sotd], [data-close-sotd], [data-set-sound], [data-set-lang], [data-nick-chip]',
     )
   ) {
     return "toggle";

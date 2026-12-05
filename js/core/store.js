@@ -19,7 +19,7 @@ export const DEFAULT_STATE = {
   streak: { count: 0, lastDate: null, activeDays: [] },
   quest: { date: "", done: [] },
   levelProgress: {},
-  settings: { sound: true, theme: "light", lang: "en" },
+  settings: { sound: true, lang: "en" },
 };
 
 let state = structuredClone(DEFAULT_STATE);
@@ -92,9 +92,47 @@ function hydrateFromSaved(saved) {
   };
 }
 
-function syncDocumentThemeAndLang(s) {
+function removeSavedThemePreferences(storage) {
+  if (!storage) return;
+  try {
+    const keys = [];
+    for (let i = 0; i < storage.length; i += 1) {
+      const key = storage.key(i);
+      if (key === LEGACY_KEY || key?.startsWith(ACCOUNT_KEY_PREFIX)) keys.push(key);
+    }
+    for (const key of keys) {
+      const saved = readRawJson(storage, key);
+      if (!saved || typeof saved !== "object" || Array.isArray(saved)) continue;
+      let changed = false;
+      const hasSettingsTheme =
+        saved.settings &&
+        typeof saved.settings === "object" &&
+        !Array.isArray(saved.settings) &&
+        Object.prototype.hasOwnProperty.call(saved.settings, "theme");
+      if (hasSettingsTheme) {
+        const { theme: _theme, ...settings } = saved.settings;
+        saved.settings = settings;
+        changed = true;
+      }
+      const hasProfileTheme =
+        saved.profile &&
+        typeof saved.profile === "object" &&
+        !Array.isArray(saved.profile) &&
+        Object.prototype.hasOwnProperty.call(saved.profile, "theme");
+      if (hasProfileTheme) {
+        const { theme: _theme, ...profile } = saved.profile;
+        saved.profile = profile;
+        changed = true;
+      }
+      if (changed) writeRawJson(storage, key, saved);
+    }
+  } catch {
+    // A blocked or read-only storage area must not prevent the game from loading.
+  }
+}
+
+function syncDocumentLang(s) {
   if (typeof document === "undefined") return;
-  document.documentElement.classList.toggle("dark", s.settings.theme === "dark");
   document.documentElement.lang = s.settings.lang === "tl" ? "tl" : "en";
 }
 
@@ -120,6 +158,7 @@ export function load() {
   if (loaded) return state;
   loaded = true;
   const storage = getStorage();
+  removeSavedThemePreferences(storage);
 
   try {
     const storedActive = normalizeAccount(storage?.getItem(ACTIVE_USER_KEY));
@@ -152,7 +191,7 @@ export function load() {
     state = { ...structuredClone(DEFAULT_STATE), hydrated: true };
   }
 
-  syncDocumentThemeAndLang(state);
+  syncDocumentLang(state);
   return state;
 }
 
@@ -192,7 +231,7 @@ export function switchAccount(username, { reset = false } = {}) {
     }
   }
 
-  syncDocumentThemeAndLang(state);
+  syncDocumentLang(state);
   listeners.forEach((fn) => fn(state));
   return state;
 }
@@ -219,7 +258,7 @@ export function logOutAccount() {
     hydrated: true,
     settings: sanitizeSettings(prevSettings, DEFAULT_STATE.settings),
   };
-  syncDocumentThemeAndLang(state);
+  syncDocumentLang(state);
   listeners.forEach((fn) => fn(state));
   return state;
 }
@@ -232,7 +271,7 @@ export function resetStoreCacheForTests() {
 
 function set(updater) {
   state = updater(load());
-  syncDocumentThemeAndLang(state);
+  syncDocumentLang(state);
   persistState(state, activeAccount);
   listeners.forEach((fn) => fn(state));
 }
