@@ -108,6 +108,41 @@ test("3-Secret-Sticker recovery enforces lockout and Backup Code unlocks & reset
   assert.equal(loginNew.ok, true);
 });
 
+test("Backup Code recovery locks after 3 failures and blocks attempts until the cooldown ends", async () => {
+  const storage = makeMemoryStorage();
+  const created = await createPawPassAccount(
+    { username: "BackupKid", pin: "4321", stickers: ["rainbow", "butterfly", "star"] },
+    { storage, now: 1000 },
+  );
+
+  for (const [i, time] of [2000, 3000].entries()) {
+    const failure = await verifyRecovery(
+      { username: "BackupKid", backupCode: "PAW-XXX" },
+      { storage, now: time },
+    );
+    assert.equal(failure.error, "mismatch");
+    assert.equal(failure.attemptsLeft, 2 - i);
+  }
+  const third = await verifyRecovery(
+    { username: "BackupKid", backupCode: "PAW-YYY" },
+    { storage, now: 4000 },
+  );
+  assert.equal(third.error, "locked");
+
+  const correctDuringLock = await verifyRecovery(
+    { username: "BackupKid", backupCode: created.backupCode },
+    { storage, now: 5000 },
+  );
+  assert.equal(correctDuringLock.error, "locked");
+
+  const afterLock = await verifyRecovery(
+    { username: "BackupKid", backupCode: created.backupCode },
+    { storage, now: 4000 + LOCKOUT_MS + 10 },
+  );
+  assert.equal(afterLock.ok, true);
+  assert.equal(afterLock.username, "BackupKid");
+});
+
 test("Username suggestions never run out even when all themed variants are already taken", async () => {
   const storage = makeMemoryStorage();
   const takenNames = [

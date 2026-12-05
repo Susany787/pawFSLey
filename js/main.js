@@ -1,6 +1,6 @@
 import { closeHeartPopoverOnOutsideClick, updateHeartCountdownInDom } from "./components/HeartPill.js";
 import { renderHttpErrorCard } from "./components/HttpErrorCard.js";
-import { resolveHttpError } from "./core/http-status.js";
+import { resolveHttpError } from "./core/error-status.js";
 import { currentRoute, matchRoute, navigate, subscribeRoute } from "./core/router.js";
 import { installButtonSounds } from "./core/sound.js";
 import { load } from "./core/store.js";

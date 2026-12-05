@@ -1,9 +1,11 @@
+import { validateUsernameFormat } from "./pawpass.js";
+
 const CONTROL_CHARS_RE = /[\u0000-\u001F\u007F]/g;
 const EMAIL_RE = /^[^\s@<>]{1,64}@[^\s@<>]{1,120}\.[^\s@<>]{2,24}$/;
 
 const ALLOWED_GENDERS = new Set(["girl", "boy"]);
 const ALLOWED_MODES = new Set(["together", "solo"]);
-const ALLOWED_AUTH_METHODS = new Set(["email", "google", "guest"]);
+const ALLOWED_AUTH_METHODS = new Set(["email", "pawpass", "guest"]);
 const ALLOWED_THEMES = new Set(["light", "dark"]);
 const ALLOWED_LANGS = new Set(["en", "tl"]);
 const ALLOWED_PRACTICE_MODES = new Set([
@@ -71,6 +73,8 @@ export function sanitizeProfile(raw) {
     gender,
     nickname,
   };
+  const username = validateUsernameFormat(raw.username);
+  if (username.valid) profile.username = username.clean;
   const email = sanitizeEmail(raw.email);
   if (email) profile.email = email;
   if (ALLOWED_AUTH_METHODS.has(raw.authMethod)) {

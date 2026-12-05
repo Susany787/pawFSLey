@@ -3,8 +3,7 @@ import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { renderErrorPage } from "./js/core/error-page.js";
-import { buildStatusApiResponse } from "./js/core/http-status.js";
-import { SECURITY_HEADERS, createRateLimiter, isBlockedPath } from "./js/core/security.js";
+import { SECURITY_HEADERS, isBlockedPath } from "./js/core/security.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 8080);
@@ -50,11 +49,6 @@ function sendPlain(res, status, statusText, body, extraHeaders = {}, isHead = fa
 }
 
 export function createServer(options = {}) {
-  const checkApiLimit = createRateLimiter({
-    windowMs: options.rateLimitWindowMs ?? 60_000,
-    maxRequests: options.rateLimitMax ?? 60,
-  });
-
   return http.createServer(async (req, res) => {
     const method = (req.method || "GET").toUpperCase();
     const isHead = method === "HEAD";
@@ -75,64 +69,6 @@ export function createServer(options = {}) {
 
       if (decodedRawPath.includes("..") || decodedRawPath.includes("\0") || decodedRawPath.includes("\\")) {
         sendPlain(res, 403, "Forbidden", "403 Forbidden", {}, isHead);
-        return;
-      }
-
-      // Real HTTP status endpoint (200, 201, 403, 404, 500) with method & rate-limit guards
-      if (url.pathname === "/api/status") {
-        if (!["GET", "HEAD", "POST"].includes(method)) {
-          sendPlain(
-            res,
-            405,
-            "Method Not Allowed",
-            "405 Method Not Allowed",
-            { allow: "GET, HEAD, POST" },
-            isHead,
-          );
-          return;
-        }
-
-        const clientIp = req.socket?.remoteAddress || "local";
-        const limit = checkApiLimit(clientIp);
-        if (!limit.allowed) {
-          res.writeHead(
-            429,
-            "Too Many Requests",
-            withSecurityHeaders({
-              "content-type": "application/json; charset=utf-8",
-              "cache-control": "no-store",
-              "retry-after": String(limit.retryAfterSec),
-            }),
-          );
-          res.end(
-            isHead
-              ? undefined
-              : JSON.stringify({
-                  status: 429,
-                  statusText: "Too Many Requests",
-                  message: "Rate limit exceeded for /api/status. Please retry shortly.",
-                }),
-          );
-          return;
-        }
-
-        const rawParam = url.searchParams.get("code");
-        const fallback = method === "POST" ? 201 : 200;
-        const requested = rawParam ? Number(rawParam) : fallback;
-        const code = Number.isFinite(requested) ? requested : 400;
-
-        const apiRes = buildStatusApiResponse(code, method, `${url.pathname}${url.search}`);
-        const body = await apiRes.text();
-        res.writeHead(
-          apiRes.status,
-          apiRes.statusText,
-          withSecurityHeaders({
-            "content-type": "application/json; charset=utf-8",
-            "cache-control": "no-store",
-            "x-ratelimit-remaining": String(limit.remaining),
-          }),
-        );
-        res.end(isHead ? undefined : body);
         return;
       }
 
