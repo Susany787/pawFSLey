@@ -1,7 +1,7 @@
 import { renderGameFrame } from "../components/GameFrame.js";
 import { renderHttpErrorCard } from "../components/HttpErrorCard.js";
 import { mountQuestionView } from "../components/QuestionView.js";
-import { MODE_LABEL, getQuestSummary, renderConfetti, renderPlayerAvatar } from "../components/UiWidgets.js";
+import { MODE_LABEL, getQuestSummary, renderConfetti } from "../components/UiWidgets.js";
 import { icons } from "../components/icons.js";
 import { esc } from "../core/html.js";
 import { makeQuestion, getAvailableConversations } from "../core/questions.js";
@@ -117,9 +117,8 @@ export function mountPracticeModePage(root, mode, signal) {
               <div class="pm-done-stage animate-pop">
                 <div class="pm-done-hero-row">
                   <img class="pm-done-sparkle pm-done-sparkle--l" src="${esc(img.home.sparkles)}" alt="" aria-hidden="true" draggable="false" />
-                  <div class="pm-done-avatar-wrap animate-bob">
-                    ${renderPlayerAvatar(undefined, "width:100%;height:100%")}
-                    <span class="pm-done-avatar-check" aria-hidden="true">${icons.check("size-5")}</span>
+                  <div class="pm-done-trophy-wrap animate-bob">
+                    <img class="pm-done-trophy" src="${esc(img.practice.trophy)}" alt="" aria-hidden="true" draggable="false" />
                   </div>
                   <img class="pm-done-sparkle pm-done-sparkle--r" src="${esc(img.home.sparkles)}" alt="" aria-hidden="true" draggable="false" />
                 </div>
