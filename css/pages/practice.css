@@ -617,7 +617,7 @@
 .qv-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.55rem, 2.5vw, 2.05rem);
+  font-size: clamp(1.55rem, 2.8vw, 2.4rem);
   font-weight: 700;
   line-height: 1.2;
   color: var(--ui-ink-strong);
@@ -1992,7 +1992,7 @@
 .dark .game-seg-count { color: var(--ink); }
 
 .pm-stage .qv-title {
-  font-size: clamp(1.85rem, 2.5vw, 2.3rem);
+  font-size: clamp(1.85rem, 3vw, 2.7rem);
   font-weight: 900;
 }
 
