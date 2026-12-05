@@ -2911,7 +2911,7 @@
   height: 1.65rem;
 }
 .gp-stepper--compact .gp-step-pill.is-compact-node.is-locked-pill .gp-step-ico {
-  background: rgba(84, 51, 171, 0.14);
+  background: transparent;
   color: #5433ab;
 }
 .gp-stepper--compact .gp-step-link {

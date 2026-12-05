@@ -1301,12 +1301,9 @@
   object-fit: cover;
   user-select: none;
 }
-.map-preview-window.is-locked {
-  background: #ece7f6;
-}
 .map-preview-window.is-locked img {
-  object-fit: contain;
-  padding: 0.5rem;
+  object-fit: cover;
+  padding: 0;
 }
 
 .map-preview-badge {
