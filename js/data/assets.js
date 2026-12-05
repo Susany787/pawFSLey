@@ -62,6 +62,7 @@ export const img = {
   practice: {
     targetIcon: "./assets/ui/practice/target_icon.png",
     flameIcon: "./assets/ui/practice/flame_icon.png",
+    trophyIcon: "./assets/ui/practice/trophy_icon.png",
     checkboxDone: "./assets/ui/practice/checkbox_done.png",
     checkboxNext: "./assets/ui/practice/checkbox_next.png",
     checkboxPending: "./assets/ui/practice/checkbox_pending.png",
