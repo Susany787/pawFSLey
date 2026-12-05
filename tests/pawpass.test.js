@@ -6,6 +6,8 @@ import {
   createPawPassAccount,
   loginPawPass,
   resetPawPassPin,
+  unlockPawPassVault,
+  upgradePawPassVault,
   verifyRecovery,
 } from "../js/core/pawpass.js";
 
@@ -142,4 +144,71 @@ test("Username suggestions never run out even when all themed variants are alrea
     assert.equal(s.length <= 16, true);
     assert.equal(checkUsernameAvailability(s, storage).available, true);
   }
+});
+
+test("Paw Pass vault encrypts recovery secrets and unlocks only with the verified 4-digit PIN", async () => {
+  const storage = makeMemoryStorage();
+  const created = await createPawPassAccount(
+    { username: "Tala", pin: "7531", stickers: ["sun", "mango", "star"] },
+    { storage, now: 1000 },
+  );
+  assert.equal(created.ok, true);
+
+  const rawAccounts = storage.dump()["pawfsley:accounts-v1"];
+  assert.equal(rawAccounts.includes("7531"), false);
+  assert.equal(rawAccounts.includes("mango"), false);
+  assert.equal(rawAccounts.includes(created.backupCode), false);
+
+  const wrong1 = await unlockPawPassVault({ username: "Tala", pin: "0000" }, { storage, now: 2000 });
+  assert.equal(wrong1.ok, false);
+  assert.equal(wrong1.error, "mismatch");
+  assert.equal(wrong1.attemptsLeft, 2);
+
+  await unlockPawPassVault({ username: "Tala", pin: "1111" }, { storage, now: 3000 });
+  const locked = await unlockPawPassVault({ username: "Tala", pin: "2222" }, { storage, now: 4000 });
+  assert.equal(locked.ok, false);
+  assert.equal(locked.error, "locked");
+
+  const blockedEvenCorrect = await unlockPawPassVault({ username: "Tala", pin: "7531" }, { storage, now: 5000 });
+  assert.equal(blockedEvenCorrect.ok, false);
+  assert.equal(blockedEvenCorrect.error, "locked");
+
+  const unlocked = await unlockPawPassVault(
+    { username: "Tala", pin: "7531" },
+    { storage, now: 4000 + LOCKOUT_MS + 10 },
+  );
+  assert.equal(unlocked.ok, true);
+  assert.equal(unlocked.username, "Tala");
+  assert.equal(unlocked.pin, "7531");
+  assert.deepEqual(unlocked.stickers, ["sun", "mango", "star"]);
+  assert.equal(unlocked.backupCode, created.backupCode);
+});
+
+test("Older Paw Pass accounts without passVault can upgrade cleanly after verifying their 4-digit PIN", async () => {
+  const storage = makeMemoryStorage();
+  await createPawPassAccount(
+    { username: "LegacyKid", pin: "2580", stickers: ["heart", "paw", "sun"] },
+    { storage, now: 1000 },
+  );
+
+  const accounts = JSON.parse(storage.getItem("pawfsley:accounts-v1"));
+  delete accounts.legacykid.passVault;
+  storage.setItem("pawfsley:accounts-v1", JSON.stringify(accounts));
+
+  const firstTry = await unlockPawPassVault({ username: "LegacyKid", pin: "2580" }, { storage, now: 2000 });
+  assert.equal(firstTry.ok, false);
+  assert.equal(firstTry.error, "no_vault");
+
+  const upgraded = await upgradePawPassVault(
+    { username: "LegacyKid", pin: "2580", stickers: ["rainbow", "star", "flower"] },
+    { storage, now: 3000 },
+  );
+  assert.equal(upgraded.ok, true);
+  assert.deepEqual(upgraded.stickers, ["rainbow", "star", "flower"]);
+  assert.match(upgraded.backupCode, /^PAW-[A-Z2-9]{3}$/);
+
+  const unlocked = await unlockPawPassVault({ username: "LegacyKid", pin: "2580" }, { storage, now: 4000 });
+  assert.equal(unlocked.ok, true);
+  assert.deepEqual(unlocked.stickers, ["rainbow", "star", "flower"]);
+  assert.equal(unlocked.backupCode, upgraded.backupCode);
 });

@@ -110,6 +110,49 @@ function bytesToHex(bytes) {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+function hexToBytes(hex) {
+  const clean = String(hex || "");
+  if (clean.length % 2 !== 0 || !/^[0-9a-f]*$/i.test(clean)) return null;
+  const out = new Uint8Array(clean.length / 2);
+  for (let i = 0; i < out.length; i += 1) {
+    out[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
+  }
+  return out;
+}
+
+async function deriveVaultKey(salt, pin) {
+  const raw = new TextEncoder().encode(`${salt}:vault-v1:${String(pin)}`);
+  const keyBytes = await globalThis.crypto.subtle.digest("SHA-256", raw);
+  return globalThis.crypto.subtle.importKey("raw", keyBytes, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
+}
+
+async function encryptPassVault(salt, pin, payload) {
+  const iv = randomBytes(12);
+  const key = await deriveVaultKey(salt, pin);
+  const encoded = new TextEncoder().encode(JSON.stringify(payload));
+  const cipherBuf = await globalThis.crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encoded);
+  return {
+    iv: bytesToHex(iv),
+    ct: bytesToHex(new Uint8Array(cipherBuf)),
+  };
+}
+
+async function decryptPassVault(salt, pin, vault) {
+  if (!vault || typeof vault.iv !== "string" || typeof vault.ct !== "string") return null;
+  const iv = hexToBytes(vault.iv);
+  const ct = hexToBytes(vault.ct);
+  if (!iv || !ct || iv.length !== 12) return null;
+  try {
+    const key = await deriveVaultKey(salt, pin);
+    const plainBuf = await globalThis.crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ct);
+    const parsed = JSON.parse(new TextDecoder().decode(plainBuf));
+    if (!parsed || !Array.isArray(parsed.stickers) || typeof parsed.backupCode !== "string") return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
 export async function hashSecret(salt, domain, value) {
   const payload = `${salt}:${domain}:${String(value)}`;
   const data = new TextEncoder().encode(payload);
@@ -264,10 +307,11 @@ export async function createPawPassAccount({ username, pin, stickers }, { storag
 
   const salt = bytesToHex(randomBytes(16));
   const backupCode = generateBackupCode();
-  const [pinHash, stickerHash, backupHash] = await Promise.all([
+  const [pinHash, stickerHash, backupHash, passVault] = await Promise.all([
     hashSecret(salt, "pin", String(pin)),
     hashSecret(salt, "stickers", stickers.join("|")),
     hashSecret(salt, "backup", backupCode.toUpperCase()),
+    encryptPassVault(salt, String(pin), { stickers, backupCode }),
   ]);
 
   const accounts = readJson(ACCOUNTS_KEY, {}, storage);
@@ -278,6 +322,7 @@ export async function createPawPassAccount({ username, pin, stickers }, { storag
     pinHash,
     stickerHash,
     backupHash,
+    passVault,
     createdAt: now,
     updatedAt: now,
   };
@@ -286,6 +331,114 @@ export async function createPawPassAccount({ username, pin, stickers }, { storag
   return {
     ok: true,
     username: avail.clean,
+    backupCode,
+  };
+}
+
+export async function unlockPawPassVault({ username, pin }, { storage, now = Date.now() } = {}) {
+  const clean = normalizeUsername(username);
+  const key = clean.toLowerCase();
+  if (!clean || !PIN_RE.test(String(pin ?? ""))) {
+    return { ok: false, error: "mismatch" };
+  }
+
+  const lock = getLockState("vault", key, now, storage);
+  if (lock.locked) {
+    return { ok: false, error: "locked", remainingMin: lock.remainingMin };
+  }
+
+  const accounts = readJson(ACCOUNTS_KEY, {}, storage);
+  const record = Object.prototype.hasOwnProperty.call(accounts, key) ? accounts[key] : null;
+  if (!record) {
+    await hashSecret("0000000000000000", "pin", String(pin));
+    const res = recordFailure("vault", key, now, storage);
+    return res.locked
+      ? { ok: false, error: "locked", remainingMin: res.remainingMin }
+      : { ok: false, error: "mismatch", attemptsLeft: res.attemptsLeft };
+  }
+
+  const candidateHash = await hashSecret(record.salt, "pin", String(pin));
+  if (!safeEqual(candidateHash, record.pinHash)) {
+    const res = recordFailure("vault", key, now, storage);
+    return res.locked
+      ? { ok: false, error: "locked", remainingMin: res.remainingMin }
+      : { ok: false, error: "mismatch", attemptsLeft: res.attemptsLeft };
+  }
+
+  clearFailures("vault", key, storage);
+  if (!record.passVault) {
+    return { ok: false, error: "no_vault", username: record.username };
+  }
+
+  const decrypted = await decryptPassVault(record.salt, String(pin), record.passVault);
+  if (!decrypted) {
+    return { ok: false, error: "no_vault", username: record.username };
+  }
+
+  return {
+    ok: true,
+    username: record.username,
+    pin: String(pin),
+    stickers: decrypted.stickers,
+    backupCode: decrypted.backupCode,
+  };
+}
+
+export async function upgradePawPassVault({ username, pin, stickers }, { storage, now = Date.now() } = {}) {
+  const clean = normalizeUsername(username);
+  const key = clean.toLowerCase();
+  if (!clean || !PIN_RE.test(String(pin ?? ""))) {
+    return { ok: false, error: "mismatch" };
+  }
+  if (
+    !Array.isArray(stickers) ||
+    stickers.length !== STICKER_REQUIRED_COUNT ||
+    !stickers.every((id) => VALID_STICKER_IDS.has(id))
+  ) {
+    return { ok: false, error: "invalid_stickers" };
+  }
+
+  const lock = getLockState("vault", key, now, storage);
+  if (lock.locked) {
+    return { ok: false, error: "locked", remainingMin: lock.remainingMin };
+  }
+
+  const accounts = readJson(ACCOUNTS_KEY, {}, storage);
+  const record = Object.prototype.hasOwnProperty.call(accounts, key) ? accounts[key] : null;
+  if (!record) {
+    return { ok: false, error: "mismatch" };
+  }
+
+  const candidateHash = await hashSecret(record.salt, "pin", String(pin));
+  if (!safeEqual(candidateHash, record.pinHash)) {
+    const res = recordFailure("vault", key, now, storage);
+    return res.locked
+      ? { ok: false, error: "locked", remainingMin: res.remainingMin }
+      : { ok: false, error: "mismatch", attemptsLeft: res.attemptsLeft };
+  }
+
+  clearFailures("vault", key, storage);
+  const backupCode = generateBackupCode();
+  const [stickerHash, backupHash, passVault] = await Promise.all([
+    hashSecret(record.salt, "stickers", stickers.join("|")),
+    hashSecret(record.salt, "backup", backupCode.toUpperCase()),
+    encryptPassVault(record.salt, String(pin), { stickers, backupCode }),
+  ]);
+
+  accounts[key] = {
+    ...record,
+    stickerHash,
+    backupHash,
+    passVault,
+    updatedAt: now,
+  };
+  writeJson(ACCOUNTS_KEY, accounts, storage);
+
+  return {
+    ok: true,
+    username: record.username,
+    pin: String(pin),
+    stickers: [...stickers],
     backupCode,
   };
 }
@@ -429,6 +582,7 @@ export async function downloadPawPassPng({
   backupCode,
   bannerBgSrc = "./assets/ui/pawpass_name_banner_bg.jpg",
   stampSrc = "./assets/ui/pawpass_stamp.png",
+  logoSrc = "./assets/logo.png",
 }) {
   const W = 1200;
   const H = 560;
@@ -511,10 +665,10 @@ export async function downloadPawPassPng({
   drawNotch(seamX, ty, 0, Math.PI);
   drawNotch(seamX, ty + th, Math.PI, Math.PI * 2);
 
-  // Load images in parallel
-  const [bannerBgImg, stampImg, ...stickerImgs] = await Promise.all([
+  const [bannerBgImg, stampImg, logoImg, ...stickerImgs] = await Promise.all([
     loadImage(bannerBgSrc),
     loadImage(stampSrc),
+    loadImage(logoSrc),
     ...(stickers || []).map(async (id) => {
       const item = getStickerById(id);
       if (!item) return null;
@@ -522,44 +676,21 @@ export async function downloadPawPassPng({
     }),
   ]);
 
-  // Crisp vector paw coin emblem in header (zero blur at any scale)
   const coinCx = tx + 55;
   const coinCy = ty + 43;
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(coinCx, coinCy, 25, 0, Math.PI * 2);
-  ctx.fillStyle = "#FDE672";
-  ctx.fill();
-  ctx.lineWidth = 3.5;
-  ctx.strokeStyle = "#E0AD2B";
-  ctx.stroke();
-
-  const drawToe = (ox, oy, rx, ry, rot) => {
+  if (logoImg) {
+    ctx.drawImage(logoImg, coinCx - 29, coinCy - 29, 58, 58);
+  } else {
     ctx.save();
-    ctx.translate(coinCx + ox, coinCy + oy);
-    ctx.rotate(rot);
     ctx.beginPath();
-    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
-    ctx.fillStyle = "#C692F7";
+    ctx.arc(coinCx, coinCy, 25, 0, Math.PI * 2);
+    ctx.fillStyle = "#FDE672";
     ctx.fill();
-    ctx.lineWidth = 2.8;
-    ctx.strokeStyle = "#5B28A8";
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = "#E0AD2B";
     ctx.stroke();
     ctx.restore();
-  };
-  drawToe(-11.5, -4.5, 3.8, 4.7, -0.32);
-  drawToe(-4.2, -10.5, 4, 5, -0.12);
-  drawToe(4.4, -10.5, 4, 5, 0.12);
-  drawToe(11.5, -4.2, 3.8, 4.7, 0.32);
-
-  ctx.beginPath();
-  ctx.ellipse(coinCx, coinCy + 5.5, 10.5, 7.5, 0, 0, Math.PI * 2);
-  ctx.fillStyle = "#C692F7";
-  ctx.fill();
-  ctx.lineWidth = 2.8;
-  ctx.strokeStyle = "#5B28A8";
-  ctx.stroke();
-  ctx.restore();
+  }
 
   ctx.fillStyle = "#FFFFFF";
   ctx.font = "800 30px Fredoka, Nunito, sans-serif";
@@ -741,3 +872,4 @@ export async function downloadPawPassPng({
   link.click();
   return true;
 }
+
