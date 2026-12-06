@@ -1,21 +1,31 @@
 export const img = {
   logo: "./assets/logo.png",
-  welcomeVideo: "./assets/welcome-intro.mp4",
+  welcomeBg: "./assets/ui/welcome_meadow_bg.jpg",
+  welcomeBgTablet: "./assets/ui/welcome_meadow_bg_tablet.jpg",
+  welcomeBgMobile: "./assets/ui/welcome_meadow_bg_mobile.jpg",
+  parsleyPeeking: "./assets/ui/parsley_peeking.png",
+  pawpassStamp: "./assets/ui/pawpass_stamp.png",
+  pawpassNameBannerBg: "./assets/ui/pawpass_name_banner_bg.jpg",
+  helpBooksBadges: "./assets/ui/help_books_badges.png",
+  reminderTogether: "./assets/ui/reminder_together.jpg",
+  reminderKindness: "./assets/ui/reminder_kindness.png",
   parsley: "./assets/parsley.jpg",
   parsleyWave: "./assets/parsley-wave.jpg",
   playerGirl: "./assets/ui/home/girl-avatar.png",
   playerBoy: "./assets/ui/home/boy-avatar.png",
+  miaAvatar: "./assets/ui/home/mia-avatar.png",
+  leoAvatar: "./assets/ui/home/leo-avatar.png",
   ateMina: "./assets/ate-mina.svg",
   kuyaLeo: "./assets/kuya-leo.svg",
   mapTrail: "./assets/ui/places/map_trail.png",
 
   mapButtons: {
-    open: "./assets/map/buttons/paw_open.png",
-    openPressed: "./assets/map/buttons/paw_open_pressed.png",
-    done: "./assets/map/buttons/paw_done.png",
-    donePressed: "./assets/map/buttons/paw_done_pressed.png",
-    locked: "./assets/map/buttons/paw_locked.png",
-    lockedPressed: "./assets/map/buttons/paw_locked_pressed.png",
+    open: "./assets/ui/map/buttons/paw_open.png",
+    openPressed: "./assets/ui/map/buttons/paw_open_pressed.png",
+    done: "./assets/ui/map/buttons/paw_done.png",
+    donePressed: "./assets/ui/map/buttons/paw_done_pressed.png",
+    locked: "./assets/ui/map/buttons/paw_locked.png",
+    lockedPressed: "./assets/ui/map/buttons/paw_locked_pressed.png",
   },
 
   mapPlaces: {
@@ -32,18 +42,13 @@ export const img = {
     10: "./assets/ui/places/10_pasko_piyesta.png",
   },
 
-  ui: {
-    welcomeStart: "./assets/ui/welcome_start.png",
-    welcomeStartPressed: "./assets/ui/welcome_start_pressed.png",
-    welcomeAccount: "./assets/ui/welcome_account.png",
-    welcomeAccountPressed: "./assets/ui/welcome_account_pressed.png",
-  },
-
   home: {
     girlAvatar: "./assets/ui/home/girl-avatar.png",
     boyAvatar: "./assets/ui/home/boy-avatar.png",
     signVideoIcon: "./assets/ui/home/sign-video-icon.png",
     sparkles: "./assets/ui/home/sparkles.png",
+    pawWatermark: "./assets/ui/home/home-paw-watermark.png",
+    finalParsleyFound: "./assets/ui/map/scene_final_parsley_found.png",
   },
 
   map: {
@@ -51,6 +56,7 @@ export const img = {
     starIcon: "./assets/ui/map/star_icon.png",
     checkedBox: "./assets/ui/map/checked_box.png",
     uncheckedBox: "./assets/ui/map/unchecked_box.png",
+    sceneLocked: "./assets/ui/map/scene_locked.png",
   },
 
   practice: {
@@ -63,6 +69,7 @@ export const img = {
     dayEmpty: "./assets/ui/practice/day_empty.png",
     dayTodayDone: "./assets/ui/practice/day_today_done.png",
     dayTodayPending: "./assets/ui/practice/day_today_pending.png",
+    trophy: "./assets/ui/practice/trophy.png",
     modes: {
       "name-the-sign": {
         default: "./assets/ui/practice/NameTheSign_Default.png",
@@ -102,22 +109,35 @@ export const img = {
   badges: {
     bannerPlacePins: "./assets/ui/badges/banner_place_pins.png",
     bannerStoryHonors: "./assets/ui/badges/banner_story_honors.png",
-    pinEmpty: "./assets/ui/badges/pin_empty.png",
-    badgeEmpty: "./assets/ui/badges/badge_empty.png",
     byId: {
-      "level-1": "./assets/ui/badges/badge_prologue.png",
-      "level-2": "./assets/ui/badges/badge_level1.png",
-      "level-3": "./assets/ui/badges/badge_level2.png",
-      "level-4": "./assets/ui/badges/badge_level3.png",
-      "level-5": "./assets/ui/badges/badge_level4.png",
-      "level-6": "./assets/ui/badges/badge_level5.png",
-      "level-7": "./assets/ui/badges/badge_level6.png",
-      "level-8": "./assets/ui/badges/badge_level7.png",
-      "level-9": "./assets/ui/badges/badge_level8.png",
-      "level-10": "./assets/ui/badges/badge_level9.png",
+      "level-1": "./assets/ui/badges/badge_level1.png",
+      "level-2": "./assets/ui/badges/badge_level2.png",
+      "level-3": "./assets/ui/badges/badge_level3.png",
+      "level-4": "./assets/ui/badges/badge_level4.png",
+      "level-5": "./assets/ui/badges/badge_level5.png",
+      "level-6": "./assets/ui/badges/badge_level6.png",
+      "level-7": "./assets/ui/badges/badge_level7.png",
+      "level-8": "./assets/ui/badges/badge_level8.png",
+      "level-9": "./assets/ui/badges/badge_level9.png",
+      "level-10": "./assets/ui/badges/badge_level10.png",
       "found-parsley": "./assets/ui/badges/badge_honor_parsley.png",
       "new-friends": "./assets/ui/badges/badge_honor_friends.png",
       community: "./assets/ui/badges/badge_honor_community.png",
+    },
+    emptyById: {
+      "level-1": "./assets/ui/badges/badge_level1_empty.png",
+      "level-2": "./assets/ui/badges/badge_level2_empty.png",
+      "level-3": "./assets/ui/badges/badge_level3_empty.png",
+      "level-4": "./assets/ui/badges/badge_level4_empty.png",
+      "level-5": "./assets/ui/badges/badge_level5_empty.png",
+      "level-6": "./assets/ui/badges/badge_level6_empty.png",
+      "level-7": "./assets/ui/badges/badge_level7_empty.png",
+      "level-8": "./assets/ui/badges/badge_level8_empty.png",
+      "level-9": "./assets/ui/badges/badge_level9_empty.png",
+      "level-10": "./assets/ui/badges/badge_level10_empty.png",
+      "found-parsley": "./assets/ui/badges/badge_honor_parsley_empty.png",
+      "new-friends": "./assets/ui/badges/badge_honor_friends_empty.png",
+      community: "./assets/ui/badges/badge_honor_community_empty.png",
     },
   },
 
@@ -128,6 +148,22 @@ export const img = {
   prologueP2: "./assets/prologue-p2.jpg",
   prologueP3: "./assets/prologue-p3.jpg",
   prologueP4: "./assets/prologue-p4.jpg",
+  comics: {
+    prologue: {
+      girl: {
+        p1: "./assets/comics/prologue/girl/prologue_girl_p1.jpg",
+        p2: "./assets/comics/prologue/girl/prologue_girl_p2.jpg",
+        p3: "./assets/comics/prologue/girl/prologue_girl_p3.jpg",
+        p4: "./assets/comics/prologue/girl/prologue_girl_p4.jpg",
+      },
+      boy: {
+        p1: "./assets/comics/prologue/boy/prologue_boy_p1.jpg",
+        p2: "./assets/comics/prologue/boy/prologue_boy_p2.jpg",
+        p3: "./assets/comics/prologue/boy/prologue_boy_p3.jpg",
+        p4: "./assets/comics/prologue/boy/prologue_boy_p4.jpg",
+      },
+    },
+  },
 
   covers: [
     "./assets/ui/library/book_01_alphabet.png",
@@ -141,6 +177,10 @@ export const img = {
     "./assets/ui/library/book_09_christmas.png",
   ],
 
+  mapPreviews: {
+    2: "./assets/ui/map/preview_02_school.jpg",
+  },
+
   scenes: [
     "./assets/ui/map/scene_01_home.png",
     "./assets/ui/map/scene_02_school.png",
@@ -150,6 +190,7 @@ export const img = {
     "./assets/ui/map/scene_06_zoo.png",
     "./assets/ui/map/scene_07_farm.png",
     "./assets/ui/map/scene_08_clinic.png",
-    "./assets/scene-fiesta.jpg",
+    "./assets/ui/map/scene_09_plasa_ng_bayan.png",
+    "./assets/ui/map/scene_10_pasko_piyesta.png",
   ],
 };

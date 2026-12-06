@@ -1,17 +1,25 @@
 # PawFSLey: An FSL Adventure
 
-*Learn signs. Make friends. Find Parsley!*  ૮꒰˵• ﻌ •˵꒱ა
+*Learn signs. Make friends. Find Parsley!* ૮꒰˵• ﻌ •˵꒱ა
 
 Oh no, little Parsley the puppy is missing! Follow the paw prints through 10 Filipino neighborhood stops, from home and school to the playground, the karinderya, the beach and even a Christmas fiesta, and meet friendly faces along the way. Every new friend teaches you a little **Filipino Sign Language (FSL)**: one hello, one smile, one sign at a time. ₊˚⊹ 𐂯
 
 PawFSLey is a story-driven web game made for kids aged 7–11, and for the siblings, parents and friends who want to play along. Ready to help bring Parsley home? ♡
 
-Built with love using **plain HTML, CSS, and Vanilla JavaScript**! ♡
+Built with love using **HTML, CSS, Vanilla JavaScript, Cloudflare Workers, and Cloudflare D1**! ♡
+
+## Play PawFSLey 🐾
+
+*Your little adventure starts here!*
+
+**Live Website:** [PawFSLey: An FSL Adventure](https://pawfsley-production.susanyestil2005.workers.dev)
+
+**Hosted on:** Cloudflare Workers
 
 ## The Team ૮₍ • ᴥ • ₎ა
 
-<div align="center">⠀⠀⠀
-   
+<div align="center">
+
 *Made with care by three students who love stories, puppies and learning something new together.* 💜
 
 <table>
@@ -29,33 +37,190 @@ Built with love using **plain HTML, CSS, and Vanilla JavaScript**! ♡
 </tr>
 </table>
 
-<i> CS 3103  </i>
+<i>CS 3103</i>
 
-<i> IT 321 - HUMAN COMPUTER INTERACTION / IT 314 - WEB SYSTEMS AND TECHNOLOGY </i>
+<i>IT 321 - HUMAN COMPUTER INTERACTION / IT 314 - WEB SYSTEMS AND TECHNOLOGY</i>
 
-<i>Batangas State University — College of Informatics and Computing Sciences </i>
+<i>Batangas State University — College of Informatics and Computing Sciences</i>
 
 </div>
+
+## Features
+
+- 🐾 **Story adventure:** 10 neighborhood stops featuring comic stories, FSL lessons, quizzes, and clues throughout the adventure.
+- 🤟 **159 FSL signs:** Learn Filipino Sign Language through video demonstrations with Replay and Slow Motion controls.
+- 🎟️ **Paw Pass accounts:** Personalized player accounts protected by a 4-digit PIN, trusted-device authentication, secret stickers, and recovery codes.
+- 🎮 **Practice arcade:** Four heart-free practice modes, daily quests, and a weekly streak calendar.
+- ❤️ **Hearts:** Five hearts keep you going, with one heart restored every three minutes until full.
+- 🗺️ **Paw Trail map, Sign Library, and Badges:** Follow your progress, revisit learned signs, and collect 13 badges.
+- ☁️ **Persistent progress:** Player profiles, gameplay progress, learned signs, and achievements are saved in the cloud database.
+- ♿ **Settings & accessibility:** Light Mode, English / Tagalog, sound effects, and keyboard shortcuts.
+
+## Technology Stack
+
+| Component | Technology |
+| --- | --- |
+| Frontend | HTML, CSS, Vanilla JavaScript |
+| Backend | Cloudflare Workers (JavaScript) |
+| API | REST API |
+| Database | Cloudflare D1 (SQLite-based) |
+| Hosting | Cloudflare Workers Static Assets |
+| Local Development | Node.js |
+| Architecture | Three-tier architecture |
+| Version Control | Git and GitHub |
+
+## Architecture
+
+*Curious how it all works? Here's a peek behind the scenes.* 🔍
+
+PawFSLey is a browser-based Single Page Application (SPA) that follows a **three-tier architecture**, separating the presentation, application, and data layers.
+
+```text
+Presentation Layer
+Browser — HTML, CSS, Vanilla JavaScript
+          │
+          │ HTTPS / REST API / JSON
+          ▼
+Application Layer
+Cloudflare Workers
+Authentication, validation, gameplay logic,
+quiz grading, progress management
+          │
+          │ D1 database binding / SQL
+          ▼
+Data Layer
+Cloudflare D1
+Accounts, profiles, sessions, gameplay progress,
+quiz records, learned signs, and activity
+```
+
+### How It Fits Together
+
+- **Presentation layer:** Displays the interface, comic stories, FSL videos, quizzes, and interactive gameplay.
+- **Application layer:** Handles authenticated API requests, account recovery, gameplay validation, quiz grading, hearts, and progress synchronization.
+- **Data layer:** Stores player accounts, profiles, sessions, progress, learned signs, and activity using Cloudflare D1.
+- **Static asset delivery:** Cloudflare Workers Static Assets serves the frontend, illustrations, stylesheets, JavaScript, and videos.
+
+## Security
+
+*Keeping our little explorers safe.* 🛡️
+
+- **HTTPS:** Encrypts communication between the browser and the backend.
+- **Authentication:** Device-bound authentication, server-side PIN verification, and rate limiting.
+- **Session management:** Secure, HttpOnly, SameSite session cookies.
+- **Account recovery:** Trusted-device verification, secret stickers, and securely generated recovery codes.
+- **Database security:** Parameterized SQL queries and account-level access validation.
+- **Input validation:** Server-side validation and sanitization of user-provided data.
+- **XSS prevention:** Escaping dynamic content and applying Content Security Policy.
+- **Security headers:** Protection against common browser-based vulnerabilities.
+- **Environment isolation:** Separate testing and production environments and databases.
+- **Secret management:** Sensitive authentication secrets are stored outside the public source code.
+
+## Project Structure
+
+```text
+pawFSLey/
+├── assets/                    # Illustrations, videos, and game assets
+│   ├── clues/
+│   ├── comics/
+│   ├── ui/
+│   └── videos/
+├── css/                       # Stylesheets and responsive layouts
+├── js/
+│   ├── core/                  # State, routing, authentication, API client
+│   ├── data/                  # Game content and translations
+│   ├── components/            # Reusable interface components
+│   └── pages/                 # Application screens
+├── worker/                    # Cloudflare Worker and REST API
+├── migrations/                # D1 database migrations
+├── scripts/                   # Build and development utilities
+├── tests/                     # Automated test suites
+├── index.html                 # Application entry point
+├── server.js                  # Local static server
+├── package.json               # Project scripts and dependencies
+├── wrangler.jsonc             # Cloudflare hosting configuration
+├── wrangler.phase2a.jsonc      # Backend test configuration template
+├── wrangler.production.jsonc  # Production configuration template
+├── SECURITY.md                # Security documentation
+└── README.md                  # Project documentation
+```
+
+## Running Locally & Testing
+
+*Want to play on your own computer?* 💻
+
+Install Node.js and npm. Use a recent Node.js version that supports the project's SQLite-based backend testing utilities.
+
+```sh
+# Install project dependencies
+npm ci
+
+# Start the local static server
+npm start
+
+# Run automated tests
+npm test
+```
+
+The local static server supports browser-local gameplay. Cloud-backed development requires the appropriate backend configuration.
+
+### Cloudflare Builds
+
+```sh
+# Build the testing package
+npm run build:cloudflare
+
+# Build the production package
+npm run build:cloudflare:production
+```
+
+Production deployment requires a configured Cloudflare Worker, D1 database binding, applied migrations, and authentication secret.
 
 ## Git Branching Strategy
 
 | Branch | Purpose |
 | --- | --- |
-| `main` | Release branch |
+| `main` | Stable release branch |
 | `staging` | Integration branch for QA before release |
 | `feature/design-system` | Shared CSS design system and responsive layout |
-| `feature/landing-page` | Welcome screen and Paw Pass sign-up / login / recovery |
+| `feature/landing-page` | Welcome screen and Paw Pass authentication |
 | `feature/home-dashboard` | Home dashboard |
 | `feature/paw-trail-map` | Paw Trail map |
-| `feature/practice-arcade` | Practice modes, Daily Quest, streak calendar |
-| `feature/gameplay` | Story / Lesson / Quiz / Clue flow, hearts, sign videos |
+| `feature/practice-arcade` | Practice modes, daily quests, and streaks |
+| `feature/gameplay` | Story, lessons, quizzes, clues, and hearts |
 | `feature/storybook-library` | Sign Library |
 | `feature/badges-rewards` | Badges cabinet |
 | `feature/settings` | Settings dashboard and Paw Pass vault |
-| `feature/ui-ux-polish` | Typography, layout, and celebration-screen polish |
-| `feature/security-and-hosting` | Security headers, sanitizing, server hardening, hosting config |
+| `feature/ui-ux-polish` | UI/UX improvements |
+| `feature/security-and-hosting` | Security and hosting configuration |
+| `feature/cloudflare-backend-integration` | REST API, D1 database, and production deployment |
+
+Changes are integrated through pull requests:
+
+```text
+Feature Branch → staging → main
+```
+
+## Hosting
+
+PawFSLey is hosted on **Cloudflare Workers with Static Assets**, with Cloudflare D1 providing persistent database storage.
+
+The production environment is isolated from the testing environment to protect player accounts and gameplay progress.
+
+**Official Website:** [Play PawFSLey](https://pawfsley-production.susanyestil2005.workers.dev)
+
+### Deployment Verification
+
+- 90/90 automated tests passed before release integration.
+- Hosted testing and production functional verification completed.
+- Eight database migrations successfully applied.
+- Production testing records cleared before launch.
+- Database integrity verified.
 
 ---
-<div align="center">⠀
-<i>Thank you for visiting PawFSLey! Keep signing, keep smiling, and keep following those paw prints.* 🐾💛 ૮˶- ﻌ -˶ა⌒)ᦱ</i>
+
+<div align="center">
+
+<i>Thank you for visiting PawFSLey! Keep signing, keep smiling, and keep following those paw prints. 🐾💛 ૮˶- ﻌ -˶ა⌒)ᦱ</i>
+
 </div>

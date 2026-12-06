@@ -1,0 +1,1 @@
+ALTER TABLE recovery_grants ADD COLUMN auth_revision INTEGER NOT NULL DEFAULT 1;

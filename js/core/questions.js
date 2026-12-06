@@ -1,10 +1,53 @@
-import { ALL_SIGNS, getSign } from "../data/content.js";
-import { QUIZ_BANK_SIZE, shuffle } from "./rules.js";
+import { ALL_SIGNS, LEVELS, getSign } from "../data/content.js";
+import { QUIZ_BANK_SIZE, shuffle, pickQuiz } from "./rules.js";
+
+const similarSignGroups = [
+  ["hi", "hello", "hi-hello"],
+  ["fine", "ok"],
+  ["not-fine", "not-ok"],
+  ["good-evening", "good-night"],
+  ["yes", "yes-polite"],
+  ["lamb", "sheep"],
+];
+
+function areSimilarSigns(a, b) {
+  return a.id === b.id ||
+    a.word.en.toLowerCase() === b.word.en.toLowerCase() ||
+    a.word.tl.toLowerCase() === b.word.tl.toLowerCase() ||
+    similarSignGroups.some((group) => group.includes(a.id) && group.includes(b.id));
+}
 
 function distractors(target, pool, n, rng) {
-  const fromPool = shuffle(pool.filter((s) => s.id !== target.id), rng);
-  const extra = shuffle(ALL_SIGNS.filter((s) => s.id !== target.id && !fromPool.includes(s)), rng);
-  return [...fromPool, ...extra].slice(0, n);
+  const selected = [];
+  const candidates = [...shuffle(pool, rng), ...shuffle(ALL_SIGNS, rng)];
+
+  for (const sign of candidates) {
+    if (areSimilarSigns(target, sign)) continue;
+    if (selected.some((item) => areSimilarSigns(item, sign))) continue;
+
+    selected.push(sign);
+
+    if (selected.length >= n) break;
+  }
+
+  return selected;
+}
+
+export function getAvailableConversations(game) {
+  return LEVELS.filter((level) => {
+    const conv = level.conversation;
+
+    return (
+      game.completedLevels.includes(level.id) &&
+      Array.isArray(conv?.signIds) &&
+      conv.signIds.length >= 2 &&
+      conv.signIds.every((id) =>
+        !id.startsWith("letter-") &&
+        getSign(id) &&
+        game.learnedSigns.includes(id)
+      )
+    );
+  });
 }
 
 export function makeQuestion(kind, target, pool, rng = Math.random, level) {
@@ -17,16 +60,28 @@ export function makeQuestion(kind, target, pool, rng = Math.random, level) {
       return { kind, target: target.id, pairs: [target, ...distractors(target, pool, 3, rng)] };
     case "build-conversation": {
       const conv = level?.conversation;
-      if (conv && conv.signIds.includes(target.id)) {
-        const seq = conv.signIds.map((id) => getSign(id)).filter(Boolean);
-        return { kind, target: target.id, sequence: seq, meaning: conv.meaning };
+
+      if (
+        !Array.isArray(conv?.signIds) ||
+        conv.signIds.length < 2 ||
+        !conv.signIds.includes(target.id)
+      ) {
+        return null;
       }
-      const seq = [target, ...distractors(target, pool, 2, rng)];
+
+      const seq = conv.signIds.map((id) => getSign(id));
+
+      if (seq.some((sign) =>
+        !sign || sign.id.startsWith("letter-")
+      )) {
+        return null;
+      }
+
       return {
         kind,
         target: target.id,
         sequence: seq,
-        meaning: { en: seq.map((s) => s.word.en).join(" → "), tl: seq.map((s) => s.word.tl).join(" → ") },
+        meaning: conv.meaning,
       };
     }
     default:
@@ -48,8 +103,87 @@ export function buildLevelBank(level, rng = Math.random) {
     if (sign.id === convTarget && (round === 1 || signs.length >= QUIZ_BANK_SIZE)) {
       kind = "build-conversation";
     }
-    bank.push(makeQuestion(kind, sign, signs, rng, level));
+    const question =
+      makeQuestion(kind, sign, signs, rng, level) ??
+      makeQuestion("name-the-sign", sign, signs, rng, level);
+
+    bank.push(question);
     i++;
   }
   return bank;
+}
+
+export function buildLevelQuiz(level, rng = Math.random) {
+  if (!level.quizGroups?.length) {
+    return pickQuiz(buildLevelBank(level, rng), rng);
+  }
+
+  const taughtIds = new Set(
+    level.quizGroups.flatMap((group) => group.signIds),
+  );
+
+  const taughtSigns = level.signs.filter((sign) =>
+    taughtIds.has(sign.id),
+  );
+
+  const questions = level.quizGroups.map((group) => {
+    const candidates = taughtSigns.filter((sign) =>
+      group.signIds.includes(sign.id),
+    );
+
+    const target = shuffle(candidates, rng)[0];
+
+    if (!target) {
+      throw new Error("Quiz group has no valid signs.");
+    }
+
+    const pool = [...candidates, ...taughtSigns.filter((sign) => !candidates.includes(sign))];
+
+    return makeQuestion(group.kind, target, pool, rng, level);
+  });
+
+  const picked = pickQuiz(questions, rng);
+  if (picked.length < 5) {
+    const used = new Set(picked.map(q => q.target));
+    for (const group of shuffle(level.quizGroups, rng)) {
+      const candidates = taughtSigns.filter(sign => group.signIds.includes(sign.id) && !used.has(sign.id));
+      const target = shuffle(candidates, rng)[0];
+      if (!target) continue;
+      const question = makeQuestion(group.kind, target, taughtSigns, rng, level);
+      if (!question) continue;
+      picked.push(question);
+      used.add(target.id);
+      if (picked.length === 5) break;
+    }
+  }
+  return picked;
+}
+
+export function practiceQuestions(mode,g) {
+  const learned = ALL_SIGNS.filter((s) =>
+    g.learnedSigns.includes(s.id)
+  );
+
+  if (mode === "build-conversation") {
+    const available = getAvailableConversations(g);
+
+    return shuffle(available)
+      .slice(0, 5)
+      .map((level) => {
+        const target = learned.find((sign) => sign.id === level.conversation.signIds[0]);
+        return makeQuestion( mode, target, learned, Math.random, level);
+      })
+      .filter(Boolean);
+  } else {
+    const pool =
+      learned.length >= 4 ? learned : LEVELS[0].signs;
+
+    return shuffle(pool)
+      .slice(0, 5)
+      .map((sign) => {
+        const level = LEVELS.find((l) => l.signs.some((x) => x.id === sign.id));
+        return makeQuestion(mode, sign, pool, Math.random, level);
+      });
+  }
+
 }

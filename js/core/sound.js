@@ -3,17 +3,6 @@ import { getGame } from "./store.js";
 let ctx = null;
 let installed = false;
 
-/**
- * Organized sound categories so every interaction shares a consistent, kid-friendly audio cue:
- * - nav:      sidebar tabs, mobile nav, close/back buttons
- * - primary:  main story/level CTAs (START, GET STARTED, CONTINUE, Next Panel)
- * - select:   choice cards, map pins, quiz options, stepper dots
- * - toggle:   settings switches, language toggle, heart popover, video controls
- * - peek:     playful Parsley mascot greeting chirp
- * - correct:  right answer / 2xx HTTP success
- * - wrong:    wrong answer / 4xx-5xx HTTP error
- * - win:      level complete / practice complete fanfare
- */
 export const SOUND_PROFILES = {
   nav: { freqs: [523, 659], dur: 0.075, type: "triangle", gain: 0.2 },
   primary: { freqs: [440, 587, 784], dur: 0.08, type: "triangle", gain: 0.24 },
@@ -55,7 +44,6 @@ async function tone(freqs, dur = 0.1, type = "triangle", peakGain = 0.22) {
       o.stop(t0 + dur + 0.02);
     });
   } catch {
-    /* audio unavailable — game continues silently */
   }
 }
 
@@ -78,7 +66,6 @@ export const sfx = {
   win: () => playSound("win"),
 };
 
-/** Determines the organized sound category for any clickable button or nav link. */
 export function classifyButtonSound(el) {
   if (!el || typeof el.closest !== "function") return "none";
   if (el.disabled || el.getAttribute("aria-disabled") === "true") return "none";
@@ -86,7 +73,6 @@ export function classifyButtonSound(el) {
   const explicit = el.getAttribute("data-sfx");
   if (explicit) return explicit;
 
-  // Quiz / Clue / Match interactive tiles already trigger explicit sfx (tap/correct/wrong/win)
   if (
     el.closest(
       ".option-btn, [data-qv-opt], [data-qv-check], [data-mp-sign], [data-mp-word], [data-bc-id], [data-clue-opt], [data-clue-check], [data-test-code]",
@@ -95,10 +81,8 @@ export function classifyButtonSound(el) {
     return "none";
   }
 
-  // Mascot greeting peek button
   if (el.matches("[data-peek-now]")) return "peek";
 
-  // Navigation items, close button, back arrows, breadcrumbs
   if (
     el.matches(
       ".sidebar-link, .mobile-nav-link, .sidebar-logo, .mobile-brand-logo, .game-close-btn, [data-setup-back], [data-go-welcome], [data-lv-prev], [data-lv-next]",
@@ -107,16 +91,14 @@ export function classifyButtonSound(el) {
     return "nav";
   }
 
-  // Settings toggles, language switch, audio/video controls, popovers, & modals
   if (
     el.matches(
-      '[role="radio"], [data-lang-toggle], [data-heart-toggle], [data-toggle-wide], [data-sv-replay], [data-sv-toggle], [data-sv-slow], [data-open-sotd], [data-close-sotd], [data-set-sound], [data-set-theme], [data-set-lang], [data-nick-chip]',
+      '[role="radio"], [data-lang-toggle], [data-heart-toggle], [data-toggle-wide], [data-sv-replay], [data-sv-toggle], [data-sv-slow], [data-open-sotd], [data-close-sotd], [data-set-sound], [data-set-lang], [data-nick-chip]',
     )
   ) {
     return "toggle";
   }
 
-  // Primary call-to-action buttons
   if (
     el.matches(
       '.btn-brand, .btn-teal, .btn-butter, .btn-flame, [type="submit"], [data-next-shot], [data-step0-next], [data-go-home], [data-go-level1]',
@@ -125,7 +107,6 @@ export function classifyButtonSound(el) {
     return "primary";
   }
 
-  // Map stops, gender selection cards, dot steppers, soft buttons
   if (el.matches("[data-level], [data-pick-gender], [data-jump-shot], [data-lv-dot], .btn-soft, .btn-outline, button")) {
     return "select";
   }
@@ -152,6 +133,6 @@ export function installButtonSounds() {
       const category = classifyButtonSound(target);
       playSound(category);
     },
-    true, // capture phase fires reliably even if inner handler immediately re-renders/removes the button
+    true,
   );
 }

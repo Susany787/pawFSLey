@@ -1,0 +1,20 @@
+// Public template only. Copy to ignored wrangler.production.local.jsonc and replace the database_id before any production deployment.
+{
+  "name": "pawfsley-production",
+  "compatibility_date": "2026-12-01",
+  "main": "./worker/media.js",
+  "assets": {
+    "directory": "./dist/cloudflare-production",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/assets/videos/*", "/assets/clues/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "pawfsley-production-db",
+      "database_id": "REPLACE_WITH_PRODUCTION_DATABASE_ID",
+      "migrations_dir": "./migrations"
+    }
+  ]
+}

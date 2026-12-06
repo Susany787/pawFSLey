@@ -31,9 +31,9 @@ export function mountBadgesPage(root) {
             ${LEVELS.map((l) => {
               const id = `level-${l.id}`;
               const has = g.badges.includes(id);
-              const artSrc = has ? img.badges.byId[id] || img.badges.badgeEmpty : img.badges.pinEmpty;
+              const artSrc = has ? img.badges.byId[id] : img.badges.emptyById[id];
               return `
-                <li class="place-pin-item">
+                <li class="place-pin-item ${has ? "is-earned" : "is-locked"}">
                   <div class="place-pin-medallion">
                     <img src="${esc(artSrc)}" alt="" draggable="false" />
                     ${!has ? `<span class="place-pin-num">${l.id}</span>` : ""}
@@ -54,12 +54,14 @@ export function mountBadgesPage(root) {
             ${honorBadges
               .map((b) => {
                 const has = g.badges.includes(b.id);
-                const artSrc = img.badges.byId[b.id] || img.badges.badgeEmpty;
+                const artSrc = has ? img.badges.byId[b.id] : img.badges.emptyById[b.id];
                 const desc = HONOR_DESC[b.id]?.[lang] || HONOR_DESC[b.id]?.en || "";
                 return `
                   <li class="honor-row ${has ? "is-earned" : "is-locked"}">
-                    <img class="honor-medal-img" src="${esc(artSrc)}" alt="" draggable="false" />
-                    <div>
+                    <div class="honor-medal-wrap">
+                      <img class="honor-medal-img" src="${esc(artSrc)}" alt="" draggable="false" />
+                    </div>
+                    <div class="honor-copy">
                       <p class="honor-title">${esc(tx(b.label))}</p>
                       <p class="honor-desc">${esc(desc)}</p>
                     </div>
@@ -75,7 +77,10 @@ export function mountBadgesPage(root) {
     root.innerHTML = renderAppShell({
       activeRoute: "/badges",
       title: esc(t("badgesTitle")),
-      subtitle: t("badgesSub", { n: g.badges.length }),
+      subtitle:
+        lang === "tl"
+          ? "Mangolekta ng Place Pins at Story Honors habang naglalakbay sa bayan."
+          : "Collect Place Pins and Story Honors as you explore town.",
       bodyHtml,
     });
     bindAppShell(root, paint);

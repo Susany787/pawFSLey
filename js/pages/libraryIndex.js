@@ -1,8 +1,11 @@
 import { bindAppShell, renderAppShell } from "../components/AppShell.js";
+import { getHeartStatus } from "../components/HeartPill.js";
+import { closeOutOfHeartsModal, openOutOfHeartsModal, refreshOutOfHeartsModal } from "../components/OutOfHearts.js";
 import { icons } from "../components/icons.js";
 import { esc } from "../core/html.js";
 import { hrefFor } from "../core/router.js";
 import { isLevelUnlocked } from "../core/rules.js";
+import { sfx } from "../core/sound.js";
 import { getGame } from "../core/store.js";
 import { img } from "../data/assets.js";
 import { LESSON_LEVELS } from "../data/content.js";
@@ -14,6 +17,7 @@ export function mountLibraryIndexPage(root) {
   const gInit = getGame();
   const nextIdx = LESSON_LEVELS.findIndex((l) => !gInit.completedLevels.includes(l.id));
   let page = nextIdx >= PAGE_SIZE ? 1 : 0;
+  let slideDir = "";
 
   const paint = () => {
     const g = getGame();
@@ -33,11 +37,7 @@ export function mountLibraryIndexPage(root) {
     }).join("");
 
     const formatPlateText = (l, done, isNext) =>
-      done
-        ? `${t("levelN", { n: l.id })} · ${tx(l.place)}`
-        : isNext
-          ? `${t("levelN", { n: l.id })} · ${tx(l.place)}`
-          : `${t("levelN", { n: l.id })} · ${t("mystery")}`;
+    `${t("levelN", { n: l.id })}`;
 
     const booksHtml = slice
       .map((l) => {
@@ -59,7 +59,7 @@ export function mountLibraryIndexPage(root) {
           <div class="shelf-book-slot ${isNext ? "is-next" : done ? "is-done" : "is-locked"}">
             ${
               href
-                ? `<a href="${href}" class="shelf-book-link" aria-label="${esc(label)}" data-sfx="${isNext ? "primary" : "select"}">${coverMarkup}</a>`
+                ? `<a href="${href}" ${isNext ? `data-library-next-level="${l.id}"` : ""} class="shelf-book-link" aria-label="${esc(label)}" data-sfx="${isNext ? "primary" : "select"}">${coverMarkup}</a>`
                 : `<div class="shelf-book-link" aria-label="${esc(label)}">${coverMarkup}</div>`
             }
             <div class="library-mobile-plate">
@@ -101,8 +101,8 @@ export function mountLibraryIndexPage(root) {
           </div>
         </div>
 
-        <section class="library-shelf-stage" aria-label="Storybook shelf">
-          <div class="library-shelf-books-row">
+        <section class="library-shelf-stage ${slice.length === 4 ? "is-four" : ""}" aria-label="Storybook shelf">
+          <div class="library-shelf-books-row ${slideDir ? `is-slide-${slideDir}` : ""}">
             ${booksHtml}
           </div>
 
@@ -110,7 +110,7 @@ export function mountLibraryIndexPage(root) {
             <img class="library-prop library-prop--plant" src="${esc(img.library.propPlant)}" alt="" draggable="false" />
             <img class="library-prop library-prop--lamp" src="${esc(img.library.propLamp)}" alt="" draggable="false" />
             <img class="library-plank-img" src="${esc(img.library.woodShelf)}" alt="" draggable="false" />
-            <div class="library-bookplates-row">${platesHtml}</div>
+            <div class="library-bookplates-row ${slideDir ? `is-slide-${slideDir}` : ""}">${platesHtml}</div>
           </div>
 
           <div class="library-nav-dock">
@@ -157,26 +157,55 @@ export function mountLibraryIndexPage(root) {
       subtitle: t("librarySub"),
       bodyHtml,
     });
-    bindAppShell(root, paint);
+    bindAppShell(root, () => {
+      refreshOutOfHeartsModal();
+      paint();
+    });
+
+    root.querySelectorAll("[data-library-next-level]").forEach((link) => {
+      link.addEventListener("click", (e) => {
+        if (getHeartStatus().out) {
+          e.preventDefault();
+          sfx.wrong();
+          const levelId = link.getAttribute("data-library-next-level");
+          openOutOfHeartsModal({
+            continueHref: hrefFor(`/level/${levelId}`),
+            continueLabel: t("start"),
+            dismissLabel: t("back"),
+          });
+        }
+      });
+    });
+
+    slideDir = "";
 
     root.querySelector("[data-shelf-prev]")?.addEventListener("click", () => {
       if (page > 0) {
         page -= 1;
+        slideDir = "prev";
         paint();
       }
     });
     root.querySelector("[data-shelf-next]")?.addEventListener("click", () => {
       if (page < totalPages - 1) {
         page += 1;
+        slideDir = "next";
         paint();
       }
     });
     root.querySelectorAll("[data-shelf-page]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        page = Number(btn.getAttribute("data-shelf-page"));
+        const target = Number(btn.getAttribute("data-shelf-page"));
+        if (target === page) return;
+        slideDir = target > page ? "next" : "prev";
+        page = target;
         paint();
       });
     });
   };
   paint();
+
+  return () => {
+    closeOutOfHeartsModal();
+  };
 }

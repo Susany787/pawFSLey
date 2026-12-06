@@ -1,9 +1,11 @@
 import { closeHeartPopoverOnOutsideClick, updateHeartCountdownInDom } from "./components/HeartPill.js";
 import { renderHttpErrorCard } from "./components/HttpErrorCard.js";
-import { resolveHttpError } from "./core/http-status.js";
+import { resolveHttpError } from "./core/error-status.js";
 import { currentRoute, matchRoute, navigate, subscribeRoute } from "./core/router.js";
 import { installButtonSounds } from "./core/sound.js";
-import { load } from "./core/store.js";
+import { cloudMode, api } from "./core/cloud-client.js";
+import { load, hydrateCloudAccount, getActiveAccount, subscribe, waitForCloudSync, retryCloudCheckpoint } from "./core/store.js";
+import { cloudMessage } from "./data/i18n.js";
 import { mountBadgesPage } from "./pages/badges.js";
 import { mountHelpPage } from "./pages/help.js";
 import { mountHomePage } from "./pages/home.js";
@@ -43,7 +45,7 @@ function renderNotFound(path) {
   `;
 }
 
-function renderCrash(error) {
+function renderCrash(error, retry = renderCurrentRoute) {
   const { code, detail } = resolveHttpError(error);
   appEl.innerHTML = `
     <div class="paw-bg" style="display:flex;min-height:100vh;align-items:center;justify-content:center;padding:2.5rem 1rem">
@@ -58,10 +60,10 @@ function renderCrash(error) {
       })}
     </div>
   `;
-  appEl.querySelector("[data-global-retry]")?.addEventListener("click", renderCurrentRoute);
+  appEl.querySelector("[data-global-retry]")?.addEventListener("click", retry);
 }
 
-function renderCurrentRoute() {
+async function renderCurrentRoute() {
   routeAc?.abort();
   routeAc = new AbortController();
   currentPageController = null;
@@ -72,15 +74,47 @@ function renderCurrentRoute() {
 
   try {
     if (name === "welcome") {
-      mountWelcomePage(appEl, routeAc.signal);
+      if (cloudMode && getActiveAccount()) navigate(g.profile ? "/home" : "/setup");
+      else mountWelcomePage(appEl, routeAc.signal);
     } else if (name === "setup") {
-      mountSetupPage(appEl, routeAc.signal);
+      if (cloudMode && !getActiveAccount()) navigate("/");
+      else if (cloudMode && g.profile) navigate("/home");
+      else mountSetupPage(appEl, routeAc.signal);
     } else if (name === "home") {
       if (requireProfile(g)) mountHomePage(appEl, routeAc.signal);
     } else if (name === "map") {
       if (requireProfile(g)) mountMapPage(appEl);
     } else if (name === "level") {
-      if (requireProfile(g)) currentPageController = mountLevelPage(appEl, params.levelId, routeAc.signal);
+      if (requireProfile(g)) {
+        const signal = routeAc.signal;
+        if (cloudMode) {
+          const showSaveError = error => {
+            if (signal.aborted) return;
+            routeAc.abort();
+            currentPageController=null;
+            appEl.innerHTML=renderHttpErrorCard({code:error.status || 503,message:cloudMessage(error),
+              hasRetry:true,retryAttr:"data-checkpoint-retry"});
+            const retry=appEl.querySelector("[data-checkpoint-retry]");
+            retry.onclick=async () => {
+              retry.disabled=true;
+              try { await retryCloudCheckpoint(); }
+              catch {}
+              if (retry.isConnected) renderCurrentRoute();
+            };
+          };
+          const unsub=subscribe(state=>{ if (state.checkpointError) showSaveError(state.checkpointError); });
+          signal.addEventListener("abort",unsub,{once:true});
+          try { await waitForCloudSync(); }
+          catch (error) { showSaveError(error); return; }
+          if (signal.aborted) return;
+        }
+        let run;
+        if (cloudMode && Number(params.levelId) === 1) {
+          try { run = await api("/me/runs", "POST", {kind: "level", levelId: 1}, g.profile.username); }
+          catch (error) { if (!signal.aborted) throw error; }
+        }
+        if (!signal.aborted) currentPageController = mountLevelPage(appEl, params.levelId, signal, run);
+      }
     } else if (name === "practiceIndex") {
       if (requireProfile(g)) mountPracticeIndexPage(appEl);
     } else if (name === "practiceMode") {
@@ -92,7 +126,7 @@ function renderCurrentRoute() {
     } else if (name === "badges") {
       if (requireProfile(g)) mountBadgesPage(appEl);
     } else if (name === "settings") {
-      if (requireProfile(g)) mountSettingsPage(appEl);
+      if (requireProfile(g)) mountSettingsPage(appEl, routeAc.signal);
     } else if (name === "help") {
       if (requireProfile(g)) mountHelpPage(appEl);
     } else {
@@ -116,7 +150,19 @@ window.setInterval(() => {
   }
 }, 1000);
 
-subscribeRoute(renderCurrentRoute);
-installButtonSounds();
-load();
-renderCurrentRoute();
+async function start() {
+  if (cloudMode) {
+    try { hydrateCloudAccount(await api("/me")); }
+    catch (error) {
+      if (error.status === 401) hydrateCloudAccount(null);
+      else {
+        renderCrash(new Error("Cloud session unavailable. Retry to reconnect."), start);
+        return;
+      }
+    }
+  } else load();
+  subscribeRoute(renderCurrentRoute);
+  installButtonSounds();
+  renderCurrentRoute();
+}
+await start();

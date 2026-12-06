@@ -1,5 +1,6 @@
 import { bindAppShell, renderAppShell } from "../components/AppShell.js";
-import { renderHeartCooldownBanner } from "../components/HeartPill.js";
+import { getHeartStatus } from "../components/HeartPill.js";
+import { closeOutOfHeartsModal, openOutOfHeartsModal, refreshOutOfHeartsModal } from "../components/OutOfHearts.js";
 import { mountSignVideo } from "../components/SignVideo.js";
 import {
   MODE_LABEL,
@@ -9,11 +10,14 @@ import {
   renderPlayerAvatar,
   renderSignsRing,
 } from "../components/UiWidgets.js";
+import { api, cloudMode } from "../core/cloud-client.js";
+import { applyActivity, cloudMapState, getActiveAccount } from "../core/store.js";
 import { icons } from "../components/icons.js";
 import { esc } from "../core/html.js";
 import { hrefFor } from "../core/router.js";
 import { DAILY_QUEST_GOAL } from "../core/rules.js";
-import { currentLevelId, getGame } from "../core/store.js";
+import { sfx } from "../core/sound.js";
+import { currentLevelId, getGame, getLevelCheckpoint } from "../core/store.js";
 import { img } from "../data/assets.js";
 import { BADGES, LEVELS, getLevel } from "../data/content.js";
 import { t, tx } from "../data/i18n.js";
@@ -41,10 +45,14 @@ export function mountHomePage(root, signal) {
     const earned = BADGES.filter((b) => g.badges.includes(b.id));
     const shown = [...earned.slice(-4), ...BADGES.filter((b) => !g.badges.includes(b.id))].slice(0, 4);
     const signOfDay = getSignOfDay();
-    const ctaText = g.completedLevels.length > 0 && !allDone ? t("continueBtn") : t("start");
+    const hasCheckpoint = !allDone && Boolean(getLevelCheckpoint(g, level.id));
+    const ctaText = hasCheckpoint
+      ? t("resumeBtn")
+      : g.completedLevels.length > 0 && !allDone
+        ? t("continueBtn")
+        : t("start");
 
     const bodyHtml = `
-      ${renderHeartCooldownBanner(false, "margin-bottom:0.95rem")}
       <div class="home-scrapbook-grid">
         <section class="home-postcard" aria-labelledby="next-stop">
           <span class="postcard-tape postcard-tape--left" aria-hidden="true"></span>
@@ -52,42 +60,55 @@ export function mountHomePage(root, signal) {
 
           <div>
             <div class="home-postcard-photo">
-              <img class="home-scene-img" src="${esc(allDone ? img.scenes[8] : level.scene)}" alt="" draggable="false" />
-              ${allDone ? `<img src="${img.parsley}" alt="Parsley" class="animate-bob" style="position:absolute;bottom:0.5rem;right:1rem;width:6.2rem" />` : ""}
-              <span class="home-day-pill">🐾 ${esc(t("dayOf", { day: level.day }))}</span>
-            </div>
-
-            <div class="home-postcard-body">
-              <span class="home-paw-watermark" aria-hidden="true">${icons.paw("size-full")}</span>
-              <p id="next-stop" class="home-eyebrow">
-                ${allDone ? esc(t("completed")) : `${esc(t("nextStop").replace(/:\s*$/, ""))} · ${esc(t("levelN", { n: level.id }))}`}
-              </p>
-              <h2 class="home-level-heading">
-                ${allDone ? esc(t("allDone")) : esc(tx(level.place))}
-              </h2>
+              <img class="home-scene-img" src="${esc(allDone ? img.home.finalParsleyFound : level.scene)}" alt="" draggable="false" />
               ${
                 !allDone
                   ? `
-                    <div class="home-topic-wrap">
-                      <span class="cel-paw-pill cel-paw-pill--lavender">
-                        <span class="cel-paw-pill-icon" aria-hidden="true">${icons.paw("size-4")}</span>
-                        <span class="cel-paw-pill-inner">${esc(tx(level.topic))}</span>
+                    <div class="home-topic-wrap home-topic-wrap--overlay">
+                      <span class="home-topic-pill">
+                        <img
+                          class="home-topic-pill-paw"
+                          src="${esc(img.home.pawWatermark)}"
+                          alt=""
+                          aria-hidden="true"
+                          draggable="false"
+                        />
+                        <span class="home-topic-pill-inner">
+                          ${esc(tx(level.topic))}
+                        </span>
                       </span>
                     </div>
                   `
                   : ""
               }
-              <p class="home-level-desc">
-                ${esc(allDone ? t("replayAny") : tx(level.description))}
-              </p>
             </div>
+              <div class="home-postcard-body">
+                <img
+                  class="home-paw-watermark"
+                  src="${esc(img.home.pawWatermark)}"
+                  alt=""
+                  draggable="false"
+                />
+
+                <p id="next-stop" class="home-eyebrow">
+                  ${allDone ? esc(t("completed")) : `${esc(t("nextStop").replace(/:\s*$/, ""))} · ${esc(t("levelN", { n: level.id }))}`}
+                </p>
+
+                <h2 class="home-level-heading">
+                  ${allDone ? esc(t("allDone")) : esc(tx(level.place))}
+                </h2>
+
+                <p class="home-level-desc">
+                  ${esc(allDone ? t("replayAny") : tx(level.description))}
+                </p>
+              </div>
           </div>
 
           <div class="home-cta-wrap">
             ${
               allDone
-                ? `<a href="${hrefFor("/map")}" class="cel-btn cel-btn--purple" data-sfx="primary">${PLAY_SVG}<span>${esc(t("replayAny"))}</span></a>`
-                : `<a href="${hrefFor(`/level/${level.id}`)}" class="cel-btn cel-btn--purple" data-sfx="primary">${PLAY_SVG}<span>${esc(ctaText)}</span></a>`
+                ? `<a href="${hrefFor("/map")}" class="cel-btn cel-btn--green home-replay-cta" data-sfx="primary">${icons.rotateCcw("size-5")}<span>${esc(t("replayBtn"))}</span></a>`
+                : `<a href="${hrefFor(`/level/${level.id}`)}" data-home-start-btn class="cel-btn cel-btn--purple" data-sfx="primary">${PLAY_SVG}<span>${esc(ctaText)}</span></a>`
             }
           </div>
         </section>
@@ -108,7 +129,7 @@ export function mountHomePage(root, signal) {
                 ${shown
                   .map((b) => {
                     const has = g.badges.includes(b.id);
-                    const artSrc = has ? img.badges.byId[b.id] || img.badges.badgeEmpty : img.badges.badgeEmpty;
+                    const artSrc = has ? img.badges.byId[b.id] : img.badges.emptyById[b.id];
                     return `
                       <div class="home-badge-slot" title="${esc(tx(b.label))}">
                         <img src="${esc(artSrc)}" alt="${esc(tx(b.label))}" draggable="false" />
@@ -184,14 +205,37 @@ export function mountHomePage(root, signal) {
 
     root.innerHTML = renderAppShell({
       activeRoute: "/home",
-      title: `<span style="white-space:nowrap">${esc(t("hi", { name: g.profile?.nickname ?? "" }))}<img class="home-header-sparkles" src="${esc(img.home.sparkles)}" alt="" draggable="false" /></span>`,
+      title: `<span style="white-space:nowrap">${esc(t("hi", { name: g.profile?.nickname ?? "" }))}</span>`,
       subtitle: t("homeSub"),
-      leadingHtml: `<div style="width:4.2rem;height:4.2rem;flex-shrink:0">${renderPlayerAvatar(undefined, "width:100%;height:100%")}</div>`,
+      leadingHtml: `<div class="home-header-avatar">${renderPlayerAvatar(undefined, "width:100%;height:100%")}</div>`,
       bodyHtml,
     });
-
-    bindAppShell(root, paint);
+    
+    bindAppShell(root, () => {
+      refreshOutOfHeartsModal();
+      paint();
+    });
     bindSpritePressStates(root);
+
+    root.querySelector(".home-replay-cta")?.addEventListener("click", () => {
+      try {
+        if (cloudMode) cloudMapState.set("replay", true);
+        else window.sessionStorage.setItem("pawfsley:mapReplayStart", "1");
+      } catch {
+      }
+    });
+
+    root.querySelector("[data-home-start-btn]")?.addEventListener("click", (e) => {
+      if (getHeartStatus().out) {
+        e.preventDefault();
+        sfx.wrong();
+        openOutOfHeartsModal({
+          continueHref: hrefFor(`/level/${level.id}`),
+          continueLabel: ctaText,
+          dismissLabel: t("goHome"),
+        });
+      }
+    });
 
     root.querySelector("[data-open-sotd]")?.addEventListener("click", () => {
       modalOpen = true;
@@ -216,5 +260,31 @@ export function mountHomePage(root, signal) {
   };
 
   paint();
-  signal.addEventListener("abort", () => videoAc?.abort());
+  if(cloudMode){
+    const account=getActiveAccount();
+    let timer, busy=false;
+    async function refresh(){
+      if(busy || signal.aborted) return;
+      busy=true;
+      clearTimeout(timer);
+      let delay=30000;
+      try {
+        const activity=await api("/me/activity","GET",undefined,account);
+        if(signal.aborted || account!==getActiveAccount()) return;
+        const before=getGame().activity;
+        applyActivity(activity,account);
+        if(before?.quest.date!==activity.quest.date || before.quest.done.length!==activity.quest.done.length ||
+           before.visibleStreak!==activity.visibleStreak) paint();
+        delay=Math.max(1,activity.nextDayAt-activity.serverNow);
+      } catch {}
+      finally {busy=false;if(!signal.aborted) timer=setTimeout(refresh,delay);}
+    }
+    void refresh();
+    window.addEventListener("focus",refresh,{signal});
+    signal.addEventListener("abort",()=>clearTimeout(timer));
+  }
+  signal.addEventListener("abort", () => {
+    videoAc?.abort();
+    closeOutOfHeartsModal();
+  });
 }

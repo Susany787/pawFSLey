@@ -42,18 +42,22 @@ describe("client-side security controls", () => {
       gender: "girl",
       mode: "together",
       email: "  PIP@Example.COM ",
-      authMethod: "email",
+      authMethod: "pawpass",
+      username: "Pip_1",
     });
     assert.deepEqual(clean, {
       mode: "together",
       gender: "girl",
       nickname: "PipSuperLongExpl",
       email: "pip@example.com",
-      authMethod: "email",
+      username: "Pip_1",
+      authMethod: "pawpass",
     });
 
     assert.equal(sanitizeProfile({ nickname: "Pip", gender: "hacker" }), null);
     assert.equal(sanitizeProfile({ nickname: "   ", gender: "boy" }), null);
+    assert.equal(sanitizeProfile({ nickname: "Pip", gender: "boy", username: "bad.name" }).username, undefined);
+    assert.equal(sanitizeProfile({ nickname: "Pip", gender: "boy", authMethod: "unexpected-provider" }).authMethod, undefined);
   });
 
   it("validates stored state against tampering and prototype pollution", () => {
@@ -70,7 +74,17 @@ describe("client-side security controls", () => {
     assert.equal(cleaned.hearts, 5);
     assert.deepEqual(cleaned.completedLevels, [1, 2]);
     assert.deepEqual(cleaned.badges, ["level-1"]);
-    assert.deepEqual(cleaned.settings, { sound: true, theme: "light", lang: "en" });
+    assert.deepEqual(cleaned.settings, { sound: true, lang: "en" });
+    assert.equal(Object.hasOwn(cleaned.settings, "theme"), false);
+
+    const manyIds = Array.from({ length: 159 }, (_, idx) => `sign-${idx + 1}`);
+    const withManySigns = sanitizeStoredState(
+      { learnedSigns: [...manyIds, "invalid-sign"] },
+      DEFAULT_STATE,
+      { validSignIds: new Set(manyIds), maxSigns: manyIds.length },
+    );
+    assert.equal(withManySigns.learnedSigns.length, 159);
+    assert.equal(withManySigns.learnedSigns.includes("invalid-sign"), false);
   });
 
   it("blocks dangerous URL schemes and protocol-relative open redirects", () => {
@@ -119,7 +133,7 @@ describe("HTTP server security hardening", () => {
     await new Promise((resolve) => server.close(resolve));
   });
 
-  it("attaches OWASP security headers to HTML and API responses", async () => {
+  it("attaches security headers to HTML and static responses", async () => {
     const res = await request(port, "GET", "/");
     assert.equal(res.status, 200);
     assert.match(res.headers["content-security-policy"] || "", /script-src 'self'/);
@@ -129,6 +143,10 @@ describe("HTTP server security hardening", () => {
     assert.equal(res.headers["referrer-policy"], "strict-origin-when-cross-origin");
     assert.match(res.headers["permissions-policy"] || "", /camera=\(\)/);
     assert.equal(res.headers["cross-origin-opener-policy"], "same-origin");
+
+    const asset = await request(port, "GET", "/favicon.ico");
+    assert.equal(asset.status, 200);
+    assert.equal(asset.headers["x-content-type-options"], "nosniff");
   });
 
   it("blocks access to dotfiles, source/server files, and path traversal with 403", async () => {
@@ -137,6 +155,25 @@ describe("HTTP server security hardening", () => {
       "/server.js",
       "/package.json",
       "/tests/security.test.js",
+      "/wrangler.jsonc",
+      "/wrangler.phase2d.local.jsonc",
+      "/wrangler.test.local.jsonc",
+      "/.env",
+      "/.env.production",
+      "/.dev.vars",
+      "/.dev.vars.test",
+      "/game.sqlite",
+      "/game.sqlite-wal",
+      "/players.db",
+      "/players.db-shm",
+      "/players.sqlite3-journal",
+      "/test-results/report.json",
+      "/coverage/coverage-final.json",
+      "/scripts/phase2a-demo.mjs",
+      "/worker/api.js",
+      "/worker/media.js",
+      "/scripts/package-static.mjs",
+      "/dist/cloudflare/index.html",
       "/../etc/passwd",
       "/%2e%2e/server.js",
     ]) {
@@ -153,18 +190,7 @@ describe("HTTP server security hardening", () => {
     assert.equal(badStaticMethod.status, 405);
     assert.equal(badStaticMethod.headers.allow, "GET, HEAD");
 
-    const badApiMethod = await request(port, "PUT", "/api/status?code=200");
-    assert.equal(badApiMethod.status, 405);
-    assert.equal(badApiMethod.headers.allow, "GET, HEAD, POST");
-  });
-
-  it("rate limits /api/status requests with 429 and Retry-After", async () => {
-    for (let i = 0; i < 4; i++) {
-      const ok = await request(port, "GET", "/api/status?code=200");
-      assert.equal(ok.status, 200);
-    }
-    const limited = await request(port, "GET", "/api/status?code=200");
-    assert.equal(limited.status, 429);
-    assert.ok(Number(limited.headers["retry-after"]) >= 1);
+    const removedDemo = await request(port, "GET", "/api/status?code=200");
+    assert.equal(removedDemo.status, 404);
   });
 });

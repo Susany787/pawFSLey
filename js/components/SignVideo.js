@@ -16,16 +16,18 @@ export function renderSignTile(sign, extraStyle = "") {
   `;
 }
 
-export function mountSignVideo(container, { sign, caption, image, hotkeys = false }, signal) {
+export function mountSignVideo(container, { sign, caption, image, hotkeys = false, clueLayout = false }, signal) {
   let playing = true;
   let slow = false;
   let progress = 0;
   let rafId = 0;
-  const src = sign?.video;
+  const videos = sign?.videos?.length ? sign.videos : sign?.video ? [sign.video] : [];
+  let activeVariation = 0;
+  let src = videos[activeVariation];
 
   const paint = () => {
     container.innerHTML = `
-      <div class="sv-card">
+      <div class="sv-card ${clueLayout ? "sv-card--clue" : ""}">
         <div class="sv-stage">
           ${src ? `
             <video data-sv-video src="${esc(src)}" autoplay muted playsinline class="sv-video"></video>
@@ -34,8 +36,18 @@ export function mountSignVideo(container, { sign, caption, image, hotkeys = fals
             <span class="sv-status-tag">${esc(t("videoSoon"))}</span>
             ${sign ? `<span data-sv-emoji class="sv-hero-emoji ${playing ? "animate-wiggle" : ""}" aria-hidden="true">${esc(sign.emoji)}</span>` : ""}
           `}
-          ${caption ? `<span class="sv-caption">${esc(caption)}</span>` : ""}
+          ${caption ? `<span class="${clueLayout ? "sv-clue-caption" : "sv-caption"}">${esc(caption)}</span>` : ""}
         </div>
+
+        ${videos.length > 1 ? `
+          <div style="display:flex;justify-content:center;flex-wrap:wrap;gap:0.5rem;padding:0.5rem">
+            ${videos.map((_, index) => `
+              <button type="button" data-sv-variation="${index}" aria-pressed="${index === activeVariation}" class="sv-ctrl-pill ${index === activeVariation ? "is-active" : ""}">
+                Variation ${index + 1}
+              </button>
+            `).join("")}
+          </div>
+        ` : ""}
 
         <div class="sv-scrub-row" aria-hidden="true">
           <div class="sv-scrub-track">
@@ -51,7 +63,7 @@ export function mountSignVideo(container, { sign, caption, image, hotkeys = fals
             ${playing ? icons.pause("size-5") : icons.play("size-5", true)}
           </button>
           <button type="button" data-sv-slow aria-pressed="${slow}" class="sv-ctrl-pill ${slow ? "is-active" : ""}">
-            ${icons.snail("size-4")} <span>${esc(t("slowMo"))}${slow ? " 0.5×" : ""}</span>
+            ${icons.snail("size-4")} <span>${esc(t("slowMo"))}</span>
           </button>
         </div>
       </div>
@@ -71,6 +83,23 @@ export function mountSignVideo(container, { sign, caption, image, hotkeys = fals
       });
     }
 
+    container.querySelectorAll("[data-sv-variation]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = Number(btn.getAttribute("data-sv-variation"));
+
+        if (!Number.isInteger(target) || target < 0 || target >= videos.length || target === activeVariation) return;
+
+        container.querySelector("[data-sv-video]")?.pause();
+        cancelAnimationFrame(rafId);
+
+        activeVariation = target;
+        src = videos[activeVariation];
+        progress = 0;
+        playing = true;
+
+        paint();
+      });
+    });
     container.querySelector("[data-sv-replay]")?.addEventListener("click", replay);
     container.querySelector("[data-sv-toggle]")?.addEventListener("click", togglePlay);
     container.querySelector("[data-sv-slow]")?.addEventListener("click", () => {
@@ -94,7 +123,6 @@ export function mountSignVideo(container, { sign, caption, image, hotkeys = fals
     if (slowBtn) {
       slowBtn.setAttribute("aria-pressed", String(slow));
       slowBtn.classList.toggle("is-active", slow);
-      slowBtn.innerHTML = `${icons.snail("size-4")} <span>${esc(t("slowMo"))}${slow ? " 0.5×" : ""}</span>`;
     }
   };
 

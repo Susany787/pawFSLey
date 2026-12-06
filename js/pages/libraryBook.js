@@ -32,14 +32,9 @@ export function mountLibraryBookPage(root, levelIdParam, signal) {
   root.innerHTML = renderGameFrame({
     closeTo: "/library",
     showHearts: false,
-    bodyHtml: `
-      <div style="margin:0 auto 1.25rem;max-width:72rem">
-        <p style="font-size:0.875rem;font-weight:700;text-transform:uppercase;color:var(--heart-ink)">${esc(t("levelN", { n: level.id }))}</p>
-        <h1 class="font-display" style="font-size:2rem;font-weight:800;color:var(--ink)">${esc(tx(level.place))} · ${esc(tx(level.topic))}</h1>
-      </div>
-      <div data-lib-viewer></div>
-    `,
+    modeTag: `${t("levelN", { n: level.id })} · ${tx(level.place)}`,
+    bodyHtml: `<div class="gp-stage" data-lib-viewer></div>`,
   });
 
-  mountLessonViewer(root.querySelector("[data-lib-viewer]"), { signs: level.signs }, signal);
+  mountLessonViewer(root.querySelector("[data-lib-viewer]"), { signs: level.signs, groups: level.libraryGroups, restrictNavigation: false }, signal);
 }

@@ -1,5 +1,3 @@
-/** Pure game rules for PawFSLey (hearts, cooldown, streaks, quizzes, progression). */
-
 export const MAX_HEARTS = 5;
 export const COOLDOWN_MS = 3 * 60 * 1000;
 export const CLUE_MIN_HEARTS = 2;
@@ -8,22 +6,36 @@ export const QUIZ_LENGTH = 5;
 export const DAILY_QUEST_GOAL = 3;
 
 export function settleHearts(h, now) {
-  if (h.restoreAt !== null && now >= h.restoreAt) {
-    return { hearts: MAX_HEARTS, restoreAt: null };
+  if (h.hearts >= MAX_HEARTS) {
+    return h.restoreAt === null ? h : { hearts: MAX_HEARTS, restoreAt: null };
   }
-  return h;
+  if (h.restoreAt === null) {
+    return { hearts: h.hearts, restoreAt: now + COOLDOWN_MS };
+  }
+  if (now < h.restoreAt) return h;
+
+  const gained = Math.floor((now - h.restoreAt) / COOLDOWN_MS) + 1;
+  const hearts = Math.min(MAX_HEARTS, h.hearts + gained);
+  const restoreAt = hearts >= MAX_HEARTS ? null : h.restoreAt + gained * COOLDOWN_MS;
+  return { hearts, restoreAt };
 }
 
 export function loseHeart(h, now) {
   const cur = settleHearts(h, now);
   if (cur.hearts <= 0) return cur;
   const hearts = cur.hearts - 1;
-  return { hearts, restoreAt: hearts === 0 ? now + COOLDOWN_MS : null };
+  const restoreAt = cur.restoreAt !== null ? cur.restoreAt : now + COOLDOWN_MS;
+  return { hearts, restoreAt };
 }
 
 export function carryIntoClue(h, now) {
   const cur = settleHearts(h, now);
-  if (cur.hearts < CLUE_MIN_HEARTS) return { hearts: CLUE_MIN_HEARTS, restoreAt: null };
+  if (cur.hearts < CLUE_MIN_HEARTS) {
+    return {
+      hearts: CLUE_MIN_HEARTS,
+      restoreAt: cur.restoreAt !== null ? cur.restoreAt : now + COOLDOWN_MS,
+    };
+  }
   return cur;
 }
 

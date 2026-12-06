@@ -5,26 +5,70 @@ import { currentLang, t, tx } from "../data/i18n.js";
 import { mountSignVideo, renderSignTile } from "./SignVideo.js";
 import { icons } from "./icons.js";
 
-function renderFeedback(status, practice, answer) {
-  if (status === "idle") return "";
-  const msg = status === "correct" ? `${t("correct")} 🎉` : practice ? t("wrongPractice") : t("wrong");
-  const tone = status === "correct" ? "is-correct" : "is-wrong";
-  return `
-    <p role="status" aria-live="polite" class="qv-feedback ${tone}">
-      ${esc(msg)}
-      ${status === "wrong" && answer ? `<span class="sr-only"> ${esc(answer)}</span>` : ""}
-    </p>
-  `;
-}
+function renderDockBar({ status, practice, leftIdleHtml, canCheck, locked, isMatch = false }) {
+  const toneCls = status === "correct" ? "is-correct" : status === "wrong" ? "is-wrong" : "is-idle";
 
-function renderActionBtn({ status, canCheck, locked }) {
+  let leftHtml = leftIdleHtml;
   if (status === "correct") {
-    return `<button type="button" data-qv-next class="cel-btn cel-btn--mint qv-cta-btn" autofocus><span>${esc(t("next"))}</span> ${icons.arrowRight("size-5")}</button>`;
+    leftHtml = `
+      <div class="qv-dock-feedback is-correct" role="status" aria-live="polite">
+        <span class="qv-dock-badge is-correct" aria-hidden="true">${icons.check("size-5")}</span>
+        <div class="qv-dock-copy">
+          <strong class="qv-dock-heading">${esc(t("correct"))}</strong>
+          <span class="qv-dock-sub">${esc(isMatch ? t("dockMatchDoneSub") : t("dockCorrectSub"))}</span>
+        </div>
+      </div>
+    `;
+  } else if (status === "wrong") {
+    leftHtml = `
+      <div class="qv-dock-feedback is-wrong" role="status" aria-live="polite">
+        <span class="qv-dock-badge is-wrong" aria-hidden="true">${icons.x("size-5")}</span>
+        <div class="qv-dock-copy">
+          <strong class="qv-dock-heading">${esc(t("notQuite"))}</strong>
+          <span class="qv-dock-sub">${esc(practice ? t("dockWrongPracticeSub") : t("dockWrongSub"))}</span>
+        </div>
+      </div>
+    `;
   }
-  if (status === "wrong") {
-    return `<button type="button" data-qv-retry class="cel-btn cel-btn--purple qv-cta-btn" ${locked ? "disabled" : ""}>${icons.rotateCcw("size-5")} <span>${esc(t("tryAgain"))}</span></button>`;
+
+  let rightHtml = "";
+  if (isMatch && status !== "wrong") {
+    rightHtml = `
+      <button type="button" data-mp-next class="cel-btn cel-btn--teal qv-dock-cta" ${status === "correct" ? "" : "disabled"}>
+        <span>${esc(status === "correct" ? t("continueBtn") : t("next"))}</span>
+        ${icons.arrowRight("size-5")}
+      </button>
+    `;
+  } else if (status === "correct") {
+    rightHtml = `
+      <button type="button" data-qv-next class="cel-btn cel-btn--teal qv-dock-cta">
+        <span>${esc(t("continueBtn"))}</span>
+        ${icons.arrowRight("size-5")}
+      </button>
+    `;
+  } else if (status === "wrong") {
+    rightHtml = `
+      <button type="button" data-qv-retry class="cel-btn cel-btn--coral qv-dock-cta" ${locked ? "disabled" : ""}>
+        ${icons.rotateCcw("size-5")}
+        <span>${esc(t("tryAgain"))}</span>
+      </button>
+    `;
+  } else {
+    rightHtml = `
+      <button type="button" data-qv-check class="cel-btn cel-btn--teal qv-dock-cta" ${!canCheck || locked ? "disabled" : ""}>
+        <span>${esc(t("check"))}</span>
+      </button>
+    `;
   }
-  return `<button type="button" data-qv-check class="cel-btn cel-btn--purple qv-cta-btn" ${!canCheck ? "disabled" : ""}><span>${esc(t("check"))}</span></button>`;
+
+  return `
+    <footer class="qv-dock-bar ${toneCls}">
+      <div class="qv-dock-inner">
+        <div class="qv-dock-left">${leftHtml}</div>
+        <div class="qv-dock-right">${rightHtml}</div>
+      </div>
+    </footer>
+  `;
 }
 
 function renderMcOptionCard({ index, state, label, disabled }) {
@@ -37,18 +81,35 @@ function renderMcOptionCard({ index, state, label, disabled }) {
         : state === "wrong"
           ? "is-wrong animate-shake"
           : "";
+  const rightMark =
+    state === "selected" || state === "correct"
+      ? `<span class="qv-selected-mark ${state === "correct" ? "is-correct" : ""}" aria-hidden="true">${icons.check("size-4")}</span>`
+      : state === "wrong"
+        ? `<span class="qv-selected-mark is-wrong" aria-hidden="true">${icons.x("size-4")}</span>`
+        : "";
   return `
-    <button type="button" data-qv-opt="${index}" ${disabled ? "disabled" : ""} aria-pressed="${state === "selected"}" class="qv-choice-card ${stateCls}">
-      <span class="qv-num-badge qv-num-badge--${i}" aria-hidden="true">
-        ${state === "correct" ? icons.check("size-4") : state === "wrong" ? icons.x("size-4") : index + 1}
-      </span>
+    <button type="button" data-qv-opt="${index}" ${disabled ? "disabled" : ""} aria-pressed="${state === "selected"}" class="qv-choice-card qv-tone--${i} ${stateCls}">
+      <span class="qv-num-badge qv-num-badge--${i}" aria-hidden="true">${index + 1}</span>
       <span class="qv-choice-label">${esc(label)}</span>
-      ${state === "selected" ? `<span class="qv-selected-mark" aria-hidden="true">${icons.check("size-4")}</span>` : ""}
+      ${rightMark}
     </button>
   `;
 }
 
-export function mountQuestionView(container, { q, practice, onWrong, onCorrect, onNext, isLocked }, signal) {
+export function mountQuestionView(container, { q, practice, onWrong, onCorrect, onNext, onMatchPair, onAnswer, isLocked }, signal) {
+  let refreshAfterAnswer=()=>{};
+  const notifyAnswer=(callback,answer)=>{
+    const result=callback?.(answer);
+    if (result && typeof result.then==="function") result.then(()=>refreshAfterAnswer(),()=>refreshAfterAnswer());
+  };
+  function showChecking() {
+    for (const button of container.querySelectorAll("[data-qv-check],[data-qv-opt],[data-mp-sign],[data-mp-word],[data-bc-slot],[data-bc-id],[data-bc-clear]")) button.disabled=true;
+    const hint=container.querySelector(".qv-dock-left");
+    if (hint) {
+      hint.setAttribute("role","status");
+      hint.textContent=t("cloudCheckingAnswer");
+    }
+  }
   let innerAc = null;
   const cleanupInner = () => {
     innerAc?.abort();
@@ -56,9 +117,6 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
     return signal ? AbortSignal.any([signal, innerAc.signal]) : innerAc.signal;
   };
 
-  /* ──────────────────────────────────────────────────────────────────────────
-   * 1 & 2. NAME THE SIGN  &  SIGN SELECTION
-   * ────────────────────────────────────────────────────────────────────────── */
   if (q.kind === "name-the-sign" || q.kind === "sign-selection") {
     let selected = null;
     let status = "idle";
@@ -75,14 +133,28 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
     };
     const check = () => {
       if (!selected || status !== "idle") return;
-      if (selected === q.sign.id) {
+      const answer={type:"choice",value:selected};
+      const applyResult=correct=>{
+        status=correct ? "correct" : "wrong";
+        sfx[correct ? "correct" : "wrong"]();
+        paint();
+      };
+      if (onAnswer) {
+        status="pending"; showChecking();
+        Promise.resolve(onAnswer(answer)).then(result=>{
+          if (signal?.aborted) return;
+          if (result && typeof result.correct==="boolean") applyResult(result.correct);
+          else { status="idle"; selected=null; paint(); }
+        },()=>{ status="idle"; selected=null; paint(); });
+        return;
+      } else if (selected === q.sign.id) {
         status = "correct";
         sfx.correct();
-        onCorrect();
+        notifyAnswer(onCorrect,answer);
       } else {
         status = "wrong";
         sfx.wrong();
-        onWrong();
+        notifyAnswer(onWrong,answer);
       }
       paint();
     };
@@ -99,10 +171,11 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
       return "selected";
     };
 
+    const keysHintHtml = `<span class="qv-dock-hint">${esc(t("dockKeysHint"))}</span>`;
+
     const paint = () => {
       const locked = isLocked?.() ?? false;
 
-      // Preserve live SignVideo DOM element on selection updates so the sign animation does not restart
       if (isName && videoMounted && container.querySelector("[data-qv-opts]")) {
         const optsWrap = container.querySelector("[data-qv-opts]");
         const ctrlWrap = container.querySelector("[data-qv-ctrl]");
@@ -117,10 +190,13 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
               }),
             )
             .join("");
-          ctrlWrap.innerHTML = `
-            ${renderFeedback(status, practice)}
-            <div class="qv-action-row">${renderActionBtn({ status, canCheck: !!selected, locked })}</div>
-          `;
+          ctrlWrap.innerHTML = renderDockBar({
+            status,
+            practice,
+            leftIdleHtml: keysHintHtml,
+            canCheck: !!selected,
+            locked,
+          });
           bindHandlers();
           return;
         }
@@ -132,76 +208,96 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
 
       container.innerHTML = isName
         ? `
-          <div class="qv-shell qv-shell--name">
-            <header class="qv-head">
-              <h2 class="qv-title">${esc(t("qNameTheSign"))}</h2>
-            </header>
+          <div class="qv-shell qv-shell--docked qv-shell--name">
+            <div class="qv-stage-main">
+              <header class="qv-head">
+                <h2 class="qv-title">${esc(t("qNameTheSign"))}</h2>
+              </header>
 
-            <div class="qv-video-wrap" data-qv-video></div>
+              <div class="qv-name-layout">
+                <div class="qv-video-wrap" data-qv-video></div>
 
-            <div class="qv-choice-grid" data-qv-opts>
-              ${q.options
-                .map((o, i) =>
-                  renderMcOptionCard({
-                    index: i,
-                    state: stateOf(o),
-                    label: tx(o.word),
-                    disabled: status !== "idle",
-                  }),
-                )
-                .join("")}
+                <div class="qv-choice-grid" data-qv-opts>
+                  ${q.options
+                    .map((o, i) =>
+                      renderMcOptionCard({
+                        index: i,
+                        state: stateOf(o),
+                        label: tx(o.word),
+                        disabled: status !== "idle",
+                      }),
+                    )
+                    .join("")}
+                </div>
+              </div>
             </div>
 
-            <div class="qv-footer" data-qv-ctrl>
-              ${renderFeedback(status, practice)}
-              <div class="qv-action-row">${renderActionBtn({ status, canCheck: !!selected, locked })}</div>
+            <div class="qv-dock-host" data-qv-ctrl>
+              ${renderDockBar({
+                status,
+                practice,
+                leftIdleHtml: keysHintHtml,
+                canCheck: !!selected,
+                locked,
+              })}
             </div>
           </div>
         `
         : `
-          <div class="qv-shell qv-shell--select">
-            <header class="qv-head">
-              <h2 class="qv-title">
-                <span>${esc(tl ? "Aling senyas ang" : "Which sign means")}</span>
-                <span class="qv-word-pill">“${esc(targetWord)}”</span><span>?</span>
-              </h2>
-            </header>
+          <div class="qv-shell qv-shell--docked qv-shell--select">
+            <div class="qv-stage-main">
+              <header class="qv-head">
+                <h2 class="qv-title">
+                  <span>${esc(tl ? "Aling senyas ang" : "Which sign means")}</span>
+                  <span class="qv-word-pill">“${esc(targetWord)}”</span><span>?</span>
+                </h2>
+              </header>
 
-            <div class="qv-sign-grid">
-              ${q.options
-                .map((o, i) => {
-                  const st = stateOf(o);
-                  const stateCls =
-                    st === "selected"
-                      ? "is-selected"
-                      : st === "correct"
-                        ? "is-correct animate-pop"
+              <div class="qv-sign-grid">
+                ${q.options
+                  .map((o, i) => {
+                    const st = stateOf(o);
+                    const stateCls =
+                      st === "selected"
+                        ? "is-selected"
+                        : st === "correct"
+                          ? "is-correct animate-pop"
+                          : st === "wrong"
+                            ? "is-wrong animate-shake"
+                            : "";
+                    const markHtml =
+                      st === "selected" || st === "correct"
+                        ? `<span class="qv-sign-check" aria-hidden="true">${icons.check("size-4")}</span>`
                         : st === "wrong"
-                          ? "is-wrong animate-shake"
+                          ? `<span class="qv-sign-check is-wrong" aria-hidden="true">${icons.x("size-4")}</span>`
                           : "";
-                  return `
-                    <button
-                      type="button"
-                      data-qv-opt="${i}"
-                      ${status !== "idle" ? "disabled" : ""}
-                      aria-pressed="${st === "selected"}"
-                      aria-label="Option ${i + 1}"
-                      class="qv-sign-card ${stateCls}"
-                    >
-                      <span class="qv-sign-num qv-num-badge qv-num-badge--${i % 4}" aria-hidden="true">
-                        ${st === "correct" ? icons.check("size-4") : st === "wrong" ? icons.x("size-4") : i + 1}
-                      </span>
-                      ${st === "selected" || st === "correct" ? `<span class="qv-sign-check" aria-hidden="true">${icons.check("size-4")}</span>` : ""}
-                      ${renderSignTile(o)}
-                    </button>
-                  `;
-                })
-                .join("")}
+                    return `
+                      <button
+                        type="button"
+                        data-qv-opt="${i}"
+                        ${status !== "idle" ? "disabled" : ""}
+                        aria-pressed="${st === "selected"}"
+                        aria-label="Option ${i + 1}"
+                        class="qv-sign-card qv-tone--${i % 4} ${stateCls}"
+                      >
+                        <span class="qv-sign-num qv-num-badge qv-num-badge--${i % 4}" aria-hidden="true">${i + 1}</span>
+                        ${markHtml}
+                        ${renderSignTile(o)}
+                      </button>
+                    `;
+                  })
+                  .join("")}
+              </div>
             </div>
 
-            <div class="qv-footer">
-              ${renderFeedback(status, practice)}
-              <div class="qv-action-row">${renderActionBtn({ status, canCheck: !!selected, locked })}</div>
+            <div class="qv-dock-host" data-qv-ctrl>
+              ${renderDockBar({
+                status,
+                practice,
+                leftIdleHtml: keysHintHtml,
+                canCheck: !!selected,
+                locked,
+              })}
             </div>
           </div>
         `;
@@ -225,6 +321,7 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
       container.querySelector("[data-qv-next]")?.addEventListener("click", onNext);
     };
 
+    refreshAfterAnswer=paint;
     paint();
     window.addEventListener(
       "keydown",
@@ -237,7 +334,7 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
         if (e.key === "Enter") {
           if (status === "idle") check();
           else if (status === "correct") onNext();
-          else if (!(isLocked?.() ?? false)) retry();
+          else if (status === "wrong" && !(isLocked?.() ?? false)) retry();
         }
       },
       { signal },
@@ -246,117 +343,142 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
     return;
   }
 
-  /* ──────────────────────────────────────────────────────────────────────────
-   * 3. MATCH PAIRS
-   * ────────────────────────────────────────────────────────────────────────── */
   if (q.kind === "match-pairs") {
     const signs = shuffle(q.pairs);
     const words = shuffle(q.pairs);
     let pickedSign = null;
-    let matched = [];
+    let matched = Array.isArray(q.matchedIds) ? [...q.matchedIds] : [];
     let miss = null;
 
     const tryWord = (id) => {
       const locked = isLocked?.() ?? false;
-      if (!pickedSign || matched.includes(id) || locked) return;
-      if (id === pickedSign) {
+      if (!pickedSign || matched.includes(id) || locked || miss !== null) return;
+
+      const signId=pickedSign;
+      if (onAnswer) {
+        Promise.resolve(onAnswer({type:"match",signId,wordId:id})).then(result=>{
+          if (signal?.aborted) return;
+          if (result && typeof result.correct==="boolean") {
+            pickedSign=null;
+            sfx[result.correct ? "correct" : "wrong"]();
+            if (result.correct) matched=[...matched,signId];
+            else miss=id;
+          } else pickedSign=signId;
+          paint();
+        },()=>{ pickedSign=signId; paint(); });
+        showChecking();
+        return;
+      }
+      if (id === signId) {
         sfx.correct();
-        matched = [...matched, id];
+        matched = [...matched, signId];
         pickedSign = null;
-        if (matched.length === q.pairs.length) onCorrect();
+        if (onMatchPair) notifyAnswer(onMatchPair,{type:"match",signId,wordId:id});
+        else if (matched.length === q.pairs.length) notifyAnswer(onCorrect,{type:"matches",value:[...matched]});
         paint();
       } else {
+        const signId = pickedSign;
         sfx.wrong();
         miss = id;
         pickedSign = null;
-        onWrong();
+        notifyAnswer(onWrong,{type:"match",signId,wordId:id});
         paint();
-        window.setTimeout(() => {
-          miss = null;
-          if (!signal?.aborted) paint();
-        }, 450);
       }
+    };
+
+    const retry = () => {
+      if ((isLocked?.() ?? false) || miss === null) return;
+
+      miss = null;
+      pickedSign = null;
+      paint();
     };
 
     const paint = () => {
       const locked = isLocked?.() ?? false;
       const done = matched.length === q.pairs.length;
       const tl = currentLang() === "tl";
+      const dockStatus = done ? "correct" : miss ? "wrong" : "idle";
 
       container.innerHTML = `
-        <div class="qv-shell qv-shell--match">
-          <header class="qv-head">
-            <div class="qv-head-row">
-              <h2 class="qv-title">${esc(t("qMatchPairs"))}</h2>
-              <span class="qv-match-pill tabular-nums">${matched.length} / ${q.pairs.length} ${esc(tl ? "tugma" : "matched")}</span>
-            </div>
-          </header>
-
-          <div class="qv-match-grid">
-            <div class="qv-match-col">
-              <span class="qv-col-label">${esc(tl ? "1. Pumili ng Senyas" : "1. Pick a Sign")}</span>
-              <div class="qv-match-stack">
-                ${signs
-                  .map((s, i) => {
-                    const isMatched = matched.includes(s.id);
-                    const isPicked = pickedSign === s.id;
-                    const cls = isMatched ? "is-matched" : isPicked ? "is-selected" : "";
-                    return `
-                      <button
-                        type="button"
-                        data-mp-sign="${esc(s.id)}"
-                        ${isMatched || locked ? "disabled" : ""}
-                        aria-pressed="${isPicked}"
-                        aria-label="Sign ${i + 1}${isMatched ? `: ${esc(tx(s.word))}` : ""}"
-                        class="qv-match-sign ${cls}"
-                      >
-                        <span class="qv-num-badge qv-num-badge--${i % 4}" aria-hidden="true">
-                          ${isMatched ? icons.check("size-4") : i + 1}
-                        </span>
-                        <div class="qv-match-thumb">${renderSignTile(s)}</div>
-                      </button>
-                    `;
-                  })
-                  .join("")}
+        <div class="qv-shell qv-shell--docked qv-shell--match">
+          <div class="qv-stage-main">
+            <header class="qv-head">
+              <div class="qv-head-row">
+                <h2 class="qv-title">${esc(t("qMatchPairs"))}</h2>
               </div>
-            </div>
+            </header>
 
-            <div class="qv-match-col">
-              <span class="qv-col-label">${esc(tl ? "2. Piliin ang Salita" : "2. Pick its Word")}</span>
-              <div class="qv-match-stack">
-                ${words
-                  .map((w) => {
-                    const isMatched = matched.includes(w.id);
-                    const isMiss = !isMatched && miss === w.id;
-                    const isReady = !!pickedSign && !isMatched && !locked;
-                    const cls = isMatched
-                      ? "is-matched animate-pop"
-                      : isMiss
-                        ? "is-wrong animate-shake"
-                        : isReady
-                          ? "is-ready"
-                          : "";
-                    return `
-                      <button
-                        type="button"
-                        data-mp-word="${esc(w.id)}"
-                        ${isMatched || !pickedSign || locked ? "disabled" : ""}
-                        class="qv-match-word ${cls}"
-                      >
-                        ${isMatched ? `<span class="qv-word-check" aria-hidden="true">${icons.check("size-5")}</span>` : ""}
-                        <span>${esc(tx(w.word))}</span>
-                      </button>
-                    `;
-                  })
-                  .join("")}
+            <div class="qv-match-grid">
+              <div class="qv-match-col">
+                <span class="qv-col-label">${esc(tl ? "1. Pumili ng Senyas" : "1. Pick a Sign")}</span>
+                <div class="qv-match-stack">
+                  ${signs
+                    .map((s, i) => {
+                      const isMatched = matched.includes(s.id);
+                      const isPicked = pickedSign === s.id;
+                      const cls = isMatched ? "is-matched" : isPicked ? "is-selected" : "";
+                      return `
+                        <button
+                          type="button"
+                          data-mp-sign="${esc(s.id)}"
+                          ${isMatched || locked || miss !== null ? "disabled" : ""}
+                          aria-pressed="${isPicked}"
+                          aria-label="Sign ${i + 1}${isMatched ? `: ${esc(tx(s.word))}` : ""}"
+                          class="qv-match-sign ${cls}"
+                        >
+                          <span class="qv-num-badge qv-num-badge--match-${i % 4}" aria-hidden="true">${i + 1}</span>
+                          <div class="qv-match-thumb">${renderSignTile(s)}</div>
+                          ${isMatched || isPicked ? `<span class="qv-match-check" aria-hidden="true">${icons.check("size-4")}</span>` : ""}
+                        </button>
+                      `;
+                    })
+                    .join("")}
+                </div>
+              </div>
+
+              <div class="qv-match-col">
+                <span class="qv-col-label">${esc(tl ? "2. Piliin ang Salita" : "2. Pick its Word")}</span>
+                <div class="qv-match-stack">
+                  ${words
+                    .map((w) => {
+                      const isMatched = matched.includes(w.id);
+                      const isMiss = !isMatched && miss === w.id;
+                      const isReady = !!pickedSign && !isMatched && !locked;
+                      const cls = isMatched
+                        ? "is-matched animate-pop"
+                        : isMiss
+                          ? "is-wrong animate-shake"
+                          : isReady
+                            ? "is-ready"
+                            : "";
+                      return `
+                        <button
+                          type="button"
+                          data-mp-word="${esc(w.id)}"
+                          ${isMatched || !pickedSign || locked || miss !== null ? "disabled" : ""}
+                          class="qv-match-word ${cls}"
+                        >
+                          <span class="qv-match-word-text">${esc(tx(w.word))}</span>
+                          ${isMatched ? `<span class="qv-match-check" aria-hidden="true">${icons.check("size-4")}</span>` : ""}
+                        </button>
+                      `;
+                    })
+                    .join("")}
+                </div>
               </div>
             </div>
           </div>
 
-          <div class="qv-footer">
-            ${miss ? renderFeedback("wrong", practice) : ""}
-            ${done ? renderFeedback("correct", practice) : ""}
-            ${done ? `<div class="qv-action-row"><button type="button" data-mp-next class="cel-btn cel-btn--mint qv-cta-btn" autofocus><span>${esc(t("next"))}</span> ${icons.arrowRight("size-5")}</button></div>` : ""}
+          <div class="qv-dock-host">
+            ${renderDockBar({
+              status: dockStatus,
+              practice,
+              leftIdleHtml: `<span class="qv-dock-hint">${esc(t("matchHow"))}</span>`,
+              canCheck: done,
+              locked,
+              isMatch: true,
+            })}
           </div>
         </div>
       `;
@@ -372,8 +494,10 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
         btn.addEventListener("click", () => tryWord(btn.getAttribute("data-mp-word")));
       });
       container.querySelector("[data-mp-next]")?.addEventListener("click", onNext);
+      container.querySelector("[data-qv-retry]")?.addEventListener("click", retry);
     };
 
+    refreshAfterAnswer=paint;
     paint();
     window.addEventListener(
       "keydown",
@@ -382,7 +506,12 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
           if (e.key === "Enter") return;
         }
         const n = Number(e.key);
-        if (n >= 1 && n <= 4) {
+        if (
+          n >= 1 &&
+          n <= 4 &&
+          miss === null &&
+          !(isLocked?.() ?? false)
+        ) {
           const s = signs[n - 1];
           if (s && !matched.includes(s.id)) {
             sfx.tap();
@@ -390,16 +519,17 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
             paint();
           }
         }
-        if (e.key === "Enter" && matched.length === q.pairs.length) onNext();
+
+        if (e.key === "Enter") {
+          if (miss !== null) retry();
+          else if (matched.length === q.pairs.length) onNext();
+        }
       },
       { signal },
     );
     return;
   }
 
-  /* ──────────────────────────────────────────────────────────────────────────
-   * 4. BUILD A CONVERSATION
-   * ────────────────────────────────────────────────────────────────────────── */
   let bank = shuffle(q.sequence);
   if (bank.length > 1 && bank.every((s, idx) => s.id === q.sequence[idx]?.id)) {
     bank = [...bank.slice(1), bank[0]];
@@ -421,14 +551,28 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
   };
   const check = () => {
     if (order.length !== q.sequence.length || status !== "idle") return;
-    if (order.every((id, i) => id === q.sequence[i]?.id)) {
+    const answer={type:"sequence",value:[...order]};
+    const applyResult=correct=>{
+      status=correct ? "correct" : "wrong";
+      sfx[correct ? "correct" : "wrong"]();
+      paint();
+    };
+    if (onAnswer) {
+      status="pending"; showChecking();
+      Promise.resolve(onAnswer(answer)).then(result=>{
+        if (signal?.aborted) return;
+        if (result && typeof result.correct==="boolean") applyResult(result.correct);
+        else { status="idle"; order=[]; paint(); }
+      },()=>{ status="idle"; order=[]; paint(); });
+      return;
+    } else if (order.every((id, i) => id === q.sequence[i]?.id)) {
       status = "correct";
       sfx.correct();
-      onCorrect();
+      notifyAnswer(onCorrect,answer);
     } else {
       status = "wrong";
       sfx.wrong();
-      onWrong();
+      notifyAnswer(onWrong,answer);
     }
     paint();
   };
@@ -442,77 +586,87 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
     const locked = isLocked?.() ?? false;
     const tl = currentLang() === "tl";
 
+    const clearBtnHtml = `
+      <button type="button" data-bc-clear class="qv-btn-secondary qv-dock-clear" ${order.length === 0 ? "disabled" : ""}>
+        ${icons.rotateCcw("size-4")} <span>${esc(t("clear"))}</span>
+      </button>
+    `;
+
     container.innerHTML = `
-      <div class="qv-shell qv-shell--build">
-        <header class="qv-head qv-head--build">
-          <span class="qv-eyebrow">${esc(t("qBuildConversation"))}</span>
-          <h2 class="qv-phrase-pill">“${esc(tx(q.meaning))}”</h2>
-        </header>
+      <div class="qv-shell qv-shell--docked qv-shell--build">
+        <div class="qv-stage-main">
+          <header class="qv-head qv-head--build">
+            <span class="qv-eyebrow">${esc(t("qBuildConversation"))}</span>
+            <h2 class="qv-phrase-pill">“${esc(tx(q.meaning))}”</h2>
+          </header>
 
-        <div class="qv-slots-tray" aria-label="Your answer">
-          ${q.sequence
-            .map((_, i) => {
-              const s = order[i] ? q.sequence.find((x) => x.id === order[i]) : undefined;
-              const toneCls = s
-                ? status === "correct"
-                  ? "is-correct animate-pop"
-                  : status === "wrong"
-                    ? "is-wrong animate-shake"
-                    : "is-filled"
-                : "is-empty";
-              if (s) {
+          <div class="qv-slots-tray" aria-label="Your answer">
+            ${q.sequence
+              .map((_, i) => {
+                const s = order[i] ? q.sequence.find((x) => x.id === order[i]) : undefined;
+                const toneCls = s
+                  ? status === "correct"
+                    ? "is-correct animate-pop"
+                    : status === "wrong"
+                      ? "is-wrong animate-shake"
+                      : "is-filled"
+                  : "is-empty";
+                if (s) {
+                  return `
+                    <button
+                      type="button"
+                      data-bc-slot="${i}"
+                      ${status !== "idle" ? "disabled" : ""}
+                      class="qv-slot-card ${toneCls}"
+                      title="${esc(tl ? "I-tap para ibalik" : "Tap to return")}"
+                      aria-label="${esc(status === "correct" ? tx(s.word) : `${tl ? "Puwesto" : "Slot"} ${i + 1} (${tl ? "I-tap para ibalik" : "Tap to remove"})`)}"
+                    >
+                      ${status === "idle" ? `<span class="qv-slot-remove" aria-hidden="true">${icons.x("size-3")}</span>` : ""}
+                      ${renderSignTile(s)}
+                      ${status === "correct" ? `<span class="qv-slot-word">${esc(tx(s.word))}</span>` : ""}
+                    </button>
+                  `;
+                }
                 return `
-                  <button
-                    type="button"
-                    data-bc-slot="${i}"
-                    ${status !== "idle" ? "disabled" : ""}
-                    class="qv-slot-card ${toneCls}"
-                    title="${esc(tl ? "I-tap para alisin" : "Tap to remove")}"
-                  >
-                    ${renderSignTile(s)}
-                    <span class="qv-slot-word">${esc(tx(s.word))}</span>
-                  </button>
-                `;
-              }
-              return `
-                <div class="qv-slot-card ${toneCls}" aria-hidden="true">
-                  <span class="qv-slot-num">${i + 1}</span>
-                </div>
-              `;
-            })
-            .join("")}
-        </div>
-
-        <div class="qv-bank-section">
-          <div class="qv-bank-row">
-            ${bank
-              .map((s, i) => {
-                const used = order.includes(s.id);
-                return `
-                  <button
-                    type="button"
-                    data-bc-id="${esc(s.id)}"
-                    ${used || status !== "idle" ? "disabled" : ""}
-                    class="qv-bank-card ${used ? "is-used" : ""}"
-                  >
-                    ${renderSignTile(s)}
-                    <span class="qv-bank-label">
-                      <span class="qv-bank-num qv-num-badge qv-num-badge--${i % 4}">${i + 1}</span>
-                      <span>${esc(tx(s.word))}</span>
-                    </span>
-                  </button>
+                  <div class="qv-slot-card ${toneCls}" aria-hidden="true">
+                    <span class="qv-slot-num">${i + 1}</span>
+                  </div>
                 `;
               })
               .join("")}
           </div>
+
+          <div class="qv-bank-section">
+            <div class="qv-bank-row">
+              ${bank
+                .map((s, i) => {
+                  const used = order.includes(s.id);
+                  return `
+                    <button
+                      type="button"
+                      data-bc-id="${esc(s.id)}"
+                      ${used || status !== "idle" ? "disabled" : ""}
+                      class="qv-bank-card qv-bank-tone--${i % 4} ${used ? "is-used" : ""}"
+                      aria-label="${esc(`${tl ? "Senyas" : "Sign"} ${i + 1}`)}"
+                    >
+                      <span class="qv-bank-corner qv-num-badge qv-num-badge--bank-${i % 4}" aria-hidden="true">${i + 1}</span>
+                      ${renderSignTile(s)}
+                    </button>
+                  `;
+                })
+                .join("")}
+            </div>
+          </div>
         </div>
 
-        <div class="qv-footer">
-          ${renderFeedback(status, practice)}
-          <div class="qv-action-row">
-            ${status === "idle" && order.length > 0 ? `<button type="button" data-bc-clear class="qv-btn-secondary">${icons.rotateCcw("size-4")} <span>${esc(t("clear"))}</span></button>` : ""}
-            ${renderActionBtn({ status, canCheck: order.length === q.sequence.length, locked })}
-          </div>
+        <div class="qv-dock-host">
+          ${renderDockBar({
+            status,
+            practice,
+            leftIdleHtml: clearBtnHtml,
+            canCheck: order.length === q.sequence.length,
+            locked,
+          })}
         </div>
       </div>
     `;
@@ -533,6 +687,7 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
     container.querySelector("[data-qv-next]")?.addEventListener("click", onNext);
   };
 
+  refreshAfterAnswer=paint;
   paint();
   window.addEventListener(
     "keydown",
@@ -549,7 +704,7 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
       if (e.key === "Enter") {
         if (status === "idle") check();
         else if (status === "correct") onNext();
-        else if (!(isLocked?.() ?? false)) retry();
+        else if (status === "wrong" && !(isLocked?.() ?? false)) retry();
       }
     },
     { signal },

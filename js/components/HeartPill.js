@@ -1,6 +1,6 @@
 import { hrefFor } from "../core/router.js";
 import { COOLDOWN_MS, MAX_HEARTS, formatCountdown } from "../core/rules.js";
-import { actions, getGame } from "../core/store.js";
+import { actions, gameNow, getGame } from "../core/store.js";
 import { t } from "../data/i18n.js";
 import { icons } from "./icons.js";
 
@@ -8,17 +8,23 @@ let popoverOpen = false;
 
 export function getHeartStatus() {
   const g = getGame();
-  const now = Date.now();
-  const restored = g.restoreAt !== null && now >= g.restoreAt;
-  if (restored) {
+  const now = gameNow();
+  const needsSettle =
+    (g.restoreAt !== null && (now >= g.restoreAt || g.hearts >= MAX_HEARTS)) ||
+    (g.hearts < MAX_HEARTS && g.restoreAt === null);
+  if (needsSettle) {
     actions.settleHearts();
   }
   const latest = getGame();
   const hearts = latest.hearts;
-  const msLeft = latest.restoreAt !== null && now < latest.restoreAt ? Math.max(0, latest.restoreAt - now) : 0;
+  const msLeft =
+    hearts < MAX_HEARTS && latest.restoreAt !== null && now < latest.restoreAt
+      ? Math.max(0, latest.restoreAt - now)
+      : 0;
   const out = hearts <= 0;
-  const cooldownProgress = msLeft > 0 ? Math.max(0, Math.min(1, 1 - msLeft / COOLDOWN_MS)) : out ? 0 : 1;
-  return { hearts, msLeft, out, cooldownProgress };
+  const recharging = hearts < MAX_HEARTS && msLeft > 0;
+  const cooldownProgress = recharging ? Math.max(0, Math.min(1, 1 - msLeft / COOLDOWN_MS)) : out ? 0 : 1;
+  return { hearts, msLeft, out, recharging, cooldownProgress };
 }
 
 export function renderHeartMeter(hearts) {
@@ -31,7 +37,7 @@ export function renderHeartMeter(hearts) {
 }
 
 export function renderHeartPill(size = "md") {
-  const { hearts, msLeft, out, cooldownProgress } = getHeartStatus();
+  const { hearts, msLeft, out, recharging, cooldownProgress } = getHeartStatus();
   const formatted = formatCountdown(msLeft);
   const low = hearts === 1;
   const stateCls = out ? "is-out" : low ? "is-low" : "";
@@ -44,20 +50,20 @@ export function renderHeartPill(size = "md") {
         data-heart-toggle
         class="heart-pill-btn size-${size} ${stateCls}"
         aria-expanded="${popoverOpen}"
-        aria-label="${out && msLeft > 0 ? `${t("hearts")}: 0 / ${MAX_HEARTS}. ${t("heartsBack", { time: formatted })}` : `${t("hearts")}: ${hearts} / ${MAX_HEARTS}`}"
-        title="${msLeft > 0 ? t("heartsBack", { time: formatted }) : t("hearts")}"
+        aria-label="${recharging ? `${t("hearts")}: ${hearts} / ${MAX_HEARTS}. ${t("heartsBack", { time: formatted })}` : `${t("hearts")}: ${hearts} / ${MAX_HEARTS}`}"
+        title="${recharging ? t("heartsBack", { time: formatted }) : t("hearts")}"
       >
-        <span style="color:var(--heart);display:flex">${out ? icons.heartCrack("size-5") : icons.heart("size-5", true)}</span>
-        <span class="tabular-nums">${hearts}<span style="font-size:0.72rem;opacity:0.7">/${MAX_HEARTS}</span></span>
-        ${out && msLeft > 0 ? `<span class="heart-timer-badge tabular-nums" data-heart-countdown>${icons.timer("size-3")}<span>${formatted}</span></span>` : ""}
-        ${out && msLeft > 0 ? `<span class="heart-pill-bar" aria-hidden="true"><span class="heart-pill-bar-fill" data-heart-bar style="width:${pct}%"></span></span>` : ""}
+        <span class="heart-pill-ico" aria-hidden="true">${out ? icons.heartCrack("size-5") : icons.heart("size-5", true)}</span>
+        <span class="heart-pill-count tabular-nums">${hearts} <span class="heart-pill-sep">/</span> ${MAX_HEARTS}</span>
+        ${recharging ? `<span class="heart-timer-badge tabular-nums" data-heart-countdown>${icons.timer("size-3")}<span>${formatted}</span></span>` : ""}
+        ${recharging ? `<span class="heart-pill-bar" aria-hidden="true"><span class="heart-pill-bar-fill" data-heart-bar style="width:${pct}%"></span></span>` : ""}
       </button>
 
       ${popoverOpen ? `
         <div role="dialog" aria-label="${t("hearts")}" class="heart-popover">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem">
             <span class="font-display" style="font-size:0.875rem;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;color:var(--ink)">
-              ${out ? t("heartsRecharging") : t("hearts")}
+              ${recharging ? t("heartsRecharging") : t("hearts")}
             </span>
             <span class="font-display tabular-nums" style="border-radius:9999px;border:1px solid var(--border);background:var(--panel);padding:0.15rem 0.6rem;font-size:0.75rem;font-weight:700">
               ${hearts} / ${MAX_HEARTS}
@@ -65,7 +71,7 @@ export function renderHeartPill(size = "md") {
           </div>
           <div style="margin-top:0.75rem;border-radius:0.75rem;border:1px solid var(--border);background:var(--panel);padding:0.75rem;text-align:center">
             ${renderHeartMeter(hearts)}
-            ${out && msLeft > 0 ? `
+            ${recharging ? `
               <div style="margin-top:0.65rem">
                 <p class="font-display tabular-nums" data-heart-countdown style="font-size:1.875rem;font-weight:800;color:var(--heart-ink)">${formatted}</p>
                 <div style="margin-top:0.5rem;height:0.5rem;width:100%;overflow:hidden;border-radius:9999px;background:var(--heart-soft)">
@@ -74,9 +80,16 @@ export function renderHeartPill(size = "md") {
               </div>
             ` : ""}
           </div>
-          <p style="margin-top:0.625rem;font-size:0.75rem;line-height:1.5;color:var(--ink-soft)">
-            ${out && msLeft > 0 ? t("heartsRefillToMax") : low ? t("heartsLastOne") : t("heartsRuleNote")}
-          </p>
+          <div class="heart-popover-copy">
+            ${!out ? `
+              <p class="heart-popover-status ${low ? "is-low" : ""}">
+                ${low ? t("heartsLastTitle") : hearts >= MAX_HEARTS ? t("heartsFullStatus") : t("heartsMidStatus")}
+              </p>
+            ` : ""}
+            <p class="heart-popover-note">
+              ${out && msLeft > 0 ? t("heartsRefillToMax") : low ? t("heartsLastOne") : t("heartsRuleNote")}
+            </p>
+          </div>
           ${out ? `
             <a href="${hrefFor("/practice")}" data-close-heart-popover class="btn btn-teal btn-sm w-full" style="margin-top:0.75rem">
               ${icons.sparkles("size-4")} ${t("practiceFreeBtn")}
@@ -147,15 +160,20 @@ export function closeHeartPopoverOnOutsideClick(target, onClose) {
 
 export function updateHeartCountdownInDom() {
   const g = getGame();
-  if (g.restoreAt === null) return false;
-  const now = Date.now();
-  if (now >= g.restoreAt) {
+  const now = gameNow();
+  if (g.hearts < MAX_HEARTS && g.restoreAt === null) {
     actions.settleHearts();
-    return true; // tell caller hearts just refilled so UI flips cleanly
+    return true;
+  }
+  if (g.restoreAt === null) return false;
+  if (g.hearts >= MAX_HEARTS || now >= g.restoreAt) {
+    actions.settleHearts();
+    return true;
   }
   const msLeft = Math.max(0, g.restoreAt - now);
   const formatted = formatCountdown(msLeft);
-  const pct = Math.max(4, Math.round(Math.max(0, Math.min(1, 1 - msLeft / COOLDOWN_MS)) * 100));
+  const ratio = Math.max(0, Math.min(1, 1 - msLeft / COOLDOWN_MS));
+  const pct = Math.max(4, Math.round(ratio * 100));
 
   document.querySelectorAll("[data-heart-countdown]").forEach((el) => {
     const innerSpan = el.querySelector("span");
@@ -164,6 +182,11 @@ export function updateHeartCountdownInDom() {
   });
   document.querySelectorAll("[data-heart-bar]").forEach((el) => {
     el.style.width = `${pct}%`;
+  });
+  document.querySelectorAll("[data-heart-ring]").forEach((el) => {
+    const circ = Number(el.getAttribute("data-ring-circ")) || 395.84;
+    const visualProgress = Math.max(0.06, ratio);
+    el.style.strokeDashoffset = String(circ * (1 - visualProgress));
   });
   return false;
 }
