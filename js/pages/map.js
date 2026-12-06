@@ -13,7 +13,7 @@ import { img } from "../data/assets.js";
 import { LEVELS, getLevel } from "../data/content.js";
 import { currentLang, t, tx } from "../data/i18n.js";
 
-import { cloudTest } from "../core/cloud-client.js";
+import { cloudMode } from "../core/cloud-client.js";
 import { cloudMapState } from "../core/store.js";
 
 const SEEN_STAGES_KEY = "pawfsley:seenStages";
@@ -49,7 +49,7 @@ const ZONES = [
 
 function readSeenStages() {
   try {
-    if (cloudTest) return cloudMapState.get(SEEN_STAGES_KEY) || [];
+    if (cloudMode) return cloudMapState.get(SEEN_STAGES_KEY) || [];
     const raw = window.localStorage.getItem(SEEN_STAGES_KEY);
     const parsed = raw ? JSON.parse(raw) : [];
     return Array.isArray(parsed) ? parsed : [];
@@ -60,7 +60,7 @@ function readSeenStages() {
 
 function writeSeenStages(ids) {
   try {
-    if (cloudTest) { cloudMapState.set(SEEN_STAGES_KEY, [...new Set(ids)]); return; }
+    if (cloudMode) { cloudMapState.set(SEEN_STAGES_KEY, [...new Set(ids)]); return; }
     window.localStorage.setItem(SEEN_STAGES_KEY, JSON.stringify([...new Set(ids)]));
   } catch {
   }
@@ -274,7 +274,7 @@ export function mountMapPage(root) {
   const gInitial = getGame();
   let startAtNeighborhood = false;
   try {
-    if (cloudTest) startAtNeighborhood = cloudMapState.delete("replay");
+    if (cloudMode) startAtNeighborhood = cloudMapState.delete("replay");
     else if (window.sessionStorage.getItem("pawfsley:mapReplayStart") === "1") {
       startAtNeighborhood = true;
       window.sessionStorage.removeItem("pawfsley:mapReplayStart");

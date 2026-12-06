@@ -1,4 +1,4 @@
-import { cloudTest } from "./cloud-client.js";
+import { environment } from "./environment.js";
 
 const routeListeners = new Set();
 
@@ -37,8 +37,12 @@ export function navigate(to) {
 }
 
 export function hrefFor(to) {
+  return routeHrefFor(to, environment);
+}
+
+export function routeHrefFor(to, selectedEnvironment) {
   const target = to.startsWith("/") ? to : `/${to}`;
-  return cloudTest ? `?cloud-test=1#${target}` : `#${target}`;
+  return selectedEnvironment.preserveCloudTestQuery ? `?cloud-test=1#${target}` : `#${target}`;
 }
 
 export function subscribeRoute(fn) {
@@ -61,10 +65,10 @@ if (typeof window !== "undefined") {
   };
   window.addEventListener("hashchange", onLocationChange);
   window.addEventListener("popstate", onLocationChange);
-  if (typeof document !== "undefined" && (cloudTest || document.querySelector("base[href]"))) {
+  if (typeof document !== "undefined" && (environment.preserveCloudTestQuery || document.querySelector("base[href]"))) {
     document.addEventListener("click", (event) => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      const selector = cloudTest ? 'a[href^="?cloud-test=1#/"]' : 'a[href^="#/"]';
+      const selector = environment.preserveCloudTestQuery ? 'a[href^="?cloud-test=1#/"]' : 'a[href^="#/"]';
       const link = event.target?.closest?.(selector);
       if (!link || link.target || link.hasAttribute("download")) return;
       event.preventDefault();

@@ -3,7 +3,7 @@ import { renderHttpErrorCard } from "./components/HttpErrorCard.js";
 import { resolveHttpError } from "./core/error-status.js";
 import { currentRoute, matchRoute, navigate, subscribeRoute } from "./core/router.js";
 import { installButtonSounds } from "./core/sound.js";
-import { cloudTest, api } from "./core/cloud-client.js";
+import { cloudMode, api } from "./core/cloud-client.js";
 import { load, hydrateCloudAccount, getActiveAccount, subscribe, waitForCloudSync, retryCloudCheckpoint } from "./core/store.js";
 import { cloudMessage } from "./data/i18n.js";
 import { mountBadgesPage } from "./pages/badges.js";
@@ -74,11 +74,11 @@ async function renderCurrentRoute() {
 
   try {
     if (name === "welcome") {
-      if (cloudTest && getActiveAccount()) navigate(g.profile ? "/home" : "/setup");
+      if (cloudMode && getActiveAccount()) navigate(g.profile ? "/home" : "/setup");
       else mountWelcomePage(appEl, routeAc.signal);
     } else if (name === "setup") {
-      if (cloudTest && !getActiveAccount()) navigate("/");
-      else if (cloudTest && g.profile) navigate("/home");
+      if (cloudMode && !getActiveAccount()) navigate("/");
+      else if (cloudMode && g.profile) navigate("/home");
       else mountSetupPage(appEl, routeAc.signal);
     } else if (name === "home") {
       if (requireProfile(g)) mountHomePage(appEl, routeAc.signal);
@@ -87,7 +87,7 @@ async function renderCurrentRoute() {
     } else if (name === "level") {
       if (requireProfile(g)) {
         const signal = routeAc.signal;
-        if (cloudTest) {
+        if (cloudMode) {
           const showSaveError = error => {
             if (signal.aborted) return;
             routeAc.abort();
@@ -109,7 +109,7 @@ async function renderCurrentRoute() {
           if (signal.aborted) return;
         }
         let run;
-        if (cloudTest && Number(params.levelId) === 1) {
+        if (cloudMode && Number(params.levelId) === 1) {
           try { run = await api("/me/runs", "POST", {kind: "level", levelId: 1}, g.profile.username); }
           catch (error) { if (!signal.aborted) throw error; }
         }
@@ -151,7 +151,7 @@ window.setInterval(() => {
 }, 1000);
 
 async function start() {
-  if (cloudTest) {
+  if (cloudMode) {
     try { hydrateCloudAccount(await api("/me")); }
     catch (error) {
       if (error.status === 401) hydrateCloudAccount(null);

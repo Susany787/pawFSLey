@@ -2,22 +2,42 @@ import { LEVELS } from "../js/data/content.js";
 import { makeQuestion } from "../js/core/questions.js";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
-import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
+import { createReadStream, existsSync, statSync } from "node:fs";
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { extname, join, resolve, sep } from "node:path";
+import { Readable } from "node:stream";
+import http from "node:http";
+import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { randomBytes, randomInt } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { createDemoServer } from "../scripts/phase2a-demo.mjs";
 import { openDemoDatabase } from "../scripts/phase2a-sqlite.mjs";
+import productionWorker from "../worker/media.js";
+import { SECURITY_HEADERS } from "../js/core/security.js";
 
 const browser = [process.env.PAW_TEST_BROWSER,
   "C:/Program Files/Google/Chrome/Application/chrome.exe",
   "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
   "/usr/bin/chromium", "/usr/bin/google-chrome",
 ].find(file => file && existsSync(file));
+
+function redact(value) {
+  return String(value ?? "")
+    .replace(/PAW(?:[-\s]*[A-Z0-9]{4}){4}/gi,"[redacted-recovery-code]")
+    .replace(/\b\d{4}\b/g,"[redacted-number]")
+    .replace(/\b(?:Bearer\s+)?[A-Za-z0-9_-]{32,}\b/g,"[redacted-secret]")
+    .replace(/\b[0-9a-f]{40,}\b/gi,"[redacted-key]");
+}
+
+function redactDiagnostic(value) {
+  if (typeof value === "string") return redact(value);
+  if (Array.isArray(value)) return value.map(redactDiagnostic);
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key,item])=>[key,redactDiagnostic(item)]));
+  return value;
+}
 
 async function until(check, description) {
   const deadline = Date.now() + 15000;
@@ -28,10 +48,93 @@ async function until(check, description) {
   throw new Error("Timed out waiting for "+description);
 }
 
-async function launch(t) {
+function createProductionPreviewServer(env) {
+  const assetRoot = resolve(fileURLToPath(new URL("../dist/cloudflare-production/", import.meta.url)));
+  globalThis.FixedLengthStream ??= class extends TransformStream {
+    constructor(length) {
+      let written = 0;
+      super({
+        transform(chunk, controller) {
+          written += chunk.byteLength;
+          if (written > length) throw new Error("Asset stream exceeded its declared range length");
+          controller.enqueue(chunk);
+        },
+        flush() {
+          if (written !== length) throw new Error("Asset stream ended before its declared range length");
+        },
+      });
+    }
+  };
+  const mime = new Map([[".html","text/html; charset=utf-8"],[".css","text/css; charset=utf-8"],
+    [".js","application/javascript; charset=utf-8"],[".json","application/json; charset=utf-8"],
+    [".svg","image/svg+xml"],[".png","image/png"],[".jpg","image/jpeg"],[".jpeg","image/jpeg"],
+    [".webp","image/webp"],[".gif","image/gif"],[".mp4","video/mp4"],[".webm","video/webm"],[".ico","image/x-icon"]]);
+  const ASSETS = {
+    async fetch(request) {
+      const url = new URL(request.url);
+      let file = resolve(assetRoot, decodeURIComponent(url.pathname).replace(/^\/+/, "") || "index.html");
+      if (file !== assetRoot && !file.startsWith(assetRoot + sep)) return new Response(null, {status:403});
+      if (!existsSync(file) || !statSync(file).isFile()) {
+        if (url.pathname.includes(".")) return new Response("Not Found", {status:404});
+        file = join(assetRoot, "index.html");
+      }
+      const headers = new Headers(SECURITY_HEADERS);
+      headers.set("Content-Type", mime.get(extname(file).toLowerCase()) || "application/octet-stream");
+      headers.set("Content-Length", String(statSync(file).size));
+      headers.set("Cache-Control", /\.(?:html|css|js)$/i.test(file) ? "no-store" : "public, max-age=86400");
+      return new Response(request.method === "HEAD" ? null : Readable.toWeb(createReadStream(file)), {headers});
+    },
+  };
+
+  let failNextMe = false, failureTriggered = false, injectedFailureStatus = null;
+  const apiResponses=[];
+  const server = http.createServer(async (req,res) => {
+    const host = "localhost:" + req.socket.localPort;
+    if (req.headers.host !== host || !req.url.startsWith("/") || req.url.startsWith("//")) {
+      res.writeHead(403).end();
+      return;
+    }
+    try {
+      const headers = new Headers(req.headers);
+      headers.delete("CF-Connecting-IP");
+      const hasBody = !["GET","HEAD"].includes(req.method);
+      const request = new Request("http://" + host + req.url, {method:req.method,headers,
+        ...(hasBody ? {body:Readable.toWeb(req),duplex:"half"} : {})});
+      const pathname = new URL(request.url).pathname;
+      const requestEnv = {...env,ASSETS};
+      if (failNextMe && pathname === "/api/v1/me") {
+        failNextMe = false;
+        failureTriggered = true;
+        requestEnv.DB = null;
+      }
+      const response = await productionWorker.fetch(request, requestEnv);
+      if (pathname.startsWith("/api/")) {
+        apiResponses.push({method:req.method,path:pathname,status:response.status,simulatedFailure:failureTriggered && !requestEnv.DB});
+        if (apiResponses.length>250) apiResponses.shift();
+      }
+      if (pathname === "/api/v1/me" && !requestEnv.DB) injectedFailureStatus = response.status;
+      res.writeHead(response.status,Object.fromEntries(response.headers));
+      if (!response.body) res.end();
+      else Readable.fromWeb(response.body).pipe(res);
+    } catch {
+      res.writeHead(500,{"Cache-Control":"no-store"}).end();
+    }
+  });
+  server.failNextMe = () => { failNextMe = true; };
+  server.getInjectedFailureStatus = () => injectedFailureStatus;
+  server.getDiagnostics = () => ({failureScheduled:failNextMe,failureTriggered,injectedFailureStatus,apiResponses:[...apiResponses]});
+  return server;
+}
+
+async function launch(t, production = false) {
   const profile = await mkdtemp(join(tmpdir(),"paw-ui-test-"));
-  const db = openDemoDatabase(":memory:");
-  const server = createDemoServer({DB:db,AUTH_PEPPER:randomBytes(32).toString("hex")});
+  const db = openDemoDatabase(production ? join(profile,"production.sqlite") : ":memory:");
+  if (production) {
+    assert.equal(db.sqlite.prepare("PRAGMA user_version").get().user_version, 8);
+    assert.equal(db.sqlite.prepare("SELECT count(*) AS n FROM accounts").get().n, 0);
+  }
+  const env = {DB:db,AUTH_PEPPER:randomBytes(32).toString("hex")};
+  const server = production ? createProductionPreviewServer(env) : createDemoServer(env);
   await new Promise(resolve => server.listen(0,"127.0.0.1",resolve));
   const origin = "http://localhost:"+server.address().port;
   const chrome = spawn(browser,["--headless","--no-first-run","--disable-background-networking",
@@ -59,12 +162,34 @@ async function launch(t) {
   const pages = await (await fetch("http://127.0.0.1:"+port+"/json/list")).json();
   let page=pages.find(p=>p.type==="page");
   let id=0;
+  let lastNavigation=null;
   const requests=new Map();
+  const browserEvents=[];
+  const requestPaths=new Map();
+  const pushEvent=event=>{browserEvents.push(event);if(browserEvents.length>300)browserEvents.shift();};
   async function connectPage(target) {
     ws = new WebSocket(target.webSocketDebuggerUrl);
     await once(ws,'open');
     ws.onmessage=({data}) => {
       const msg=JSON.parse(data);
+      if (msg.method === "Network.requestWillBeSent") {
+        const request=msg.params.request;
+        let path="[unavailable]";
+        try { path=new URL(request.url).pathname; } catch {}
+        requestPaths.set(msg.params.requestId,{path,method:request.method});
+      } else if (msg.method === "Network.responseReceived") {
+        const item=requestPaths.get(msg.params.requestId);
+        if (item?.path.startsWith("/api/")) pushEvent({type:"api-response",...item,status:msg.params.response.status});
+      } else if (msg.method === "Network.loadingFailed") {
+        const item=requestPaths.get(msg.params.requestId);
+        pushEvent({type:"network-failure",...(item||{}),error:redact(msg.params.errorText)});
+      } else if (msg.method === "Runtime.exceptionThrown") {
+        pushEvent({type:"javascript-exception",text:redact(msg.params.exceptionDetails?.text || msg.params.exceptionDetails?.exception?.description)});
+      } else if (msg.method === "Log.entryAdded" && msg.params.entry.level === "error") {
+        pushEvent({type:"console-error",text:redact(msg.params.entry.text)});
+      } else if (msg.method === "Runtime.consoleAPICalled" && msg.params.type === "error") {
+        pushEvent({type:"console-error",text:redact(msg.params.args?.map(arg=>arg.value ?? arg.description ?? "").join(" "))});
+      }
       if (!requests.has(msg.id)) return;
       requests.get(msg.id)(msg);
       requests.delete(msg.id);
@@ -75,44 +200,105 @@ async function launch(t) {
     requests.set(++id,resolve);
     ws.send(JSON.stringify({id,method,params}));
   });
+  await command("Network.enable");
+  await command("Runtime.enable");
+  await command("Log.enable");
   async function evaluate(expression) {
     const {result,error}=await command("Runtime.evaluate",{expression,returnByValue:true,awaitPromise:true});
     if (error || result.exceptionDetails) throw new Error("Browser evaluation failed: "+(error?.message || result?.exceptionDetails?.exception?.description));
     return result.result.value;
   }
   async function open(path) {
-    await command("Page.navigate",{url:origin+path});
-    await until(()=>evaluate("location.href === "+JSON.stringify(origin+path)+" && document.readyState !== 'loading'"),"navigation");
+    const targetUrl=new URL(path,origin).href;
+    lastNavigation={requested:path,targetUrl,actual:null,readyState:null};
+    const navigation=await command("Page.navigate",{url:targetUrl});
+    if(navigation.error||navigation.result?.errorText)throw new Error("Browser navigation failed: "+(navigation.error?.message||navigation.result.errorText));
+    try {
+      await until(()=>evaluate("location.href === "+JSON.stringify(targetUrl)+" && document.readyState !== 'loading'"),"navigation to "+targetUrl);
+      lastNavigation.completed=true;
+    } catch(error) {
+      lastNavigation.actual=await evaluate("location.href").catch(()=>"[unavailable]");
+      lastNavigation.readyState=await evaluate("document.readyState").catch(()=>"[unavailable]");
+      throw new Error("Navigation did not reach "+targetUrl+"; browser is at "+lastNavigation.actual+" ("+lastNavigation.readyState+")",{cause:error});
+    }
   }
   async function reopen(path) {
-    const {result}=await command("Target.createTarget",{url:"about:blank"});
-    const targets=await (await fetch("http://127.0.0.1:"+port+"/json/list")).json();
+    const {result,error}=await command("Target.createTarget",{url:"about:blank"});
+    if(error||!result?.targetId)throw new Error("Could not create browser tab: "+(error?.message||"missing target id"));
+    let target;
+    await until(async()=>{
+      const targets=await (await fetch("http://127.0.0.1:"+port+"/json/list")).json();
+      target=targets.find(item=>item.id===result.targetId&&item.type==="page"&&item.webSocketDebuggerUrl);
+      return Boolean(target);
+    },"new browser tab target");
     const previous=page.id;
-    page=targets.find(target=>target.id===result.targetId);
+    page=target;
     ws.close();
     await connectPage(page);
     await command("Target.closeTarget",{targetId:previous});
     await open(path);
   }
   async function visible(selector) {
-    await until(()=>evaluate("!!document.querySelector("+JSON.stringify(selector)+")"),selector);
+    await until(()=>evaluate(`(() => {
+      const el=document.querySelector(${JSON.stringify(selector)});
+      if(!el?.isConnected)return false;
+      const rect=el.getBoundingClientRect(),style=getComputedStyle(el);
+      return rect.width>0&&rect.height>0&&style.display!=="none"&&style.visibility!=="hidden";
+    })()`),"visible "+selector);
   }
   async function click(selector) {
     await visible(selector);
     await evaluate("document.querySelector("+JSON.stringify(selector)+").click()");
   }
+  async function captureDiagnostics(error) {
+    let diagnostics={error:redact(error?.stack || error?.message || error),browser:null,server:server.getDiagnostics?.()||null,navigation:lastNavigation};
+    try {
+      diagnostics.browser=await evaluate(`(() => {
+        const visible=el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return r.width>0&&r.height>0&&s.visibility!=="hidden"&&s.display!=="none"};
+        const text=(document.body?.innerText||"").slice(0,12000);
+        const nodes=[...document.querySelectorAll("body *")].filter(visible).slice(0,250).map(el=>({tag:el.tagName.toLowerCase(),id:el.id||"",className:typeof el.className==="string"?el.className:"",role:el.getAttribute("role"),attrs:[...el.attributes].filter(a=>a.name.startsWith("data-")||a.name.startsWith("aria-")).map(a=>[a.name,a.name.includes("secret")||a.name.includes("token")?"[redacted]":a.value]).slice(0,12)}));
+        const url=new URL(location.href);for(const key of url.searchParams.keys())url.searchParams.set(key,"[redacted]");
+        return {url:url.origin+url.pathname+url.search+url.hash,readyState:document.readyState,title:document.title,text,nodes,
+          states:{errorCard:!!document.querySelector(".status-card"),globalRetry:!!document.querySelector("[data-global-retry]"),welcome:!!document.querySelector("[data-open-signup],.welcome-screen,.pp-auth-card"),loading:!!document.querySelector('[aria-busy="true"],.loading,.spinner')},
+          apiFailureState:document.querySelector(".status-card")?.innerText||null};
+      })()`);
+    } catch (captureError) { diagnostics.browserCaptureError=redact(captureError.message); }
+    diagnostics=redactDiagnostic({...diagnostics,browserEvents});
+    const artifactDir=join(process.cwd(),"test-results");
+    await mkdir(artifactDir,{recursive:true});
+    const prefix="production-browser-"+Date.now();
+    try {
+      await evaluate(`(() => {
+        for(const el of document.querySelectorAll("input,textarea,[data-pin-box],[class*='recovery'],[class*='pp-ready-wrap'],[data-recovery-code]")){
+          if("value" in el)el.value="";
+          if(el.matches("[data-pin-box]"))el.textContent="";
+          if(el.matches("[class*='recovery'],[data-recovery-code]"))el.textContent="[redacted]";
+          el.style.filter="blur(12px)";
+        }
+      })()`);
+      const shot=await command("Page.captureScreenshot",{format:"png",captureBeyondViewport:false});
+      if(shot.result?.data) await writeFile(join(artifactDir,prefix+".png"),Buffer.from(shot.result.data,"base64"));
+    } catch (captureError) { diagnostics.screenshotError=redact(captureError.message); }
+    await writeFile(join(artifactDir,prefix+".json"),JSON.stringify(diagnostics,null,2),{mode:0o600});
+    return artifactDir;
+  }
   const download=await command("Browser.setDownloadBehavior",{behavior:"allow",downloadPath:profile});
   if (download.error) await command("Page.setDownloadBehavior",{behavior:"allow",downloadPath:profile});
-  return {command,evaluate,open,reopen,visible,click,db,profile};
+  return {command,evaluate,open,reopen,visible,click,db,profile,captureDiagnostics,
+    failNextApi:server.failNextMe || (()=>{}), getInjectedFailureStatus:server.getInjectedFailureStatus || (()=>null)};
 }
 
-test("normal Paw Pass screens isolate cloud saves and resume the acknowledged Level 1 panel", {
-  skip:browser ? false : "Set PAW_TEST_BROWSER to an installed Chromium executable", timeout:150000,
-}, async t => {
-  const {command,evaluate,open,reopen,visible,click,db,profile}=await launch(t);
-  const cloud="/?cloud-test=1";
+async function runCloudUiIntegration(t, production = false) {
+  const {command,evaluate,open,reopen,visible,click,db,profile,captureDiagnostics,failNextApi,getInjectedFailureStatus}=await launch(t,production);
+  try {
+  const cloud=production ? "" : "/?cloud-test=1";
   const pin=String(randomInt(10000)).padStart(4,"0");
   await open("/");
+  if (production) {
+    assert.equal(await evaluate("location.search"), "");
+    assert.equal(await evaluate("import('./js/core/cloud-client.js').then(m=>m.cloudMode)"), true);
+    assert.equal(await evaluate("fetch('/api/v1/me').then(r=>r.status)"), 401);
+  }
   await evaluate(`(async()=>{
     const pair=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},false,['sign','verify']);
     const vaultKey=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
@@ -133,10 +319,27 @@ test("normal Paw Pass screens isolate cloud saves and resume the acknowledged Le
     db.close();
   })()`);
   async function credentials(userSelector,pinValue=pin) {
+    const login=userSelector.includes("login");
+    const inputReady=()=>evaluate(`(() => {
+      const el=document.querySelector(${JSON.stringify(userSelector)});
+      if(!el?.isConnected)return false;
+      const rect=el.getBoundingClientRect(),style=getComputedStyle(el);
+      const shown=node=>{const box=node.getBoundingClientRect(),css=getComputedStyle(node);return box.width>0&&box.height>0&&css.display!=="none"&&css.visibility!=="hidden"};
+      const pins=[...document.querySelectorAll("[data-pin-box]")];
+      return shown(el)&&pins.length===4&&pins.every(shown);
+    })()`);
+    if(!await inputReady()) {
+      const opener=login?"[data-open-login]":"[data-open-signup]";
+      await visible(opener);
+      await click(opener);
+    }
+    await until(inputReady,"visible "+(login?"login":"registration")+" credentials");
     await evaluate(`{
       const user=document.querySelector(${JSON.stringify(userSelector)});
+      const boxes=[...document.querySelectorAll("[data-pin-box]")];
+      if(!user||boxes.length!==4)throw new Error("Credential form closed before entry");
       user.value="DemoBird"; user.dispatchEvent(new Event("input"));
-      document.querySelectorAll("[data-pin-box]").forEach((box,i)=>{
+      boxes.forEach((box,i)=>{
         box.value=${JSON.stringify(pinValue)}[i]; box.dispatchEvent(new Event("input"));
       });
     }`);
@@ -156,9 +359,14 @@ test("normal Paw Pass screens isolate cloud saves and resume the acknowledged Le
     await command("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:width<500});
     await open("/"); await click("[data-open-signup]");
     const baseline=await layout();
-    await open(cloud); await click("[data-open-signup]");
+    await open(production ? "/?cloud-test=1&cloud-demo=1&mode=local" : cloud); await click("[data-open-signup]");
     assert.deepEqual(await layout(),baseline);
     assert.equal(baseline.at(-1),true);
+    if (production) {
+      assert.equal(await evaluate("import('./js/core/cloud-client.js').then(m=>m.cloudMode)"),true);
+      assert.doesNotMatch(await evaluate("document.body.innerText"),/Cloud Paw Pass demo/);
+      assert.equal(await evaluate("import('./js/core/router.js').then(m=>m.hrefFor('/home'))"),"#/home");
+    }
   }
   db.sqlite.prepare("INSERT INTO accounts(id,username,verifier) VALUES (?,?,?)").run("test-available-demo","DemoBird","0".repeat(64));
   db.sqlite.prepare("INSERT INTO accounts(id,username,verifier) VALUES (?,?,?)").run("test-available-old","OlderName","1".repeat(64));
@@ -199,6 +407,19 @@ test("normal Paw Pass screens isolate cloud saves and resume the acknowledged Le
   })()`);
   const before=await storageDigest();
   const afterReopen=await storageDigest(true);
+  if (production) {
+    failNextApi();
+    await command("Page.reload");
+    await until(()=>getInjectedFailureStatus()===503,"production API failure response");
+    await visible("[data-global-retry]");
+    assert.equal(await evaluate("document.querySelector('.status-card')?.textContent.includes('Cloud session unavailable')"),true);
+    assert.equal(await storageDigest(),before);
+    await click("[data-global-retry]");
+    await visible("[data-open-signup]");
+    assert.equal(await storageDigest(),before);
+    await click("[data-open-signup]");
+    await visible("#pp-signup-user");
+  }
   await credentials("#pp-signup-user");
   await until(()=>evaluate("!document.querySelector('[data-step1-next]').disabled"),"server-confirmed available username");
   await click("[data-step1-next]");
@@ -546,10 +767,14 @@ test("normal Paw Pass screens isolate cloud saves and resume the acknowledged Le
     lesson_index=27,lesson_furthest=27,revision=(SELECT revision FROM gameplay_state WHERE account_id=?),updated_at=?
     WHERE account_id=? AND level_id=1`).run(quizAccountId,Date.now(),quizAccountId);
   await open(cloud+"#/level/1"); await command("Page.reload"); await visible("[data-lv-finish]");
-  await click('[data-lv-dot="26"]');
+  await click("[data-lv-prev]");
   await until(()=>db.sqlite.prepare("SELECT lesson_index FROM level_checkpoints WHERE account_id=? AND level_id=1").get(quizAccountId)?.lesson_index===26,"saved alphabet sign");
   await reopen(cloud+"#/level/1");
-  await visible('[data-lv-dot="26"].is-active');
+  await visible(".gp-sign-title");
+  const alphabetLesson=LEVELS[0].flow.filter(step=>step.type==="lesson")[1];
+  const expectedRestoredWord=LEVELS[0].signs.find(sign=>sign.id===alphabetLesson.signIds[26]).word.tl;
+  await until(()=>evaluate(`document.querySelector(".gp-sign-title")?.textContent.trim()===${JSON.stringify(expectedRestoredWord)}`),"restored alphabet lesson checkpoint in mobile layout");
+  assert.equal(db.sqlite.prepare("SELECT lesson_index FROM level_checkpoints WHERE account_id=? AND level_id=1").get(quizAccountId).lesson_index,26);
   await enter(true);
   await visible("[data-lv-finish]");
   await until(()=>db.sqlite.prepare("SELECT lesson_index FROM level_checkpoints WHERE account_id=? AND level_id=1").get(quizAccountId)?.lesson_index===27,"Enter saved the final alphabet sign");
@@ -733,6 +958,7 @@ test("normal Paw Pass screens isolate cloud saves and resume the acknowledged Le
   const beforePractice=heartLedger();
   await open(cloud+"#/practice");
   await visible('a.practice-arcade-btn[href$="/practice/name-the-sign"]');
+  if (production) assert.equal(await evaluate("document.querySelector('a.practice-arcade-btn').getAttribute('href').includes('cloud-test')"),false);
   await evaluate(`{
     const real=window.fetch.bind(window);
     window.practiceStartIds=[];
@@ -801,4 +1027,19 @@ test("normal Paw Pass screens isolate cloud saves and resume the acknowledged Le
   await open(cloud+"#/settings");
   await visible('[data-set-sound="off"][aria-checked="true"]');
   await visible('[data-set-lang="tl"][aria-checked="true"]');
-});
+  } catch (error) {
+    if (production) {
+      try { error.message += "\nProduction browser diagnostics: "+await captureDiagnostics(error); }
+      catch (captureError) { error.message += "\nDiagnostics capture failed: "+redact(captureError.message); }
+    }
+    throw error;
+  }
+}
+
+test("normal Paw Pass screens isolate cloud saves and resume the acknowledged Level 1 panel", {
+  skip:browser ? false : "Set PAW_TEST_BROWSER to an installed Chromium executable", timeout:180000,
+}, t => runCloudUiIntegration(t,false));
+
+test("production package completes the authenticated gameplay and persistence flow without local mode", {
+  skip:browser ? false : "Set PAW_TEST_BROWSER to an installed Chromium executable", timeout:180000,
+}, t => runCloudUiIntegration(t,true));

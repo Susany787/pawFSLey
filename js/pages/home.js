@@ -10,7 +10,7 @@ import {
   renderPlayerAvatar,
   renderSignsRing,
 } from "../components/UiWidgets.js";
-import { api, cloudTest } from "../core/cloud-client.js";
+import { api, cloudMode } from "../core/cloud-client.js";
 import { applyActivity, cloudMapState, getActiveAccount } from "../core/store.js";
 import { icons } from "../components/icons.js";
 import { esc } from "../core/html.js";
@@ -219,7 +219,7 @@ export function mountHomePage(root, signal) {
 
     root.querySelector(".home-replay-cta")?.addEventListener("click", () => {
       try {
-        if (cloudTest) cloudMapState.set("replay", true);
+        if (cloudMode) cloudMapState.set("replay", true);
         else window.sessionStorage.setItem("pawfsley:mapReplayStart", "1");
       } catch {
       }
@@ -260,7 +260,7 @@ export function mountHomePage(root, signal) {
   };
 
   paint();
-  if(cloudTest){
+  if(cloudMode){
     const account=getActiveAccount();
     let timer, busy=false;
     async function refresh(){

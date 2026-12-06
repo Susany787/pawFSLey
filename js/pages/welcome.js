@@ -15,7 +15,7 @@ import {
 } from "../core/pawpass.js";
 import { navigate } from "../core/router.js";
 import { sfx } from "../core/sound.js";
-import { authenticate, api, cloudTest, checkCloudUsername, enrollCloudAccount, startRecovery, startReauthentication, verifyRecoveryProof, verifyReauthentication, resetRecoveredAccount } from "../core/cloud-client.js";
+import { authenticate, api, cloudMode, checkCloudUsername, enrollCloudAccount, startRecovery, startReauthentication, verifyRecoveryProof, verifyReauthentication, resetRecoveredAccount } from "../core/cloud-client.js";
 import { actions, getGame, hydrateCloudAccount, switchAccount } from "../core/store.js";
 import { img } from "../data/assets.js";
 import { cloudMessage, currentLang, t } from "../data/i18n.js";
@@ -230,7 +230,7 @@ function savePendingAuth(username) {
 }
 
 function signupName(username) {
-  if (!cloudTest) return checkUsernameAvailability(username);
+  if (!cloudMode) return checkUsernameAvailability(username);
   const format = validateUsernameFormat(username);
   return {...format, available: format.valid};
 }
@@ -406,7 +406,7 @@ export function mountWelcomePage(root, signal) {
       `;
     } else if (view === "signup-step1") {
       const format = username.trim() ? signupName(username) : null;
-      const avail = cloudTest && format
+      const avail = cloudMode && format
         ? {...format,available:availabilityState.username===format.clean && availabilityState.status==="available"}
         : format;
       const pinComplete = pinDigits.every((d) => /^\d$/.test(d));
@@ -495,7 +495,7 @@ export function mountWelcomePage(root, signal) {
 
                 <span class="pp-step-pill is-mint">${esc(recoveryReset ? t("recoveryStickerStep") : recoverySetup ? t("recoverySetupStep") : t("step2Of2"))}</span>
                 <h1 class="ob-auth-title">${esc(t(recoveryReset ? "recoveryStickerTitle" : recoverySetup ? "recoverySetupTitle" : "pickStickersTitle"))}</h1>
-                <p class="ob-auth-sub">${esc(t(recoveryReset ? "recoveryStickerSub" : recoverySetup ? "recoverySetupSub" : cloudTest ? "cloudPickStickersSub" : "pickStickersSub"))}</p>
+                <p class="ob-auth-sub">${esc(t(recoveryReset ? "recoveryStickerSub" : recoverySetup ? "recoverySetupSub" : cloudMode ? "cloudPickStickersSub" : "pickStickersSub"))}</p>
 
                 <div data-sticker-zone>
                   ${renderStickerTray(stickers, lang)}
@@ -613,7 +613,7 @@ export function mountWelcomePage(root, signal) {
                         <div class="pp-ticket-backup">${esc(formatPawPassRecoveryCode(createdPass.backupCode))}</div>
                       </div>
 
-                      <p class="pp-stub-note">${esc(t(cloudTest ? "recoveryCodeKeepSafe" : "recoveryCardKeepSafe"))}</p>
+                      <p class="pp-stub-note">${esc(t(cloudMode ? "recoveryCodeKeepSafe" : "recoveryCardKeepSafe"))}</p>
                     </div>
                   </aside>
                 </article>
@@ -649,7 +649,7 @@ export function mountWelcomePage(root, signal) {
                 ${renderPeekingParsley()}
 
                 <h1 class="ob-auth-title">${esc(t("logInTitle"))}</h1>
-                <p class="ob-auth-sub">${esc(t(cloudTest ? "cloudLogin" : "logInSub"))}</p>
+                <p class="ob-auth-sub">${esc(t(cloudMode ? "cloudLogin" : "logInSub"))}</p>
 
                 <form data-login-form class="pp-form" novalidate>
                   <div class="pp-field">
@@ -719,7 +719,7 @@ export function mountWelcomePage(root, signal) {
                 ${renderPeekingParsley()}
 
                 <h1 class="ob-auth-title">${esc(t("recoverTitle"))}</h1>
-                <p class="ob-auth-sub">${esc(t(cloudTest ? "cloudRecoverSub" : "recoverSub"))}</p>
+                <p class="ob-auth-sub">${esc(t(cloudMode ? "cloudRecoverSub" : "recoverSub"))}</p>
 
                 <form data-recover-form class="pp-form" novalidate>
                   <div class="pp-field">
@@ -905,7 +905,7 @@ export function mountWelcomePage(root, signal) {
     const fb = root.querySelector("[data-user-feedback]");
     const nextBtn = root.querySelector("[data-step1-next]");
     const format = username.trim() ? signupName(username) : null;
-    const avail = cloudTest && format
+    const avail = cloudMode && format
       ? {...format,available:availabilityState.username===format.clean && availabilityState.status==="available"}
       : format;
 
@@ -924,13 +924,13 @@ export function mountWelcomePage(root, signal) {
       } else if (!avail.valid) {
         const msg = avail.reason === "short" ? t("usernameShort") : t("usernameChars");
         fb.innerHTML = `<p class="pp-hint-warn">${esc(msg)}</p>`;
-      } else if (cloudTest && availabilityState.username === avail.clean && availabilityState.status === "checking") {
+      } else if (cloudMode && availabilityState.username === avail.clean && availabilityState.status === "checking") {
         fb.innerHTML = `<p class="pp-hint-idle">${esc(currentLang()==="tl" ? "Sinusuri ang pangalan…" : "Checking name…")}</p>`;
-      } else if (cloudTest && availabilityState.username === avail.clean && availabilityState.status === "error") {
+      } else if (cloudMode && availabilityState.username === avail.clean && availabilityState.status === "error") {
         fb.innerHTML = `<p class="pp-hint-warn">${esc(currentLang()==="tl" ? "Hindi masuri ngayon." : "Could not check right now.")}</p><button type="button" data-retry-availability class="pp-sugg-chip">${esc(currentLang()==="tl" ? "Subukan muli" : "Try again")}</button>`;
         fb.querySelector("[data-retry-availability]")?.addEventListener("click",scheduleCloudUsernameCheck);
       } else if (!avail.available) {
-        if (cloudTest) {
+        if (cloudMode) {
           fb.innerHTML = `<p class="pp-hint-warn">${esc(currentLang()==="tl" ? "May gumagamit na ng pangalang ito. Pumili ng iba." : "That name is already taken. Choose another.")}</p>`;
         } else {
         const hasSuggestions = avail.suggestions.length > 0;
@@ -961,7 +961,7 @@ export function mountWelcomePage(root, signal) {
             username = chip.getAttribute("data-pick-sugg") || "";
             const input = root.querySelector("#pp-signup-user");
             if (input) input.value = username;
-            if (cloudTest) scheduleCloudUsernameCheck(); else updateSignupStep1Validity();
+            if (cloudMode) scheduleCloudUsernameCheck(); else updateSignupStep1Validity();
           });
         });
         }
@@ -978,7 +978,7 @@ export function mountWelcomePage(root, signal) {
   };
 
   const scheduleCloudUsernameCheck = () => {
-    if (!cloudTest) return;
+    if (!cloudMode) return;
     clearTimeout(availabilityTimer);
     const request=++availabilityRequest, candidate=signupName(username);
     if (!candidate.valid) {
@@ -1049,9 +1049,9 @@ export function mountWelcomePage(root, signal) {
       const userInput = root.querySelector("#pp-signup-user");
       userInput?.addEventListener("input", (e) => {
         username = e.target.value;
-        if (cloudTest) scheduleCloudUsernameCheck(); else updateSignupStep1Validity();
+        if (cloudMode) scheduleCloudUsernameCheck(); else updateSignupStep1Validity();
       });
-      if (cloudTest) scheduleCloudUsernameCheck(); else updateSignupStep1Validity();
+      if (cloudMode) scheduleCloudUsernameCheck(); else updateSignupStep1Validity();
 
       wirePinBoxes(pinDigits, updateSignupStep1Validity);
 
@@ -1071,7 +1071,7 @@ export function mountWelcomePage(root, signal) {
       root.querySelector("[data-step1-form]")?.addEventListener("submit", (e) => {
         e.preventDefault();
         const avail = signupName(username);
-        const serverConfirmed=!cloudTest || (availabilityState.username===avail.clean && availabilityState.status==="available");
+        const serverConfirmed=!cloudMode || (availabilityState.username===avail.clean && availabilityState.status==="available");
         if (!avail.valid || !avail.available || !serverConfirmed || !pinDigits.every((d) => /^\d$/.test(d))) return;
         sfx.tap();
         username = avail.clean;
@@ -1084,7 +1084,7 @@ export function mountWelcomePage(root, signal) {
       wireStickerPicker("[data-sticker-zone]", stickers, "[data-create-pass]");
       root.querySelector("[data-create-pass]")?.addEventListener("click", async () => {
         const pin = pinDigits.join("");
-        if (cloudTest) {
+        if (cloudMode) {
           if (recoveryReset) {
             if (submitting) return;
             submitting=true;
@@ -1191,7 +1191,7 @@ export function mountWelcomePage(root, signal) {
           bannerBgSrc: img.pawpassNameBannerBg,
           stampSrc: img.pawpassStamp,
           recoveryLabel:t("backupCodeLabel"),
-          privacyReminder:t(cloudTest ? "recoveryCodeKeepSafe" : "recoveryCardKeepSafe"),
+          privacyReminder:t(cloudMode ? "recoveryCodeKeepSafe" : "recoveryCardKeepSafe"),
           pinPrivacyLine:t("pawPassPngPinPrivacy"),
           pinRecoveryHint:t("pawPassPngForgotPin"),
         });
@@ -1208,7 +1208,7 @@ export function mountWelcomePage(root, signal) {
 
       root.querySelector("[data-start-adventure]")?.addEventListener("click", () => {
         sfx.tap();
-        if (cloudTest && recoveryReset) {
+        if (cloudMode && recoveryReset) {
           loginUsername=createdPass.username;
           loginDigits=["","","",""];
           recoveryReset=false;
@@ -1219,7 +1219,7 @@ export function mountWelcomePage(root, signal) {
           return;
         }
         const createdUsername=createdPass.username;
-        if (cloudTest) { clearTicketMemory(); navigate(recoveryNextRoute || "/setup"); return; }
+        if (cloudMode) { clearTicketMemory(); navigate(recoveryNextRoute || "/setup"); return; }
         switchAccount(createdUsername, { reset: true });
         savePendingAuth(createdUsername);
         clearTicketMemory();
@@ -1261,7 +1261,7 @@ export function mountWelcomePage(root, signal) {
 
       root.querySelector("[data-login-form]")?.addEventListener("submit", async (e) => {
         e.preventDefault();
-        if (cloudTest) { await submitCloud(loginUsername.trim(), loginDigits.join(""), false); return; }
+        if (cloudMode) { await submitCloud(loginUsername.trim(), loginDigits.join(""), false); return; }
         const res = await loginPawPass({ username: loginUsername, pin: loginDigits.join("") });
         if (!res.ok) {
           sfx.wrong();
@@ -1329,7 +1329,7 @@ export function mountWelcomePage(root, signal) {
       root.querySelector("[data-recover-form]")?.addEventListener("submit", async (e) => {
         e.preventDefault();
         if (typeof window !== "undefined") delete window.__pawfsleyRecoveryHandoff;
-        if (cloudTest) {
+        if (cloudMode) {
           try {
             recoveryChallenge=await startRecovery(recoverUsername.trim());
             const result=await verifyRecoveryProof(recoverUsername.trim(),recoveryChallenge,recoverMode=== "backup" ? "code" : "stickers",
@@ -1393,7 +1393,7 @@ export function mountWelcomePage(root, signal) {
 
       root.querySelector("[data-reset-form]")?.addEventListener("submit", async (e) => {
         e.preventDefault();
-        if (cloudTest) {
+        if (cloudMode) {
           recoveryPin=resetDigits.join("");
           if (!/^\d{4}$/.test(recoveryPin) || !recoveryChallenge) return;
           stickers=[];

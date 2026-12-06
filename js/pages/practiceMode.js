@@ -8,7 +8,7 @@ import { practiceQuestions, getAvailableConversations } from "../core/questions.
 import { hrefFor } from "../core/router.js";
 import { DAILY_QUEST_GOAL } from "../core/rules.js";
 import { sfx } from "../core/sound.js";
-import { api,cloudTest } from "../core/cloud-client.js";
+import { api,cloudMode } from "../core/cloud-client.js";
 import { applyActivity, getActiveAccount, actions, getGame } from "../core/store.js";
 import { img } from "../data/assets.js";
 import { PRACTICE_MODES } from "../data/content.js";
@@ -65,7 +65,7 @@ export function mountPracticeModePage(root, mode, signal) {
   const initSession = async (id) => {
     if(busy || signal.aborted) return;
     sessionId=id; answers=[];
-    if(cloudTest){
+    if(cloudMode){
       busy=true;
       root.innerHTML=renderGameFrame({closeTo:"/practice",showHearts:false,bodyHtml:""});
       try {
@@ -167,7 +167,7 @@ export function mountPracticeModePage(root, mode, signal) {
         `,
       });
       root.querySelector("[data-pm-again]")?.addEventListener("click", () => {
-        initSession(cloudTest?crypto.randomUUID():null);
+        initSession(cloudMode?crypto.randomUUID():null);
       });
       return;
     }
@@ -196,7 +196,7 @@ export function mountPracticeModePage(root, mode, signal) {
         onNext: async function next(){
           if(busy || mergedSignal.aborted) return;
           if (i + 1 >= questions.length) {
-            if(cloudTest){
+            if(cloudMode){
               busy=true;
               try{
                 const activity=await api("/me/practice/complete","POST",{id:sessionId,answers},account);
@@ -218,6 +218,6 @@ export function mountPracticeModePage(root, mode, signal) {
     );
   };
 
-  initSession(cloudTest?crypto.randomUUID():null);
+  initSession(cloudMode?crypto.randomUUID():null);
   signal?.addEventListener("abort", () => qAc?.abort());
 }

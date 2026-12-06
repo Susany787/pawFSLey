@@ -2,7 +2,7 @@ import { ALL_SIGNS, BADGES, LEVELS } from "../data/content.js";
 import { MAX_HEARTS, carryIntoClue, dayKey, loseHeart, recordActivityDay, settleHearts } from "./rules.js";
 import { sanitizeProfile, sanitizeSettings, sanitizeStoredState } from "./security.js";
 
-import { api, cloudTest } from "./cloud-client.js";
+import { api, cloudMode } from "./cloud-client.js";
 
 import { createCheckpointQueue } from "./checkpoint-queue.js";
 
@@ -45,7 +45,7 @@ function normalizeAccount(username) {
 }
 
 function getStorage() {
-  if (cloudTest) return null;
+  if (cloudMode) return null;
   if (typeof window !== "undefined" && window.localStorage) return window.localStorage;
   if (typeof globalThis !== "undefined" && globalThis.localStorage) return globalThis.localStorage;
   return null;
@@ -160,7 +160,7 @@ function persistState(s, account) {
 }
 
 export function hydrateCloudAccount(account) {
-  if (!cloudTest) throw new Error("Cloud test mode required");
+  if (!cloudMode) throw new Error("Cloud mode required");
   cloudMapState.clear();
   activeAccount = account?.username || "";
   const settings = state.settings;
@@ -274,7 +274,7 @@ export function applyActivity(activity,account){
 }
 
 export async function savePreference(key,value){
-  if(!cloudTest || !activeAccount){ actions.setSettings({[key]:value}); return; }
+  if(!cloudMode || !activeAccount){ actions.setSettings({[key]:value}); return; }
   const account=activeAccount;
   try {
     const saved=await api("/me/settings","PATCH",{key,value,revision:state.settingsRevision},account);
@@ -399,7 +399,7 @@ export function logOutAccount() {
     }
   }
   try {
-    if (!cloudTest && typeof window !== "undefined" && window.sessionStorage) {
+    if (!cloudMode && typeof window !== "undefined" && window.sessionStorage) {
       window.sessionStorage.removeItem("pawfsley:draftAuth");
     }
   } catch {
@@ -440,7 +440,7 @@ export function getGame() {
 
 export function gameNow() {
   const current=load();
-  if (cloudTest && Number.isFinite(current.heartServerNow) && Number.isFinite(current.heartSyncedAt)) {
+  if (cloudMode && Number.isFinite(current.heartServerNow) && Number.isFinite(current.heartSyncedAt)) {
     return current.heartServerNow+Math.max(0,Date.now()-current.heartSyncedAt);
   }
   return Date.now();
@@ -463,7 +463,7 @@ export const actions = {
   },
   settleHearts() {
     const s = load();
-    if (cloudTest && activeAccount) {
+    if (cloudMode && activeAccount) {
       const account=activeAccount;
       const key=`${s.hearts}:${s.restoreAt}`;
       if (cloudHeartRefreshKey===key) return;
@@ -484,7 +484,7 @@ export const actions = {
     }
   },
   setCloudHearts(value, account=activeAccount) {
-    if (!cloudTest || !value || !Number.isInteger(value.hearts)) return;
+    if (!cloudMode || !value || !Number.isInteger(value.hearts)) return;
     if (normalizeAccount(account)!==normalizeAccount(activeAccount)) return;
     if (!Number.isSafeInteger(value.revision) || value.revision<cloudHeartRevision) return;
     cloudHeartRevision=value.revision;
@@ -506,10 +506,10 @@ export const actions = {
   },
   saveLevelProgress(levelId, patch) {
     if (!Number.isInteger(levelId) || levelId < 1 || levelId > LEVELS.length) return;
-    if (cloudTest && state.checkpointError) return;
+    if (cloudMode && state.checkpointError) return;
     const key = String(levelId);
     const previous = getLevelCheckpoint(load(), levelId);
-    if (cloudTest && previous && !checkpointChanged(previous,patch)) return;
+    if (cloudMode && previous && !checkpointChanged(previous,patch)) return;
     set((s) => {
       const prev = s.levelProgress?.[key] || {
         phaseIndex: 0,
@@ -555,7 +555,7 @@ export const actions = {
       };
     });
     const next = getLevelCheckpoint(state, levelId);
-    if (cloudTest && next && checkpointChanged(previous, next)) queueCloudCheckpoint(levelId, {
+    if (cloudMode && next && checkpointChanged(previous, next)) queueCloudCheckpoint(levelId, {
       phaseIndex: next.phaseIndex, highestStepIndex: next.highestStepIndex,
       storyPage: next.storyPage, storyFurthest: next.storyFurthest,
       lessonIndex: next.lessonIndex, lessonFurthest: next.lessonFurthest,
@@ -613,7 +613,7 @@ export const actions = {
 };
 
 export function questDoneToday(s) {
-  return cloudTest && s.activity ? s.activity.quest.done : s.quest.date === today() ? s.quest.done : [];
+  return cloudMode && s.activity ? s.activity.quest.done : s.quest.date === today() ? s.quest.done : [];
 }
 
 export function getLevelCheckpoint(s, levelId) {

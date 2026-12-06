@@ -8,6 +8,7 @@
     "start": "node server.js",
     "dev": "node server.js",
     "build:cloudflare": "node scripts/package-static.mjs",
+    "build:cloudflare:production": "node scripts/package-static.mjs --production",
     "test": "node --test tests/*.test.js"
   },
   "devDependencies": {

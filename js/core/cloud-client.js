@@ -1,4 +1,6 @@
-export const cloudTest = new URLSearchParams(globalThis.location?.search).get("cloud-test") === "1";
+import { environment } from "./environment.js";
+
+export const cloudMode = environment.cloudEnabled;
 
 export async function api(path, method = "GET", body, username) {
   const res = await fetch("/api/v1" + path, {

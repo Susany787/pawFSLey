@@ -3,7 +3,7 @@ import { icons } from "../components/icons.js";
 import { esc } from "../core/html.js";
 import { hrefFor, navigate } from "../core/router.js";
 import { sfx } from "../core/sound.js";
-import { api, cloudTest } from "../core/cloud-client.js";
+import { api, cloudMode } from "../core/cloud-client.js";
 import { savePreference, actions, getGame, getActiveAccount, switchAccount } from "../core/store.js";
 import { img } from "../data/assets.js";
 import { neighborName } from "../data/content.js";
@@ -236,7 +236,7 @@ export function mountSetupPage(root, signal) {
   const commitProfileAndGo = async (dest) => {
     const clean = nickname.trim().slice(0, 16);
     if (!gender || !clean) return;
-    if (cloudTest) {
+    if (cloudMode) {
       if (saving) return;
       saving = true;
       const buttons = root.querySelectorAll("[data-go-level1], [data-go-home]");

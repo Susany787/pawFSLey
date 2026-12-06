@@ -13,7 +13,7 @@ import {
 import { hrefFor, navigate } from "../core/router.js";
 import { canResetProgress } from "../core/rules.js";
 import { sfx } from "../core/sound.js";
-import { api, cloudTest, getCardVault, startReauthentication, verifyReauthentication } from "../core/cloud-client.js";
+import { api, cloudMode, getCardVault, startReauthentication, verifyReauthentication } from "../core/cloud-client.js";
 import { savePreference, adventureEvent, hydrateCloudAccount, actions, getActiveAccount, getGame, logOutAccount } from "../core/store.js";
 import { img } from "../data/assets.js";
 import { BADGES, LEVELS } from "../data/content.js";
@@ -150,7 +150,7 @@ function renderLogOutCard(g) {
         <span class="settings-logout-ico" aria-hidden="true">${LOGOUT_SVG}</span>
         <div class="settings-logout-copy">
           <p class="settings-logout-title">${esc(t("logOut"))}</p>
-          <p class="settings-logout-note">${esc(t(cloudTest ? "cloudScope" : "logOutNote"))}</p>
+          <p class="settings-logout-note">${esc(t(cloudMode ? "cloudScope" : "logOutNote"))}</p>
         </div>
       </div>
 
@@ -368,7 +368,7 @@ function renderVaultTicketView({ unlockedPass, savedPng, isTl, pinVisible }) {
                 <span class="pp-stub-label">${esc(t("backupCodeLabel"))}</span>
                 <div class="pp-ticket-backup">${esc(formatPawPassRecoveryCode(unlockedPass.backupCode))}</div>
               </div>
-              <p class="pp-stub-note">${esc(t(cloudTest ? "recoveryCodeKeepSafe" : "recoveryCardKeepSafe"))}</p>
+              <p class="pp-stub-note">${esc(t(cloudMode ? "recoveryCodeKeepSafe" : "recoveryCardKeepSafe"))}</p>
             </div>
           </aside>
         </article>
@@ -485,7 +485,7 @@ export function mountSettingsPage(root, signal) {
           if (!/^\d{4}$/.test(pin)) return;
           let res;
           try {
-            res = cloudTest
+            res = cloudMode
               ? await (async()=>{
                   const challenge=await startReauthentication(username);
                   await verifyReauthentication(username,pin,challenge);
@@ -495,7 +495,7 @@ export function mountSettingsPage(root, signal) {
               : await unlockPawPassVault({ username, pin });
           } catch (error) {
             sfx.wrong();
-            errorMsg=cloudTest ? cloudMessage(error) : (isTl ? "Subukan muli." : "Please try again.");
+            errorMsg=cloudMode ? cloudMessage(error) : (isTl ? "Subukan muli." : "Please try again.");
             digits=["","","",""];
             shake=true;
             renderModalContent();
@@ -534,7 +534,7 @@ export function mountSettingsPage(root, signal) {
           e.currentTarget.disabled=true;
           digits=["","","",""];
           verifiedPin="";
-          if (cloudTest) {
+          if (cloudMode) {
             try {
               await api("/sessions/current","DELETE",undefined,username);
             } catch (error) {
@@ -579,7 +579,7 @@ export function mountSettingsPage(root, signal) {
           if (pickedStickers.length !== 3) return;
           let upgraded;
           try {
-            upgraded = cloudTest
+            upgraded = cloudMode
               ? await (async()=>{
                   const challenge=await startReauthentication(username);
                   const result=await verifyReauthentication(username,verifiedPin,challenge,pickedStickers);
@@ -588,7 +588,7 @@ export function mountSettingsPage(root, signal) {
               : await upgradePawPassVault({username,pin:verifiedPin,stickers:pickedStickers});
           } catch (error) {
             sfx.wrong();
-            errorMsg=cloudTest ? cloudMessage(error) : (isTl ? "Hindi ma-save ang Paw Pass. Subukan muli." : "Could not save your Paw Pass. Please try again.");
+            errorMsg=cloudMode ? cloudMessage(error) : (isTl ? "Hindi ma-save ang Paw Pass. Subukan muli." : "Could not save your Paw Pass. Please try again.");
             renderModalContent();
             return;
           }
@@ -632,7 +632,7 @@ export function mountSettingsPage(root, signal) {
             bannerBgSrc: img.pawpassNameBannerBg,
             stampSrc: img.pawpassStamp,
             recoveryLabel:t("backupCodeLabel"),
-            privacyReminder:t(cloudTest ? "recoveryCodeKeepSafe" : "recoveryCardKeepSafe"),
+            privacyReminder:t(cloudMode ? "recoveryCodeKeepSafe" : "recoveryCardKeepSafe"),
             pinPrivacyLine:t("pawPassPngPinPrivacy"),
             pinRecoveryHint:t("pawPassPngForgotPin"),
           });
@@ -757,7 +757,7 @@ export function mountSettingsPage(root, signal) {
     root.querySelector("[data-logout-btn]")?.addEventListener("click", async (event) => {
       sfx.select();
       closePawPassModal();
-      if (cloudTest) {
+      if (cloudMode) {
         const button = event.currentTarget;
         button.disabled = true;
         try { await api("/sessions/current", "DELETE", undefined, getActiveAccount()); }
@@ -802,7 +802,7 @@ export function mountSettingsPage(root, signal) {
     });
     let resetEvent;
     root.querySelector("[data-confirm-reset]")?.addEventListener("click", async event => {
-      if(cloudTest){
+      if(cloudMode){
         const button=event.currentTarget;
         button.disabled=true;
         try { await adventureEvent(LEVELS.length,"reset",resetEvent ??= crypto.randomUUID()); }

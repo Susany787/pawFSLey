@@ -4,11 +4,11 @@ import { t } from "../../data/i18n.js";
 import { getHeartStatus } from "../HeartPill.js";
 import { renderOutOfHearts } from "../OutOfHearts.js";
 import { mountQuestionView } from "../QuestionView.js";
-import { api, cloudTest } from "../../core/cloud-client.js";
+import { api, cloudMode } from "../../core/cloud-client.js";
 
 export function mountQuizPhase(container, { level, onPass, onProgress, username, quizAttempt }, signal) {
   let attempt = quizAttempt || null;
-  let questions = cloudTest ? quizAttempt.questions : buildLevelQuiz(level);
+  let questions = cloudMode ? quizAttempt.questions : buildLevelQuiz(level);
   let i = attempt?.questionIndex || 0;
   let failed = attempt?.status === "failed";
   let pending = false;
@@ -30,7 +30,7 @@ export function mountQuizPhase(container, { level, onPass, onProgress, username,
   };
 
   const showCloudError = (retry=startAttempt) => {
-    if (!cloudTest) return;
+    if (!cloudMode) return;
     let box=container.querySelector("[data-quiz-sync-error]");
     if (!box) { box=document.createElement("div"); box.dataset.quizSyncError=""; box.className="qv-cloud-error"; container.append(box); }
     box.innerHTML=`<span>${t("cloudError")}</span> <button type="button" class="qv-btn-secondary" data-quiz-answer-retry>${t("tryAgain")}</button>`;
@@ -77,7 +77,7 @@ export function mountQuizPhase(container, { level, onPass, onProgress, username,
   };
 
   const restart = () => {
-    if (cloudTest) { void startAttempt(); return; }
+    if (cloudMode) { void startAttempt(); return; }
     questions = buildLevelQuiz(level); i = 0; failed = false; paint();
   };
 
@@ -97,7 +97,7 @@ export function mountQuizPhase(container, { level, onPass, onProgress, username,
   };
 
   const paint = () => {
-    if (cloudTest && attempt?.status==="passed") { onPass(); return; }
+    if (cloudMode && attempt?.status==="passed") { onPass(); return; }
     qAc?.abort();
     qAc = new AbortController();
     const mergedSignal = signal ? AbortSignal.any([signal, qAc.signal]) : qAc.signal;
@@ -116,7 +116,7 @@ export function mountQuizPhase(container, { level, onPass, onProgress, username,
       {
         q,
         practice: false,
-        onAnswer: cloudTest ? (answer)=>submitCloudAnswer(answer) : undefined,
+        onAnswer: cloudMode ? (answer)=>submitCloudAnswer(answer) : undefined,
         onWrong: (answer) => {
           actions.loseHeart();
           if (getGame().hearts <= 0) {
@@ -132,7 +132,7 @@ export function mountQuizPhase(container, { level, onPass, onProgress, username,
         onMatchPair: undefined,
         onNext: () => {
           if (pending || failedSubmission) return;
-          if (cloudTest) {
+          if (cloudMode) {
             if (attempt?.status==="passed" && i>=questions.length-1) { onPass(); return; }
             i=attempt?.questionIndex ?? i+1; questions=attempt?.questions ?? questions; paint(); return;
           }

@@ -12,7 +12,7 @@ import { esc } from "../core/html.js";
 import { hrefFor, navigate } from "../core/router.js";
 import { isLevelUnlocked } from "../core/rules.js";
 import { sfx } from "../core/sound.js";
-import { api, cloudTest } from "../core/cloud-client.js";
+import { api, cloudMode } from "../core/cloud-client.js";
 import { actions, adventureEvent, getGame, getLevelCheckpoint, subscribe, waitForCloudSync } from "../core/store.js";
 import { img } from "../data/assets.js";
 import { getLevel } from "../data/content.js";
@@ -152,7 +152,7 @@ export function mountLevelPage(root, levelIdParam, signal, run) {
       nextIndex = highestStepIndex;
     }
 
-    if(cloudTest && flow[nextIndex].type==="done"){
+    if(cloudMode && flow[nextIndex].type==="done"){
       if(completing) return;
       completing=true;
       completionEvent ??= crypto.randomUUID();
@@ -175,7 +175,7 @@ export function mountLevelPage(root, levelIdParam, signal, run) {
       highestStepIndex = Math.max(highestStepIndex, Math.min(maxActiveStep, phaseIndex));
     }
     phase = flow[phaseIndex].type;
-    quizGateOpen = cloudTest && phase === "quiz";
+    quizGateOpen = cloudMode && phase === "quiz";
     quizSub = phase === "quiz" ? "1/5" : "";
 
     persistCheckpoint();
@@ -194,7 +194,7 @@ export function mountLevelPage(root, levelIdParam, signal, run) {
     closeExitModal();
     const inQuiz = isQuizActive();
     const title = inQuiz ? t("exitQuizTitle") : t("exitBreakTitle");
-    const body = cloudTest ? t(inQuiz ? "cloudQuizExit" : "cloudScope") : inQuiz
+    const body = cloudMode ? t(inQuiz ? "cloudQuizExit" : "cloudScope") : inQuiz
       ? t("exitQuizBody")
       : t("exitBreakBody", { n: level.id });
 
@@ -343,7 +343,7 @@ export function mountLevelPage(root, levelIdParam, signal, run) {
       const errorNote=stage.querySelector("[data-gate-error]");
       if (errorNote) { errorNote.hidden=true; errorNote.textContent=""; }
       try {
-        if (cloudTest) {
+        if (cloudMode) {
           button.setAttribute("aria-busy","true");
           loadingNote.textContent=t("cloudSavingProgress"); loadingNote.hidden=false;
           await waitForCloudSync(15000);
@@ -407,7 +407,7 @@ export function mountLevelPage(root, levelIdParam, signal, run) {
         advancePhase,
         mergedSignal,
         {
-          confirmFirstPanel: cloudTest && level.id === 1 && phaseIndex === 0 ? confirmFirstPanel : undefined,
+          confirmFirstPanel: cloudMode && level.id === 1 && phaseIndex === 0 ? confirmFirstPanel : undefined,
           initialPage: storyPage,
           initialFurthest: storyFurthest,
           onPageChange: (page, furthest) => {
@@ -445,7 +445,7 @@ export function mountLevelPage(root, levelIdParam, signal, run) {
             persistCheckpoint();
           },
           onLearnSign: (signId) => {
-            if (!cloudTest && signId) actions.learnSigns([signId]);
+            if (!cloudMode && signId) actions.learnSigns([signId]);
           },
           finishHtml: `<button type="button" data-lv-finish class="cel-btn cel-btn--teal qv-dock-cta"><span>${esc(t(finishLabelKey))}</span></button>`,
           onFinish: advancePhase,
@@ -463,7 +463,7 @@ export function mountLevelPage(root, levelIdParam, signal, run) {
             username,
             quizAttempt,
             onPass: () => {
-              if (!cloudTest) actions.learnSigns(level.signs.map((x) => x.id));
+              if (!cloudMode) actions.learnSigns(level.signs.map((x) => x.id));
               advancePhase();
             },
             onProgress: (_p, label) => {
@@ -488,7 +488,7 @@ export function mountLevelPage(root, levelIdParam, signal, run) {
         mergedSignal,
       );
       };
-      if(cloudTest) waitForCloudSync().then(mountClue, () => {});
+      if(cloudMode) waitForCloudSync().then(mountClue, () => {});
       else mountClue();
     } else if (phase === "done") {
       mountDonePhase(stage, level, wasReplay);

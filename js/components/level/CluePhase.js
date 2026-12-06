@@ -1,6 +1,6 @@
 import { esc } from "../../core/html.js";
 import { sfx } from "../../core/sound.js";
-import { cloudTest } from "../../core/cloud-client.js";
+import { cloudMode } from "../../core/cloud-client.js";
 import { actions, adventureEvent, getGame } from "../../core/store.js";
 import { getLevel } from "../../data/content.js";
 import { t, tx } from "../../data/i18n.js";
@@ -55,10 +55,10 @@ function renderClueDock({ status, canCheck, out }) {
 }
 
 export function mountCluePhase(container, { level, onSolved }, signal) {
-  if (!cloudTest) actions.carryIntoClue();
+  if (!cloudMode) actions.carryIntoClue();
   const clue = level.clue;
 
-  const saved=cloudTest && getGame().clues?.[level.id];
+  const saved=cloudMode && getGame().clues?.[level.id];
   let stage = saved?.solved ? "answer" : "watch";
   let hint = Boolean(saved?.hint);
   let selected = saved?.solved ? clue.answer : null;
@@ -154,7 +154,7 @@ export function mountCluePhase(container, { level, onSolved }, signal) {
       mountSignVideo(container.querySelector("[data-clue-video]"), { sign: clue.video ? { video: clue.video } : undefined, image: level.scene, caption: tx(clue.signed), clueLayout: true }, mergedSignal);
       container.querySelector("[data-clue-hint]")?.addEventListener("click", () => {
         sfx.tap();
-        if(cloudTest) { void submit("hint"); return; }
+        if(cloudMode) { void submit("hint"); return; }
         actions.loseHeart();
         hint = true;
         paint();
@@ -237,7 +237,7 @@ export function mountCluePhase(container, { level, onSolved }, signal) {
     });
     container.querySelector("[data-clue-check]")?.addEventListener("click", () => {
       if (selected === null || status !== "idle") return;
-      if(cloudTest) { void submit(selected); return; }
+      if(cloudMode) { void submit(selected); return; }
       if (selected === clue.answer) {
         status = "correct";
         sfx.win();
