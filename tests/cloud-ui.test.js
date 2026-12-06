@@ -810,9 +810,47 @@ async function runCloudUiIntegration(t, production = false) {
   await evaluate("window.releaseQuizResponse();delete window.releaseQuizResponse");
   await visible(".qv-shell");
   assert.equal(await evaluate("document.querySelector('[data-stepper-sub]')?.textContent"),"1/5");
+  await evaluate(`{
+    window.__heartOutsideRemountRuns=0;
+    window.__quizShellBeforeHeartDismissal=document.querySelector('.qv-shell');
+    const real=window.fetch.bind(window);
+    window.fetch=(url,opts)=>{
+      if(new URL(url,location.href).pathname==='/api/v1/me/runs') window.__heartOutsideRemountRuns++;
+      return real(url,opts);
+    };
+  }`);
+  await click("[data-heart-toggle]"); await visible(".heart-popover");
+  await evaluate("document.querySelector('.qv-head').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,composed:true}))");
+  await until(()=>evaluate("window.__heartOutsideRemountRuns>0 || !document.querySelector('.heart-popover')"),"heart popover outside dismissal");
+  assert.equal(await evaluate("window.__heartOutsideRemountRuns"),0,"outside heart dismissal must not remount the level route");
+  assert.equal(await evaluate("window.__quizShellBeforeHeartDismissal===document.querySelector('.qv-shell')"),true);
+  assert.equal(await evaluate("document.querySelector('[data-heart-toggle]')?.getAttribute('aria-expanded')"),"false");
+  assert.equal(await evaluate("!!document.querySelector('.heart-popover')"),false);
+  for(const target of [".game-panel",".qv-head","video[data-sign-src], .sv-video",".gp-stepper"]) {
+    await click("[data-heart-toggle]"); await visible(".heart-popover");
+    await evaluate(`document.querySelector(${JSON.stringify(target)}).dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,composed:true}))`);
+    await until(()=>evaluate("!document.querySelector('.heart-popover')"),"popover dismissal on "+target);
+    assert.equal(await evaluate("window.__heartOutsideRemountRuns"),0);
+    assert.equal(await evaluate("window.__quizShellBeforeHeartDismissal===document.querySelector('.qv-shell')"),true);
+    assert.equal(await evaluate("document.querySelector('[data-stepper-sub]')?.textContent"),"1/5");
+    assert.equal(await evaluate("document.querySelector('[data-heart-toggle]')?.getAttribute('aria-expanded')"),"false");
+  }
   assert.deepEqual(await evaluate("window.quizApiLog.filter(x=>x.path.endsWith('/quiz')).map(x=>x.status)"),[201]);
   const activeQuiz=()=>db.sqlite.prepare("SELECT id,current_index,questions_json FROM quiz_attempts WHERE account_id=? AND status='active'").get(quizAccountId);
   const active=activeQuiz(), currentQuestion=JSON.parse(active.questions_json)[active.current_index];
+  const answerTarget=currentQuestion.options?`[data-qv-opt="0"]`:currentQuestion.pairs
+    ?`[data-mp-sign="${currentQuestion.pairs[0].id}"]`:`[data-bc-id="${currentQuestion.sequence[0].id}"]`;
+  const selectedSelector=currentQuestion.options?`${answerTarget}[aria-pressed="true"]`:currentQuestion.pairs
+    ?`${answerTarget}[aria-pressed="true"]`:`${answerTarget}.is-used`;
+  await click("[data-heart-toggle]"); await visible(".heart-popover");
+  await evaluate(`(() => { const el=document.querySelector(${JSON.stringify(answerTarget)}); el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,composed:true})); el.click(); })()`);
+  await until(()=>evaluate(`!!document.querySelector(${JSON.stringify(selectedSelector)})`),"answer selection while dismissing the heart popover");
+  assert.equal(await evaluate("window.__heartOutsideRemountRuns"),0,"answer selection after popover dismissal must not remount the route");
+  assert.equal(await evaluate("!!document.querySelector('.qv-shell') && !document.querySelector('[data-gate-start]')"),true);
+  assert.equal(activeQuiz().id,active.id);
+  assert.equal(activeQuiz().current_index,0);
+  assert.equal(db.sqlite.prepare("SELECT hearts FROM gameplay_state WHERE account_id=?").get(quizAccountId).hearts,5);
+  if(currentQuestion.sequence) await click("[data-bc-clear]");
   if(currentQuestion.kind==="name-the-sign"||currentQuestion.kind==="sign-selection") {
     const wrongIndex=currentQuestion.options.findIndex(option=>option.id!==currentQuestion.sign.id);
     await evaluate(`{document.querySelectorAll('[data-qv-opt]')[${wrongIndex}].click();document.querySelector('[data-qv-check]').click()}`);
@@ -918,12 +956,37 @@ async function runCloudUiIntegration(t, production = false) {
     make("match-pairs",level.signs[6].id), make("build-conversation","hello"),
     make("name-the-sign",level.signs[7].id),
   ];
+  const chooseAfterHeartOutside=async(q,index)=>{
+    const heartsBefore=db.sqlite.prepare("SELECT hearts FROM gameplay_state WHERE account_id=?").get(quizAccountId).hearts;
+    const answerTarget=q.options?`[data-qv-opt="0"]`:q.pairs
+      ?`[data-mp-sign="${q.pairs[0].id}"]`:`[data-bc-id="${q.sequence[0].id}"]`;
+    const selectedTarget=q.options||q.pairs?`${answerTarget}[aria-pressed="true"]`:`${answerTarget}.is-used`;
+    await click("[data-heart-toggle]"); await visible(".heart-popover");
+    await evaluate(`(() => { const el=document.querySelector(${JSON.stringify(answerTarget)}); el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,composed:true})); el.click(); })()`);
+    await until(()=>evaluate(`!!document.querySelector(${JSON.stringify(selectedTarget)})`),"quiz answer selection after outside heart click");
+    assert.equal(await evaluate("!!document.querySelector('.qv-shell') && !document.querySelector('[data-gate-start]')"),true);
+    assert.equal(await evaluate("document.querySelector('[data-stepper-sub]')?.textContent"),`${index+1}/5`);
+    assert.equal(activeQuiz().id,fixtureId);
+    assert.equal(activeQuiz().current_index,index);
+    assert.equal(db.sqlite.prepare("SELECT hearts FROM gameplay_state WHERE account_id=?").get(quizAccountId).hearts,heartsBefore);
+    if(q.sequence) await click("[data-bc-clear]");
+  };
   const now=Date.now(), fixtureId=crypto.randomUUID();
   db.sqlite.prepare("INSERT INTO level_checkpoints(account_id,level_id,phase_index,highest_step_index,story_page,story_furthest,lesson_index,lesson_furthest,revision,updated_at) VALUES (?,2,?,?,0,0,3,15,0,?)").run(quizAccountId,quizStep,quizStep,now);
   db.sqlite.prepare("UPDATE gameplay_state SET hearts=5,heart_restore_at=NULL,heart_revision=heart_revision+1 WHERE account_id=?").run(quizAccountId);
-  db.sqlite.prepare("INSERT INTO quiz_attempts(id,account_id,level_id,start_event_id,questions_json,current_index,revision,created_at,updated_at) VALUES (?,?,2,?,?,2,2,?,?)").run(fixtureId,quizAccountId,crypto.randomUUID(),JSON.stringify(questions),now,now);
+  db.sqlite.prepare("INSERT INTO quiz_attempts(id,account_id,level_id,start_event_id,questions_json,current_index,revision,created_at,updated_at) VALUES (?,?,2,?,?,0,2,?,?)").run(fixtureId,quizAccountId,crypto.randomUUID(),JSON.stringify(questions),now,now);
   await open(cloud+"#/level/2"); await command("Page.reload");
   assert.equal(await evaluate("!document.querySelector('[data-stepper-sub]')"),true);
+  await click("[data-gate-start]"); await visible(".qv-shell");
+  assert.equal(await evaluate("document.querySelector('[data-stepper-sub]')?.textContent"),"1/5");
+  await chooseAfterHeartOutside(questions[0],0);
+  await command("Page.reload"); await visible("[data-gate-start]");
+  db.sqlite.prepare("UPDATE quiz_attempts SET current_index=1 WHERE id=?").run(fixtureId);
+  await click("[data-gate-start]"); await visible(".qv-shell");
+  assert.equal(await evaluate("document.querySelector('[data-stepper-sub]')?.textContent"),"2/5");
+  await chooseAfterHeartOutside(questions[1],1);
+  await command("Page.reload"); await visible("[data-gate-start]");
+  db.sqlite.prepare("UPDATE quiz_attempts SET current_index=2 WHERE id=?").run(fixtureId);
   await click("[data-gate-start]"); await visible(".qv-shell");
   assert.equal(await evaluate("document.querySelector('[data-stepper-sub]')?.textContent"),"3/5");
   await evaluate(`{
@@ -941,6 +1004,7 @@ async function runCloudUiIntegration(t, production = false) {
     if(index<2) continue;
     const questionCounter=`${index+1}/5`;
     assert.equal(await evaluate("document.querySelector('[data-stepper-sub]')?.textContent"),questionCounter);
+    await chooseAfterHeartOutside(q,index);
     if(index<4) {
       await answer(q,false);
       if(index===2) {
