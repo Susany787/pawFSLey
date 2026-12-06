@@ -59,7 +59,7 @@ Built with love using **HTML, CSS, Vanilla JavaScript, Cloudflare Workers, and C
 - 🤟 **159 FSL signs:** Learn Filipino Sign Language through video demonstrations with Replay and Slow Motion controls.
 - 🎟️ **Paw Pass accounts:** Personalized player accounts protected by a 4-digit PIN, trusted-device authentication, secret stickers, and recovery codes.
 - 🎮 **Practice arcade:** Four heart-free practice modes, daily quests, and a weekly streak calendar.
-- ❤️ **Hearts:** Five hearts keep you going, with one heart restored every three minutes until full.
+- ❤️ **Hearts:** Five hearts keep you going during quizzes and clue discovery, with one heart restored every three minutes until full. Practice activities do not consume hearts.
 - 🗺️ **Paw Trail map, Sign Library, and Badges:** Follow your progress, revisit learned signs, and collect 13 badges.
 - ☁️ **Persistent progress:** Player profiles, gameplay progress, learned signs, and achievements are saved in the cloud database.
 - ♿ **Settings & accessibility:** English / Tagalog, sound effects, and keyboard shortcuts.
@@ -71,8 +71,9 @@ Built with love using **HTML, CSS, Vanilla JavaScript, Cloudflare Workers, and C
 | Frontend | HTML, CSS, Vanilla JavaScript |
 | Backend | Cloudflare Workers (JavaScript) |
 | API | REST API |
+| Client–Server Communication | Fetch API, HTTPS, JSON |
 | Database | Cloudflare D1 (SQLite-based) |
-| Hosting | Cloudflare Workers Static Assets |
+| Hosting | Cloudflare Workers with Static Assets |
 | Local Development | Node.js |
 | Architecture | Three-tier architecture |
 | Version Control | Git and GitHub |
@@ -111,22 +112,22 @@ quiz records, learned signs, and activity
 
 ### Known Limitations
 
-**Cross-device login is a usability trade-off.** Children aged 7–11 may want to continue playing on a parent's phone, a school computer, or another device. Because Paw Pass uses device-bound authentication, moving to a new device currently requires account recovery (secret stickers or a recovery code). The cloud database already saves progress persistently, but ordinary cross-device login with only a username and PIN is not currently supported.
+**Cross-device login is a usability trade-off.** Children aged 7–11 may want to continue playing on a parent's phone, a school computer, or another device. Because Paw Pass uses device-bound authentication, accessing an account on a new device currently requires account recovery using a valid recovery code. Secret sticker recovery requires verification through a trusted device. The cloud database already saves progress persistently, but ordinary cross-device login with only a username and PIN is not currently supported.
 
 ## Security
 
 *Keeping our little explorers safe.* 🛡️ ૮⍝• ᴥ •⍝ა
 
 - **HTTPS:** Encrypts communication between the browser and the backend.
-- **Authentication:** Device-bound authentication, server-side PIN verification, and rate limiting.
-- **Session management:** Secure, HttpOnly, SameSite session cookies.
-- **Account recovery:** Trusted-device verification, secret stickers, and securely generated recovery codes.
+- **Authentication:** Device-bound authentication, server-side cryptographic verification of PIN-derived authentication proofs, and rate limiting.
+- **Session management:** Secure, HttpOnly, and SameSite=Strict session cookies.
+- **Account recovery:** Trusted-device verification for secret sticker recovery and securely generated, single-use recovery codes.
 - **Database security:** Parameterized SQL queries and account-level access validation.
-- **Input validation:** Server-side validation and sanitization of user-provided data.
-- **XSS prevention:** Escaping dynamic content and applying a Content Security Policy.
+- **Input validation:** Server-side validation of user-provided data and gameplay requests.
+- **XSS prevention:** Escaping dynamic content and applying a Content Security Policy (CSP).
 - **Security headers:** Protection against common browser-based vulnerabilities.
 - **Environment isolation:** Separate testing and production environments and databases.
-- **Secret management:** Sensitive authentication secrets are stored outside the public source code.
+- **Secret management:** Sensitive authentication secrets are stored securely outside the repository and public frontend assets.
 
 ## Project Structure
 
@@ -138,9 +139,14 @@ pawFSLey/
 │   ├── clues/
 │   ├── comics/
 │   ├── ui/
-│   └── videos/
+│   ├── videos/
+│   ├── pawFSLey-header.png
+│   ├── pawFSLey-footer.png
+│   ├── logo.png
+│   └── prologue-p1.jpg through prologue-p4.jpg
 ├── css/                       # Stylesheets and responsive layouts
 ├── js/
+│   ├── entry.js and main.js    # Environment selection and app startup
 │   ├── core/                  # State, routing, authentication, API client
 │   ├── data/                  # Game content and translations
 │   ├── components/            # Reusable interface components
@@ -150,11 +156,14 @@ pawFSLey/
 ├── scripts/                   # Build and development utilities
 ├── tests/                     # Automated test suites
 ├── index.html                 # Application entry point
+├── favicon.ico                # Browser icon
 ├── server.js                  # Local static server
 ├── package.json               # Project scripts and dependencies
+├── package-lock.json           # Locked npm dependency versions
 ├── wrangler.jsonc             # Cloudflare hosting configuration
 ├── wrangler.phase2a.jsonc      # Backend test configuration template
 ├── wrangler.production.jsonc  # Production configuration template
+├── netlify.toml                # Netlify static hosting configuration
 ├── SECURITY.md                # Security documentation
 └── README.md                  # Project documentation
 ```
@@ -163,7 +172,7 @@ pawFSLey/
 
 *Want to play on your own computer?* 💻 ૮˶- ﻌ -˶ა
 
-Install Node.js and npm. Use a recent Node.js version that supports the project's SQLite-based backend testing utilities.
+Tested with Node.js v26.13.1 and npm 11.20.0 in the current environment. The project does not declare a minimum Node.js version.
 
 ```sh
 # Install project dependencies
@@ -227,18 +236,19 @@ The production environment is isolated from the testing environment to protect p
 
 ### Deployment Verification
 
-- 90/90 automated tests passed before release integration.
-- Hosted testing and production functional verification completed.
-- Eight database migrations successfully applied.
+- 101/101 automated tests passed for the latest verified release candidate, including browser integration, gameplay, security, and backend tests.
+- Hosted functional testing and manual verification completed in the isolated test environment.
+- Nine database migrations successfully applied to the production database.
 - Production testing records cleared before launch.
-- Database integrity verified.
+- Production database backed up before the latest migration.
+- The previous production release passed essential hosted smoke checks.
 
 ---
 
 <div align="center">
 
 <i>Thank you for visiting PawFSLey! Keep signing, keep smiling, and keep following those paw prints. </i> 🐾💛 ૮˶- ﻌ -˶ა⌒)ᦱ
-    
+
 <br/>
   <img src="assets/pawFSLey-footer.png" alt="pawFSLey Footer" width="1000" />
 <br/>
