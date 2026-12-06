@@ -45,7 +45,7 @@ export function renderGameFrame({
             const isDone = stepper.doneAll || (idx < highestIdx && !isActive);
             const isUnlockedAhead = !isActive && !isDone && idx <= highestIdx;
             const label = stepper.labels?.[step] || step;
-            const stepTitle = `${label} (${idx + 1}/${stepper.steps.length})`;
+            const stepTitle = label;
             const canJump = typeof stepper.canJumpTo === "function" ? stepper.canJumpTo(idx) : false;
             const isCompactNode = isCompact && !isActive;
             const cls = [
@@ -56,9 +56,7 @@ export function renderGameFrame({
             ]
               .filter(Boolean)
               .join(" ");
-            const subText = isActive
-              ? stepper.sub || (isCompact ? `${idx + 1}/${stepper.steps.length}` : "")
-              : "";
+            const subText = isActive ? stepper.sub || "" : "";
             const sub = subText ? `<span class="gp-step-sub" data-stepper-sub>${esc(subText)}</span>` : "";
             const doneBadge = isDone
               ? lockedDuringQuiz
