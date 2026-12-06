@@ -139,7 +139,7 @@ async function renderCurrentRoute() {
 }
 
 document.addEventListener("pointerdown", (e) => {
-  closeHeartPopoverOnOutsideClick(e.target, renderCurrentRoute);
+  closeHeartPopoverOnOutsideClick(e.target);
 });
 
 window.setInterval(() => {

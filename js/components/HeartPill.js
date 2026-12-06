@@ -149,12 +149,13 @@ export function bindHeartPill(root, onToggle) {
   });
 }
 
-export function closeHeartPopoverOnOutsideClick(target, onClose) {
+export function closeHeartPopoverOnOutsideClick(target) {
   if (!popoverOpen) return;
   const wrap = document.querySelector("[data-heart-pill]");
   if (wrap && !wrap.contains(target)) {
     popoverOpen = false;
-    onClose();
+    wrap.querySelector("[data-heart-toggle]")?.setAttribute("aria-expanded", "false");
+    wrap.querySelector(".heart-popover")?.remove();
   }
 }
 
