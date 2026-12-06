@@ -833,7 +833,6 @@ async function runCloudUiIntegration(t, production = false) {
   await command("Page.reload"); await visible("[data-gate-start]");
   assert.equal(await evaluate("document.querySelector('.heart-pill-count')?.textContent.replace(/\\s/g,'')"),"4/5");
   const attemptId=active.id;
-  const startLabel=await evaluate("document.querySelector('[data-gate-start] span').textContent.trim()");
   await evaluate(`{
     window.gateStartIds=[]; window.failQuizStartOnce=true; const real=window.fetch.bind(window);
     window.fetch=async(url,opts)=>{
@@ -846,14 +845,12 @@ async function runCloudUiIntegration(t, production = false) {
     };
   }`);
   await click("[data-gate-start]");
-  await until(()=>evaluate("!document.querySelector('[data-gate-error]')?.hidden"),"separate retryable quiz-start feedback");
-  assert.equal(await evaluate("document.querySelector('[data-gate-start] span').textContent.trim()"),startLabel);
+  await visible(".qv-shell");
+  assert.deepEqual(await evaluate("[gateStartIds.length,new Set(gateStartIds).size]"),[2,1]);
   for(const [width,height] of [[1366,768],[768,1024],[390,844]]) {
     await command("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:width<500});
     assert.equal(await evaluate("document.documentElement.scrollWidth<=innerWidth"),true);
   }
-  await click("[data-gate-start]"); await visible(".qv-shell");
-  assert.deepEqual(await evaluate("[gateStartIds.length,new Set(gateStartIds).size]"),[2,1]);
   assert.equal(activeQuiz().id,attemptId);
   assert.equal(db.sqlite.prepare("SELECT count(*) AS n FROM quiz_attempts WHERE account_id=?").get(quizAccountId).n,1);
   assert.equal(db.sqlite.prepare("SELECT count(*) AS n FROM quiz_submissions WHERE account_id=?").get(quizAccountId).n,1);

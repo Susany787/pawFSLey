@@ -9,6 +9,7 @@ import { LEVELS } from "../js/data/content.js";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 
 const origin="https://phase3.example";
 const secret=()=>randomBytes(32).toString("hex");
@@ -86,6 +87,52 @@ test("checkpoint events are idempotent, revision guarded, sequential and retry s
   }
   assert.equal((await send("/me/progress/events","POST",event(6,1,cp({phaseIndex:6,highestStepIndex:6,storyPage:1,storyFurthest:1})),child.session)).status,422);
   assert.equal(env.DB.sqlite.prepare("SELECT count(*) AS n FROM gameplay_events").get().n,6);
+});
+
+test("15 rapid checkpoints at 1.08s each finish without a quiz-gate total timeout",async()=>{
+  const latencyMs=1080, count=15, ids=Array.from({length:count},()=>randomUUID());
+  let revision=0, failure, started=Date.now();
+  const submitted=[];
+  const storage={list:async()=>[],save:async()=>{},remove:async()=>{}};
+  const queue=createCheckpointQueue("LatencyKid",{
+    current:()=>true,revision:()=>revision,
+    apply:snapshot=>{revision=snapshot.revision;},failed:error=>{failure=error;},
+  },storage,async(_path,_method,body)=>{
+    submitted.push(body.eventId);
+    assert.equal(body.revision,revision);
+    await delay(latencyMs);
+    return {revision:revision+1,levelProgress:{}};
+  });
+  for(const eventId of ids) queue.add({eventId,type:"checkpoint",levelId:1,checkpoint:cp({storyPage:1,storyFurthest:1})});
+  await queue.wait();
+  assert.ok(Date.now()-started>15000,"the realistic serialized backlog exceeds the former 15-second gate deadline");
+  assert.deepEqual(submitted,ids);
+  assert.equal(new Set(submitted).size,count);
+  assert.equal(revision,count);
+  assert.equal(failure,undefined);
+});
+
+test("checkpoint timeout after server commit retries the same idempotency event",async t=>{
+  const {env,send,enroll}=fixture(t), child=await enroll("TimeoutAckKid");
+  const rows=new Map(), submitted=[];
+  const storage={list:async()=>[],save:async(_account,item,createdAt)=>rows.set(item.eventId,{event:item,createdAt}),remove:async(_account,ids)=>ids.forEach(id=>rows.delete(id))};
+  let lost=true,snapshot;
+  const queue=createCheckpointQueue("TimeoutAckKid",{
+    current:()=>true,revision:()=>snapshot?.revision??0,apply:value=>{snapshot=value;},failed:()=>{},
+  },storage,async(path,method,body)=>{
+    submitted.push(body.eventId);
+    const response=await send(path,method,body,child.session),json=await response.json();
+    if(!response.ok)throw Object.assign(new Error(json.error.code),{status:response.status});
+    if(lost){lost=false;throw Object.assign(new Error("response deadline elapsed after commit"),{name:"TimeoutError"});}
+    return json.data;
+  });
+  const pending=event(0,1,cp({storyPage:1,storyFurthest:1}));
+  queue.add(pending);
+  await queue.wait();
+  assert.deepEqual(submitted,[pending.eventId,pending.eventId]);
+  assert.equal(rows.size,0);
+  assert.equal(env.DB.sqlite.prepare("SELECT count(*) AS n FROM gameplay_events WHERE event_id=?").get(pending.eventId).n,1);
+  assert.equal(snapshot.revision,1);
 });
 
 test("checkpoint level access requires server completion and cross-account requests cannot write another player's state",async t=>{

@@ -74,7 +74,7 @@ export function createCheckpointQueue(account, { current, revision, apply, faile
             }
             continue;
           }
-          if (reason.name!=="TimeoutError" && (!reason.status || reason.status>=500) && attempt<3) {
+          if ((reason.name==="TimeoutError" || !reason.status || reason.status>=500) && attempt<3) {
             await new Promise(resolve=>setTimeout(resolve,150*(attempt+1)));
             continue;
           }

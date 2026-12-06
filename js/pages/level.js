@@ -346,13 +346,23 @@ export function mountLevelPage(root, levelIdParam, signal, run) {
         if (cloudMode) {
           button.setAttribute("aria-busy","true");
           loadingNote.textContent=t("cloudSavingProgress"); loadingNote.hidden=false;
-          await waitForCloudSync(15000);
+          await waitForCloudSync();
           if (!button.isConnected) return;
           const confirmed=getLevelCheckpoint(getGame(),level.id);
           if (confirmed?.phaseIndex!==phaseIndex) throw new Error("lesson_required");
           loadingNote.textContent=t("cloudGettingQuiz");
           startEventId ??= crypto.randomUUID();
-          const started=await api(`/me/levels/${level.id}/quiz`,"POST",{eventId:startEventId},username);
+          let started;
+          for(let attempt=0;attempt<3;attempt+=1) {
+            try {
+              started=await api(`/me/levels/${level.id}/quiz`,"POST",{eventId:startEventId},username);
+              break;
+            } catch(error) {
+              const transient=error.name==="TimeoutError"||!error.status||error.status>=500;
+              if(!transient||attempt===2||!button.isConnected) throw error;
+              await new Promise(resolve=>setTimeout(resolve,150*(attempt+1)));
+            }
+          }
           if (!button.isConnected) return;
           quizAttempt=started;
           actions.setCloudHearts(started.hearts,username);
