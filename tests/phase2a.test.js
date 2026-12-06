@@ -320,7 +320,7 @@ test("versioned SQLite migration upgrades Phase 2A data without deleting account
   old.exec("PRAGMA user_version=1;");
   old.close();
   const upgraded=openDemoDatabase(file);
-  assert.equal(upgraded.sqlite.prepare("PRAGMA user_version").get().user_version,8);
+  assert.equal(upgraded.sqlite.prepare("PRAGMA user_version").get().user_version,9);
   const profile=upgraded.sqlite.prepare("SELECT nickname,gender FROM profiles WHERE account_id='legacy-id'").get();
   const run=upgraded.sqlite.prepare("SELECT page,revision FROM story_runs WHERE account_id='legacy-id'").get();
   assert.equal(profile.nickname,"Mia"); assert.equal(profile.gender,"girl");

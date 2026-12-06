@@ -163,7 +163,7 @@ function renderMapStop(level, game, selectedId, newlyUnlockedIds) {
         ${
           placeSrc
             ? `<span class="map-place-art ${isDropping ? "is-dropping" : ""}" aria-hidden="true">
-                 <img src="${esc(placeSrc)}" alt="" draggable="false" />
+                 <img src="${esc(placeSrc)}" alt="" draggable="false" loading="lazy" decoding="async" />
                </span>`
             : ""
         }

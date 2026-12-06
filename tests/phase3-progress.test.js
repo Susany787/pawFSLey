@@ -40,12 +40,19 @@ test("authenticated progress snapshot is scoped to account and preserves Phase 2
   assert.equal(run.status,201);
   const before=(await (await send("/me/progress","GET",undefined,a.session)).json()).data;
   assert.deepEqual(before,{revision:0,levelProgress:{},completedLevels:[],learnedSigns:[],badges:[],clues:{}});
+  const insertSign=env.DB.sqlite.prepare("INSERT OR IGNORE INTO learned_signs(account_id,sign_id) VALUES (?,?)");
+  for(const sign of LEVELS.flatMap(level=>level.signs)) insertSign.run(a.id,sign.id);
   const saved=await send("/me/progress/events","POST",event(0,1,cp({storyPage:1,storyFurthest:1})),a.session);
   assert.equal(saved.status,200);
+  const acknowledgement=(await saved.json()).data;
+  assert.deepEqual(acknowledgement,{revision:1,levelId:1,checkpoint:{...cp({storyPage:1,storyFurthest:1}),updatedAt:acknowledgement.checkpoint.updatedAt}});
+  assert.equal(Number.isFinite(acknowledgement.checkpoint.updatedAt),true);
   const response=(await (await send("/me","GET",undefined,a.session)).json()).data;
   assert.equal(response.run.page,0);
   assert.equal(response.progress.revision,1);
   assert.equal(response.progress.levelProgress["1"].storyPage,1);
+  assert.ok(Buffer.byteLength(JSON.stringify(acknowledgement))<Buffer.byteLength(JSON.stringify(response.progress)),
+    "normal checkpoint acknowledgement should be smaller than the account progress snapshot");
   assert.deepEqual((await (await send("/me/progress","GET",undefined,b.session)).json()).data,
     {revision:0,levelProgress:{},completedLevels:[],learnedSigns:[],badges:[],clues:{}});
   assert.equal(env.DB.sqlite.prepare("SELECT count(*) AS n FROM story_runs").get().n,1);
@@ -64,9 +71,10 @@ test("a migrated first story panel counts toward the next checkpoint but never u
   assert.equal((await postPage(3)).status,422);
   const next=await postPage(2);
   assert.equal(next.status,200);
-  const snapshot=(await next.json()).data;
-  assert.equal(snapshot.levelProgress[1].storyFurthest,2);
-  assert.equal(snapshot.revision,1);
+  const ack=(await next.json()).data;
+  assert.equal(ack.checkpoint.storyFurthest,2);
+  assert.equal(ack.revision,1);
+  assert.equal((await (await send("/me/progress","GET",undefined,child.session)).json()).data.levelProgress[1].storyFurthest,2);
 });
 
 test("checkpoint events are idempotent, revision guarded, sequential and retry safe",async t=>{
@@ -181,7 +189,12 @@ function queueFixture(child,send) {
   return {rows,posted,get snapshot(){return snapshot;},connect:()=>{offline=false;},
     loseNextAck:()=>{loseAck=true;},
     open:()=>createCheckpointQueue("child",{current:()=>true,revision:()=>snapshot.revision,
-      apply:value=>{snapshot=value;},failed:()=>{}},storage,request)};
+      apply:value=>{
+        if(Number.isInteger(value.levelId)&&value.checkpoint) snapshot={...snapshot,revision:value.revision,
+          levelProgress:{...snapshot.levelProgress,[value.levelId]:value.checkpoint},
+          ...(value.learnedSign&&{learnedSigns:[...new Set([...(snapshot.learnedSigns??[]),value.learnedSign])]})};
+        else snapshot=value;
+      },failed:()=>{}},storage,request)};
 }
 
 test("rejected legacy review at revision zero reconciles without submitting dependent checkpoints",async t=>{

@@ -127,7 +127,7 @@ export function mountHelpPage(root, signal) {
                   (step) => `
                     <li class="help-trail-step">
                       <span class="help-trail-art" aria-hidden="true">
-                        <img src="${esc(step.art)}" alt="" draggable="false" />
+                        <img src="${esc(step.art)}" alt="" draggable="false" loading="lazy" decoding="async" />
                       </span>
                       <div class="help-trail-copy">
                         <h3 class="help-trail-title">${esc(step[lang][0])}</h3>

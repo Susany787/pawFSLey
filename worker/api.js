@@ -479,7 +479,7 @@ async function saveCheckpoint(env, actor, body) {
     if (replay) return response(200,{data:{...(await readProgress(db,id)),replayed:true}});
     throw new ApiError(409,"stale_checkpoint");
   }
-  return response(200,{data:{...await readProgress(db,id),...(entersClue && {hearts:await readHearts(db,id)})}});
+  return response(200,{data:{revision:nextRevision,levelId:body.levelId,checkpoint:{...cp,updatedAt:now},...(sign && {learnedSign:sign}),...(entersClue && {hearts:checkpointHearts})}});
 }
 
 async function readHearts(db,accountId,now=Date.now(),initialRow,attempt=0) {
@@ -514,8 +514,8 @@ async function startQuiz(env,actor,levelId,body) {
   const [prior,checkpoint,existing]=(await db.batch([
     db.prepare("SELECT * FROM quiz_attempts WHERE account_id=? AND start_event_id=?").bind(id,body.eventId),
     levelState(db,id,levelId),
-    db.prepare(`SELECT * FROM quiz_attempts WHERE account_id=? AND
-      (status='active' OR (level_id=? AND archived=0 AND status='passed'))
+    db.prepare(`SELECT * FROM quiz_attempts WHERE account_id=? AND level_id=? AND
+      (status='active' OR (archived=0 AND status='passed'))
       ORDER BY (status='active') DESC,updated_at DESC LIMIT 1`).bind(id,levelId),
   ])).map(r=>r.results[0]);
   if (prior && (prior.level_id!==levelId || prior.archived)) throw new ApiError(409,"quiz_not_active");
@@ -548,7 +548,7 @@ async function startQuiz(env,actor,levelId,body) {
     return response(201,{data:{attemptId,levelId,status:"active",revision:0,questionIndex:0,questions,matchedIds:[],hearts}});
   }
   const created=await db.prepare("SELECT * FROM quiz_attempts WHERE account_id=? AND start_event_id=?").bind(id,body.eventId).first() ||
-    await db.prepare("SELECT * FROM quiz_attempts WHERE account_id=? AND status='active'").bind(id).first();
+    await db.prepare("SELECT * FROM quiz_attempts WHERE account_id=? AND level_id=? AND status='active'").bind(id,levelId).first();
   if (!created || created.level_id!==levelId || created.archived) throw new ApiError(409,"quiz_start_conflict");
   return response(created.id===attemptId?201:200,{data:await quizSnapshot(db,id,created)});
 }
@@ -585,7 +585,9 @@ async function answerQuiz(env,actor,levelId,body) {
   if (existing) return response(200,{data:{...JSON.parse(existing.result_json),replayed:true}});
   if (!attempt || attempt.status!=="active") throw new ApiError(409,"quiz_not_active");
   if (attempt.revision!==body.revision || attempt.current_index!==body.questionIndex) throw new ApiError(409,"stale_quiz");
-  const hearts=await readHearts(db,id,now,heartRow ?? null), currentQuestion=JSON.parse(attempt.questions_json)[attempt.current_index];
+  const hearts=await readHearts(db,id,now,heartRow ?? null);
+  if (hearts.revision!==body.heartRevision) throw new ApiError(409,"stale_quiz");
+  const currentQuestion=JSON.parse(attempt.questions_json)[attempt.current_index];
   const graded=validQuizAnswer(currentQuestion,body.answer);
   if (!graded.valid) throw new ApiError(422,"invalid_quiz_answer");
   if (hearts.hearts<=0) throw new ApiError(409,"out_of_hearts");

@@ -130,7 +130,7 @@ async function launch(t, production = false) {
   const profile = await mkdtemp(join(tmpdir(),"paw-ui-test-"));
   const db = openDemoDatabase(production ? join(profile,"production.sqlite") : ":memory:");
   if (production) {
-    assert.equal(db.sqlite.prepare("PRAGMA user_version").get().user_version, 8);
+    assert.equal(db.sqlite.prepare("PRAGMA user_version").get().user_version, 9);
     assert.equal(db.sqlite.prepare("SELECT count(*) AS n FROM accounts").get().n, 0);
   }
   const env = {DB:db,AUTH_PEPPER:randomBytes(32).toString("hex")};
@@ -673,6 +673,7 @@ async function runCloudUiIntegration(t, production = false) {
   assert.equal(upgraded.run.page,1);
   await click("[data-start-adventure]"); await visible("[data-home-start-btn]");
   await click("[data-home-start-btn]"); await visible("[data-story-next]");
+  assert.deepEqual(await evaluate("[!document.querySelector('[data-stepper-sub]'),!/\\b\\d+\\s*\\/\\s*\\d+\\b/.test(document.querySelector('.gp-stepper').textContent)]"),[true,true]);
   assert.equal(await pageIndex(),1);
   await evaluate("location.hash='#/settings'");
   await click("[data-open-pawpass]"); await visible("[data-verify-pass-form]");
@@ -726,6 +727,7 @@ async function runCloudUiIntegration(t, production = false) {
   for (const [width,height] of [[1366,768],[390,844]]) {
     await command("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:width<500});
     await open(cloud+"#/level/1"); await visible("[data-story-next]");
+    assert.equal(await evaluate("!document.querySelector('[data-stepper-sub]') && !/\\b\\d+\\s*\\/\\s*\\d+\\b/.test(document.querySelector('.gp-stepper').textContent)"),true);
     const connected = await storyLayout();
     await open("/#/level/1"); await visible("[data-story-next]");
     assert.deepEqual(await storyLayout(),connected);
@@ -771,6 +773,7 @@ async function runCloudUiIntegration(t, production = false) {
   await until(()=>db.sqlite.prepare("SELECT lesson_index FROM level_checkpoints WHERE account_id=? AND level_id=1").get(quizAccountId)?.lesson_index===26,"saved alphabet sign");
   await reopen(cloud+"#/level/1");
   await visible(".gp-sign-title");
+  assert.equal(await evaluate("!document.querySelector('[data-stepper-sub]')"),true);
   const alphabetLesson=LEVELS[0].flow.filter(step=>step.type==="lesson")[1];
   const expectedRestoredWord=LEVELS[0].signs.find(sign=>sign.id===alphabetLesson.signIds[26]).word.tl;
   await until(()=>evaluate(`document.querySelector(".gp-sign-title")?.textContent.trim()===${JSON.stringify(expectedRestoredWord)}`),"restored alphabet lesson checkpoint in mobile layout");
@@ -798,11 +801,15 @@ async function runCloudUiIntegration(t, production = false) {
     await enter();
   }
   await visible("[data-gate-start]");
+  assert.equal(await evaluate("document.querySelector('.gp-quiz-gate-stamp')?.textContent.trim()"),"5 QUESTIONS");
+  assert.equal(await evaluate("!document.querySelector('[data-stepper-sub]')"),true);
   await click("[data-gate-start]");
   await until(()=>evaluate("typeof window.releaseQuizResponse==='function'"),"pending quiz start");
   assert.equal(await evaluate("document.querySelector('[data-gate-start]').disabled && !document.querySelector('[data-gate-loading]').hidden"),true);
+  assert.equal(await evaluate("!document.querySelector('[data-stepper-sub]')"),true);
   await evaluate("window.releaseQuizResponse();delete window.releaseQuizResponse");
   await visible(".qv-shell");
+  assert.equal(await evaluate("document.querySelector('[data-stepper-sub]')?.textContent"),"1/5");
   assert.deepEqual(await evaluate("window.quizApiLog.filter(x=>x.path.endsWith('/quiz')).map(x=>x.status)"),[201]);
   const activeQuiz=()=>db.sqlite.prepare("SELECT id,current_index,questions_json FROM quiz_attempts WHERE account_id=? AND status='active'").get(quizAccountId);
   const active=activeQuiz(), currentQuestion=JSON.parse(active.questions_json)[active.current_index];
@@ -826,18 +833,23 @@ async function runCloudUiIntegration(t, production = false) {
   await until(()=>evaluate("document.querySelector('.heart-pill-count')?.textContent.replace(/\\s/g,'')==='4/5'"),
     "heart pill synchronized from the quiz response");
   await visible(".qv-dock-feedback.is-wrong");
+  assert.equal(await evaluate("document.querySelector('[data-stepper-sub]')?.textContent"),"1/5");
   const incorrectCall=await evaluate("window.quizApiLog.find(x=>x.path.endsWith('/quiz/answers'))");
   assert.equal(incorrectCall.status,200); assert.equal(incorrectCall.correct,false); assert.equal(incorrectCall.hearts,4);
   assert.equal(db.sqlite.prepare("SELECT count(*) AS n FROM quiz_submissions WHERE account_id=?").get(quizAccountId).n,1);
 
   await command("Page.reload"); await visible("[data-gate-start]");
+  assert.equal(await evaluate("!document.querySelector('[data-stepper-sub]')"),true);
   assert.equal(await evaluate("document.querySelector('.heart-pill-count')?.textContent.replace(/\\s/g,'')"),"4/5");
   const attemptId=active.id;
   await evaluate(`{
-    window.gateStartIds=[]; window.failQuizStartOnce=true; const real=window.fetch.bind(window);
+    window.gateStartIds=[]; window.failQuizStartOnce=true; window.rejectQuizStartOnce=true; const real=window.fetch.bind(window);
     window.fetch=async(url,opts)=>{
       const path=new URL(url,location.href).pathname;
       if(path==='/api/v1/me/levels/1/quiz') window.gateStartIds.push(JSON.parse(opts.body).eventId);
+      if(window.rejectQuizStartOnce && path==='/api/v1/me/levels/1/quiz') {
+        window.rejectQuizStartOnce=false; return Response.json({error:{code:'lesson_required'}},{status:409});
+      }
       if(window.failQuizStartOnce && path==='/api/v1/me/levels/1/quiz') {
         window.failQuizStartOnce=false; await real(url,opts); throw new TypeError('simulated lost start acknowledgment');
       }
@@ -845,8 +857,11 @@ async function runCloudUiIntegration(t, production = false) {
     };
   }`);
   await click("[data-gate-start]");
+  await visible("[data-gate-error]:not([hidden])");
+  assert.equal(await evaluate("!document.querySelector('[data-stepper-sub]')"),true);
+  await click("[data-gate-start]");
   await visible(".qv-shell");
-  assert.deepEqual(await evaluate("[gateStartIds.length,new Set(gateStartIds).size]"),[2,1]);
+  assert.deepEqual(await evaluate("[gateStartIds.length,new Set(gateStartIds).size]"),[3,1]);
   for(const [width,height] of [[1366,768],[768,1024],[390,844]]) {
     await command("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:width<500});
     assert.equal(await evaluate("document.documentElement.scrollWidth<=innerWidth"),true);
@@ -881,12 +896,15 @@ async function runCloudUiIntegration(t, production = false) {
       await click("[data-qv-check]");
     }
   };
-  for(const question of JSON.parse(active.questions_json)){
+  for(const [index,question] of JSON.parse(active.questions_json).entries()){
+    assert.equal(await evaluate("document.querySelector('[data-stepper-sub]')?.textContent"),`${index+1}/5`);
     await answer(question,true);
     await visible(".qv-dock-feedback.is-correct");
+    assert.equal(await evaluate("document.querySelector('[data-stepper-sub]')?.textContent"),`${index+1}/5`);
     await click(question.pairs?"[data-mp-next]":"[data-qv-next]");
   }
   await visible(".gp-done-open");
+  assert.equal(await evaluate("!document.querySelector('[data-stepper-sub]')"),true);
   const rewards=await evaluate("fetch('/api/v1/me/progress').then(r=>r.json()).then(r=>r.data)");
   assert.deepEqual(rewards.completedLevels,[1]);
   assert.deepEqual(rewards.badges,["level-1"]);
@@ -903,9 +921,11 @@ async function runCloudUiIntegration(t, production = false) {
   const now=Date.now(), fixtureId=crypto.randomUUID();
   db.sqlite.prepare("INSERT INTO level_checkpoints(account_id,level_id,phase_index,highest_step_index,story_page,story_furthest,lesson_index,lesson_furthest,revision,updated_at) VALUES (?,2,?,?,0,0,3,15,0,?)").run(quizAccountId,quizStep,quizStep,now);
   db.sqlite.prepare("UPDATE gameplay_state SET hearts=5,heart_restore_at=NULL,heart_revision=heart_revision+1 WHERE account_id=?").run(quizAccountId);
-  db.sqlite.prepare("INSERT INTO quiz_attempts(id,account_id,level_id,start_event_id,questions_json,created_at,updated_at) VALUES (?,?,2,?,?,?,?)").run(fixtureId,quizAccountId,crypto.randomUUID(),JSON.stringify(questions),now,now);
+  db.sqlite.prepare("INSERT INTO quiz_attempts(id,account_id,level_id,start_event_id,questions_json,current_index,revision,created_at,updated_at) VALUES (?,?,2,?,?,2,2,?,?)").run(fixtureId,quizAccountId,crypto.randomUUID(),JSON.stringify(questions),now,now);
   await open(cloud+"#/level/2"); await command("Page.reload");
+  assert.equal(await evaluate("!document.querySelector('[data-stepper-sub]')"),true);
   await click("[data-gate-start]"); await visible(".qv-shell");
+  assert.equal(await evaluate("document.querySelector('[data-stepper-sub]')?.textContent"),"3/5");
   await evaluate(`{
     const real=window.fetch.bind(window);
     window.answerIds=[];
@@ -918,24 +938,31 @@ async function runCloudUiIntegration(t, production = false) {
     };
   }`);
   for(const [index,q] of questions.entries()) {
+    if(index<2) continue;
+    const questionCounter=`${index+1}/5`;
+    assert.equal(await evaluate("document.querySelector('[data-stepper-sub]')?.textContent"),questionCounter);
     if(index<4) {
       await answer(q,false);
-      if(index===0) {
+      if(index===2) {
         await visible("[data-quiz-answer-retry]");
         assert.equal(await evaluate("!!document.querySelector('.qv-dock-feedback')"),false);
         await click("[data-quiz-answer-retry]");
       }
       await visible(".qv-dock-feedback.is-wrong");
-      if(index===0) assert.deepEqual(await evaluate("[answerIds.length,new Set(answerIds).size]"),[2,1]);
-      assert.equal(await evaluate("document.querySelector('.heart-pill-count').innerText.replaceAll(' ','').trim()"),(4-index)+"/5");
+      assert.equal(await evaluate("document.querySelector('[data-stepper-sub]')?.textContent"),questionCounter);
+      if(index===2) assert.deepEqual(await evaluate("[answerIds.length,new Set(answerIds).size]"),[2,1]);
+      assert.equal(await evaluate("document.querySelector('.heart-pill-count').innerText.replaceAll(' ','').trim()"),(6-index)+"/5");
       await click("[data-qv-retry]");
     }
     await answer(q,true);
     await visible(".qv-dock-feedback.is-correct");
+    assert.equal(await evaluate("document.querySelector('[data-stepper-sub]')?.textContent"),questionCounter);
     assert.equal(db.sqlite.prepare("SELECT current_index FROM quiz_attempts WHERE id=?").get(fixtureId).current_index,Math.min(index+1,4));
     await click(q.pairs?"[data-mp-next]":"[data-qv-next]");
+    if(index<4) await until(async()=>await evaluate("document.querySelector('[data-stepper-sub]')?.textContent")===`${index+2}/5`,`question ${index+2} counter`);
   }
   await visible("[data-clue-video]");
+  assert.equal(await evaluate("!document.querySelector('[data-stepper-sub]')"),true);
   await until(()=>db.sqlite.prepare("SELECT phase_index FROM level_checkpoints WHERE account_id=? AND level_id=2").get(quizAccountId).phase_index===quizStep+1,"confirmed clue checkpoint");
   await click("[data-clue-answer]");
   await click('[data-clue-opt="'+level.clue.answer+'"]');
