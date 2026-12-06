@@ -138,7 +138,7 @@ export function mountLevelPage(root, levelIdParam, signal, run) {
     highestStepIndex = Math.max(highestStepIndex, Math.min(maxActiveStep, phaseIndex));
     phase = flow[phaseIndex].type;
     quizGateOpen = phase === "quiz" ? openGateIfQuiz : false;
-    quizSub = phase === "quiz" && !quizGateOpen ? "1/5" : "";
+    quizSub = "";
     persistCheckpoint();
     paintPhase();
   };
@@ -176,7 +176,7 @@ export function mountLevelPage(root, levelIdParam, signal, run) {
     }
     phase = flow[phaseIndex].type;
     quizGateOpen = cloudMode && phase === "quiz";
-    quizSub = phase === "quiz" ? "1/5" : "";
+    quizSub = "";
 
     persistCheckpoint();
     paintPhase();
@@ -342,6 +342,7 @@ export function mountLevelPage(root, levelIdParam, signal, run) {
       const loadingNote=stage.querySelector("[data-gate-loading]");
       const errorNote=stage.querySelector("[data-gate-error]");
       if (errorNote) { errorNote.hidden=true; errorNote.textContent=""; }
+      let started=null;
       try {
         if (cloudMode) {
           button.setAttribute("aria-busy","true");
@@ -352,7 +353,6 @@ export function mountLevelPage(root, levelIdParam, signal, run) {
           if (confirmed?.phaseIndex!==phaseIndex) throw new Error("lesson_required");
           loadingNote.textContent=t("cloudGettingQuiz");
           startEventId ??= crypto.randomUUID();
-          let started;
           for(let attempt=0;attempt<3;attempt+=1) {
             try {
               started=await api(`/me/levels/${level.id}/quiz`,"POST",{eventId:startEventId},username);
@@ -373,7 +373,9 @@ export function mountLevelPage(root, levelIdParam, signal, run) {
         return;
       }
       quizGateOpen = false;
-      quizSub = "1/5";
+      quizSub = started?.status === "active" && Number.isInteger(started.questionIndex) && started.questions?.length
+        ? `${started.questionIndex + 1}/${started.questions.length}`
+        : "";
       persistCheckpoint();
       paintPhase();
     });
@@ -473,14 +475,20 @@ export function mountLevelPage(root, levelIdParam, signal, run) {
             username,
             quizAttempt,
             onPass: () => {
+              quizSub = "";
+              root.querySelector("[data-stepper-sub]")?.remove();
               if (!cloudMode) actions.learnSigns(level.signs.map((x) => x.id));
               advancePhase();
             },
-            onProgress: (_p, label) => {
-              const match = /(\d+)\D+(\d+)/.exec(label || "");
-              quizSub = match ? `${match[1]}/${match[2]}` : "";
+            onProgress: (_progress, _label, questionIndex, questionCount) => {
+              quizSub = Number.isInteger(questionIndex) && Number.isInteger(questionCount) && questionCount > 0
+                ? `${questionIndex + 1}/${questionCount}`
+                : "";
               const subEl = root.querySelector("[data-stepper-sub]");
-              if (subEl) subEl.textContent = quizSub;
+              if (subEl) {
+                subEl.textContent = quizSub;
+                subEl.hidden = !quizSub;
+              }
             },
           },
           mergedSignal,

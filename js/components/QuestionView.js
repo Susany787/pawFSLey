@@ -2,7 +2,7 @@ import { esc } from "../core/html.js";
 import { shuffle } from "../core/rules.js";
 import { sfx } from "../core/sound.js";
 import { currentLang, t, tx } from "../data/i18n.js";
-import { mountSignVideo, renderSignTile } from "./SignVideo.js";
+import { mountSignVideo, observeSignTileVideos, renderSignTile, replaceQuestionMarkup } from "./SignVideo.js";
 import { icons } from "./icons.js";
 
 function renderDockBar({ status, practice, leftIdleHtml, canCheck, locked, isMatch = false }) {
@@ -206,7 +206,7 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
       const targetWord = tx(q.sign.word);
       const tl = currentLang() === "tl";
 
-      container.innerHTML = isName
+      replaceQuestionMarkup(container, isName
         ? `
           <div class="qv-shell qv-shell--docked qv-shell--name">
             <div class="qv-stage-main">
@@ -300,7 +300,7 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
               })}
             </div>
           </div>
-        `;
+        `);
 
       if (isName) {
         const videoContainerEl = container.querySelector("[data-qv-video]");
@@ -309,6 +309,7 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
           videoMounted = true;
         }
       }
+      observeSignTileVideos(container,localSig);
       bindHandlers();
     };
 
@@ -395,12 +396,13 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
     };
 
     const paint = () => {
+      const localSig=cleanupInner();
       const locked = isLocked?.() ?? false;
       const done = matched.length === q.pairs.length;
       const tl = currentLang() === "tl";
       const dockStatus = done ? "correct" : miss ? "wrong" : "idle";
 
-      container.innerHTML = `
+      replaceQuestionMarkup(container, `
         <div class="qv-shell qv-shell--docked qv-shell--match">
           <div class="qv-stage-main">
             <header class="qv-head">
@@ -481,7 +483,8 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
             })}
           </div>
         </div>
-      `;
+      `);
+      observeSignTileVideos(container,localSig);
 
       container.querySelectorAll("[data-mp-sign]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -583,6 +586,7 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
   };
 
   const paint = () => {
+    const localSig=cleanupInner();
     const locked = isLocked?.() ?? false;
     const tl = currentLang() === "tl";
 
@@ -592,7 +596,7 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
       </button>
     `;
 
-    container.innerHTML = `
+    replaceQuestionMarkup(container, `
       <div class="qv-shell qv-shell--docked qv-shell--build">
         <div class="qv-stage-main">
           <header class="qv-head qv-head--build">
@@ -669,7 +673,8 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
           })}
         </div>
       </div>
-    `;
+    `);
+    observeSignTileVideos(container,localSig);
 
     container.querySelectorAll("[data-bc-id]").forEach((btn) => {
       btn.addEventListener("click", () => add(btn.getAttribute("data-bc-id")));

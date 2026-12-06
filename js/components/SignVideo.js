@@ -3,13 +3,55 @@ import { t } from "../data/i18n.js";
 import { icons } from "./icons.js";
 
 const BASE_MS = 2600;
+const tileObservers = new WeakMap();
+
+export function replaceQuestionMarkup(container, html) {
+  tileObservers.get(container)?.disconnect();
+  tileObservers.delete(container);
+  const existing = new Map();
+  for (const video of container.querySelectorAll("video[data-sign-src]")) {
+    const source = video.dataset.signSrc;
+    if (!existing.has(source)) existing.set(source, []);
+    existing.get(source).push(video);
+  }
+  container.innerHTML = html;
+  for (const replacement of container.querySelectorAll("video[data-sign-src]")) {
+    const preserved = existing.get(replacement.dataset.signSrc)?.shift();
+    if (preserved) replacement.replaceWith(preserved);
+  }
+}
+
+export function observeSignTileVideos(container, signal) {
+  const videos = [...container.querySelectorAll("video[data-sign-src]")];
+  if (!videos.length) return;
+  const start = video => {
+    if (!video.hasAttribute("src")) video.src = video.dataset.signSrc;
+    void video.play().catch(() => {});
+  };
+  if (typeof IntersectionObserver === "undefined") {
+    videos.forEach(start);
+    return;
+  }
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) start(entry.target);
+      else entry.target.pause();
+    }
+  }, { rootMargin: "80px" });
+  tileObservers.set(container, observer);
+  videos.forEach(video => observer.observe(video));
+  signal?.addEventListener("abort", () => {
+    observer.disconnect();
+    if (tileObservers.get(container) === observer) tileObservers.delete(container);
+  }, { once: true });
+}
 
 export function renderSignTile(sign, extraStyle = "") {
   return `
     <div class="sv-tile" ${extraStyle ? `style="${extraStyle}"` : ""}>
       ${
         sign.video
-          ? `<video src="${esc(sign.video)}" autoplay loop muted playsinline class="sv-tile-video"></video>`
+          ? `<video data-sign-src="${esc(sign.video)}" preload="none" loop muted playsinline aria-hidden="true" class="sv-tile-video"></video>`
           : `<span class="sv-tile-emoji" aria-hidden="true">${esc(sign.emoji)}</span>`
       }
     </div>
@@ -30,7 +72,7 @@ export function mountSignVideo(container, { sign, caption, image, hotkeys = fals
       <div class="sv-card ${clueLayout ? "sv-card--clue" : ""}">
         <div class="sv-stage">
           ${src ? `
-            <video data-sv-video src="${esc(src)}" autoplay muted playsinline class="sv-video"></video>
+            <video data-sv-video src="${esc(src)}" autoplay muted playsinline preload="metadata" class="sv-video"></video>
           ` : `
             ${image ? `<img src="${esc(image)}" alt="" class="sv-bg-img" />` : ""}
             <span class="sv-status-tag">${esc(t("videoSoon"))}</span>

@@ -212,6 +212,16 @@ export function hydrateCloudAccount(account) {
       apply:(snapshot,pending)=>{
         if (snapshot.revision<cloudRevision) return;
         cloudRevision=snapshot.revision;
+        if (Number.isInteger(snapshot.levelId) && snapshot.checkpoint) {
+          set(s=>{
+            const levelProgress={...s.levelProgress,[String(snapshot.levelId)]:snapshot.checkpoint};
+            for (const event of pending) levelProgress[event.levelId]=event.checkpoint;
+            return {...s,levelProgress,learnedSigns:snapshot.learnedSign
+              ? Array.from(new Set([...s.learnedSigns,snapshot.learnedSign])) : s.learnedSigns};
+          });
+          if(snapshot.hearts) actions.setCloudHearts(snapshot.hearts,accountName);
+          return;
+        }
         const levelProgress={...snapshot.levelProgress};
         if (!levelProgress[1] && account.run && !snapshot.completedLevels.includes(1))
           levelProgress[1]={phaseIndex:0,highestStepIndex:0,storyPage:account.run.page,storyFurthest:account.run.page,lessonIndex:0,lessonFurthest:0};

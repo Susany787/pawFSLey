@@ -35,7 +35,7 @@ export function mountBadgesPage(root) {
               return `
                 <li class="place-pin-item ${has ? "is-earned" : "is-locked"}">
                   <div class="place-pin-medallion">
-                    <img src="${esc(artSrc)}" alt="" draggable="false" />
+                    <img src="${esc(artSrc)}" alt="" draggable="false" loading="lazy" decoding="async" />
                     ${!has ? `<span class="place-pin-num">${l.id}</span>` : ""}
                   </div>
                   <span class="place-pin-label">${esc(has ? tx(l.place) : t("levelN", { n: l.id }))}</span>
@@ -59,7 +59,7 @@ export function mountBadgesPage(root) {
                 return `
                   <li class="honor-row ${has ? "is-earned" : "is-locked"}">
                     <div class="honor-medal-wrap">
-                      <img class="honor-medal-img" src="${esc(artSrc)}" alt="" draggable="false" />
+                      <img class="honor-medal-img" src="${esc(artSrc)}" alt="" draggable="false" loading="lazy" decoding="async" />
                     </div>
                     <div class="honor-copy">
                       <p class="honor-title">${esc(tx(b.label))}</p>

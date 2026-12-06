@@ -33,7 +33,7 @@ export function mountLibraryIndexPage(root) {
           ? img.library.stampGold
           : img.library.stampPurple
         : img.library.stampEmpty;
-      return `<img class="library-stamp-icon" src="${esc(src)}" alt="" draggable="false" />`;
+      return `<img class="library-stamp-icon" src="${esc(src)}" alt="" draggable="false" loading="lazy" decoding="async" />`;
     }).join("");
 
     const formatPlateText = (l, done, isNext) =>
@@ -50,9 +50,9 @@ export function mountLibraryIndexPage(root) {
         const href = done ? hrefFor(`/library/${l.id}`) : isNext ? hrefFor(`/level/${l.id}`) : "";
 
         const coverMarkup = `
-          ${done ? `<img class="shelf-bookmark-ribbon" src="${esc(img.library.bookmarkDone)}" alt="${esc(t("completed"))}" draggable="false" />` : ""}
-          ${isNext ? `<img class="shelf-next-tag" src="${esc(img.library.tagNext)}" alt="${esc(t("next"))}" draggable="false" />` : ""}
-          <img class="shelf-book-cover" src="${esc(coverSrc)}" alt="" draggable="false" />
+          ${done ? `<img class="shelf-bookmark-ribbon" src="${esc(img.library.bookmarkDone)}" alt="${esc(t("completed"))}" draggable="false" loading="lazy" decoding="async" />` : ""}
+          ${isNext ? `<img class="shelf-next-tag" src="${esc(img.library.tagNext)}" alt="${esc(t("next"))}" draggable="false" loading="lazy" decoding="async" />` : ""}
+          <img class="shelf-book-cover" src="${esc(coverSrc)}" alt="" draggable="false" loading="lazy" decoding="async" />
         `;
 
         return `

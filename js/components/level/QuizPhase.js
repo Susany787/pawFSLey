@@ -103,7 +103,7 @@ export function mountQuizPhase(container, { level, onPass, onProgress, username,
     const mergedSignal = signal ? AbortSignal.any([signal, qAc.signal]) : qAc.signal;
 
     const { out } = getHeartStatus();
-    onProgress(i / questions.length, t("question", { i: i + 1, n: questions.length }));
+    onProgress(i / questions.length, t("question", { i: i + 1, n: questions.length }), i, questions.length);
 
     const isBlocked = failed || (out && i === 0);
     const q = questions[i];

@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
+import { DatabaseSync } from "node:sqlite";
+import { readFileSync, readdirSync } from "node:fs";
 import worker from "../worker/media.js";
 import { openDemoDatabase } from "../scripts/phase2a-sqlite.mjs";
 import { LEVELS } from "../js/data/content.js";
@@ -47,6 +49,18 @@ function answerFor(question,correct=true) {
 }
 function answerBody(attempt,hearts,answer,eventId=randomUUID()) {return {eventId,attemptId:attempt.attemptId,revision:attempt.revision,
   heartRevision:hearts.revision,questionIndex:attempt.questionIndex,answer};}
+function seedCompletedReplay(f,account,levelIds=[1,2,3,4,5,6,7,8,9]) {
+  const db=f.env.DB.sqlite, now=f.now;
+  db.prepare("INSERT INTO profiles(account_id,nickname,gender) VALUES (?,'Mia','girl')").run(account.id);
+  db.prepare("INSERT INTO gameplay_state(account_id,revision,updated_at,hearts,heart_restore_at,heart_revision) VALUES (?,0,?,5,NULL,0)").run(account.id,now);
+  for(let levelId=1;levelId<=10;levelId++) db.prepare("INSERT INTO level_completions(account_id,level_id,completed_at) VALUES (?,?,?)").run(account.id,levelId,now);
+  for(const levelId of levelIds){
+    const level=LEVELS[levelId-1], flow=level.flow ?? [], quizIndex=flow.findIndex(step=>step.type==="quiz");
+    const maxLesson=Math.max(0,...flow.slice(0,quizIndex).filter(step=>step.type==="lesson").map(step=>(step.signIds ?? level.signs).length-1));
+    db.prepare(`INSERT INTO level_checkpoints(account_id,level_id,phase_index,highest_step_index,story_page,story_furthest,lesson_index,lesson_furthest,revision,updated_at)
+      VALUES (?,?,?,?,0,0,?,?,0,?)`).run(account.id,levelId,quizIndex,quizIndex,maxLesson,maxLesson,now);
+  }
+}
 
 test("quiz access requires profile, sequential unlock, quiz checkpoint, and completed lessons",async t=>{
   const {env,send,enroll,seedQuiz}=fixture(t), child=await enroll("QuizAccess");
@@ -131,6 +145,140 @@ test("different simultaneous answers at one revision cannot deduct twice",async 
   assert.deepEqual(responses.map(r=>r.status).sort(),[200,409]);
   const hearts=(await (await f.send("/me/hearts","GET",undefined,child.session)).json()).data;
   assert.equal(hearts.hearts,4); assert.equal(f.env.DB.sqlite.prepare("SELECT count(*) AS n FROM quiz_submissions").get().n,1);
+});
+
+test("completed levels replay independently and interrupted attempts resume after a new login",async t=>{
+  const f=fixture(t), child=await f.enroll("ReplayKid"); seedCompletedReplay(f,child);
+  const fifth=await start(f.send,5,child.session,randomUUID());
+  assert.equal(fifth.status,201);
+  const firstAttempt=(await fifth.json()).data;
+  const question=privateQuestions(f.env,firstAttempt.attemptId)[0];
+  const wrong=await f.send(path(5,"/answers"),"POST",answerBody(firstAttempt,firstAttempt.hearts,answerFor(question,false)),child.session);
+  assert.equal(wrong.status,200);
+  assert.equal((await wrong.json()).data.hearts.hearts,4);
+  const sixth=await start(f.send,6,child.session,randomUUID());
+  assert.equal(sixth.status,201);
+  const secondAttempt=(await sixth.json()).data;
+  assert.equal(secondAttempt.hearts.hearts,4);
+  const replayIds=new Map([[5,firstAttempt.attemptId],[6,secondAttempt.attemptId]]);
+  for(const levelId of [1,2,3,4,7,8,9]){
+    const response=await start(f.send,levelId,child.session,randomUUID());
+    assert.equal(response.status,201);
+    replayIds.set(levelId,(await response.json()).data.attemptId);
+  }
+  assert.equal(f.env.DB.sqlite.prepare("SELECT count(*) AS n FROM level_completions WHERE account_id=?").get(child.id).n,10);
+  assert.equal(f.env.DB.sqlite.prepare("SELECT count(*) AS n FROM quiz_attempts WHERE account_id=? AND status='active'").get(child.id).n,9);
+  await f.send("/sessions/current","DELETE",undefined,child.session);
+  const login=await f.send("/sessions","POST",{username:"ReplayKid",pinProof:child.pinProof});
+  assert.equal(login.status,200);
+  const session=login.headers.get("set-cookie").split(";")[0];
+  for(const [levelId,attemptId] of replayIds){
+    const resumed=await start(f.send,levelId,session,randomUUID());
+    assert.equal(resumed.status,200);
+    const data=(await resumed.json()).data;
+    assert.equal(data.attemptId,attemptId);
+    assert.equal(data.status,"active");
+    assert.equal(data.hearts.hearts,4);
+  }
+});
+
+test("quiz starts are idempotent per level and allow concurrent starts on separate completed levels",async t=>{
+  const f=fixture(t), child=await f.enroll("ReplayRace"); seedCompletedReplay(f,child);
+  const [sameA,sameB]=await Promise.all([start(f.send,5,child.session),start(f.send,5,child.session)]);
+  assert.deepEqual([sameA.status,sameB.status].sort(),[200,201]);
+  const [a,b]=await Promise.all([sameA.json(),sameB.json()]);
+  assert.equal(a.data.attemptId,b.data.attemptId);
+  const eventId=randomUUID(), repeated=await start(f.send,5,child.session,eventId), replay=await start(f.send,5,child.session,eventId);
+  assert.equal(repeated.status,200);
+  assert.equal(replay.status,200);
+  assert.equal((await replay.json()).data.attemptId,a.data.attemptId);
+  const [sixth,ninth]=await Promise.all([start(f.send,6,child.session),start(f.send,9,child.session)]);
+  assert.deepEqual([sixth.status,ninth.status],[201,201]);
+  assert.equal(f.env.DB.sqlite.prepare("SELECT count(*) AS n FROM quiz_attempts WHERE account_id=? AND status='active'").get(child.id).n,3);
+});
+
+test("replay attempts share heart revisions and zero hearts still block answers and new attempts",async t=>{
+  const f=fixture(t), child=await f.enroll("ReplayHearts"); seedCompletedReplay(f,child,[5,6]);
+  const fifth=(await (await start(f.send,5,child.session)).json()).data;
+  const sixth=(await (await start(f.send,6,child.session)).json()).data;
+  const q5=privateQuestions(f.env,fifth.attemptId)[0], staleAnswer=answerBody(sixth,sixth.hearts,answerFor(privateQuestions(f.env,sixth.attemptId)[0],false));
+  const first=await f.send(path(5,"/answers"),"POST",answerBody(fifth,fifth.hearts,answerFor(q5,false)),child.session);
+  assert.equal(first.status,200);
+  assert.equal((await first.json()).data.hearts.hearts,4);
+  const stale=await f.send(path(6,"/answers"),"POST",staleAnswer,child.session);
+  assert.equal(stale.status,409);
+  assert.equal((await stale.json()).error.code,"stale_quiz");
+  assert.equal((await (await f.send("/me/hearts","GET",undefined,child.session)).json()).data.hearts,4);
+  f.env.DB.sqlite.prepare("UPDATE gameplay_state SET hearts=0,heart_restore_at=?,heart_revision=heart_revision+1 WHERE account_id=?").run(f.now+180000,child.id);
+  const resumed=await start(f.send,6,child.session,randomUUID());
+  assert.equal(resumed.status,200);
+  const active=(await resumed.json()).data;
+  const rejected=await f.send(path(6,"/answers"),"POST",answerBody(active,active.hearts,answerFor(privateQuestions(f.env,active.attemptId)[0])),child.session);
+  assert.equal(rejected.status,409);
+  assert.equal((await rejected.json()).error.code,"out_of_hearts");
+  assert.equal((await start(f.send,9,child.session)).status,409);
+  assert.equal(f.env.DB.sqlite.prepare("SELECT count(*) AS n FROM quiz_attempts WHERE account_id=?").get(child.id).n,2);
+});
+
+test("migration 0009 preserves gameplay records and enforces one active attempt per level",async t=>{
+  const db=new DatabaseSync(":memory:"); t.after(()=>db.close()); db.exec("PRAGMA foreign_keys=ON");
+  const files=readdirSync(new URL("../migrations/",import.meta.url)).filter(name=>Number(name.slice(0,4))<=8).sort();
+  for(const file of files) db.exec(readFileSync(new URL("../migrations/"+file,import.meta.url),"utf8"));
+  const now=Date.now(), account=randomUUID(), activeId=randomUUID(), eventId=randomUUID();
+  db.prepare("INSERT INTO accounts(id,username,verifier) VALUES (?,?,?)").run(account,"Migrated","a".repeat(64));
+  db.prepare("INSERT INTO profiles(account_id,nickname,gender) VALUES (?,'Mia','girl')").run(account);
+  db.prepare("INSERT INTO gameplay_state(account_id,revision,updated_at,hearts,heart_revision) VALUES (?,7,?,4,3)").run(account,now);
+  db.prepare("INSERT INTO level_checkpoints(account_id,level_id,phase_index,highest_step_index,revision,updated_at) VALUES (?,1,2,2,7,?)").run(account,now);
+  db.prepare("INSERT INTO level_completions(account_id,level_id,completed_at) VALUES (?,1,?)").run(account,now);
+  db.prepare("INSERT INTO learned_signs(account_id,sign_id) VALUES (?,'dog')").run(account);
+  db.prepare("INSERT INTO quiz_attempts(id,account_id,level_id,start_event_id,questions_json,status,created_at,updated_at) VALUES (?,?,1,?,'[]','active',?,?)").run(activeId,account,eventId,now,now);
+  db.prepare("INSERT INTO quiz_submissions(account_id,event_id,submission_id,attempt_id,question_index,attempt_revision,heart_revision,answer_json,result_json,created_at) VALUES (?,?,?,?,0,0,3,'{}','{}',?)").run(account,randomUUID(),randomUUID(),activeId,now);
+  const migration=readFileSync(new URL("../migrations/0009_quiz_attempts_per_level.sql",import.meta.url),"utf8");
+  db.exec("BEGIN;"+migration+";COMMIT");
+  assert.equal(db.prepare("SELECT count(*) AS n FROM level_completions WHERE account_id=?").get(account).n,1);
+  assert.equal(db.prepare("SELECT count(*) AS n FROM level_checkpoints WHERE account_id=?").get(account).n,1);
+  assert.equal(db.prepare("SELECT count(*) AS n FROM learned_signs WHERE account_id=?").get(account).n,1);
+  assert.equal(db.prepare("SELECT count(*) AS n FROM quiz_attempts WHERE account_id=?").get(account).n,1);
+  assert.equal(db.prepare("SELECT count(*) AS n FROM quiz_submissions WHERE account_id=?").get(account).n,1);
+  db.prepare("INSERT INTO quiz_attempts(id,account_id,level_id,start_event_id,questions_json,status,created_at,updated_at) VALUES (?,?,2,?,'[]','active',?,?)").run(randomUUID(),account,randomUUID(),now,now);
+  assert.throws(()=>db.prepare("INSERT INTO quiz_attempts(id,account_id,level_id,start_event_id,questions_json,status,created_at,updated_at) VALUES (?,?,2,?,'[]','active',?,?)").run(randomUUID(),account,randomUUID(),now,now));
+  assert.equal(db.prepare("SELECT count(*) AS n FROM quiz_attempts WHERE account_id=? AND status='active'").get(account).n,2);
+});
+
+test("completed-level replay can finish without duplicating completions, badges, or learned signs",async t=>{
+  const f=fixture(t), child=await f.enroll("ReplayFinish"), {env,send}=f;
+  seedCompletedReplay(f,child,[1]);
+  const level=LEVELS[0], quizIndex=level.flow.findIndex(step=>step.type==="quiz");
+  let attempt=(await (await start(send,1,child.session)).json()).data;
+  const questions=privateQuestions(env,attempt.attemptId);
+  while(attempt.status==="active"){
+    const question=questions[attempt.questionIndex];
+    const answers=question.kind==="match-pairs"
+      ? question.pairs.map(pair=>({type:"match",signId:pair.id,wordId:pair.id}))
+      : [answerFor(question)];
+    for(const answer of answers){
+      const response=await send(path(1,"/answers"),"POST",answerBody(attempt,attempt.hearts,answer),child.session);
+      assert.equal(response.status,200);
+      const result=(await response.json()).data;
+      attempt={...attempt,revision:result.revision,questionIndex:result.questionIndexNext,status:result.status,hearts:result.hearts};
+      if(attempt.status!=="active") break;
+    }
+  }
+  assert.equal(attempt.status,"passed");
+  const current=(await (await send("/me/progress","GET",undefined,child.session)).json()).data;
+  const completionEvent=randomUUID();
+  const complete=()=>send("/me/levels/1/complete","POST",{eventId:completionEvent,revision:current.revision},child.session);
+  const first=await complete();
+  assert.equal(first.status,200);
+  const progress=(await first.json()).data.progress;
+  const learnedRowsBefore=env.DB.sqlite.prepare("SELECT count(*) AS n FROM learned_signs WHERE account_id=?").get(child.id).n;
+  const replay=await complete();
+  assert.deepEqual((await replay.json()).data.progress,progress);
+  assert.equal(env.DB.sqlite.prepare("SELECT count(*) AS n FROM level_completions WHERE account_id=?").get(child.id).n,10);
+  assert.equal(new Set(progress.completedLevels).size,10);
+  assert.equal(new Set(progress.badges).size,13);
+  assert.equal(new Set(progress.learnedSigns).size,159);
+  assert.equal(env.DB.sqlite.prepare("SELECT count(*) AS n FROM learned_signs WHERE account_id=?").get(child.id).n,learnedRowsBefore);
 });
 
 test("a passed quiz permits the clue checkpoint and applies the two-heart carry rule",async t=>{
@@ -218,7 +366,7 @@ test("passed Level 1 attempts survive review navigation and quiz re-entry withou
   assert.equal(review.status,200);
   const returned=(await review.json()).data;
   const gate=await f.send("/me/progress/events","POST",{eventId:randomUUID(),revision:returned.revision,type:"checkpoint",levelId:1,
-    checkpoint:shape({...returned.levelProgress["1"],phaseIndex:quizIndex})},child.session);
+    checkpoint:shape({...returned.checkpoint,phaseIndex:quizIndex})},child.session);
   assert.equal(gate.status,200);
   const resumed=await start(f.send,1,child.session);
   assert.equal(resumed.status,200);
@@ -289,7 +437,9 @@ test("a learned lesson sign survives refresh and duplicate checkpoint delivery",
   for(let i=0;i<2;i++){
     const r=await f.send("/me/progress/events","POST",body,child.session);
     assert.equal(r.status,200);
-    assert.deepEqual((await r.json()).data.learnedSigns,["dog"]);
+    const ack=(await r.json()).data;
+    if(i===0) assert.equal(ack.learnedSign,"dog");
+    else assert.deepEqual(ack.learnedSigns,["dog"]);
   }
   const me=(await (await f.send("/me","GET",undefined,child.session)).json()).data;
   assert.deepEqual(me.progress.learnedSigns,["dog"]);
