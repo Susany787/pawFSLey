@@ -8,6 +8,7 @@ import { icons } from "./icons.js";
 export function renderHttpErrorCard({
   code,
   detail,
+  message,
   path,
   hasRetry = false,
   retryAttr = "data-http-retry",
@@ -44,7 +45,7 @@ export function renderHttpErrorCard({
         ${esc(tl ? meta.titleTl : meta.titleEn)}
       </h1>
       <p style="margin-top:0.5rem;font-size:0.95rem;line-height:1.55;color:var(--ink-soft)">
-        ${esc(tl ? meta.messageTl : meta.messageEn)}
+        ${esc(message ?? (tl ? meta.messageTl : meta.messageEn))}
       </p>
 
       <div style="margin-top:1.5rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0.75rem">

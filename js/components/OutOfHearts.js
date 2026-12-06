@@ -18,9 +18,7 @@ function renderBandagedHeartRing({ out, cooldownProgress }) {
   return `
     <div class="ooh-ring-box" aria-hidden="true">
       <svg class="ooh-ring-svg" viewBox="0 0 160 160" fill="none">
-        <!-- Background ring -->
         <circle cx="80" cy="80" r="${RING_R}" fill="#FFFFFF" stroke="${trackStroke}" stroke-width="11" />
-        <!-- Cooldown progress arc -->
         <circle
           ${out ? `data-heart-ring data-ring-circ="${RING_CIRC}"` : ""}
           cx="80"
@@ -36,9 +34,7 @@ function renderBandagedHeartRing({ out, cooldownProgress }) {
           class="ooh-ring-arc"
         />
 
-        <!-- Heart character -->
         <g transform="translate(80 84)">
-          <!-- Heart shape -->
           <path
             d="M0 32 C-4 28 -36 8 -36 -13 C-36 -26 -26 -35 -14 -35 C-6 -35 -1 -30 0 -25 C1 -30 6 -35 14 -35 C26 -35 36 -26 36 -13 C36 8 4 28 0 32 Z"
             fill="${out ? "#FF6487" : "#FF5A80"}"
@@ -46,31 +42,25 @@ function renderBandagedHeartRing({ out, cooldownProgress }) {
             stroke-width="3.2"
             stroke-linejoin="round"
           />
-          <!-- Heart shadow -->
           <path
             d="M-31 -5 C-27 11 -5 25 0 29 C5 25 27 11 31 -5 C25 8 7 20 0 23 C-7 20 -25 8 -31 -5 Z"
             fill="#E5436A"
             opacity="0.55"
           />
-          <!-- Heart highlight -->
           <path
             d="M-26 -14 C-26 -22 -20 -27 -13 -27"
             stroke="#FFB5C6"
             stroke-width="4.2"
             stroke-linecap="round"
           />
-          <!-- Cheeks -->
           <ellipse cx="-18" cy="-2" rx="4.6" ry="2.8" fill="#FF9BB2" opacity="0.85" />
           <ellipse cx="18" cy="-2" rx="4.6" ry="2.8" fill="#FF9BB2" opacity="0.85" />
-          <!-- Eyes -->
           <path d="M-18 -9 C-16 -14 -10 -14 -8 -9" stroke="#361335" stroke-width="3.4" stroke-linecap="round" fill="none" />
           <path d="M8 -9 C10 -14 16 -14 18 -9" stroke="#361335" stroke-width="3.4" stroke-linecap="round" fill="none" />
-          <!-- Smile -->
           <path d="M-6 -2 Q0 0 6 -2 Q5 8 0 8 Q-5 8 -6 -2 Z" fill="#361335" />
           <path d="M-3 4 Q0 7.2 3 4 Q0 2.5 -3 4 Z" fill="#FF8FA8" />
 
           ${out ? `
-            <!-- Bandage -->
             <g transform="translate(18 9) rotate(-38)">
               <rect x="-15" y="-7.5" width="30" height="15" rx="7.5" fill="#FDE1A3" stroke="#9B1D42" stroke-width="2.5" />
               <rect x="-6.5" y="-5.5" width="13" height="11" rx="2.5" fill="#FFF6DE" stroke="#D79E3A" stroke-width="1.4" />
@@ -80,7 +70,6 @@ function renderBandagedHeartRing({ out, cooldownProgress }) {
               <circle cx="10.5" cy="2" r="1.15" fill="#C98926" />
             </g>
           ` : `
-            <!-- Ready check badge -->
             <g transform="translate(23 18)">
               <circle cx="0" cy="0" r="14" fill="#22B883" stroke="#FFFFFF" stroke-width="3.2" />
               <path d="M-5.5 0.4 L-1.5 4.4 L6 -3.6" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />

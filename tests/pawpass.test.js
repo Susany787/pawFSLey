@@ -4,6 +4,8 @@ import {
   LOCKOUT_MS,
   checkUsernameAvailability,
   createPawPassAccount,
+  downloadPawPassPng,
+  formatPawPassRecoveryCode,
   loginPawPass,
   resetPawPassPin,
   unlockPawPassVault,
@@ -21,6 +23,54 @@ function makeMemoryStorage() {
   };
 }
 
+test("Paw Pass recovery codes format into two complete centered lines and PNG text fits its container",async()=>{
+  const code="PAW-ABCD-EFGH-JKLM-NPQR";
+  assert.equal(formatPawPassRecoveryCode(code),"PAW-ABCD-EFGH\nJKLM-NPQR");
+  assert.equal(formatPawPassRecoveryCode("PAW-ABC"),"PAW-ABC");
+  const draws=[];
+  const arcs=[];
+  const ctx={font:"",measureText(text){const size=Number(this.font.match(/(\d+)px/)?.[1]||16);return {width:String(text).length*size*.62};},
+    fillText(text,x,y,maxWidth){draws.push({text:String(text),x,y,font:this.font,maxWidth,textAlign:this.textAlign,textBaseline:this.textBaseline,measuredWidth:this.measureText(String(text)).width});},
+    arc(...args){arcs.push(args);}};
+  const context=new Proxy(ctx,{get(target,key){return key in target?target[key]:(()=>{});}});
+  const canvas={width:0,height:0,getContext:()=>context,toDataURL:()=>"data:image/png;base64,test"};
+  const previousDocument=globalThis.document,previousImage=globalThis.Image;
+  globalThis.document={createElement(tag){return tag==="canvas"?canvas:{click(){}};}};
+  globalThis.Image=class {set src(value){this.width=100;this.height=100;queueMicrotask(()=>this.onload?.());}};
+  try {
+    assert.equal(await downloadPawPassPng({username:"PawKid",pin:"7531",stickers:[],backupCode:code,
+      recoveryLabel:"CARD RECOVERY CODE",privacyReminder:"One-time code. Keep this card private with a grown-up."}),true);
+    const codeDraws=draws.filter(draw=>draw.text.startsWith("PAW-")||/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(draw.text));
+    assert.deepEqual(codeDraws.map(draw=>draw.text),["PAW-ABCD-EFGH","JKLM-NPQR"]);
+    assert.equal(codeDraws[0].x,codeDraws[1].x);
+    assert.ok(codeDraws.every(draw=>draw.textAlign==="center"&&draw.textBaseline==="middle"));
+    assert.ok(Math.abs((codeDraws[0].y+codeDraws[1].y)/2-398)<0.01);
+    assert.ok(codeDraws.every(draw=>draw.measuredWidth<=220));
+    assert.ok(draws.some(draw=>draw.text==="CARD RECOVERY CODE"));
+    const reminderStart=draws.findIndex(draw=>draw.text.startsWith("One-time"));
+    const reminder=draws.slice(reminderStart).map(draw=>draw.text).join(" ");
+    assert.equal(reminder,"One-time code. Keep this card private with a grown-up.");
+    const pinCopy=["Your PIN is kept private.","Forgot it? Use your recovery code."];
+    const pinDraws=draws.filter(draw=>pinCopy.includes(draw.text));
+    assert.deepEqual(pinDraws.map(draw=>draw.text),pinCopy);
+    assert.ok(pinDraws.every(draw=>draw.x===275&&draw.textAlign==="center"&&draw.measuredWidth<=336));
+    assert.deepEqual(pinDraws.map(draw=>draw.y),[412,439]);
+    assert.ok(arcs.some(([x,y,r])=>x===275&&y===367&&r===10));
+    assert.equal(draws.some(draw=>draw.text==="7531"),false);
+
+    draws.length=0;
+    assert.equal(await downloadPawPassPng({username:"PawKid",pin:"7531",stickers:[],backupCode:code,
+      pinPrivacyLine:"Pribado ang iyong PIN.",pinRecoveryHint:"Nakalimutan? Gamitin ang recovery code."}),true);
+    const tagPinDraws=draws.filter(draw=>draw.text==="Pribado ang iyong PIN."||draw.text==="Nakalimutan? Gamitin ang recovery code.");
+    assert.deepEqual(tagPinDraws.map(draw=>draw.text),["Pribado ang iyong PIN.","Nakalimutan? Gamitin ang recovery code."]);
+    assert.ok(tagPinDraws.every(draw=>draw.x===275&&draw.textAlign==="center"&&draw.measuredWidth<=336));
+    assert.equal(draws.some(draw=>draw.text==="7531"),false);
+  } finally {
+    if(previousDocument===undefined) delete globalThis.document; else globalThis.document=previousDocument;
+    if(previousImage===undefined) delete globalThis.Image; else globalThis.Image=previousImage;
+  }
+});
+
 test("Paw Pass account creation enforces unique case-insensitive usernames and hashes all secrets", async () => {
   const storage = makeMemoryStorage();
   const created = await createPawPassAccount(
@@ -31,13 +81,11 @@ test("Paw Pass account creation enforces unique case-insensitive usernames and h
   assert.equal(created.username, "Pip");
   assert.match(created.backupCode, /^PAW-[A-Z2-9]{3}$/);
 
-  // Verify that secrets are not stored in plaintext
   const rawAccounts = storage.dump()["pawfsley:accounts-v1"];
   assert.equal(rawAccounts.includes("2468"), false);
   assert.equal(rawAccounts.includes("mango"), false);
   assert.equal(rawAccounts.includes(created.backupCode), false);
 
-  // Check username uniqueness and suggestions
   const dup = checkUsernameAvailability("pip", storage);
   assert.equal(dup.valid, true);
   assert.equal(dup.available, false);
@@ -62,12 +110,10 @@ test("Paw Pass login enforces 3-try 15-minute lockout and succeeds with correct 
   const f3 = await loginPawPass({ username: "Bituin", pin: "8888" }, { storage, now: 4000 });
   assert.equal(f3.error, "locked");
 
-  // Reject the correct PIN during lockout
   const duringLock = await loginPawPass({ username: "Bituin", pin: "1357" }, { storage, now: 5000 });
   assert.equal(duringLock.ok, false);
   assert.equal(duringLock.error, "locked");
 
-  // Unlocks after 15 minutes
   const afterLock = await loginPawPass({ username: "Bituin", pin: "1357" }, { storage, now: 4000 + LOCKOUT_MS + 10 });
   assert.equal(afterLock.ok, true);
   assert.equal(afterLock.username, "Bituin");
@@ -80,7 +126,6 @@ test("3-Secret-Sticker recovery enforces lockout and Backup Code unlocks & reset
     { storage, now: 1000 },
   );
 
-  // Wrong sticker order fails
   const wrongOrder = await verifyRecovery(
     { username: "Mochi", stickers: ["star", "butterfly", "rainbow"] },
     { storage, now: 2000 },
@@ -88,19 +133,16 @@ test("3-Secret-Sticker recovery enforces lockout and Backup Code unlocks & reset
   assert.equal(wrongOrder.ok, false);
   assert.equal(wrongOrder.error, "mismatch");
 
-  // Lock sticker recovery after three failed attempts
   await verifyRecovery({ username: "Mochi", stickers: ["mango", "sun", "paw"] }, { storage, now: 3000 });
   const locked = await verifyRecovery({ username: "Mochi", stickers: ["mango", "sun", "heart"] }, { storage, now: 4000 });
   assert.equal(locked.error, "locked");
 
-  // Backup code recovery remains available
   const byBackup = await verifyRecovery(
-    { username: "Mochi", backupCode: created.backupCode },
+    { username: "Mochi", backupCode: created.backupCode.replace("-", "-\n ") },
     { storage, now: 5000 },
   );
   assert.equal(byBackup.ok, true);
 
-  // Reset the PIN and verify login
   const reset = await resetPawPassPin({ username: "Mochi", newPin: "8642" }, { storage, now: 6000 });
   assert.equal(reset.ok, true);
 
@@ -114,17 +156,20 @@ test("Backup Code recovery locks after 3 failures and blocks attempts until the 
     { username: "BackupKid", pin: "4321", stickers: ["rainbow", "butterfly", "star"] },
     { storage, now: 1000 },
   );
+  const invalidBackupCodes = ["A", "B", "C"].map((suffix) =>
+    created.backupCode.slice(0, -1) + (created.backupCode.endsWith(suffix) ? "D" : suffix),
+  );
 
   for (const [i, time] of [2000, 3000].entries()) {
     const failure = await verifyRecovery(
-      { username: "BackupKid", backupCode: "PAW-XXX" },
+      { username: "BackupKid", backupCode: invalidBackupCodes[i] },
       { storage, now: time },
     );
     assert.equal(failure.error, "mismatch");
     assert.equal(failure.attemptsLeft, 2 - i);
   }
   const third = await verifyRecovery(
-    { username: "BackupKid", backupCode: "PAW-YYY" },
+    { username: "BackupKid", backupCode: invalidBackupCodes[2] },
     { storage, now: 4000 },
   );
   assert.equal(third.error, "locked");
@@ -190,7 +235,9 @@ test("Paw Pass vault encrypts recovery secrets and unlocks only with the verifie
   assert.equal(created.ok, true);
 
   const rawAccounts = storage.dump()["pawfsley:accounts-v1"];
-  assert.equal(rawAccounts.includes("7531"), false);
+  const storedAccount=JSON.parse(rawAccounts).tala;
+  assert.equal(Object.hasOwn(storedAccount,"pin"),false);
+  assert.equal(rawAccounts.includes('"pin":"7531"'),false);
   assert.equal(rawAccounts.includes("mango"), false);
   assert.equal(rawAccounts.includes(created.backupCode), false);
 

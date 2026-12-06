@@ -1,4 +1,3 @@
-// HTTP error metadata and resolution
 export const HTTP_STATUS_CATALOG = {
   403: {
     code: 403,

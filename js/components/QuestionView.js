@@ -55,7 +55,7 @@ function renderDockBar({ status, practice, leftIdleHtml, canCheck, locked, isMat
     `;
   } else {
     rightHtml = `
-      <button type="button" data-qv-check class="cel-btn cel-btn--teal qv-dock-cta" ${!canCheck ? "disabled" : ""}>
+      <button type="button" data-qv-check class="cel-btn cel-btn--teal qv-dock-cta" ${!canCheck || locked ? "disabled" : ""}>
         <span>${esc(t("check"))}</span>
       </button>
     `;
@@ -96,7 +96,20 @@ function renderMcOptionCard({ index, state, label, disabled }) {
   `;
 }
 
-export function mountQuestionView(container, { q, practice, onWrong, onCorrect, onNext, isLocked }, signal) {
+export function mountQuestionView(container, { q, practice, onWrong, onCorrect, onNext, onMatchPair, onAnswer, isLocked }, signal) {
+  let refreshAfterAnswer=()=>{};
+  const notifyAnswer=(callback,answer)=>{
+    const result=callback?.(answer);
+    if (result && typeof result.then==="function") result.then(()=>refreshAfterAnswer(),()=>refreshAfterAnswer());
+  };
+  function showChecking() {
+    for (const button of container.querySelectorAll("[data-qv-check],[data-qv-opt],[data-mp-sign],[data-mp-word],[data-bc-slot],[data-bc-id],[data-bc-clear]")) button.disabled=true;
+    const hint=container.querySelector(".qv-dock-left");
+    if (hint) {
+      hint.setAttribute("role","status");
+      hint.textContent=t("cloudCheckingAnswer");
+    }
+  }
   let innerAc = null;
   const cleanupInner = () => {
     innerAc?.abort();
@@ -104,7 +117,6 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
     return signal ? AbortSignal.any([signal, innerAc.signal]) : innerAc.signal;
   };
 
-  // Name the Sign and Sign Selection
   if (q.kind === "name-the-sign" || q.kind === "sign-selection") {
     let selected = null;
     let status = "idle";
@@ -121,14 +133,28 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
     };
     const check = () => {
       if (!selected || status !== "idle") return;
-      if (selected === q.sign.id) {
+      const answer={type:"choice",value:selected};
+      const applyResult=correct=>{
+        status=correct ? "correct" : "wrong";
+        sfx[correct ? "correct" : "wrong"]();
+        paint();
+      };
+      if (onAnswer) {
+        status="pending"; showChecking();
+        Promise.resolve(onAnswer(answer)).then(result=>{
+          if (signal?.aborted) return;
+          if (result && typeof result.correct==="boolean") applyResult(result.correct);
+          else { status="idle"; selected=null; paint(); }
+        },()=>{ status="idle"; selected=null; paint(); });
+        return;
+      } else if (selected === q.sign.id) {
         status = "correct";
         sfx.correct();
-        onCorrect();
+        notifyAnswer(onCorrect,answer);
       } else {
         status = "wrong";
         sfx.wrong();
-        onWrong();
+        notifyAnswer(onWrong,answer);
       }
       paint();
     };
@@ -150,7 +176,6 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
     const paint = () => {
       const locked = isLocked?.() ?? false;
 
-      // Preserve video playback when updating answer choices
       if (isName && videoMounted && container.querySelector("[data-qv-opts]")) {
         const optsWrap = container.querySelector("[data-qv-opts]");
         const ctrlWrap = container.querySelector("[data-qv-ctrl]");
@@ -296,6 +321,7 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
       container.querySelector("[data-qv-next]")?.addEventListener("click", onNext);
     };
 
+    refreshAfterAnswer=paint;
     paint();
     window.addEventListener(
       "keydown",
@@ -308,7 +334,7 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
         if (e.key === "Enter") {
           if (status === "idle") check();
           else if (status === "correct") onNext();
-          else if (!(isLocked?.() ?? false)) retry();
+          else if (status === "wrong" && !(isLocked?.() ?? false)) retry();
         }
       },
       { signal },
@@ -317,29 +343,45 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
     return;
   }
 
-  // Match Pairs
   if (q.kind === "match-pairs") {
     const signs = shuffle(q.pairs);
     const words = shuffle(q.pairs);
     let pickedSign = null;
-    let matched = [];
+    let matched = Array.isArray(q.matchedIds) ? [...q.matchedIds] : [];
     let miss = null;
 
     const tryWord = (id) => {
       const locked = isLocked?.() ?? false;
       if (!pickedSign || matched.includes(id) || locked || miss !== null) return;
 
-      if (id === pickedSign) {
+      const signId=pickedSign;
+      if (onAnswer) {
+        Promise.resolve(onAnswer({type:"match",signId,wordId:id})).then(result=>{
+          if (signal?.aborted) return;
+          if (result && typeof result.correct==="boolean") {
+            pickedSign=null;
+            sfx[result.correct ? "correct" : "wrong"]();
+            if (result.correct) matched=[...matched,signId];
+            else miss=id;
+          } else pickedSign=signId;
+          paint();
+        },()=>{ pickedSign=signId; paint(); });
+        showChecking();
+        return;
+      }
+      if (id === signId) {
         sfx.correct();
-        matched = [...matched, id];
+        matched = [...matched, signId];
         pickedSign = null;
-        if (matched.length === q.pairs.length) onCorrect();
+        if (onMatchPair) notifyAnswer(onMatchPair,{type:"match",signId,wordId:id});
+        else if (matched.length === q.pairs.length) notifyAnswer(onCorrect,{type:"matches",value:[...matched]});
         paint();
       } else {
+        const signId = pickedSign;
         sfx.wrong();
         miss = id;
         pickedSign = null;
-        onWrong();
+        notifyAnswer(onWrong,{type:"match",signId,wordId:id});
         paint();
       }
     };
@@ -455,6 +497,7 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
       container.querySelector("[data-qv-retry]")?.addEventListener("click", retry);
     };
 
+    refreshAfterAnswer=paint;
     paint();
     window.addEventListener(
       "keydown",
@@ -487,7 +530,6 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
     return;
   }
 
-  // Build a Conversation
   let bank = shuffle(q.sequence);
   if (bank.length > 1 && bank.every((s, idx) => s.id === q.sequence[idx]?.id)) {
     bank = [...bank.slice(1), bank[0]];
@@ -509,14 +551,28 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
   };
   const check = () => {
     if (order.length !== q.sequence.length || status !== "idle") return;
-    if (order.every((id, i) => id === q.sequence[i]?.id)) {
+    const answer={type:"sequence",value:[...order]};
+    const applyResult=correct=>{
+      status=correct ? "correct" : "wrong";
+      sfx[correct ? "correct" : "wrong"]();
+      paint();
+    };
+    if (onAnswer) {
+      status="pending"; showChecking();
+      Promise.resolve(onAnswer(answer)).then(result=>{
+        if (signal?.aborted) return;
+        if (result && typeof result.correct==="boolean") applyResult(result.correct);
+        else { status="idle"; order=[]; paint(); }
+      },()=>{ status="idle"; order=[]; paint(); });
+      return;
+    } else if (order.every((id, i) => id === q.sequence[i]?.id)) {
       status = "correct";
       sfx.correct();
-      onCorrect();
+      notifyAnswer(onCorrect,answer);
     } else {
       status = "wrong";
       sfx.wrong();
-      onWrong();
+      notifyAnswer(onWrong,answer);
     }
     paint();
   };
@@ -631,6 +687,7 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
     container.querySelector("[data-qv-next]")?.addEventListener("click", onNext);
   };
 
+  refreshAfterAnswer=paint;
   paint();
   window.addEventListener(
     "keydown",
@@ -647,7 +704,7 @@ export function mountQuestionView(container, { q, practice, onWrong, onCorrect, 
       if (e.key === "Enter") {
         if (status === "idle") check();
         else if (status === "correct") onNext();
-        else if (!(isLocked?.() ?? false)) retry();
+        else if (status === "wrong" && !(isLocked?.() ?? false)) retry();
       }
     },
     { signal },

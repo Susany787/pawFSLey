@@ -1,4 +1,3 @@
-// Game rules for hearts, cooldown, streaks, quizzes, and progression
 export const MAX_HEARTS = 5;
 export const COOLDOWN_MS = 3 * 60 * 1000;
 export const CLUE_MIN_HEARTS = 2;

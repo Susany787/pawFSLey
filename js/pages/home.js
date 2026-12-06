@@ -10,6 +10,8 @@ import {
   renderPlayerAvatar,
   renderSignsRing,
 } from "../components/UiWidgets.js";
+import { api, cloudTest } from "../core/cloud-client.js";
+import { applyActivity, cloudMapState, getActiveAccount } from "../core/store.js";
 import { icons } from "../components/icons.js";
 import { esc } from "../core/html.js";
 import { hrefFor } from "../core/router.js";
@@ -217,7 +219,8 @@ export function mountHomePage(root, signal) {
 
     root.querySelector(".home-replay-cta")?.addEventListener("click", () => {
       try {
-        window.sessionStorage.setItem("pawfsley:mapReplayStart", "1");
+        if (cloudTest) cloudMapState.set("replay", true);
+        else window.sessionStorage.setItem("pawfsley:mapReplayStart", "1");
       } catch {
       }
     });
@@ -257,6 +260,29 @@ export function mountHomePage(root, signal) {
   };
 
   paint();
+  if(cloudTest){
+    const account=getActiveAccount();
+    let timer, busy=false;
+    async function refresh(){
+      if(busy || signal.aborted) return;
+      busy=true;
+      clearTimeout(timer);
+      let delay=30000;
+      try {
+        const activity=await api("/me/activity","GET",undefined,account);
+        if(signal.aborted || account!==getActiveAccount()) return;
+        const before=getGame().activity;
+        applyActivity(activity,account);
+        if(before?.quest.date!==activity.quest.date || before.quest.done.length!==activity.quest.done.length ||
+           before.visibleStreak!==activity.visibleStreak) paint();
+        delay=Math.max(1,activity.nextDayAt-activity.serverNow);
+      } catch {}
+      finally {busy=false;if(!signal.aborted) timer=setTimeout(refresh,delay);}
+    }
+    void refresh();
+    window.addEventListener("focus",refresh,{signal});
+    signal.addEventListener("abort",()=>clearTimeout(timer));
+  }
   signal.addEventListener("abort", () => {
     videoAc?.abort();
     closeOutOfHeartsModal();

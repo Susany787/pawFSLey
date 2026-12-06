@@ -161,7 +161,19 @@ npm test
 
 ## Hosting
 
-(placeholder)
+### Cloudflare Workers Static Assets
+
+Run `npm run build:cloudflare` to generate `dist/cloudflare/`. The command regenerates that directory from the public HTML, favicon, headers, styles, browser JavaScript, and game assets. The packaged HTML sets a root base for direct links such as `/level/2`.
+
+With Wrangler already available, start a local preview:
+
+```sh
+wrangler dev --local --config wrangler.jsonc
+```
+
+The Worker handles HTTP ranges for lesson and clue videos. Every media request to those paths counts against the Workers Free invocation quota. Check real iOS Safari playback, response headers, and peak media demand on an approved preview before changing production DNS.
+
+Keep the existing HTTPS origin for browser-local Paw Pass records and progress. If the origin must change, agree on a transfer plan before moving players. Keep the Netlify deployment available for rollback during cutover.
 
 ---
 <div align="center">⠀

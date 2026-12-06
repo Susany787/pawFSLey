@@ -1,4 +1,5 @@
-// Hash-based SPA router with pathname and GitHub Pages support
+import { cloudTest } from "./cloud-client.js";
+
 const routeListeners = new Set();
 
 function safeDecode(segment) {
@@ -37,7 +38,7 @@ export function navigate(to) {
 
 export function hrefFor(to) {
   const target = to.startsWith("/") ? to : `/${to}`;
-  return `#${target}`;
+  return cloudTest ? `?cloud-test=1#${target}` : `#${target}`;
 }
 
 export function subscribeRoute(fn) {
@@ -51,8 +52,25 @@ function emitRoute() {
 }
 
 if (typeof window !== "undefined") {
-  window.addEventListener("hashchange", emitRoute);
-  window.addEventListener("popstate", emitRoute);
+  let lastRoute = currentRoute();
+  const onLocationChange = () => {
+    const route = currentRoute();
+    if (route === lastRoute) return;
+    lastRoute = route;
+    emitRoute();
+  };
+  window.addEventListener("hashchange", onLocationChange);
+  window.addEventListener("popstate", onLocationChange);
+  if (typeof document !== "undefined" && (cloudTest || document.querySelector("base[href]"))) {
+    document.addEventListener("click", (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const selector = cloudTest ? 'a[href^="?cloud-test=1#/"]' : 'a[href^="#/"]';
+      const link = event.target?.closest?.(selector);
+      if (!link || link.target || link.hasAttribute("download")) return;
+      event.preventDefault();
+      navigate(link.getAttribute("href").split("#")[1]);
+    });
+  }
 }
 
 export function matchRoute(path) {

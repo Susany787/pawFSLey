@@ -1,4 +1,3 @@
-/* Home layout */
 
 [data-shell-body]:has(.home-scrapbook-grid) {
   flex: 1 1 auto;
@@ -27,7 +26,6 @@
   min-width: 0;
 }
 
-/* Left postcard */
 .home-postcard {
   position: relative;
   display: flex;
@@ -332,7 +330,6 @@
   outline-color: #c6e8b8;
 }
 
-/* Dashboard cards */
 .home-right-stack {
   display: flex;
   flex-direction: column;
@@ -342,7 +339,6 @@
   min-width: 0;
 }
 
-/* My Badges */
 .home-pinboard {
   position: relative;
   flex: 0 0 auto;
@@ -437,7 +433,6 @@
   font-weight: 800;
 }
 
-/* Daily Quest */
 .home-notepad {
   position: relative;
   flex: 0 0 auto;
@@ -581,7 +576,6 @@
   color: var(--ui-ink-strong);
 }
 
-/* Sign of the Day */
 .home-flashcard {
   position: relative;
   flex: 0 0 auto;
@@ -669,7 +663,6 @@
   box-sizing: border-box;
 }
 
-/* Small phones */
 @media (max-width: 479px) {
   .home-scrapbook-grid {
     gap: 1rem;
@@ -827,7 +820,6 @@
   }
 }
 
-/* Tablet */
 @media (min-width: 480px) and (max-width: 1023px) {
   .home-scrapbook-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -859,7 +851,6 @@
   }
 }
 
-/* Desktop layout */
 @media (min-width: 1024px) {
   .home-scrapbook-grid {
     grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);

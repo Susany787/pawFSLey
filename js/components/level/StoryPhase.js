@@ -4,7 +4,7 @@ import { getGame } from "../../core/store.js";
 import { img } from "../../data/assets.js";
 import { COMIC_PANELS } from "../../data/comicPanels.js";
 import { fill, neighborName } from "../../data/content.js";
-import { currentLang, t, tx } from "../../data/i18n.js";
+import { cloudMessage, currentLang, t, tx } from "../../data/i18n.js";
 import { icons } from "../icons.js";
 
 function isEmbeddedComicArt(src) {
@@ -121,6 +121,30 @@ export function mountStoryPhase(container, level, onDone, signal, opts = {}) {
       }
     }
   };
+
+  let saving = false;
+  async function next() {
+    if (saving || signal?.aborted) return;
+    sfx.tap();
+    if (i === 0 && furthestVisited === 0 && opts.confirmFirstPanel) {
+      saving = true;
+      const button = container.querySelector("[data-story-next]");
+      const label = container.querySelector(".gp-dock-page-lbl");
+      button.disabled = true;
+      label.setAttribute("role", "status");
+      label.textContent = t("cloudCheckpointSave");
+      try { await opts.confirmFirstPanel(); }
+      catch (error) { label.textContent = cloudMessage(error); return; }
+      finally { saving = false; button.disabled = false; }
+      if (signal?.aborted) return;
+    }
+    if (i >= getCurrentShots().length - 1) onDone();
+    else {
+      i += 1;
+      resetAdjustments();
+      paint();
+    }
+  }
 
   const paint = () => {
     const { profile, completedLevels } = getGame();
@@ -292,14 +316,8 @@ export function mountStoryPhase(container, level, onDone, signal, opts = {}) {
         paint();
       }
     });
-    container.querySelector("[data-story-next]")?.addEventListener("click", () => {
-      sfx.tap();
-      if (last) onDone();
-      else {
-        i += 1;
-        resetAdjustments();
-        paint();
-      }
+    container.querySelector("[data-story-next]")?.addEventListener("click", (event) => {
+      if (!opts.confirmFirstPanel || event.detail < 2) void next();
     });
     container.querySelector("[data-story-skip]")?.addEventListener("click", () => {
       sfx.tap();
@@ -313,16 +331,8 @@ export function mountStoryPhase(container, level, onDone, signal, opts = {}) {
       "keydown",
       (e) => {
         if (e.target instanceof HTMLInputElement || e.target instanceof HTMLButtonElement) return;
-        const shots = getCurrentShots();
         if (e.key === "ArrowRight") {
-          sfx.tap();
-          if (i < shots.length - 1) {
-            i += 1;
-            resetAdjustments();
-            paint();
-          } else {
-            onDone();
-          }
+          if (!opts.confirmFirstPanel || !e.repeat) void next();
         } else if (e.key === "ArrowLeft" && i > 0) {
           sfx.tap();
           i -= 1;

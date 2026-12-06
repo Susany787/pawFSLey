@@ -2,6 +2,10 @@ import { ALL_SIGNS, BADGES, LEVELS } from "../data/content.js";
 import { MAX_HEARTS, carryIntoClue, dayKey, loseHeart, recordActivityDay, settleHearts } from "./rules.js";
 import { sanitizeProfile, sanitizeSettings, sanitizeStoredState } from "./security.js";
 
+import { api, cloudTest } from "./cloud-client.js";
+
+import { createCheckpointQueue } from "./checkpoint-queue.js";
+
 const LEGACY_KEY = "pawfsley:v1";
 const ACCOUNT_KEY_PREFIX = "pawfsley:v1:";
 const ACTIVE_USER_KEY = "pawfsley:active-user-v1";
@@ -25,7 +29,13 @@ export const DEFAULT_STATE = {
 let state = structuredClone(DEFAULT_STATE);
 let loaded = false;
 let activeAccount = "";
+let cloudRevision = 0;
+let checkpointQueue;
+let cloudHeartRefreshKey = null;
+let cloudHeartRevision = -1;
 const listeners = new Set();
+
+export const cloudMapState = new Map();
 
 function normalizeAccount(username) {
   return String(username ?? "")
@@ -35,6 +45,7 @@ function normalizeAccount(username) {
 }
 
 function getStorage() {
+  if (cloudTest) return null;
   if (typeof window !== "undefined" && window.localStorage) return window.localStorage;
   if (typeof globalThis !== "undefined" && globalThis.localStorage) return globalThis.localStorage;
   return null;
@@ -127,7 +138,6 @@ function removeSavedThemePreferences(storage) {
       if (changed) writeRawJson(storage, key, saved);
     }
   } catch {
-    // Allow the game to load even if storage is unavailable
   }
 }
 
@@ -149,9 +159,152 @@ function persistState(s, account) {
   }
 }
 
+export function hydrateCloudAccount(account) {
+  if (!cloudTest) throw new Error("Cloud test mode required");
+  cloudMapState.clear();
+  activeAccount = account?.username || "";
+  const settings = state.settings;
+  state = structuredClone(DEFAULT_STATE);
+  state.settings = account?.settings ? sanitizeSettings(account.settings,DEFAULT_STATE.settings) : settings;
+  state.settingsRevision=account?.settings?.revision ?? 0;
+  if(account?.activity) Object.assign(state,{quest:account.activity.quest,streak:account.activity.streak,activity:account.activity});
+  state.hydrated = true;
+  loaded = true;
+  cloudRevision = Number.isSafeInteger(account?.progress?.revision) ? account.progress.revision : 0;
+  checkpointQueue = undefined;
+  cloudHeartRefreshKey = null;
+  cloudHeartRevision = Number.isSafeInteger(account?.hearts?.revision) ? account.hearts.revision : -1;
+  const remoteProgress = account?.progress;
+  if (remoteProgress) {
+    const clean = sanitizeStoredState({
+      completedLevels: remoteProgress.completedLevels,
+      levelProgress: remoteProgress.levelProgress,
+    }, DEFAULT_STATE, { maxLevels: LEVELS.length, maxHearts: MAX_HEARTS, maxSigns: ALL_SIGNS.length,
+      validSignIds: VALID_SIGN_IDS, validBadgeIds: VALID_BADGE_IDS });
+    state.learnedSigns = remoteProgress.learnedSigns ?? [];
+    state.badges = remoteProgress.badges ?? [];
+    state.clues = remoteProgress.clues ?? {};
+    state.completedLevels = clean.completedLevels;
+    state.levelProgress = clean.levelProgress;
+  }
+  if (account?.profile) {
+    state.profile = sanitizeProfile({ ...account.profile, username: activeAccount, mode: "together", authMethod: "pawpass" });
+  }
+  if (account?.hearts && Number.isInteger(account.hearts.hearts)) {
+    state.hearts = account.hearts.hearts;
+    state.restoreAt = account.hearts.restoreAt;
+    state.heartServerNow = account.hearts.serverNow;
+    state.heartSyncedAt = Date.now();
+  }
+  if (account?.run && !state.completedLevels.includes(1)) {
+    state.levelProgress["1"] ??= {
+      phaseIndex: 0, highestStepIndex: 0, storyPage: account.run.page, storyFurthest: account.run.page,
+      lessonIndex: 0, lessonFurthest: 0, updatedAt: 0,
+    };
+  }
+  syncDocumentLang(state);
+  listeners.forEach(fn => fn(state));
+  if (activeAccount) {
+    const accountName=activeAccount;
+    const queue=createCheckpointQueue(accountName,{
+      current:()=>checkpointQueue===queue,
+      revision:()=>cloudRevision,
+      apply:(snapshot,pending)=>{
+        if (snapshot.revision<cloudRevision) return;
+        cloudRevision=snapshot.revision;
+        const levelProgress={...snapshot.levelProgress};
+        if (!levelProgress[1] && account.run && !snapshot.completedLevels.includes(1))
+          levelProgress[1]={phaseIndex:0,highestStepIndex:0,storyPage:account.run.page,storyFurthest:account.run.page,lessonIndex:0,lessonFurthest:0};
+        for (const event of pending) levelProgress[event.levelId]=event.checkpoint;
+        set(s=>({...s,levelProgress,completedLevels:snapshot.completedLevels,learnedSigns:snapshot.learnedSigns,
+          badges:snapshot.badges,clues:snapshot.clues}));
+        if(snapshot.hearts) actions.setCloudHearts(snapshot.hearts,accountName);
+      },
+      failed:error=>set(s=>({...s,checkpointError:error})),
+    });
+    checkpointQueue=queue;
+  }
+}
+
+function queueCloudCheckpoint(levelId, checkpoint) {
+  checkpointQueue?.add({eventId:crypto.randomUUID(),type:"checkpoint",levelId,checkpoint});
+}
+
+function checkpointChanged(a, b) {
+  return ["phaseIndex","highestStepIndex","storyPage","storyFurthest","lessonIndex","lessonFurthest"]
+    .some(key => (a?.[key] ?? 0) !== b[key]);
+}
+
 export function getActiveAccount() {
   load();
   return activeAccount;
+}
+
+export async function adventureEvent(levelId,action,eventId,choice) {
+  const account=activeAccount;
+  await waitForCloudSync();
+  if(account!==activeAccount) throw new Error("session_changed");
+  const body={eventId,revision:cloudRevision,...(action==="clue" && {choice})};
+  let result;
+  try {
+    result=await api("/me/levels/"+levelId+"/"+action,"POST",body,account);
+  } catch(error) {
+    if(error.message==="stale_checkpoint" || error.message==="clue_changed"){
+      const latest=await api("/me","GET",undefined,account);
+      if(account===activeAccount) hydrateCloudAccount(latest);
+    }
+    throw error;
+  }
+  if(account!==activeAccount) throw new Error("session_changed");
+  const progress=result.progress;
+  if(progress.revision>=cloudRevision){
+    cloudRevision=progress.revision;
+    set(s=>({...s,completedLevels:progress.completedLevels,badges:progress.badges,learnedSigns:progress.learnedSigns,
+      levelProgress:progress.levelProgress,clues:progress.clues}));
+    actions.setCloudHearts(result.hearts,account);
+    applyActivity(result.activity,account);
+    if(action==="reset") cloudMapState.clear();
+  }
+  return result;
+}
+
+export function applyActivity(activity,account){
+  if(!activity || account!==activeAccount || activity.serverNow<(state.activity?.serverNow ?? 0)) return;
+  set(s=>({...s,activity,quest:activity.quest,streak:activity.streak}));
+}
+
+export async function savePreference(key,value){
+  if(!cloudTest || !activeAccount){ actions.setSettings({[key]:value}); return; }
+  const account=activeAccount;
+  try {
+    const saved=await api("/me/settings","PATCH",{key,value,revision:state.settingsRevision},account);
+    if(account===activeAccount && saved.revision>=state.settingsRevision)
+      set(s=>({...s,settings:sanitizeSettings(saved,s.settings),settingsRevision:saved.revision}));
+  } catch(error){
+    if(error.message==="stale_settings"){
+      const {settings}=await api("/me","GET",undefined,account);
+      if(account===activeAccount && settings.revision>=state.settingsRevision)
+        set(s=>({...s,settings:sanitizeSettings(settings,s.settings),settingsRevision:settings.revision}));
+    }
+    throw error;
+  }
+}
+
+export async function waitForCloudSync(timeoutMs) {
+  const sync=checkpointQueue?.wait();
+  if (!timeoutMs) return sync;
+  let timer;
+  try {
+    await Promise.race([sync,new Promise((_,reject)=>{
+      timer=setTimeout(()=>reject(new Error("unconfirmed")),timeoutMs);
+    })]);
+  } finally { clearTimeout(timer); }
+}
+
+export async function retryCloudCheckpoint() {
+  const queue=checkpointQueue;
+  await queue?.retry();
+  if (queue===checkpointQueue) set(s=>({...s,checkpointError:null}));
 }
 
 export function load() {
@@ -246,7 +399,7 @@ export function logOutAccount() {
     }
   }
   try {
-    if (typeof window !== "undefined" && window.sessionStorage) {
+    if (!cloudTest && typeof window !== "undefined" && window.sessionStorage) {
       window.sessionStorage.removeItem("pawfsley:draftAuth");
     }
   } catch {
@@ -285,6 +438,14 @@ export function getGame() {
   return load();
 }
 
+export function gameNow() {
+  const current=load();
+  if (cloudTest && Number.isFinite(current.heartServerNow) && Number.isFinite(current.heartSyncedAt)) {
+    return current.heartServerNow+Math.max(0,Date.now()-current.heartSyncedAt);
+  }
+  return Date.now();
+}
+
 const today = () => dayKey(new Date());
 
 export const actions = {
@@ -302,10 +463,33 @@ export const actions = {
   },
   settleHearts() {
     const s = load();
+    if (cloudTest && activeAccount) {
+      const account=activeAccount;
+      const key=`${s.hearts}:${s.restoreAt}`;
+      if (cloudHeartRefreshKey===key) return;
+      cloudHeartRefreshKey=key;
+      api("/me/hearts","GET",undefined,account).then(value=>{
+        if (activeAccount!==account) return;
+        if (cloudHeartRefreshKey===key) cloudHeartRefreshKey=null;
+        if (!Number.isSafeInteger(value?.revision) || value.revision<cloudHeartRevision) return;
+        if (value.revision===cloudHeartRevision && value.serverNow<state.heartServerNow) return;
+    cloudHeartRevision=value.revision;
+        set(cur=>({...cur,hearts:value.hearts,restoreAt:value.restoreAt,heartServerNow:value.serverNow,heartSyncedAt:Date.now()}));
+      }).catch(()=>{ cloudHeartRefreshKey=null; });
+      return;
+    }
     const next = settleHearts({ hearts: s.hearts, restoreAt: s.restoreAt }, Date.now());
     if (next.hearts !== s.hearts || next.restoreAt !== s.restoreAt) {
       set((cur) => ({ ...cur, ...next }));
     }
+  },
+  setCloudHearts(value, account=activeAccount) {
+    if (!cloudTest || !value || !Number.isInteger(value.hearts)) return;
+    if (normalizeAccount(account)!==normalizeAccount(activeAccount)) return;
+    if (!Number.isSafeInteger(value.revision) || value.revision<cloudHeartRevision) return;
+    cloudHeartRevision=value.revision;
+    cloudHeartRefreshKey=null;
+    set(s=>({...s,hearts:value.hearts,restoreAt:value.restoreAt,heartServerNow:value.serverNow,heartSyncedAt:Date.now()}));
   },
   loseHeart() {
     set((s) => ({ ...s, ...loseHeart({ hearts: s.hearts, restoreAt: s.restoreAt }, Date.now()) }));
@@ -322,7 +506,10 @@ export const actions = {
   },
   saveLevelProgress(levelId, patch) {
     if (!Number.isInteger(levelId) || levelId < 1 || levelId > LEVELS.length) return;
+    if (cloudTest && state.checkpointError) return;
     const key = String(levelId);
+    const previous = getLevelCheckpoint(load(), levelId);
+    if (cloudTest && previous && !checkpointChanged(previous,patch)) return;
     set((s) => {
       const prev = s.levelProgress?.[key] || {
         phaseIndex: 0,
@@ -366,6 +553,12 @@ export const actions = {
           },
         },
       };
+    });
+    const next = getLevelCheckpoint(state, levelId);
+    if (cloudTest && next && checkpointChanged(previous, next)) queueCloudCheckpoint(levelId, {
+      phaseIndex: next.phaseIndex, highestStepIndex: next.highestStepIndex,
+      storyPage: next.storyPage, storyFurthest: next.storyFurthest,
+      lessonIndex: next.lessonIndex, lessonFurthest: next.lessonFurthest,
     });
   },
   clearLevelProgress(levelId) {
@@ -420,7 +613,7 @@ export const actions = {
 };
 
 export function questDoneToday(s) {
-  return s.quest.date === today() ? s.quest.done : [];
+  return cloudTest && s.activity ? s.activity.quest.done : s.quest.date === today() ? s.quest.done : [];
 }
 
 export function getLevelCheckpoint(s, levelId) {

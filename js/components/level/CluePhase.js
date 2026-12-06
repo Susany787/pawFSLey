@@ -1,6 +1,7 @@
 import { esc } from "../../core/html.js";
 import { sfx } from "../../core/sound.js";
-import { actions, getGame } from "../../core/store.js";
+import { cloudTest } from "../../core/cloud-client.js";
+import { actions, adventureEvent, getGame } from "../../core/store.js";
 import { getLevel } from "../../data/content.js";
 import { t, tx } from "../../data/i18n.js";
 import { getHeartStatus } from "../HeartPill.js";
@@ -54,16 +55,51 @@ function renderClueDock({ status, canCheck, out }) {
 }
 
 export function mountCluePhase(container, { level, onSolved }, signal) {
-  actions.carryIntoClue();
+  if (!cloudTest) actions.carryIntoClue();
   const clue = level.clue;
 
-  let stage = "watch";
-  let hint = false;
-  let selected = null;
-  let status = "idle";
+  const saved=cloudTest && getGame().clues?.[level.id];
+  let stage = saved?.solved ? "answer" : "watch";
+  let hint = Boolean(saved?.hint);
+  let selected = saved?.solved ? clue.answer : null;
+  let status = saved?.solved ? "correct" : "idle";
   let failed = false;
   let videoAc = null;
 
+  let pending=false;
+  async function submit(choice,eventId=crypto.randomUUID()){
+    if(pending) return;
+    pending=true;
+    container.querySelector("section, .qv-shell")?.setAttribute("inert","");
+    try {
+      const result=await adventureEvent(level.id,"clue",eventId,choice);
+      if(signal?.aborted) return;
+      hint=Boolean(result.progress.clues[level.id]?.hint);
+      if(choice!=="hint"){
+        status=result.correct?"correct":"wrong";
+        sfx[result.correct?"win":"wrong"]();
+        failed=!result.correct && result.hearts.hearts===0;
+      }
+      paint();
+    } catch(error) {
+      if(signal?.aborted) return;
+      if(error.message==="stale_checkpoint" || error.message==="clue_changed"){
+        const current=getGame().clues?.[level.id];
+        if(current?.solved || (choice==="hint" && current?.hint)){
+          hint=current.hint;
+          if(current.solved){ stage="answer"; status="correct"; selected=clue.answer; }
+          paint();
+          return;
+        }
+      }
+      container.querySelector("[data-clue-error]")?.remove();
+      const note=document.createElement("div");
+      note.dataset.clueError=""; note.setAttribute("role","status");
+      note.innerHTML=esc(t("cloudError"))+' <button class="qv-btn-secondary">'+esc(t("tryAgain"))+'</button>';
+      container.append(note);
+      note.querySelector("button").onclick=()=>submit(choice,eventId);
+    } finally { pending=false; }
+  }
   const paint = () => {
     videoAc?.abort();
     videoAc = new AbortController();
@@ -118,6 +154,7 @@ export function mountCluePhase(container, { level, onSolved }, signal) {
       mountSignVideo(container.querySelector("[data-clue-video]"), { sign: clue.video ? { video: clue.video } : undefined, image: level.scene, caption: tx(clue.signed), clueLayout: true }, mergedSignal);
       container.querySelector("[data-clue-hint]")?.addEventListener("click", () => {
         sfx.tap();
+        if(cloudTest) { void submit("hint"); return; }
         actions.loseHeart();
         hint = true;
         paint();
@@ -200,6 +237,7 @@ export function mountCluePhase(container, { level, onSolved }, signal) {
     });
     container.querySelector("[data-clue-check]")?.addEventListener("click", () => {
       if (selected === null || status !== "idle") return;
+      if(cloudTest) { void submit(selected); return; }
       if (selected === clue.answer) {
         status = "correct";
         sfx.win();
@@ -227,7 +265,7 @@ export function mountCluePhase(container, { level, onSolved }, signal) {
   };
 
   window.addEventListener("keydown", (e) => {
-    if (stage !== "answer" || failed || e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
+    if (pending || container.querySelector("[data-clue-error]") || stage !== "answer" || failed || e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
     if (e.target instanceof HTMLElement && (e.target.matches("input, textarea, select") || e.target.isContentEditable)) return;
 
     if (status === "idle" && /^[1-9]$/.test(e.key)) {

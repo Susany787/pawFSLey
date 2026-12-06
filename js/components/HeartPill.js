@@ -1,6 +1,6 @@
 import { hrefFor } from "../core/router.js";
 import { COOLDOWN_MS, MAX_HEARTS, formatCountdown } from "../core/rules.js";
-import { actions, getGame } from "../core/store.js";
+import { actions, gameNow, getGame } from "../core/store.js";
 import { t } from "../data/i18n.js";
 import { icons } from "./icons.js";
 
@@ -8,7 +8,7 @@ let popoverOpen = false;
 
 export function getHeartStatus() {
   const g = getGame();
-  const now = Date.now();
+  const now = gameNow();
   const needsSettle =
     (g.restoreAt !== null && (now >= g.restoreAt || g.hearts >= MAX_HEARTS)) ||
     (g.hearts < MAX_HEARTS && g.restoreAt === null);
@@ -160,7 +160,7 @@ export function closeHeartPopoverOnOutsideClick(target, onClose) {
 
 export function updateHeartCountdownInDom() {
   const g = getGame();
-  const now = Date.now();
+  const now = gameNow();
   if (g.hearts < MAX_HEARTS && g.restoreAt === null) {
     actions.settleHearts();
     return true;

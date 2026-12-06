@@ -1,0 +1,11 @@
+﻿{
+  "name": "pawfsley-fsl-adventure",
+  "compatibility_date": "2026-12-01",
+  "main": "./worker/media.js",
+  "assets": {
+    "directory": "./dist/cloudflare",
+    "not_found_handling": "single-page-application",
+    "binding": "ASSETS",
+    "run_worker_first": ["/assets/videos/*", "/assets/clues/*"]
+  }
+}

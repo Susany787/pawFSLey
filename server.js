@@ -3,7 +3,7 @@ import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { renderErrorPage } from "./js/core/error-page.js";
-import { SECURITY_HEADERS, isBlockedPath } from "./js/core/security.js";
+import { SECURITY_HEADERS, isBlockedPath, isPublicAssetPath } from "./js/core/security.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 8080);
@@ -57,7 +57,6 @@ export function createServer(options = {}) {
       const rawUrl = req.url || "/";
       const url = new URL(rawUrl, `http://${req.headers.host || "localhost"}`);
 
-      // Reject raw traversal attempts before URL normalization hides them
       const rawPathOnly = rawUrl.split(/[?#]/)[0];
       let decodedRawPath;
       try {
@@ -72,7 +71,6 @@ export function createServer(options = {}) {
         return;
       }
 
-      // Allow only GET and HEAD requests
       if (method !== "GET" && method !== "HEAD") {
         sendPlain(
           res,
@@ -93,7 +91,6 @@ export function createServer(options = {}) {
         return;
       }
 
-      // Block dotfiles (.git, .env, .wrangler) and server/test source files
       if (isBlockedPath(decodedPathname)) {
         sendPlain(res, 403, "Forbidden", "403 Forbidden", {}, isHead);
         return;
@@ -107,7 +104,11 @@ export function createServer(options = {}) {
         return;
       }
 
-      if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+      if (isPublicAssetPath(decodedPathname) && fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+        if (path.relative(__dirname, fs.realpathSync(candidate)) !== path.relative(__dirname, candidate)) {
+          sendPlain(res, 403, "Forbidden", "403 Forbidden", {}, isHead);
+          return;
+        }
         const stat = fs.statSync(candidate);
         const ext = path.extname(candidate).toLowerCase();
         const type = MIME[ext] || "application/octet-stream";
@@ -148,13 +149,11 @@ export function createServer(options = {}) {
         return;
       }
 
-      // Return 404 for missing static assets
       if (decodedPathname.includes(".")) {
         sendPlain(res, 404, "Not Found", "404 Not Found", {}, isHead);
         return;
       }
 
-      // SPA fallback for browser routes
       const indexHtml = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
       const isDynamicKnown =
         /^\/(level|library|practice)\/[^/]+$/.test(decodedPathname) ||

@@ -130,7 +130,7 @@ export function renderSignsRing(compact = false) {
 export function getQuestSummary() {
   const g = getGame();
   const done = questDoneToday(g).filter((m) => DAILY_QUEST_MODES.includes(m));
-  const streak = visibleStreak(g.streak, dayKey(new Date()));
+  const streak = g.activity?.visibleStreak ?? visibleStreak(g.streak, dayKey(new Date()));
   const next = DAILY_QUEST_MODES.find((m) => !done.includes(m));
   return { done, streak, next, count: Math.min(done.length, DAILY_QUEST_GOAL) };
 }

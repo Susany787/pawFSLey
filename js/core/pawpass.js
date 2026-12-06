@@ -1,10 +1,9 @@
-// Local Paw Pass authentication, recovery, and PNG card export
 const ACCOUNTS_KEY = "pawfsley:accounts-v1";
 const LOCKOUT_KEY = "pawfsley:auth-lockout-v1";
 
 export const STICKER_REQUIRED_COUNT = 3;
 export const MAX_AUTH_ATTEMPTS = 3;
-export const LOCKOUT_MS = 15 * 60 * 1000; // 15 minutes
+export const LOCKOUT_MS = 15 * 60 * 1000;
 
 const USERNAME_RE = /^[a-zA-Z0-9_-]{2,16}$/;
 const PIN_RE = /^\d{4}$/;
@@ -90,7 +89,6 @@ function writeJson(key, value, customStorage) {
   try {
     store.setItem(key, JSON.stringify(value));
   } catch {
-    /* Ignore storage write errors */
   }
 }
 
@@ -187,6 +185,14 @@ export function generateBackupCode() {
     suffix += BACKUP_ALPHABET[bytes[i] % BACKUP_ALPHABET.length];
   }
   return `PAW-${suffix}`;
+}
+
+export function formatPawPassRecoveryCode(value) {
+  const code=String(value ?? "").trim().toUpperCase().replace(/\s/g,"");
+  if (!code.startsWith("PAW-")) return code;
+  const characters=code.slice(4).replace(/-/g,"");
+  if (!/^[A-Z0-9]{16}$/.test(characters)) return code;
+  return `PAW-${characters.slice(0,4)}-${characters.slice(4,8)}\n${characters.slice(8,12)}-${characters.slice(12,16)}`;
 }
 
 export function checkUsernameAvailability(raw, customStorage) {
@@ -456,7 +462,6 @@ export async function loginPawPass({ username, pin }, { storage, now = Date.now(
   const accounts = readJson(ACCOUNTS_KEY, {}, storage);
   const record = Object.prototype.hasOwnProperty.call(accounts, key) ? accounts[key] : null;
   if (!record) {
-    // Compute a dummy hash to reduce timing differences
     await hashSecret("0000000000000000", "pin", String(pin));
     const res = recordFailure("login", key, now, storage);
     return res.locked
@@ -504,7 +509,7 @@ export async function verifyRecovery({ username, stickers, backupCode }, { stora
   }
 
   if (usingBackup) {
-    const normalizedCode = backupCode.trim().toUpperCase();
+    const normalizedCode = backupCode.replace(/\s/g, "").toUpperCase();
     const candidateHash = await hashSecret(record.salt, "backup", normalizedCode);
     if (!safeEqual(candidateHash, record.backupHash)) {
       const res = recordFailure(recoveryBucket, key, now, storage);
@@ -574,6 +579,26 @@ function roundRectPath(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
+function fitCanvasFont(ctx,text,family,weight,maxWidth,startSize,minSize=12) {
+  for(let size=startSize;size>=minSize;size--){
+    ctx.font=`${weight} ${size}px ${family}`;
+    if(ctx.measureText(text).width<=maxWidth) return size;
+  }
+  return minSize;
+}
+
+function wrapCanvasText(ctx,text,maxWidth) {
+  const words=String(text).split(/\s+/), lines=[];
+  let line="";
+  for(const word of words){
+    const next=line ? line+" "+word : word;
+    if(line && ctx.measureText(next).width>maxWidth){lines.push(line);line=word;}
+    else line=next;
+  }
+  if(line) lines.push(line);
+  return lines;
+}
+
 export async function downloadPawPassPng({
   username,
   pin,
@@ -582,6 +607,10 @@ export async function downloadPawPassPng({
   bannerBgSrc = "./assets/ui/pawpass_name_banner_bg.jpg",
   stampSrc = "./assets/ui/pawpass_stamp.png",
   logoSrc = "./assets/logo.png",
+  recoveryLabel = "CARD RECOVERY CODE",
+  privacyReminder = "One-time code. Keep this card private with a grown-up.",
+  pinPrivacyLine = "Your PIN is kept private.",
+  pinRecoveryHint = "Forgot it? Use your recovery code.",
 }) {
   const W = 1200;
   const H = 560;
@@ -591,7 +620,6 @@ export async function downloadPawPassPng({
   const ctx = canvas.getContext("2d");
   if (!ctx) return false;
 
-  // Background
   ctx.fillStyle = "#FFF0F6";
   ctx.fillRect(0, 0, W, H);
 
@@ -603,23 +631,19 @@ export async function downloadPawPassPng({
   const seamX = tx + tw - stubW;
   const headH = 88;
 
-  // Ticket shadow
   roundRectPath(ctx, tx, ty + 10, tw, th, 36);
   ctx.fillStyle = "#D1A35D";
   ctx.fill();
 
-  // Clip to ticket shape
   ctx.save();
   roundRectPath(ctx, tx, ty, tw, th, 36);
   ctx.clip();
 
-  // Ticket and stub backgrounds
   ctx.fillStyle = "#FFFDF7";
   ctx.fillRect(tx, ty, tw - stubW, th);
   ctx.fillStyle = "#FFF8DF";
   ctx.fillRect(seamX, ty, stubW, th);
 
-  // Header bands
   ctx.fillStyle = "#7750D6";
   ctx.fillRect(tx, ty, tw - stubW, headH);
   ctx.fillStyle = "#5B37B5";
@@ -630,7 +654,6 @@ export async function downloadPawPassPng({
   ctx.fillStyle = "#DFAF3D";
   ctx.fillRect(seamX, ty + headH - 6, stubW, 6);
 
-  // Perforation seam
   ctx.save();
   ctx.setLineDash([12, 10]);
   ctx.lineWidth = 5;
@@ -641,15 +664,13 @@ export async function downloadPawPassPng({
   ctx.stroke();
   ctx.restore();
 
-  ctx.restore(); // End clipping
+  ctx.restore();
 
-  // Ticket border
   roundRectPath(ctx, tx, ty, tw, th, 36);
   ctx.lineWidth = 9;
   ctx.strokeStyle = "#E2BC84";
   ctx.stroke();
 
-  // Perforation notches
   const drawNotch = (cx, cy, startA, endA) => {
     ctx.save();
     ctx.beginPath();
@@ -708,13 +729,11 @@ export async function downloadPawPassPng({
   ctx.textAlign = "center";
   ctx.fillText("PASS #001", seamX - 91, ty + 44);
 
-  // Stub header
   ctx.fillStyle = "#4A2D00";
   ctx.font = "800 22px Fredoka, Nunito, sans-serif";
   ctx.textAlign = "center";
   ctx.fillText("BACKUP STUB", seamX + stubW / 2, ty + 43);
 
-  // Explorer name banner
   const bxMain = tx + 34;
   const byBanner = ty + headH + 28;
   const bwMain = seamX - tx - 68;
@@ -746,7 +765,6 @@ export async function downloadPawPassPng({
   ctx.font = "800 42px Fredoka, Nunito, sans-serif";
   ctx.fillText(String(username), bxMain + 28, byBanner + 76);
 
-  // Credential trays
   const trayY = byBanner + bhBanner + 22;
   const trayH = 166;
   const trayGap = 22;
@@ -754,7 +772,6 @@ export async function downloadPawPassPng({
   const rightTrayW = bwMain - trayGap - leftTrayW;
   const rightTrayX = bxMain + leftTrayW + trayGap;
 
-  // Left tray: PIN
   roundRectPath(ctx, bxMain, trayY, leftTrayW, trayH, 24);
   ctx.fillStyle = "#FFFFFF";
   ctx.fill();
@@ -767,26 +784,33 @@ export async function downloadPawPassPng({
   ctx.font = "800 15px Fredoka, Nunito, sans-serif";
   ctx.fillText("4-DIGIT SECRET CODE", bxMain + leftTrayW / 2, trayY + 34);
 
-  const digits = String(pin).padEnd(4, "•").slice(0, 4).split("");
-  const digitStartX = bxMain + (leftTrayW - (4 * 58 + 3 * 12)) / 2;
-  digits.forEach((d, idx) => {
-    const dx = digitStartX + idx * 70;
-    const dy = trayY + 62;
-    roundRectPath(ctx, dx, dy + 4, 58, 62, 16);
-    ctx.fillStyle = "#D9CDF7";
-    ctx.fill();
-    roundRectPath(ctx, dx, dy, 58, 62, 16);
-    ctx.fillStyle = "#FAF7FF";
-    ctx.fill();
-    ctx.lineWidth = 3.5;
-    ctx.strokeStyle = "#C5B4EF";
-    ctx.stroke();
-    ctx.fillStyle = "#261569";
-    ctx.font = "800 30px Fredoka, Nunito, sans-serif";
-    ctx.fillText(d, dx + 29, dy + 33);
-  });
+  const pinTrayCx=bxMain+leftTrayW/2;
+  ctx.save();
+  ctx.strokeStyle="#5B37B5";
+  ctx.fillStyle="#5B37B5";
+  ctx.lineWidth=4;
+  ctx.lineCap="round";
+  ctx.beginPath();
+  ctx.arc(pinTrayCx,trayY+63,10,Math.PI,0);
+  ctx.stroke();
+  roundRectPath(ctx,pinTrayCx-15,trayY+63,30,23,5);
+  ctx.fill();
+  ctx.fillStyle="#FFFFFF";
+  ctx.beginPath();
+  ctx.arc(pinTrayCx,trayY+71,2.4,0,Math.PI*2);
+  ctx.fill();
+  ctx.fillRect(pinTrayCx-1.2,trayY+71,2.4,6);
+  ctx.restore();
 
-  // Right tray: secret stickers
+  ctx.textAlign="center";
+  ctx.textBaseline="middle";
+  ctx.fillStyle="#261569";
+  for(const [line,y] of [[pinPrivacyLine,trayY+108],[pinRecoveryHint,trayY+135]]){
+    const size=fitCanvasFont(ctx,line,"Fredoka, Nunito, sans-serif",700,leftTrayW-34,18,13);
+    ctx.font=`700 ${size}px Fredoka, Nunito, sans-serif`;
+    ctx.fillText(String(line),pinTrayCx,y);
+  }
+
   roundRectPath(ctx, rightTrayX, trayY, rightTrayW, trayH, 24);
   ctx.fillStyle = "#FFFFFF";
   ctx.fill();
@@ -830,12 +854,11 @@ export async function downloadPawPassPng({
     ctx.fillText(String(idx + 1), sx + 58, sy + 5);
   });
 
-  // Stamp and backup code
   const stubCx = seamX + stubW / 2;
   if (stampImg) {
     ctx.save();
     ctx.translate(stubCx, ty + headH + 104);
-    ctx.rotate(-0.105); // Rotate by approximately -6 degrees
+    ctx.rotate(-0.105);
     ctx.drawImage(stampImg, -72, -72, 144, 144);
     ctx.restore();
   }
@@ -843,27 +866,35 @@ export async function downloadPawPassPng({
   ctx.textAlign = "center";
   ctx.fillStyle = "#7C5812";
   ctx.font = "800 15px Fredoka, Nunito, sans-serif";
-  ctx.fillText("BACKUP CODE", stubCx, ty + headH + 206);
+  ctx.fillText(String(recoveryLabel), stubCx, ty + headH + 206);
 
   const bx = seamX + 30;
-  const by = ty + headH + 224;
+  const by = ty + headH + 220;
   const bw = stubW - 60;
-  roundRectPath(ctx, bx, by + 5, bw, 56, 16);
+  const codeBoxH=76, codePadding=16;
+  roundRectPath(ctx, bx, by + 5, bw, codeBoxH, 16);
   ctx.fillStyle = "#E2BA60";
   ctx.fill();
-  roundRectPath(ctx, bx, by, bw, 56, 16);
+  roundRectPath(ctx, bx, by, bw, codeBoxH, 16);
   ctx.fillStyle = "#FFFFFF";
   ctx.fill();
   ctx.lineWidth = 4;
   ctx.strokeStyle = "#E0AD38";
   ctx.stroke();
   ctx.fillStyle = "#261569";
-  ctx.font = "800 28px Fredoka, Nunito, sans-serif";
-  ctx.fillText(String(backupCode || ""), stubCx, by + 30);
+  ctx.textAlign="center";
+  ctx.textBaseline="middle";
+  const codeLines=formatPawPassRecoveryCode(backupCode).split("\n");
+  const codeFontSize=Math.min(...codeLines.map(line=>fitCanvasFont(ctx,line,"Fredoka, Nunito, sans-serif",800,bw-codePadding*2,24,14)));
+  ctx.font=`800 ${codeFontSize}px Fredoka, Nunito, sans-serif`;
+  const codeLineHeight=Math.min(27,codeFontSize*1.12);
+  codeLines.forEach((line,index)=>ctx.fillText(line,stubCx,by+codeBoxH/2+(index-(codeLines.length-1)/2)*codeLineHeight));
 
   ctx.fillStyle = "#6A4D19";
-  ctx.font = "700 16px Nunito, sans-serif";
-  ctx.fillText("Keep safe with a grown-up!", stubCx, ty + th - 32);
+  ctx.font = "700 14px Nunito, sans-serif";
+  const reminderLines=wrapCanvasText(ctx,privacyReminder,bw-8);
+  const reminderLineHeight=17, reminderCenterY=ty+th-27;
+  reminderLines.forEach((line,index)=>ctx.fillText(line,stubCx,reminderCenterY+(index-(reminderLines.length-1)/2)*reminderLineHeight));
 
   const link = document.createElement("a");
   link.download = `pawfsley-pass-${String(username).toLowerCase().replace(/[^a-z0-9_-]/g, "") || "explorer"}.png`;

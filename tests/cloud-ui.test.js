@@ -1,0 +1,804 @@
+import { LEVELS } from "../js/data/content.js";
+import { makeQuestion } from "../js/core/questions.js";
+import test from "node:test";
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { randomBytes, randomInt } from "node:crypto";
+import { setTimeout as delay } from "node:timers/promises";
+import { createDemoServer } from "../scripts/phase2a-demo.mjs";
+import { openDemoDatabase } from "../scripts/phase2a-sqlite.mjs";
+
+const browser = [process.env.PAW_TEST_BROWSER,
+  "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+  "/usr/bin/chromium", "/usr/bin/google-chrome",
+].find(file => file && existsSync(file));
+
+async function until(check, description) {
+  const deadline = Date.now() + 15000;
+  do {
+    if (await check()) return;
+    await delay(70);
+  } while (Date.now() < deadline);
+  throw new Error("Timed out waiting for "+description);
+}
+
+async function launch(t) {
+  const profile = await mkdtemp(join(tmpdir(),"paw-ui-test-"));
+  const db = openDemoDatabase(":memory:");
+  const server = createDemoServer({DB:db,AUTH_PEPPER:randomBytes(32).toString("hex")});
+  await new Promise(resolve => server.listen(0,"127.0.0.1",resolve));
+  const origin = "http://localhost:"+server.address().port;
+  const chrome = spawn(browser,["--headless","--no-first-run","--disable-background-networking",
+    "--remote-debugging-port=0","--user-data-dir="+profile,"about:blank"],{windowsHide:true,stdio:"ignore"});
+  let ws;
+  t.after(async () => {
+    ws?.close();
+    if (chrome.exitCode === null && chrome.signalCode === null) {
+      const exited = once(chrome,"exit");
+      chrome.kill();
+      await exited;
+    }
+    server.closeAllConnections();
+    await new Promise(resolve => server.close(resolve));
+    db.sqlite.close();
+    await rm(profile,{recursive:true,force:true,maxRetries:5,retryDelay:200});
+  });
+
+  let port;
+  await until(async () => {
+    try { port=(await readFile(join(profile,"DevToolsActivePort"),"utf8")).split("\n")[0]; }
+    catch { return false; }
+    return port;
+  },"Chrome startup");
+  const pages = await (await fetch("http://127.0.0.1:"+port+"/json/list")).json();
+  let page=pages.find(p=>p.type==="page");
+  let id=0;
+  const requests=new Map();
+  async function connectPage(target) {
+    ws = new WebSocket(target.webSocketDebuggerUrl);
+    await once(ws,'open');
+    ws.onmessage=({data}) => {
+      const msg=JSON.parse(data);
+      if (!requests.has(msg.id)) return;
+      requests.get(msg.id)(msg);
+      requests.delete(msg.id);
+    };
+  }
+  await connectPage(page);
+  const command=(method,params={})=>new Promise(resolve=>{
+    requests.set(++id,resolve);
+    ws.send(JSON.stringify({id,method,params}));
+  });
+  async function evaluate(expression) {
+    const {result,error}=await command("Runtime.evaluate",{expression,returnByValue:true,awaitPromise:true});
+    if (error || result.exceptionDetails) throw new Error("Browser evaluation failed: "+(error?.message || result?.exceptionDetails?.exception?.description));
+    return result.result.value;
+  }
+  async function open(path) {
+    await command("Page.navigate",{url:origin+path});
+    await until(()=>evaluate("location.href === "+JSON.stringify(origin+path)+" && document.readyState !== 'loading'"),"navigation");
+  }
+  async function reopen(path) {
+    const {result}=await command("Target.createTarget",{url:"about:blank"});
+    const targets=await (await fetch("http://127.0.0.1:"+port+"/json/list")).json();
+    const previous=page.id;
+    page=targets.find(target=>target.id===result.targetId);
+    ws.close();
+    await connectPage(page);
+    await command("Target.closeTarget",{targetId:previous});
+    await open(path);
+  }
+  async function visible(selector) {
+    await until(()=>evaluate("!!document.querySelector("+JSON.stringify(selector)+")"),selector);
+  }
+  async function click(selector) {
+    await visible(selector);
+    await evaluate("document.querySelector("+JSON.stringify(selector)+").click()");
+  }
+  const download=await command("Browser.setDownloadBehavior",{behavior:"allow",downloadPath:profile});
+  if (download.error) await command("Page.setDownloadBehavior",{behavior:"allow",downloadPath:profile});
+  return {command,evaluate,open,reopen,visible,click,db,profile};
+}
+
+test("normal Paw Pass screens isolate cloud saves and resume the acknowledged Level 1 panel", {
+  skip:browser ? false : "Set PAW_TEST_BROWSER to an installed Chromium executable", timeout:150000,
+}, async t => {
+  const {command,evaluate,open,reopen,visible,click,db,profile}=await launch(t);
+  const cloud="/?cloud-test=1";
+  const pin=String(randomInt(10000)).padStart(4,"0");
+  await open("/");
+  await evaluate(`(async()=>{
+    const pair=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},false,['sign','verify']);
+    const vaultKey=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+    const publicKey=await crypto.subtle.exportKey('jwk',pair.publicKey);
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const ciphertext=await crypto.subtle.encrypt({name:'AES-GCM',iv},vaultKey,new TextEncoder().encode('legacy-v2-vault'));
+    const db=await new Promise((resolve,reject)=>{
+      const request=indexedDB.open('pawfsley-cloud-demo-device',2);
+      request.onupgradeneeded=()=>{request.result.createObjectStore('keys');request.result.createObjectStore('vaults')};
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+    });
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction(['keys','vaults'],'readwrite');
+      tx.objectStore('keys').put({deviceId:'legacy-device',privateKey:pair.privateKey,publicKey},'ecdsa:upgrade-check');
+      tx.objectStore('keys').put(vaultKey,'aes:upgrade-check');tx.objectStore('vaults').put({iv,ciphertext},'upgrade-check');
+      tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
+    });
+    db.close();
+  })()`);
+  async function credentials(userSelector,pinValue=pin) {
+    await evaluate(`{
+      const user=document.querySelector(${JSON.stringify(userSelector)});
+      user.value="DemoBird"; user.dispatchEvent(new Event("input"));
+      document.querySelectorAll("[data-pin-box]").forEach((box,i)=>{
+        box.value=${JSON.stringify(pinValue)}[i]; box.dispatchEvent(new Event("input"));
+      });
+    }`);
+  }
+  async function waitForPassDownload(expectedCount) {
+    await until(async()=> (await readdir(profile)).filter(name=>name.startsWith("pawfsley-pass-demobird")&&name.endsWith(".png")).length>=expectedCount,
+      "downloaded Paw Pass PNG");
+  }
+  const layout=()=>evaluate(`(() => {
+    const form=document.querySelector(".pp-auth-card");
+    const button=form.querySelector('[type=submit]');
+    const style=getComputedStyle(button);
+    return [form.clientWidth,button.clientWidth,style.fontFamily,style.backgroundColor,
+      document.querySelector("#pp-signup-user").clientWidth,document.documentElement.scrollWidth<=innerWidth];
+  })()`);
+  for (const [width,height] of [[1366,768],[390,844]]) {
+    await command("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:width<500});
+    await open("/"); await click("[data-open-signup]");
+    const baseline=await layout();
+    await open(cloud); await click("[data-open-signup]");
+    assert.deepEqual(await layout(),baseline);
+    assert.equal(baseline.at(-1),true);
+  }
+  db.sqlite.prepare("INSERT INTO accounts(id,username,verifier) VALUES (?,?,?)").run("test-available-demo","DemoBird","0".repeat(64));
+  db.sqlite.prepare("INSERT INTO accounts(id,username,verifier) VALUES (?,?,?)").run("test-available-old","OlderName","1".repeat(64));
+  await evaluate(`{
+    const input=document.querySelector('#pp-signup-user');input.value='DemoBird';input.dispatchEvent(new Event('input'));
+    document.querySelectorAll('[data-pin-box]').forEach((box,i)=>{box.value=${JSON.stringify(pin)}[i];box.dispatchEvent(new Event('input'))});
+  }`);
+  await until(()=>evaluate("document.querySelector('[data-user-feedback]')?.textContent.includes('already taken')"),"server-backed duplicate username message");
+  assert.equal(await evaluate("document.querySelector('[data-step1-next]').disabled"),true);
+  await evaluate(`{
+    const real=window.fetch.bind(window);
+    window.fetch=async(url,opts)=>{
+      if(String(url).endsWith('/accounts/availability') && JSON.parse(opts.body).username==='OlderName')
+        await new Promise(resolve=>setTimeout(resolve,900));
+      return real(url,opts);
+    };
+    const input=document.querySelector('#pp-signup-user');input.value='OlderName';input.dispatchEvent(new Event('input'));
+    setTimeout(()=>{input.value='NewerName';input.dispatchEvent(new Event('input'))},400);
+  }`);
+  await until(()=>evaluate("document.querySelector('[data-user-feedback]')?.textContent.includes('Awesome name!')"),"newest username availability response");
+  await delay(700);
+  assert.match(await evaluate("document.querySelector('[data-user-feedback]').textContent"),/Awesome name/);
+  assert.equal(await evaluate("document.querySelector('[data-step1-next]').disabled"),false);
+  db.sqlite.prepare("DELETE FROM accounts WHERE id IN (?,?)").run("test-available-demo","test-available-old");
+  await evaluate(`(async()=>{
+    const {createPawPassAccount}=await import("./js/core/pawpass.js");
+    const result=await createPawPassAccount({username:"DemoBird",pin:"1234",stickers:["mango","sun","star"]});
+    if (!result.ok) throw Error("fixture");
+    localStorage.setItem("pawfsley:active-user-v1","demobird");
+    localStorage.setItem("pawfsley:v1:demobird",JSON.stringify({profile:{nickname:"Local",gender:"girl",username:"DemoBird",mode:"together"},hearts:3,learnedSigns:["dog"],levelProgress:{1:{storyPage:1,storyFurthest:1}},settings:{sound:false,lang:"en"}}));
+    sessionStorage.setItem("pawfsley:draftAuth","local-draft");
+    sessionStorage.setItem("pawfsley:mapReplayStart","1");
+    localStorage.setItem("pawfsley:seenStages","[1,2,3]");
+  })()`);
+  const storageDigest=(expectFreshTab=false)=>evaluate(`(async()=>{
+    const data=[Object.entries(localStorage).sort(),${expectFreshTab ? "[]" : "Object.entries(sessionStorage).sort()"}];
+    return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify(data))))).join(".");
+  })()`);
+  const before=await storageDigest();
+  const afterReopen=await storageDigest(true);
+  await credentials("#pp-signup-user");
+  await until(()=>evaluate("!document.querySelector('[data-step1-next]').disabled"),"server-confirmed available username");
+  await click("[data-step1-next]");
+  for (const sticker of ["mango","mango","star"]) await click(`[data-pick-sticker="${sticker}"]`);
+  await evaluate(`{
+    window.registrationAttempts=0; const real=window.fetch.bind(window);
+    window.fetch=async(url,opts)=>{
+      if(String(url).endsWith('/accounts')) {
+        window.registrationAttempts++;
+        const response=await real(url,opts);
+        if(window.registrationAttempts===1) throw new TypeError('response lost after server commit');
+        return response;
+      }
+      return real(url,opts);
+    };
+  }`);
+  await click("[data-create-pass]");
+  await until(()=>evaluate("document.querySelector('[data-cloud-feedback]')?.textContent.includes('could not be confirmed')"),"ambiguous registration response");
+  await until(()=>evaluate("!document.querySelector('[data-create-pass]').disabled"),"safe registration retry ready");
+  assert.equal(db.sqlite.prepare("SELECT count(*) AS n FROM accounts WHERE username='DemoBird'").get().n,1);
+  const firstVerifier=db.sqlite.prepare("SELECT recovery_verifier FROM accounts WHERE username='DemoBird'").get().recovery_verifier;
+  await click("[data-create-pass]");
+  await visible(".pp-ready-wrap");
+  const upgradeCheck=JSON.parse(await evaluate(`(async()=>{
+    const db=await new Promise((resolve,reject)=>{
+      const request=indexedDB.open('pawfsley-cloud-demo-device');
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+    });
+    const [device,vaultKey,vault]=await Promise.all([
+      new Promise((resolve,reject)=>{const r=db.transaction('keys').objectStore('keys').get('ecdsa:upgrade-check');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)}),
+      new Promise((resolve,reject)=>{const r=db.transaction('keys').objectStore('keys').get('aes:upgrade-check');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)}),
+      new Promise((resolve,reject)=>{const r=db.transaction('vaults').objectStore('vaults').get('upgrade-check');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})
+    ]);
+    const plaintext=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:vault.iv},vaultKey,vault.ciphertext));
+    const signature=await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},device.privateKey,new TextEncoder().encode('preserved'));
+    const result={version:db.version,stores:[...db.objectStoreNames].sort(),deviceId:device.deviceId,signatureBytes:signature.byteLength,plaintext};
+    db.close();return JSON.stringify(result);
+  })()`));
+  assert.deepEqual(upgradeCheck,{version:3,stores:["keys","progress-events","vaults"],deviceId:"legacy-device",signatureBytes:64,plaintext:"legacy-v2-vault"});
+  assert.equal(await evaluate("window.registrationAttempts"),2);
+  assert.equal(db.sqlite.prepare("SELECT count(*) AS n FROM accounts WHERE username='DemoBird'").get().n,1);
+  assert.equal(db.sqlite.prepare("SELECT recovery_verifier FROM accounts WHERE username='DemoBird'").get().recovery_verifier,firstVerifier);
+  assert.equal(await evaluate("document.documentElement.scrollWidth<=innerWidth"),true);
+  let currentRecoveryCode=await evaluate("document.querySelector('.pp-ticket-backup').textContent.trim()");
+  const originalRecoveryCode=currentRecoveryCode;
+  const originalCodeChars=originalRecoveryCode.replace(/[^A-Z0-9]/gi,"").slice(3);
+  const originalCompactCode=`PAW-${originalCodeChars.slice(0,4)}-${originalCodeChars.slice(4,8)}-${originalCodeChars.slice(8,12)}-${originalCodeChars.slice(12,16)}`;
+  assert.match(originalCompactCode,/^PAW-[0-9A-HJKMNP-TV-Z]{4}(?:-[0-9A-HJKMNP-TV-Z]{4}){3}$/);
+  const cardCodeLines=await evaluate("document.querySelector('.pp-ticket-backup').innerText.trim().split(/\\r?\\n/).map(x=>x.trim())");
+  assert.equal(cardCodeLines.length,2);
+  assert.equal(cardCodeLines.join("").replace(/-/g,""),originalCompactCode.replace(/-/g,""));
+  assert.equal(await evaluate("document.querySelector('.pp-stub-label').textContent"),"CARD RECOVERY CODE");
+  assert.equal(await evaluate("document.querySelector('.pp-stub-note').textContent"),"One-time code. Keep this card private with a grown-up.");
+  assert.equal(await evaluate("[...document.querySelectorAll('[data-ticket-pin-digit]')].map(x=>x.textContent).join('').includes('"+pin+"')"),false);
+  await click("[data-toggle-ticket-pin]");
+  const revealState=await evaluate("JSON.stringify({pressed:document.querySelector('[data-toggle-ticket-pin]').getAttribute('aria-pressed'),digits:[...document.querySelectorAll('[data-ticket-pin-digit]')].map(x=>x.textContent)})");
+  assert.deepEqual(JSON.parse(revealState),{pressed:"true",digits:[...pin]});
+  assert.equal(await evaluate("document.querySelector('[data-toggle-ticket-pin]').getAttribute('aria-pressed')"),"true");
+  const localVault=await evaluate(`(async()=>{
+    const db=await new Promise((resolve,reject)=>{const r=indexedDB.open('pawfsley-cloud-demo-device');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
+    const [key,record]=await Promise.all([
+      new Promise((resolve,reject)=>{const r=db.transaction('keys').objectStore('keys').get('aes:demobird');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)}),
+      new Promise((resolve,reject)=>{const r=db.transaction('vaults').objectStore('vaults').get('demobird');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})
+    ]);
+    db.close();return {keyExtractable:key.extractable,cipherBytes:record.ciphertext.byteLength,
+      containsCode:new TextDecoder().decode(record.ciphertext).includes(${JSON.stringify(originalRecoveryCode)})};
+  })()`);
+  assert.equal(localVault.keyExtractable,false);
+  assert.ok(localVault.cipherBytes>0);
+  assert.equal(localVault.containsCode,false);
+  assert.equal(db.sqlite.prepare("SELECT recovery_verifier FROM accounts").get().recovery_verifier.includes(originalCompactCode),false);
+  await evaluate(`{
+    window.pawPassDrawnText=[];
+    const proto=CanvasRenderingContext2D.prototype,real=proto.fillText;
+    proto.fillText=function(text,...args){window.pawPassDrawnText.push(String(text));return real.call(this,text,...args)};
+  }`);
+  await click("[data-download-pass]");
+  await waitForPassDownload(1);
+  const pngText=await evaluate("window.pawPassDrawnText");
+  for(const line of cardCodeLines) assert.ok(pngText.includes(line));
+  assert.ok(pngText.includes("CARD RECOVERY CODE"));
+  assert.ok(pngText.some(line=>line.startsWith("One-time code.")));
+  assert.ok(pngText.includes("Your PIN is kept private."));
+  assert.ok(pngText.includes("Forgot it? Use your recovery code."));
+  assert.equal(pngText.includes(pin),false);
+  await click("[data-toggle-ticket-pin]");
+  assert.equal(await evaluate("[...document.querySelectorAll('[data-ticket-pin-digit]')].map(x=>x.textContent).join('').includes('"+pin+"')"),false);
+  await click("[data-start-adventure]");
+  await click("[data-step0-next]");
+  await click('[data-pick-gender="girl"]');
+  await click("[data-start-story]");
+  await visible("[data-next-shot]");
+  await until(async()=>{
+    const done=await evaluate("!!document.querySelector('#nickname')");
+    if (!done) await evaluate("document.querySelector('[data-next-shot]')?.click()");
+    return done;
+  },"prologue and nickname");
+  await click("[data-nick-chip]");
+  await click("[data-nick-submit]");
+  await click("[data-go-level1]");
+  await visible("[data-story-next]");
+  const pageIndex=()=>evaluate("Array.from(document.querySelectorAll('[data-story-dot]')).findIndex(b=>b.classList.contains('is-active'))");
+  const enter=async (held=false)=>{
+    const key={key:"Enter",code:"Enter",windowsVirtualKeyCode:13};
+    await command("Input.dispatchKeyEvent",{...key,type:"keyDown",text:"\r"});
+    if (held) await command("Input.dispatchKeyEvent",{...key,type:"keyDown",text:"\r",autoRepeat:true});
+    await command("Input.dispatchKeyEvent",{...key,type:"keyUp"});
+  };
+  assert.equal(await pageIndex(),0);
+  await evaluate("document.querySelector('[data-story-wide]').focus()");
+  await enter();
+  assert.equal(await evaluate("document.querySelector('[data-story-wide]').classList.contains('is-active')"),true);
+  assert.equal(await pageIndex(),0);
+  await evaluate("document.activeElement.blur()");
+  await click(".game-close-btn");
+  await visible("[data-exit-stay]");
+  await enter();
+  await click("[data-exit-stay]");
+  assert.equal(await pageIndex(),0);
+  await evaluate(`{
+    window.eventCalls=[]; window.progressEventCalls=[];
+    const real=window.fetch.bind(window);
+    window.fetch=async (url,opts)=>{
+      const path=new URL(url,location.href).pathname;
+      if(path==="/api/v1/me/progress/events") {
+        progressEventCalls.push(JSON.parse(opts.body).eventId);
+        return real(url,opts);
+      }
+      const runPrefix="/api/v1/me/runs/";
+      const runPath=path.startsWith(runPrefix) ? path.slice(runPrefix.length) : "";
+      const separator=runPath.indexOf("/");
+      if(separator<1 || runPath.slice(separator)!=="/events" || runPath.indexOf("/",separator+1)!==-1) return real(url,opts);
+      eventCalls.push(JSON.parse(opts.body).eventId);
+      if(eventCalls.length===1) {
+        await new Promise(resolve=>setTimeout(resolve,150));
+        throw new TypeError("offline");
+      }
+      const r=await real(url,opts);
+      if(eventCalls.length===2) throw new TypeError("acknowledgement lost");
+      return r;
+    };
+    const next=document.querySelector("[data-story-next]"); next.click();next.click();
+  }`);
+  const feedback=()=>evaluate("document.querySelector('.gp-dock-page-lbl')?.textContent.includes('retry')");
+  await until(feedback,"retry after failed request");
+  assert.equal(await pageIndex(),0);
+  assert.equal(await evaluate("eventCalls.length"),1);
+  const key=()=>evaluate("window.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'}))");
+  await key();
+  await until(feedback,"retry after committed request lost its response");
+  assert.equal(await pageIndex(),0);
+  await enter(true);
+  await until(async()=>await pageIndex()===1,"acknowledged panel");
+  assert.deepEqual(await evaluate("[eventCalls.length,new Set(eventCalls).size]"),[3,1]);
+  await until(()=>db.sqlite.prepare("SELECT story_page FROM level_checkpoints WHERE level_id=1").get()?.story_page===1,
+    "authoritative story checkpoint");
+  assert.deepEqual(await evaluate("[progressEventCalls.length,new Set(progressEventCalls).size]"),[1,1]);
+  assert.equal(db.sqlite.prepare("SELECT count(*) AS n FROM gameplay_events").get().n,1);
+  assert.equal(db.sqlite.prepare("SELECT revision FROM story_runs").get().revision,1);
+  await until(()=>evaluate("(async()=>{const {listPendingProgressEvents}=await import('./js/core/cloud-client.js');return (await listPendingProgressEvents('DemoBird')).length===0})()"),
+    "checkpoint acknowledgment and outbox cleanup");
+  await command("Page.reload"); await visible("[data-story-next]");
+  assert.equal(await pageIndex(),1);
+
+  await evaluate(`{
+    const real=window.fetch.bind(window);
+    window.fetch=(url,opts)=>{
+      if(new URL(url,location.href).pathname==='/api/v1/me/progress/events'){
+        const body=JSON.parse(opts.body);
+        body.checkpoint.highestStepIndex=5;
+        return real(url,{...opts,body:JSON.stringify(body)});
+      }
+      return real(url,opts);
+    };
+  }`);
+  await click("[data-story-next]");
+  await visible("[data-checkpoint-retry]");
+  await click("[data-checkpoint-retry]");
+  await visible("[data-story-next]");
+  assert.equal(await pageIndex(),1);
+  await evaluate(`{
+    const real=window.fetch.bind(window);
+    window.fetch=(url,opts)=>new URL(url,location.href).pathname==='/api/v1/me/progress/events'
+      ? Promise.reject(new TypeError("offline")) : real(url,opts);
+  }`);
+  await click("[data-story-next]");
+  await visible("[data-checkpoint-retry]");
+  const pendingIds=await evaluate("import('./js/core/cloud-client.js').then(m=>m.listPendingProgressEvents('DemoBird')).then(rows=>rows.map(row=>row.event.eventId))");
+  assert.equal(pendingIds.length,1);
+  assert.equal(await storageDigest(),before);
+  await reopen(cloud+"#/level/1");
+  await visible("[data-story-next]");
+  assert.equal(await storageDigest(),afterReopen);
+  assert.equal(await pageIndex(),2);
+  assert.equal(db.sqlite.prepare("SELECT count(*) AS n FROM gameplay_events WHERE event_id=?").get(pendingIds[0]).n,1);
+
+  const accountId=db.sqlite.prepare("SELECT id FROM accounts WHERE username='DemoBird'").get().id;
+  db.sqlite.prepare("UPDATE story_runs SET revision=0,page=0,event_id=NULL WHERE account_id=?").run(accountId);
+  db.sqlite.prepare(`UPDATE gameplay_state SET revision=0,updated_at=0 WHERE account_id=?`).run(accountId);
+  db.sqlite.prepare(`UPDATE level_checkpoints SET phase_index=0,highest_step_index=0,story_page=0,story_furthest=0,
+    lesson_index=0,lesson_furthest=0,revision=0,updated_at=0 WHERE account_id=? AND level_id=1`).run(accountId);
+  db.sqlite.prepare("DELETE FROM gameplay_events WHERE account_id=?").run(accountId);
+  await command("Page.reload"); await visible("[data-story-next]");
+  assert.equal(await pageIndex(),0);
+  await evaluate(`(async()=>{
+    const {api}=await import("./js/core/cloud-client.js");
+    const {run}=await api("/me");
+    await api("/me/runs/"+run.id+"/events","POST",{eventId:crypto.randomUUID(),revision:0,type:"advanceStory"});
+  })()`);
+  await click("[data-story-next]");
+  await until(async()=>await pageIndex()===1,"reconciled stale revision");
+  await until(()=>db.sqlite.prepare("SELECT story_page FROM level_checkpoints WHERE account_id=? AND level_id=1").get(accountId)?.story_page===1,
+    "reconciled authoritative checkpoint");
+  await until(()=>evaluate("(async()=>{const {listPendingProgressEvents}=await import('./js/core/cloud-client.js');return (await listPendingProgressEvents('DemoBird')).length===0})()"),
+    "reconciled checkpoint acknowledgment");
+  await evaluate("location.hash='#/map'"); await visible("[data-map-start-btn]");
+  const existingNickname=(await evaluate("fetch('/api/v1/me').then(r=>r.json())")).data.profile.nickname;
+  db.sqlite.prepare("UPDATE accounts SET sticker_verifier=NULL,recovery_verifier=NULL WHERE username='DemoBird'").run();
+  await evaluate("location.hash='#/settings'"); await click("[data-logout-btn]");
+  await visible("[data-open-login]");
+  assert.equal(await evaluate("fetch('/api/v1/me').then(r=>r.status)"),401);
+  await click("[data-open-login]"); await credentials("#pp-login-user");
+  await click("[data-login-submit]"); await visible("[data-sticker-zone]");
+  assert.match(await evaluate("document.querySelector('.ob-auth-title').textContent"),/Add Secret Stickers/);
+  for (const sticker of ["mango","mango","star"]) await click(`[data-pick-sticker="${sticker}"]`);
+  await evaluate(`{
+    window.recoverySetupAttempts=0; window.recoveryStatuses=[]; window.recoveryCalls=[]; const real=window.fetch.bind(window);
+    window.fetch=async(url,opts)=>{
+      if(String(url).includes('/api/v1/')) {
+        const response=await real(url,opts); window.recoveryCalls.push([String(url).split('/api/v1')[1],response.status]);
+        if(String(url).endsWith('/me/recovery-code')) {
+          window.recoverySetupAttempts++; window.recoveryStatuses.push(response.status);
+          if(window.recoverySetupAttempts===1) throw new TypeError('response lost after recovery enrollment commit');
+        }
+        return response;
+      }
+      return real(url,opts);
+    };
+  }`);
+  await click("[data-create-pass]");
+  await until(()=>evaluate("document.querySelector('[data-cloud-feedback]')?.textContent.includes('could not be confirmed')"),"ambiguous recovery enrollment response");
+  await until(()=>evaluate("!document.querySelector('[data-create-pass]').disabled"),"recovery enrollment retry ready");
+  await click("[data-create-pass]");
+  await visible(".pp-ready-wrap");
+  assert.equal(await evaluate("window.recoverySetupAttempts"),2);
+  assert.deepEqual(await evaluate("window.recoveryStatuses"),[200,200]);
+  currentRecoveryCode=await evaluate("document.querySelector('.pp-ticket-backup').textContent.trim()");
+  const upgraded=(await evaluate("fetch('/api/v1/me').then(r=>r.json())")).data;
+  assert.equal(upgraded.recoveryReady,true);
+  assert.equal(upgraded.profile.nickname,existingNickname);
+  assert.equal(upgraded.run.page,1);
+  await click("[data-start-adventure]"); await visible("[data-home-start-btn]");
+  await click("[data-home-start-btn]"); await visible("[data-story-next]");
+  assert.equal(await pageIndex(),1);
+  await evaluate("location.hash='#/settings'");
+  await click("[data-open-pawpass]"); await visible("[data-verify-pass-form]");
+  assert.equal(await evaluate("document.querySelector('[data-forgot-vault-pin]').textContent.trim()"),"Forgot your 4-digit code?");
+  await evaluate(`document.querySelectorAll('[data-verify-digit]').forEach((box,i)=>{box.value=${JSON.stringify(pin)}[i];box.dispatchEvent(new Event('input'))})`);
+  await click("[data-verify-submit]"); await visible(".settings-vault-dialog--ticket");
+  assert.equal(await evaluate("[...document.querySelectorAll('.settings-vault-dialog--ticket [data-ticket-pin-digit]')].map(x=>x.textContent).join('').includes('"+pin+"')"),false);
+  assert.equal(await evaluate("document.querySelector('.settings-vault-dialog--ticket .pp-stub-label').textContent"),"CARD RECOVERY CODE");
+  assert.equal(await evaluate("document.querySelector('.settings-vault-dialog--ticket .pp-stub-note').textContent"),"One-time code. Keep this card private with a grown-up.");
+  const settingsCodeShape=await evaluate("(async()=>{const e=document.querySelector('.settings-vault-dialog--ticket .pp-ticket-backup'),v=e.textContent.trim(),vault=await (await import('./js/core/cloud-client.js')).getCardVault('DemoBird');return JSON.stringify({length:v.length,lines:v.split(/\\r?\\n/).length,hyphens:[...v].filter(c=>c==='-').length,formatted:/^PAW-[A-Z0-9]{4}-[A-Z0-9]{4}\\n[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(v),vaultKeys:Object.keys(vault||{}).sort(),vaultCodeLength:String(vault?.recoveryCode||'').length})})()")
+  assert.deepEqual(JSON.parse(settingsCodeShape),{length:23,lines:2,hyphens:3,formatted:true,vaultKeys:["recoveryCode","stickers"],vaultCodeLength:23});
+  await click(".settings-vault-dialog--ticket [data-toggle-ticket-pin]");
+  assert.equal(await evaluate("[...document.querySelectorAll('.settings-vault-dialog--ticket [data-ticket-pin-digit]')].map(x=>x.textContent).join('').includes('"+pin+"')"),true);
+  await click(".settings-vault-dialog--ticket [data-toggle-ticket-pin]");
+  assert.equal(await evaluate("[...document.querySelectorAll('.settings-vault-dialog--ticket [data-ticket-pin-digit]')].map(x=>x.textContent).join('').includes('"+pin+"')"),false);
+  await click("[data-save-explorer-png]");
+  await until(()=>evaluate("document.querySelector('[data-save-lbl]')?.textContent.includes('Saved')"),"settings card download action");
+  await click("[data-close-pass]");
+  assert.equal(await storageDigest(),afterReopen);
+
+  await click("[data-logout-btn]"); await visible("[data-open-login]");
+  await evaluate(`(async()=>await new Promise((resolve,reject)=>{const request=indexedDB.deleteDatabase('pawfsley-cloud-demo-device');request.onsuccess=resolve;request.onerror=()=>reject(request.error);request.onblocked=()=>reject(Error('device database still open'))}))()`);
+  await click("[data-open-login]"); await credentials("#pp-login-user");
+  await click("[data-open-recover]"); await click("[data-toggle-recover-mode]");
+  await evaluate(`{
+    const user=document.querySelector('#pp-rec-user');user.value='DemoBird';user.dispatchEvent(new Event('input'));
+    const code=document.querySelector('#pp-rec-backup');code.value=${JSON.stringify(currentRecoveryCode)};code.dispatchEvent(new Event('input'));
+  }`);
+  await click("[data-recover-submit]"); await visible("[data-reset-form]");
+  const resetPin=String((Number(pin)+1)%10000).padStart(4,"0");
+  await evaluate(`document.querySelectorAll('[data-pin-box]').forEach((box,i)=>{box.value=${JSON.stringify(resetPin)}[i];box.dispatchEvent(new Event('input'))})`);
+  await click("[data-reset-submit]"); await visible('[data-sticker-zone]');
+  for (const sticker of ["rainbow","star","flower"]) await click(`[data-pick-sticker="${sticker}"]`);
+  await click("[data-create-pass]"); await visible(".pp-ready-wrap");
+  const replacementRecoveryCode=await evaluate("document.querySelector('.pp-ticket-backup').textContent.trim()");
+  assert.notEqual(replacementRecoveryCode,originalRecoveryCode);
+  await click("[data-download-pass]");
+  await until(()=>evaluate("document.querySelector('[data-download-label]')?.textContent.includes('Saved')"),"replacement Paw Pass download action");
+  await click("[data-start-adventure]"); await visible("[data-login-submit]");
+  await credentials("#pp-login-user",resetPin); await click("[data-login-submit]");
+  await visible("[data-home-start-btn]"); await click("[data-home-start-btn]"); await visible("[data-story-next]");
+  assert.equal(await pageIndex(),1);
+  assert.equal(await storageDigest(),afterReopen);
+  const storyLayout = () => evaluate(`(() => {
+    const stage=document.querySelector(".gp-story-open"), img=stage.querySelector("[data-comic-media]");
+    const next=stage.querySelector("[data-story-next]"), style=getComputedStyle(next);
+    return [stage.clientWidth, stage.querySelector(".comic-viewport").clientWidth,
+      img.getAttribute("src"), next.clientWidth, style.fontFamily, style.backgroundColor,
+      document.documentElement.scrollWidth<=innerWidth];
+  })()`);
+  for (const [width,height] of [[1366,768],[390,844]]) {
+    await command("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:width<500});
+    await open(cloud+"#/level/1"); await visible("[data-story-next]");
+    const connected = await storyLayout();
+    await open("/#/level/1"); await visible("[data-story-next]");
+    assert.deepEqual(await storyLayout(),connected);
+    assert.equal(connected.at(-1),true);
+  }
+
+  await open(cloud+"#/settings"); await visible('[data-set-lang="tl"]');
+  await click('[data-set-lang="tl"]');
+  await visible('[data-set-lang="tl"][aria-checked="true"]');
+  await click("[data-open-pawpass]"); await visible("[data-verify-pass-form]");
+  await evaluate(`document.querySelectorAll('[data-verify-digit]').forEach((box,i)=>{box.value=${JSON.stringify(resetPin)}[i];box.dispatchEvent(new Event('input'))})`);
+  assert.equal(await evaluate("document.querySelector('[data-forgot-vault-pin]').textContent.trim()"),"Nakalimutan ang 4-digit code?");
+  const recoveryLinkOrder=await evaluate("{const a=document.querySelector('[data-verify-submit]'),b=document.querySelector('[data-forgot-vault-pin]'),c=[...document.querySelectorAll('[data-close-pass]')].at(-1);Boolean(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING) && Boolean(b.compareDocumentPosition(c)&Node.DOCUMENT_POSITION_FOLLOWING)}");
+  assert.equal(recoveryLinkOrder,true);
+  await evaluate("window.forgotLogoutStatus=null;const realFetch=window.fetch.bind(window);window.fetch=async(url,opts)=>{const response=await realFetch(url,opts);if(String(url).endsWith('/sessions/current')&&opts?.method==='DELETE')window.forgotLogoutStatus=response.status;return response}");
+  await click("[data-forgot-vault-pin]"); await visible("[data-recover-form]");
+  assert.equal(await evaluate("window.forgotLogoutStatus"),204);
+  assert.equal(await evaluate("document.querySelector('#pp-rec-user').value"),"DemoBird");
+  assert.equal(await evaluate("fetch('/api/v1/me').then(r=>r.status)"),401);
+  assert.equal(await evaluate("document.querySelector('[data-recover-submit]').disabled"),true);
+  for (const sticker of ["rainbow","star","flower"]) await click(`[data-pick-sticker="${sticker}"]`);
+  await click("[data-recover-submit]"); await visible("[data-reset-form]");
+  const forgotFlowPin=String((Number(resetPin)+1)%10000).padStart(4,"0");
+  await evaluate(`document.querySelectorAll('[data-pin-box]').forEach((box,i)=>{box.value=${JSON.stringify(forgotFlowPin)}[i];box.dispatchEvent(new Event('input'))})`);
+  await click("[data-reset-submit]"); await visible('[data-sticker-zone]');
+  for (const sticker of ["mango","mango","star"]) await click(`[data-pick-sticker="${sticker}"]`);
+  await click("[data-create-pass]"); await visible(".pp-ready-wrap");
+  await click("[data-start-adventure]"); await visible("[data-login-submit]");
+  assert.equal(await evaluate("document.querySelector('#pp-login-user').value"),"DemoBird");
+  await credentials("#pp-login-user",forgotFlowPin); await click("[data-login-submit]");
+  await visible("[data-home-start-btn]");
+  const restoredAfterForgot=await evaluate("fetch('/api/v1/me').then(r=>r.json()).then(r=>r.data)");
+  assert.deepEqual(restoredAfterForgot.profile,{nickname:existingNickname,gender:"girl"});
+  assert.equal(restoredAfterForgot.run.page,1);
+
+  const quizAccountId=db.sqlite.prepare("SELECT id FROM accounts WHERE username='DemoBird'").get().id;
+  db.sqlite.prepare(`UPDATE gameplay_state SET hearts=5,heart_restore_at=NULL,heart_revision=0 WHERE account_id=?`).run(quizAccountId);
+  db.sqlite.prepare(`UPDATE level_checkpoints SET phase_index=3,highest_step_index=3,story_page=0,story_furthest=0,
+    lesson_index=27,lesson_furthest=27,revision=(SELECT revision FROM gameplay_state WHERE account_id=?),updated_at=?
+    WHERE account_id=? AND level_id=1`).run(quizAccountId,Date.now(),quizAccountId);
+  await open(cloud+"#/level/1"); await command("Page.reload"); await visible("[data-lv-finish]");
+  await click('[data-lv-dot="26"]');
+  await until(()=>db.sqlite.prepare("SELECT lesson_index FROM level_checkpoints WHERE account_id=? AND level_id=1").get(quizAccountId)?.lesson_index===26,"saved alphabet sign");
+  await reopen(cloud+"#/level/1");
+  await visible('[data-lv-dot="26"].is-active');
+  await enter(true);
+  await visible("[data-lv-finish]");
+  await until(()=>db.sqlite.prepare("SELECT lesson_index FROM level_checkpoints WHERE account_id=? AND level_id=1").get(quizAccountId)?.lesson_index===27,"Enter saved the final alphabet sign");
+  await evaluate(`{
+    window.quizApiLog=[]; const real=window.fetch.bind(window);
+    window.fetch=async(url,opts)=>{
+      const response=await real(url,opts), path=new URL(url,location.href).pathname;
+      if(path.startsWith('/api/v1/me/levels/1/quiz') && (path.endsWith('/quiz') || path.endsWith('/quiz/answers'))) {
+        const json=await response.clone().json();
+        window.quizApiLog.push({path,status:response.status,error:json.error?.code,attemptId:json.data?.attemptId,
+          correct:json.data?.correct,hearts:json.data?.hearts?.hearts});
+        await new Promise(resolve=>{window.releaseQuizResponse=resolve;});
+      }
+      return response;
+    };
+  }`);
+  await enter(true);
+  await visible("[data-story-next]");
+  assert.equal(await pageIndex(),0);
+  for(let step=0;step<12 && !(await evaluate("!!document.querySelector('[data-gate-start]')"));step++) {
+    await enter();
+  }
+  await visible("[data-gate-start]");
+  await click("[data-gate-start]");
+  await until(()=>evaluate("typeof window.releaseQuizResponse==='function'"),"pending quiz start");
+  assert.equal(await evaluate("document.querySelector('[data-gate-start]').disabled && !document.querySelector('[data-gate-loading]').hidden"),true);
+  await evaluate("window.releaseQuizResponse();delete window.releaseQuizResponse");
+  await visible(".qv-shell");
+  assert.deepEqual(await evaluate("window.quizApiLog.filter(x=>x.path.endsWith('/quiz')).map(x=>x.status)"),[201]);
+  const activeQuiz=()=>db.sqlite.prepare("SELECT id,current_index,questions_json FROM quiz_attempts WHERE account_id=? AND status='active'").get(quizAccountId);
+  const active=activeQuiz(), currentQuestion=JSON.parse(active.questions_json)[active.current_index];
+  if(currentQuestion.kind==="name-the-sign"||currentQuestion.kind==="sign-selection") {
+    const wrongIndex=currentQuestion.options.findIndex(option=>option.id!==currentQuestion.sign.id);
+    await evaluate(`{document.querySelectorAll('[data-qv-opt]')[${wrongIndex}].click();document.querySelector('[data-qv-check]').click()}`);
+  } else if(currentQuestion.kind==="match-pairs") {
+    const [sign,word]=currentQuestion.pairs;
+    await evaluate(`{document.querySelector('[data-mp-sign="${sign.id}"]').click();document.querySelector('[data-mp-word="${word.id}"]').click()}`);
+  } else {
+    const reversed=currentQuestion.sequence.map(sign=>sign.id).reverse();
+    for(const id of reversed) await click(`[data-bc-id="${id}"]`);
+    await click("[data-qv-check]");
+  }
+  await until(()=>evaluate("typeof window.releaseQuizResponse==='function'"),"pending answer");
+  assert.equal(await evaluate("import('./js/data/i18n.js').then(m=>document.querySelector('.qv-dock-left').textContent===m.t('cloudCheckingAnswer'))"),true);
+  assert.equal(await evaluate("!!document.querySelector('.qv-dock-feedback')"),false);
+  await evaluate("window.releaseQuizResponse();delete window.releaseQuizResponse");
+  await until(()=>db.sqlite.prepare("SELECT hearts FROM gameplay_state WHERE account_id=?").get(quizAccountId)?.hearts===4,
+    "server-confirmed quiz heart deduction");
+  await until(()=>evaluate("document.querySelector('.heart-pill-count')?.textContent.replace(/\\s/g,'')==='4/5'"),
+    "heart pill synchronized from the quiz response");
+  await visible(".qv-dock-feedback.is-wrong");
+  const incorrectCall=await evaluate("window.quizApiLog.find(x=>x.path.endsWith('/quiz/answers'))");
+  assert.equal(incorrectCall.status,200); assert.equal(incorrectCall.correct,false); assert.equal(incorrectCall.hearts,4);
+  assert.equal(db.sqlite.prepare("SELECT count(*) AS n FROM quiz_submissions WHERE account_id=?").get(quizAccountId).n,1);
+
+  await command("Page.reload"); await visible("[data-gate-start]");
+  assert.equal(await evaluate("document.querySelector('.heart-pill-count')?.textContent.replace(/\\s/g,'')"),"4/5");
+  const attemptId=active.id;
+  const startLabel=await evaluate("document.querySelector('[data-gate-start] span').textContent.trim()");
+  await evaluate(`{
+    window.gateStartIds=[]; window.failQuizStartOnce=true; const real=window.fetch.bind(window);
+    window.fetch=async(url,opts)=>{
+      const path=new URL(url,location.href).pathname;
+      if(path==='/api/v1/me/levels/1/quiz') window.gateStartIds.push(JSON.parse(opts.body).eventId);
+      if(window.failQuizStartOnce && path==='/api/v1/me/levels/1/quiz') {
+        window.failQuizStartOnce=false; await real(url,opts); throw new TypeError('simulated lost start acknowledgment');
+      }
+      return real(url,opts);
+    };
+  }`);
+  await click("[data-gate-start]");
+  await until(()=>evaluate("!document.querySelector('[data-gate-error]')?.hidden"),"separate retryable quiz-start feedback");
+  assert.equal(await evaluate("document.querySelector('[data-gate-start] span').textContent.trim()"),startLabel);
+  for(const [width,height] of [[1366,768],[768,1024],[390,844]]) {
+    await command("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:width<500});
+    assert.equal(await evaluate("document.documentElement.scrollWidth<=innerWidth"),true);
+  }
+  await click("[data-gate-start]"); await visible(".qv-shell");
+  assert.deepEqual(await evaluate("[gateStartIds.length,new Set(gateStartIds).size]"),[2,1]);
+  assert.equal(activeQuiz().id,attemptId);
+  assert.equal(db.sqlite.prepare("SELECT count(*) AS n FROM quiz_attempts WHERE account_id=?").get(quizAccountId).n,1);
+  assert.equal(db.sqlite.prepare("SELECT count(*) AS n FROM quiz_submissions WHERE account_id=?").get(quizAccountId).n,1);
+
+  await command("Page.reload"); await visible("[data-gate-review]");
+  await click("[data-gate-review]"); await visible("[data-lv-finish]");
+  await click("[data-lv-finish]");
+  for(let step=0;step<12 && !(await evaluate("!!document.querySelector('[data-gate-start]')"));step++) {
+    await click("[data-story-next]");
+  }
+  await visible("[data-gate-start]");
+  await click("[data-gate-start]"); await visible(".qv-shell");
+  assert.equal(activeQuiz().id,attemptId);
+  assert.equal(db.sqlite.prepare("SELECT count(*) AS n FROM quiz_attempts WHERE account_id=?").get(quizAccountId).n,1);
+  assert.equal(await evaluate("document.querySelector('.heart-pill-count')?.textContent.replace(/\\s/g,'')"),"4/5");
+
+  const answer=async(q,correct)=>{
+    if(q.options) {
+      const index=q.options.findIndex(o=>(o.id===q.sign.id)===correct);
+      await click('[data-qv-opt="'+index+'"]'); await click("[data-qv-check]");
+    } else if(q.pairs) {
+      for(const pair of correct?q.pairs:[q.pairs[0]]) {
+        await click('[data-mp-sign="'+pair.id+'"]:enabled');
+        await click('[data-mp-word="'+(correct?pair.id:q.pairs[1].id)+'"]:enabled');
+      }
+    } else {
+      for(const sign of correct?q.sequence:[...q.sequence].reverse()) await click('[data-bc-id="'+sign.id+'"]');
+      await click("[data-qv-check]");
+    }
+  };
+  for(const question of JSON.parse(active.questions_json)){
+    await answer(question,true);
+    await visible(".qv-dock-feedback.is-correct");
+    await click(question.pairs?"[data-mp-next]":"[data-qv-next]");
+  }
+  await visible(".gp-done-open");
+  const rewards=await evaluate("fetch('/api/v1/me/progress').then(r=>r.json()).then(r=>r.data)");
+  assert.deepEqual(rewards.completedLevels,[1]);
+  assert.deepEqual(rewards.badges,["level-1"]);
+  assert.equal(rewards.learnedSigns.length,LEVELS[0].signs.length);
+  assert.equal(rewards.levelProgress[1],undefined);
+
+  const level=LEVELS[1], quizStep=level.flow.findIndex(step=>step.type==="quiz");
+  const make=(kind,id)=>makeQuestion(kind,level.signs.find(sign=>sign.id===id),level.signs,Math.random,level);
+  const questions=[
+    make("name-the-sign",level.signs[4].id), make("sign-selection",level.signs[5].id),
+    make("match-pairs",level.signs[6].id), make("build-conversation","hello"),
+    make("name-the-sign",level.signs[7].id),
+  ];
+  const now=Date.now(), fixtureId=crypto.randomUUID();
+  db.sqlite.prepare("INSERT INTO level_checkpoints(account_id,level_id,phase_index,highest_step_index,story_page,story_furthest,lesson_index,lesson_furthest,revision,updated_at) VALUES (?,2,?,?,0,0,3,15,0,?)").run(quizAccountId,quizStep,quizStep,now);
+  db.sqlite.prepare("UPDATE gameplay_state SET hearts=5,heart_restore_at=NULL,heart_revision=heart_revision+1 WHERE account_id=?").run(quizAccountId);
+  db.sqlite.prepare("INSERT INTO quiz_attempts(id,account_id,level_id,start_event_id,questions_json,created_at,updated_at) VALUES (?,?,2,?,?,?,?)").run(fixtureId,quizAccountId,crypto.randomUUID(),JSON.stringify(questions),now,now);
+  await open(cloud+"#/level/2"); await command("Page.reload");
+  await click("[data-gate-start]"); await visible(".qv-shell");
+  await evaluate(`{
+    const real=window.fetch.bind(window);
+    window.answerIds=[];
+    window.fetch=async(url,opts)=>{
+      if(!String(url).endsWith('/quiz/answers')) return real(url,opts);
+      answerIds.push(JSON.parse(opts.body).eventId);
+      const response=await real(url,opts);
+      if(answerIds.length===1 && response.ok) return Response.json({error:{code:'unavailable'}},{status:503});
+      return response;
+    };
+  }`);
+  for(const [index,q] of questions.entries()) {
+    if(index<4) {
+      await answer(q,false);
+      if(index===0) {
+        await visible("[data-quiz-answer-retry]");
+        assert.equal(await evaluate("!!document.querySelector('.qv-dock-feedback')"),false);
+        await click("[data-quiz-answer-retry]");
+      }
+      await visible(".qv-dock-feedback.is-wrong");
+      if(index===0) assert.deepEqual(await evaluate("[answerIds.length,new Set(answerIds).size]"),[2,1]);
+      assert.equal(await evaluate("document.querySelector('.heart-pill-count').innerText.replaceAll(' ','').trim()"),(4-index)+"/5");
+      await click("[data-qv-retry]");
+    }
+    await answer(q,true);
+    await visible(".qv-dock-feedback.is-correct");
+    assert.equal(db.sqlite.prepare("SELECT current_index FROM quiz_attempts WHERE id=?").get(fixtureId).current_index,Math.min(index+1,4));
+    await click(q.pairs?"[data-mp-next]":"[data-qv-next]");
+  }
+  await visible("[data-clue-video]");
+  await until(()=>db.sqlite.prepare("SELECT phase_index FROM level_checkpoints WHERE account_id=? AND level_id=2").get(quizAccountId).phase_index===quizStep+1,"confirmed clue checkpoint");
+  await click("[data-clue-answer]");
+  await click('[data-clue-opt="'+level.clue.answer+'"]');
+  await click("[data-clue-check]");
+  await visible("[data-clue-solved]");
+  await command("Page.reload");
+  await click("[data-clue-solved]");
+  await visible(".gp-done-open");
+  const finished=await evaluate("fetch('/api/v1/me/progress').then(r=>r.json()).then(r=>r.data)");
+  assert.deepEqual(finished.completedLevels,[1,2]);
+  assert.deepEqual(finished.badges,["level-1","level-2"]);
+  assert.equal(finished.levelProgress[2],undefined);
+  await open(cloud+"#/level/3");
+  await visible("[data-story-next]");
+
+  const heartLedger=()=>db.sqlite.prepare("SELECT hearts,heart_restore_at,heart_revision FROM gameplay_state WHERE account_id=?").get(quizAccountId);
+  const beforePractice=heartLedger();
+  await open(cloud+"#/practice");
+  await visible('a.practice-arcade-btn[href$="/practice/name-the-sign"]');
+  await evaluate(`{
+    const real=window.fetch.bind(window);
+    window.practiceStartIds=[];
+    window.fetch=async(url,opts)=>{
+      const response=await real(url,opts);
+      if(new URL(url,location.href).pathname==='/api/v1/me/practice' && response.ok){
+        practiceStartIds.push((await response.clone().json()).data.id);
+      }
+      return response;
+    };
+  }`);
+  await click('a.practice-arcade-btn[href$="/practice/name-the-sign"]');
+  await visible("[data-qv-opt]");
+  const starts=await evaluate("window.practiceStartIds");
+  assert.equal(starts.length,1,"one Practice start per navigation");
+  const practice=db.sqlite.prepare("SELECT questions FROM practice_sessions WHERE account_id=? AND id=? AND mode='name-the-sign' AND completed_day IS NULL").get(quizAccountId,starts[0]);
+  assert.ok(practice,"the acknowledged Practice session is open");
+  const rounds=JSON.parse(practice.questions);
+  await evaluate(`{
+    const real=window.fetch.bind(window);
+    window.practiceFinishIds=[];
+    window.fetch=async(url,opts)=>{
+      const response=await real(url,opts);
+      if(String(url).endsWith('/me/practice/complete')){
+        practiceFinishIds.push(JSON.parse(opts.body).id);
+        if(practiceFinishIds.length===1 && response.ok) throw new TypeError('lost completion acknowledgment');
+      }
+      return response;
+    };
+  }`);
+  await answer(rounds[0],false);
+  await visible(".qv-dock-feedback.is-wrong");
+  await click("[data-qv-retry]");
+  for(const question of rounds){
+    await answer(question,true);
+    await visible(".qv-dock-feedback.is-correct");
+    await click("[data-qv-next]");
+  }
+  await click("[data-practice-error] button");
+  await visible(".pm-done-title");
+  assert.deepEqual(await evaluate("[practiceFinishIds.length,new Set(practiceFinishIds).size]"),[2,1]);
+  await open(cloud+"#/library/1");
+  await visible("[data-lib-viewer]");
+  await click("[data-lv-next]");
+  assert.deepEqual(heartLedger(),beforePractice);
+  await open(cloud+"#/home");
+  await visible(".home-quest-ratio");
+  assert.equal(await evaluate("document.querySelector('.home-quest-ratio').textContent.trim()"),"1/3");
+  await open(cloud+"#/settings");
+  await click('[data-set-sound="off"]');
+  await visible('[data-set-sound="off"][aria-checked="true"]');
+  const settingsDocument=await evaluate("performance.timeOrigin");
+  await command("Page.reload");
+  await until(async()=>await evaluate("performance.timeOrigin")!==settingsDocument,"new settings document");
+  await visible('[data-set-sound="off"][aria-checked="true"]');
+  await visible('[data-set-lang="tl"][aria-checked="true"]');
+  await click("[data-logout-btn]");
+  await click("[data-open-login]");
+  await credentials("#pp-login-user",forgotFlowPin);
+  await click("[data-login-submit]");
+  await visible(".home-quest-ratio");
+  assert.equal(await evaluate("document.querySelector('.home-quest-ratio').textContent.trim()"),"1/3");
+  await reopen(cloud+"#/level/3");
+  await visible("[data-story-next]");
+  assert.deepEqual(await evaluate("import('./js/core/store.js').then(m=>m.getGame().completedLevels)"),[1,2]);
+  await open(cloud+"#/settings");
+  await visible('[data-set-sound="off"][aria-checked="true"]');
+  await visible('[data-set-lang="tl"][aria-checked="true"]');
+});
