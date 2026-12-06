@@ -1,0 +1,13 @@
+{
+  "name": "pawfsley-phase2a-test",
+  "main": "./worker/media.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "observability": { "enabled": false },
+  "assets": {
+    "directory": "./dist/cloudflare",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/assets/videos/*", "/assets/clues/*"]
+  }
+}

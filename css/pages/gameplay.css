@@ -1,4 +1,3 @@
-/* Gameplay stepper */
 .gp-stepper {
   flex: 1;
   min-width: 0;
@@ -106,7 +105,6 @@
   width: 100%;
 }
 
-/* Story, lesson, and clue layout */
 .gp-split {
   width: 100%;
   max-width: 62rem;
@@ -296,7 +294,6 @@
   margin-top: 0.1rem;
 }
 
-/* Progress dots and navigation */
 .gp-card-bottom {
   display: flex;
   flex-direction: column;
@@ -386,7 +383,6 @@
   .gp-clue-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
-/* Level completion */
 .gp-done-wrap {
   position: relative;
   width: 100%;
@@ -491,7 +487,6 @@
   min-width: 11rem;
 }
 
-/* Compact desktop layout */
 @media (min-width: 1024px) and (max-height: 820px) {
   .gp-media-inner img { max-height: 23.5rem; }
   .gp-lesson-video .sv-stage { max-height: 17.5rem; }
@@ -499,7 +494,6 @@
   .gp-done-card { padding: 1.65rem 1.85rem; gap: 0.6rem; }
 }
 
-/* Game panel and dock */
 .game-panel {
   position: relative;
   display: flex;
@@ -556,7 +550,6 @@
   }
 }
 
-/* Heart pill */
 .heart-pill-btn {
   border: 2.5px solid #e1426a;
   background: #ff5d85;
@@ -611,7 +604,6 @@
   color: #c22b52;
 }
 
-/* Stepper styles */
 .gp-step-pill {
   height: 2.65rem;
   padding: 0 1.05rem;
@@ -671,7 +663,6 @@
   background: #38c595;
 }
 
-/* Button states */
 .game-close-btn {
   border: 2.5px solid #bfaef0;
   background: #e9e0ff;
@@ -777,7 +768,6 @@
   box-shadow: 0 2px 0 0 #482796;
 }
 
-/* Story and lesson cards */
 .gp-card-top--center {
   align-items: center;
   text-align: center;
@@ -809,7 +799,6 @@
   flex-shrink: 0;
 }
 
-/* Quiz, clue, and practice layout */
 .qv-shell--docked {
   flex: 1;
   width: 100%;
@@ -842,7 +831,18 @@
 @media (min-width: 1024px) {
   .qv-shell--name:not(.qv-shell--clue) .qv-head,
   .qv-shell--select .qv-head {
-    transform: translateY(2rem);
+    transform: translateY(calc(2rem - 18px));
+  }
+  .pm-stage .qv-shell--name .qv-head {
+    transform: translateY(calc(2rem - 36px));
+  }
+  .qv-shell--match .qv-head {
+    translate: 0 4px;
+  }
+}
+@media (min-width: 1024px) and (min-height: 821px) {
+  .qv-shell--build .qv-head {
+    translate: 0 -18px;
   }
 }
 .qv-shell--clue .qv-title {
@@ -984,7 +984,6 @@
   }
 }
 
-/* Quiz cards */
 .qv-choice-card {
   border-radius: 1.35rem;
   border-width: 3px;
@@ -1052,7 +1051,6 @@
 .qv-selected-mark.is-correct { color: #1ea660; }
 .qv-selected-mark.is-wrong { color: #dc4260; }
 
-/* Sign Selection */
 .qv-sign-card.qv-tone--0 { border-color: #f0ad38; box-shadow: 0 5px 0 0 #d58e1c; }
 .qv-sign-card.qv-tone--1 { border-color: #84cf48; box-shadow: 0 5px 0 0 #63ac29; }
 .qv-sign-card.qv-tone--2 { border-color: #a990eb; box-shadow: 0 5px 0 0 #8d71db; }
@@ -1090,7 +1088,6 @@
   background: #ec5370;
 }
 
-/* Match Pairs */
 .qv-num-badge--match-0 { background: #ef9c24; box-shadow: 0 2px 0 0 #c67c11; }
 .qv-num-badge--match-1 { background: #1eb987; box-shadow: 0 2px 0 0 #148f67; }
 .qv-num-badge--match-2 { background: #7956d4; box-shadow: 0 2px 0 0 #5837b0; }
@@ -1177,7 +1174,6 @@
   box-shadow: 0 2px 0 #5837b0;
 }
 
-/* Build a Conversation */
 .qv-slot-card {
   position: relative;
 }
@@ -1259,7 +1255,6 @@
   box-shadow: 0 2px 0 0 rgba(160, 148, 198, 0.45);
 }
 
-/* Heart recharge modal */
 .is-under-modal {
   filter: blur(1.8px);
   pointer-events: none;
@@ -1462,7 +1457,6 @@
   }
 }
 
-/* Celebration screen */
 .gp-done-open {
   flex: 1;
   width: 100%;
@@ -1554,7 +1548,6 @@
   padding: 0 1.5rem;
 }
 
-/* Compact gameplay and practice layout */
 @media (min-width: 1024px) and (max-height: 820px) {
   .game-shell { padding: 0.7rem; }
   .game-panel { min-height: calc(100vh - 1.4rem); }
@@ -1721,7 +1714,6 @@
   }
 }
 
-/* Comic story */
 .gp-story-open,
 .gp-docked-phase {
   flex: 1;
@@ -1808,7 +1800,6 @@
   object-fit: cover;
 }
 
-/* Only shown on scene illustrations without embedded speech bubbles */
 .gp-comic-caption-box {
   position: absolute;
   left: 1rem;
@@ -1846,7 +1837,6 @@
   gap: 1rem;
 }
 
-/* Compact desktop layout */
 @media (min-width: 1024px) and (max-height: 820px) {
   .gp-story-stage {
     padding: 0.05rem 1.85rem 0.65rem;
@@ -1950,7 +1940,6 @@
   }
 }
 
-/* Full-page comic reader */
 .gp-story-open,
 .gp-docked-phase {
   flex: 1;
@@ -2070,7 +2059,6 @@
   padding: 2rem 1.85rem;
 }
 
-/* Laptop 1366x768 */
 @media (min-width: 1024px) and (max-height: 820px) {
   .gp-story-stage {
     gap: 0.45rem;
@@ -2531,6 +2519,32 @@
   align-items: center;
   gap: 0.75rem;
 }
+
+.gp-quiz-gate-main [data-gate-loading] {
+  margin: 12px 0 0;
+  min-height: 1lh;
+}
+.gp-quiz-gate-main [data-gate-loading][hidden]:has(+ [data-gate-error][hidden]) {
+  display: block;
+  visibility: hidden;
+}
+.gp-quiz-gate-error {
+  min-width: 0;
+  margin: 0.75rem 0 0;
+  color: var(--coral-ink, #9f3c31);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.qv-cloud-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  margin-top: 0.75rem;
+  overflow-wrap: anywhere;
+}
 .gp-quiz-gate-btn {
   min-height: 3.1rem;
   padding: 0 1.25rem;
@@ -2744,7 +2758,6 @@
   gap: 0.25rem;
   text-decoration: none;
 }
-/* Clue video layout */
 .sv-card--clue .sv-stage {
   width: 100%;
   aspect-ratio: auto;
@@ -2786,7 +2799,6 @@
   pointer-events: none;
 }
 
-/* Clue instruction card */
 .gp-clue-card .gp-card-top {
   align-items: center;
   text-align: center;

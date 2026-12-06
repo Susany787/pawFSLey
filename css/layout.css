@@ -1,4 +1,3 @@
-/* AppShell layout */
 .app-shell {
   min-height: 100vh;
   background: var(--sky);
@@ -230,7 +229,6 @@
   }
 }
 
-/* GameFrame */
 .game-shell {
   min-height: 100vh;
   background: var(--sky);
@@ -295,7 +293,6 @@
   }
 }
 
-/* Reusable grid layouts */
 .home-grid {
   display: grid;
   gap: 1.25rem;

@@ -22,9 +22,12 @@ const BLOCKED_TOP_FILES = new Set([
   "security.md",
   "_headers",
   "netlify.toml",
+  "wrangler.jsonc",
+  "wrangler.phase2a.jsonc",
+  "wrangler.phase2a.local.jsonc",
 ]);
 
-const BLOCKED_TOP_DIRS = new Set(["tests", "node_modules"]);
+const BLOCKED_TOP_DIRS = new Set(["tests", "node_modules", "dist", "scripts", "worker", "migrations"]);
 
 export const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
@@ -231,13 +234,19 @@ export function safeExternalUrl(rawUrl) {
   }
 }
 
+export function isPublicAssetPath(pathname) {
+  return pathname === "/" || pathname === "/index.html" || pathname === "/favicon.ico" ||
+    /^\/js\/.+\.js$/i.test(pathname) || /^\/css\/.+\.css$/i.test(pathname) ||
+    /^\/assets\/.+\.(?:png|jpe?g|svg|mp4|webm|gif|webp)$/i.test(pathname);
+}
+
 export function isBlockedPath(pathname) {
   if (typeof pathname !== "string") return true;
   if (pathname.includes("\0") || pathname.includes("\\")) return true;
 
   const segments = pathname.split("/").filter(Boolean);
   for (const seg of segments) {
-    if (seg === "." || seg === ".." || seg.startsWith(".")) {
+    if (seg.startsWith(".") || seg.includes(":") || /[. ]$/.test(seg)) {
       return true;
     }
   }
@@ -246,7 +255,7 @@ export function isBlockedPath(pathname) {
   const first = segments[0].toLowerCase();
   if (BLOCKED_TOP_DIRS.has(first)) return true;
   if (segments.length === 1 && BLOCKED_TOP_FILES.has(first)) return true;
-  return false;
+  return pathname.includes(".") && !isPublicAssetPath(pathname);
 }
 
 export function createRateLimiter({ windowMs = 60_000, maxRequests = 60 } = {}) {

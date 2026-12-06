@@ -4,13 +4,14 @@ import { mountQuestionView } from "../components/QuestionView.js";
 import { MODE_LABEL, getQuestSummary, renderConfetti } from "../components/UiWidgets.js";
 import { icons } from "../components/icons.js";
 import { esc } from "../core/html.js";
-import { makeQuestion, getAvailableConversations } from "../core/questions.js";
+import { practiceQuestions, getAvailableConversations } from "../core/questions.js";
 import { hrefFor } from "../core/router.js";
-import { DAILY_QUEST_GOAL, shuffle } from "../core/rules.js";
+import { DAILY_QUEST_GOAL } from "../core/rules.js";
 import { sfx } from "../core/sound.js";
-import { actions, getGame } from "../core/store.js";
+import { api,cloudMode } from "../core/cloud-client.js";
+import { applyActivity, getActiveAccount, actions, getGame } from "../core/store.js";
 import { img } from "../data/assets.js";
-import { ALL_SIGNS, LEVELS, PRACTICE_MODES } from "../data/content.js";
+import { PRACTICE_MODES } from "../data/content.js";
 import { currentLang, t } from "../data/i18n.js";
 
 const ROUNDS = 5;
@@ -51,37 +52,32 @@ export function mountPracticeModePage(root, mode, signal) {
   let done = false;
   let qAc = null;
 
-  const initSession = () => {
-    const g = getGame();
-
-    const learned = ALL_SIGNS.filter((s) =>
-      g.learnedSigns.includes(s.id)
-    );
-
-    if (mode === "build-conversation") {
-      const available = getAvailableConversations(g);
-
-      questions = shuffle(available)
-        .slice(0, ROUNDS)
-        .map((level) => {
-          const target = learned.find((sign) => sign.id === level.conversation.signIds[0]);
-          return makeQuestion( mode, target, learned, Math.random, level);
-        })
-        .filter(Boolean);
-    } else {
-      const pool =
-        learned.length >= 4 ? learned : LEVELS[0].signs;
-
-      questions = shuffle(pool)
-        .slice(0, ROUNDS)
-        .map((sign) => {
-          const level = LEVELS.find((l) => l.signs.some((x) => x.id === sign.id));
-          return makeQuestion(mode, sign, pool, Math.random, level);
-        });
-    }
-
+  let sessionId, answers, busy=false;
+  const account=getActiveAccount();
+  function showRetry(retry) {
+    root.querySelector("[data-practice-error]")?.remove();
+    const note=document.createElement("div");
+    note.dataset.practiceError=""; note.setAttribute("role","status");
+    note.innerHTML=esc(t("cloudError"))+' <button class="qv-btn-secondary">'+esc(t("tryAgain"))+'</button>';
+    root.append(note);
+    note.querySelector("button").onclick=retry;
+  }
+  const initSession = async (id) => {
+    if(busy || signal.aborted) return;
+    sessionId=id; answers=[];
+    if(cloudMode){
+      busy=true;
+      root.innerHTML=renderGameFrame({closeTo:"/practice",showHearts:false,bodyHtml:""});
+      try {
+        const saved=await api("/me/practice","POST",{id,mode},account);
+        if(signal.aborted) return;
+        questions=saved.questions;
+      } catch { if(!signal.aborted) showRetry(()=>initSession(id)); return; }
+      finally {busy=false;}
+    } else questions=practiceQuestions(mode,getGame());
     i = 0;
     done = false;
+    paint();
   };
 
   const paint = () => {
@@ -171,8 +167,7 @@ export function mountPracticeModePage(root, mode, signal) {
         `,
       });
       root.querySelector("[data-pm-again]")?.addEventListener("click", () => {
-        initSession();
-        paint();
+        initSession(cloudMode?crypto.randomUUID():null);
       });
       return;
     }
@@ -197,10 +192,19 @@ export function mountPracticeModePage(root, mode, signal) {
         q,
         practice: true,
         onWrong: () => {},
-        onCorrect: () => {},
-        onNext: () => {
+        onCorrect: answer => { answers[i]=answer; },
+        onNext: async function next(){
+          if(busy || mergedSignal.aborted) return;
           if (i + 1 >= questions.length) {
-            actions.completePractice(mode);
+            if(cloudMode){
+              busy=true;
+              try{
+                const activity=await api("/me/practice/complete","POST",{id:sessionId,answers},account);
+                if(signal.aborted) return;
+                applyActivity(activity,account);
+              } catch { if(!signal.aborted) showRetry(next);return; }
+              finally {busy=false;}
+            } else actions.completePractice(mode);
             sfx.win();
             done = true;
           } else {
@@ -208,13 +212,12 @@ export function mountPracticeModePage(root, mode, signal) {
           }
           paint();
         },
-        isLocked: () => false,
+        isLocked: () => busy,
       },
       mergedSignal,
     );
   };
 
-  initSession();
-  paint();
+  initSession(cloudMode?crypto.randomUUID():null);
   signal?.addEventListener("abort", () => qAc?.abort());
 }

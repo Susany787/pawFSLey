@@ -3,10 +3,11 @@ import { icons } from "../components/icons.js";
 import { esc } from "../core/html.js";
 import { hrefFor, navigate } from "../core/router.js";
 import { sfx } from "../core/sound.js";
-import { actions, getGame, switchAccount } from "../core/store.js";
+import { api, cloudMode } from "../core/cloud-client.js";
+import { savePreference, actions, getGame, getActiveAccount, switchAccount } from "../core/store.js";
 import { img } from "../data/assets.js";
 import { neighborName } from "../data/content.js";
-import { currentLang, t } from "../data/i18n.js";
+import { cloudMessage, currentLang, t } from "../data/i18n.js";
 
 function readDraftAuth() {
   try {
@@ -117,7 +118,7 @@ function renderSetupLangPill(lang) {
 }
 
 export function mountSetupPage(root, signal) {
-  const initialDraft = readDraftAuth();
+  let saving = false;
   let step = 0;
   let gender = null;
   let shotIdx = 0;
@@ -205,17 +206,14 @@ export function mountSetupPage(root, signal) {
     slot.innerHTML = `
       <div class="ob-cloud-overlay is-${cloudPhase}" role="status" aria-live="polite">
         <svg class="ob-cloud-bg-svg" viewBox="0 0 1366 768" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
-          <!-- Upper left cloud -->
           <g class="ob-cloud-left">
             <path d="M-40 230 C10 155 110 140 165 185 C215 115 335 125 365 210 C420 220 435 280 390 315 L-40 315 Z" fill="#E6EBF9" />
             <path d="M-40 212 C15 135 115 120 170 168 C218 98 335 110 362 195 C415 205 425 262 382 292 L-40 292 Z" fill="#FFFDF8" />
           </g>
-          <!-- Upper right cloud -->
           <g class="ob-cloud-right">
             <path d="M1406 250 C1340 160 1220 150 1165 205 C1105 140 995 160 975 245 C930 260 925 320 975 340 L1406 340 Z" fill="#E6EBF9" />
             <path d="M1406 232 C1340 145 1225 136 1170 190 C1110 125 1002 145 982 230 C940 244 935 300 982 318 L1406 318 Z" fill="#FFFDF8" />
           </g>
-          <!-- Lower clouds -->
           <g class="ob-cloud-bottom">
             <path d="M-40 480 C30 430 135 455 165 530 C230 490 325 515 350 585 C425 555 515 585 545 655 C625 620 740 620 820 655 C850 585 940 555 1015 585 C1045 510 1155 480 1225 525 C1260 445 1355 430 1406 470 L1406 790 L-40 790 Z" fill="#DFE8FA" />
             <path d="M-40 510 C30 465 128 490 158 560 C225 522 315 548 342 615 C420 585 508 615 540 682 C622 650 744 650 826 682 C858 615 948 585 1022 615 C1055 542 1160 515 1228 558 C1265 482 1355 468 1406 502 L1406 790 L-40 790 Z" fill="#FFFDF8" />
@@ -235,9 +233,26 @@ export function mountSetupPage(root, signal) {
     `;
   };
 
-  const commitProfileAndGo = (dest) => {
+  const commitProfileAndGo = async (dest) => {
     const clean = nickname.trim().slice(0, 16);
     if (!gender || !clean) return;
+    if (cloudMode) {
+      if (saving) return;
+      saving = true;
+      const buttons = root.querySelectorAll("[data-go-level1], [data-go-home]");
+      buttons.forEach(btn => btn.disabled = true);
+      const note = root.querySelector(".ob-finale-sub");
+      note.textContent = t("cloudProfileSave");
+      const username = getActiveAccount();
+      try {
+        const profile = await api("/me/profile", "PATCH", {nickname: clean, gender}, username);
+        if (signal.aborted) return;
+        actions.setProfile({...profile, username, authMethod: "pawpass", mode: "together"});
+        navigate(dest);
+      } catch (error) { note.textContent = cloudMessage(error); }
+      finally { saving = false; buttons.forEach(btn => btn.disabled = false); }
+      return;
+    }
     const draft = readDraftAuth();
     const accountUsername = draft.username || clean;
     switchAccount(accountUsername, { reset: true });
@@ -460,7 +475,6 @@ export function mountSetupPage(root, signal) {
             ${step === 3 ? `
               <form data-nick-form class="gp-docked-phase animate-pop">
                 <div class="ob-center-stage ob-nick-stage">
-                  <!-- Neighbor's question -->
                   <div class="ob-nick-row ob-nick-row--neighbor">
                     <div class="ob-nick-speaker-col">
                       <div class="ob-nick-avatar">
@@ -474,7 +488,6 @@ export function mountSetupPage(root, signal) {
                     </div>
                   </div>
 
-                  <!-- Player's reply -->
                   <div class="ob-nick-row ob-nick-row--player">
                     <div class="ob-speech ob-speech--reply">
                       <div class="ob-speech-head-row">
@@ -594,11 +607,13 @@ export function mountSetupPage(root, signal) {
     paintCloud();
 
     root.querySelectorAll("[data-lang]").forEach((btn) => {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", async () => {
         const nextLang = btn.getAttribute("data-lang");
         if (nextLang && nextLang !== currentLang()) {
           sfx.tap();
-          actions.setSettings({ lang: nextLang });
+          try { await savePreference("lang",nextLang); }
+          catch(error){ const note=document.createElement("p"); note.setAttribute("role","status"); note.textContent=cloudMessage(error);btn.parentElement.after(note);return; }
+          if(signal.aborted) return;
           paint();
         }
       });
@@ -635,7 +650,6 @@ export function mountSetupPage(root, signal) {
       panX = 0;
       panY = 0;
 
-      // Pan between panels without reloading the page
       if (step === 2 && prevShot && nextShot && prevShot.src === nextShot.src) {
         syncComicCamera();
         const pill = root.querySelector("[data-story-pill]");

@@ -12,14 +12,15 @@ import { esc } from "../core/html.js";
 import { hrefFor, navigate } from "../core/router.js";
 import { isLevelUnlocked } from "../core/rules.js";
 import { sfx } from "../core/sound.js";
-import { actions, getGame, getLevelCheckpoint, subscribe } from "../core/store.js";
+import { api, cloudMode } from "../core/cloud-client.js";
+import { actions, adventureEvent, getGame, getLevelCheckpoint, subscribe, waitForCloudSync } from "../core/store.js";
 import { img } from "../data/assets.js";
 import { getLevel } from "../data/content.js";
-import { t, tx } from "../data/i18n.js";
+import { cloudMessage, t, tx } from "../data/i18n.js";
 
 const EXIT_MODAL_ID = "gp-exit-modal-portal";
 
-export function mountLevelPage(root, levelIdParam, signal) {
+export function mountLevelPage(root, levelIdParam, signal, run) {
   const level = getLevel(Number(levelIdParam));
   const g = getGame();
 
@@ -72,11 +73,33 @@ export function mountLevelPage(root, levelIdParam, signal) {
   let lessonIndex = saved ? saved.lessonIndex : 0;
   let lessonFurthest = saved ? saved.lessonFurthest : 0;
 
+  if (run?.page === 1 && !g.completedLevels.includes(1) && phaseIndex === 0 && storyFurthest === 0) {
+    storyPage = storyFurthest = run.page;
+  }
   let phase = flow[phaseIndex].type;
   let quizGateOpen = phase === "quiz";
   let quizSub = "";
   let phaseAc = null;
   let phaseController = null;
+  let quizAttempt = null;
+
+  const username = g.profile?.username;
+  let firstEventId;
+  async function confirmFirstPanel() {
+    if (run.page === 1) return;
+    firstEventId ??= crypto.randomUUID();
+    try {
+      run = await api("/me/runs/" + run.id + "/events", "POST", {
+        eventId: firstEventId, revision: run.revision, type: "advanceStory",
+      }, username);
+    } catch (error) {
+      if (error.message === "stale_checkpoint") {
+        const latest = await api("/me", "GET", undefined, username);
+        if (latest.run?.id === run.id && latest.run.page === 1) { run = latest.run; return; }
+      }
+      throw error;
+    }
+  }
 
   const steps = flow
     .filter((step) => step.type !== "done")
@@ -120,7 +143,8 @@ export function mountLevelPage(root, levelIdParam, signal) {
     paintPhase();
   };
 
-  const advancePhase = () => {
+  let completing=false, completionEvent, wasReplay;
+  const advancePhase = async () => {
     if (phaseIndex >= flow.length - 1) return;
 
     let nextIndex = phaseIndex + 1;
@@ -128,12 +152,30 @@ export function mountLevelPage(root, levelIdParam, signal) {
       nextIndex = highestStepIndex;
     }
 
+    if(cloudMode && flow[nextIndex].type==="done"){
+      if(completing) return;
+      completing=true;
+      completionEvent ??= crypto.randomUUID();
+      wasReplay=g.completedLevels.includes(level.id);
+      try {
+        await adventureEvent(level.id,"complete",completionEvent);
+        if(signal?.aborted) return;
+      } catch(error){
+        if(!signal?.aborted){
+          let note=root.querySelector("[data-completion-error]");
+          if(!note){ note=document.createElement("div"); note.dataset.completionError=""; note.setAttribute("role","status"); root.querySelector("[data-level-stage]").append(note); }
+          note.innerHTML=esc(cloudMessage(error))+' <button type="button" class="qv-btn-secondary">'+esc(t("tryAgain"))+'</button>';
+          note.querySelector("button").onclick=advancePhase;
+        }
+        return;
+      } finally { completing=false; }
+    }
     phaseIndex = nextIndex;
     if (flow[phaseIndex].type !== "done") {
       highestStepIndex = Math.max(highestStepIndex, Math.min(maxActiveStep, phaseIndex));
     }
     phase = flow[phaseIndex].type;
-    quizGateOpen = false;
+    quizGateOpen = cloudMode && phase === "quiz";
     quizSub = phase === "quiz" ? "1/5" : "";
 
     persistCheckpoint();
@@ -152,7 +194,7 @@ export function mountLevelPage(root, levelIdParam, signal) {
     closeExitModal();
     const inQuiz = isQuizActive();
     const title = inQuiz ? t("exitQuizTitle") : t("exitBreakTitle");
-    const body = inQuiz
+    const body = cloudMode ? t(inQuiz ? "cloudQuizExit" : "cloudScope") : inQuiz
       ? t("exitQuizBody")
       : t("exitBreakBody", { n: level.id });
 
@@ -203,12 +245,7 @@ export function mountLevelPage(root, levelIdParam, signal) {
   const bindShellEvents = () => {
     bindGameFrame(
       root,
-      () => {
-        const holder = root.querySelector("[data-level-stage]");
-        const existing = holder?.innerHTML;
-        paintShellOnly();
-        if (holder && existing) root.querySelector("[data-level-stage]").innerHTML = existing;
-      },
+      syncHeartPill,
       {
         onClose: openExitModal,
         onStepJump: (idx) => {
@@ -286,6 +323,8 @@ export function mountLevelPage(root, levelIdParam, signal) {
                 ${icons.chevronRight("size-5")}
               </button>
             </div>
+            <p class="qv-dock-hint" data-gate-loading role="status" hidden></p>
+            <p class="gp-quiz-gate-error" data-gate-error role="status" aria-live="polite" hidden></p>
           </div>
         </div>
       </section>
@@ -294,8 +333,45 @@ export function mountLevelPage(root, levelIdParam, signal) {
     stage.querySelector("[data-gate-review]")?.addEventListener("click", () => {
       jumpToStep(lessonIdx, { openGateIfQuiz: false });
     });
-    stage.querySelector("[data-gate-start]")?.addEventListener("click", () => {
+    let startEventId;
+    stage.querySelector("[data-gate-start]")?.addEventListener("click", async (event) => {
       sfx.tap();
+      const button=event.currentTarget;
+      if (button.disabled) return;
+      button.disabled=true;
+      const loadingNote=stage.querySelector("[data-gate-loading]");
+      const errorNote=stage.querySelector("[data-gate-error]");
+      if (errorNote) { errorNote.hidden=true; errorNote.textContent=""; }
+      try {
+        if (cloudMode) {
+          button.setAttribute("aria-busy","true");
+          loadingNote.textContent=t("cloudSavingProgress"); loadingNote.hidden=false;
+          await waitForCloudSync();
+          if (!button.isConnected) return;
+          const confirmed=getLevelCheckpoint(getGame(),level.id);
+          if (confirmed?.phaseIndex!==phaseIndex) throw new Error("lesson_required");
+          loadingNote.textContent=t("cloudGettingQuiz");
+          startEventId ??= crypto.randomUUID();
+          let started;
+          for(let attempt=0;attempt<3;attempt+=1) {
+            try {
+              started=await api(`/me/levels/${level.id}/quiz`,"POST",{eventId:startEventId},username);
+              break;
+            } catch(error) {
+              const transient=error.name==="TimeoutError"||!error.status||error.status>=500;
+              if(!transient||attempt===2||!button.isConnected) throw error;
+              await new Promise(resolve=>setTimeout(resolve,150*(attempt+1)));
+            }
+          }
+          if (!button.isConnected) return;
+          quizAttempt=started;
+          actions.setCloudHearts(started.hearts,username);
+        }
+      } catch (error) {
+        button.disabled=false; button.removeAttribute("aria-busy"); loadingNote.hidden=true;
+        if (errorNote) { errorNote.textContent=cloudMessage(error); errorNote.hidden=false; }
+        return;
+      }
       quizGateOpen = false;
       quizSub = "1/5";
       persistCheckpoint();
@@ -315,6 +391,22 @@ export function mountLevelPage(root, levelIdParam, signal) {
     const currentStep = flow[phaseIndex];
     const nextStep = flow[phaseIndex + 1];
 
+    if (phase === "story" || phase === "lesson") {
+      window.addEventListener("keydown", event => {
+        if (event.key !== "Enter" || event.defaultPrevented || event.isComposing ||
+            event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        const next = stage.querySelector("[data-story-next], [data-lv-next], [data-lv-finish]");
+        const target = event.target === window || event.target === document ? document.activeElement : event.target;
+        if (!next || (target !== document.body && target !== document.documentElement && target !== next)) return;
+        if (document.querySelector('dialog[open], [role="dialog"]:not([hidden]), [aria-modal="true"]:not([hidden])')) {
+          if (target === next) event.preventDefault();
+          return;
+        }
+        event.preventDefault();
+        if (!event.repeat && !next.disabled) next.click();
+      }, { signal: mergedSignal });
+    }
+
     if (phase === "story") {
       mountStoryPhase(
         stage,
@@ -325,6 +417,7 @@ export function mountLevelPage(root, levelIdParam, signal) {
         advancePhase,
         mergedSignal,
         {
+          confirmFirstPanel: cloudMode && level.id === 1 && phaseIndex === 0 ? confirmFirstPanel : undefined,
           initialPage: storyPage,
           initialFurthest: storyFurthest,
           onPageChange: (page, furthest) => {
@@ -362,7 +455,7 @@ export function mountLevelPage(root, levelIdParam, signal) {
             persistCheckpoint();
           },
           onLearnSign: (signId) => {
-            if (signId) actions.learnSigns([signId]);
+            if (!cloudMode && signId) actions.learnSigns([signId]);
           },
           finishHtml: `<button type="button" data-lv-finish class="cel-btn cel-btn--teal qv-dock-cta"><span>${esc(t(finishLabelKey))}</span></button>`,
           onFinish: advancePhase,
@@ -377,8 +470,10 @@ export function mountLevelPage(root, levelIdParam, signal) {
           stage,
           {
             level,
+            username,
+            quizAttempt,
             onPass: () => {
-              actions.learnSigns(level.signs.map((x) => x.id));
+              if (!cloudMode) actions.learnSigns(level.signs.map((x) => x.id));
               advancePhase();
             },
             onProgress: (_p, label) => {
@@ -392,7 +487,9 @@ export function mountLevelPage(root, levelIdParam, signal) {
         );
       }
     } else if (phase === "clue") {
-      phaseController = mountCluePhase(
+      const mountClue=()=>{
+        if(mergedSignal.aborted) return;
+        phaseController = mountCluePhase(
         stage,
         {
           level,
@@ -400,8 +497,11 @@ export function mountLevelPage(root, levelIdParam, signal) {
         },
         mergedSignal,
       );
+      };
+      if(cloudMode) waitForCloudSync().then(mountClue, () => {});
+      else mountClue();
     } else if (phase === "done") {
-      mountDonePhase(stage, level);
+      mountDonePhase(stage, level, wasReplay);
     }
   };
 
@@ -414,7 +514,11 @@ export function mountLevelPage(root, levelIdParam, signal) {
 
   persistCheckpoint();
   paintPhase();
-  const unsubHearts = subscribe(() => syncHeartPill());
+  let previous=getGame();
+  const unsubHearts = subscribe(state => {
+    if (state.hearts!==previous.hearts || state.restoreAt!==previous.restoreAt) syncHeartPill();
+    previous=state;
+  });
   signal?.addEventListener("abort", () => {
     closeExitModal();
     unsubHearts();

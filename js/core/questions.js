@@ -142,5 +142,48 @@ export function buildLevelQuiz(level, rng = Math.random) {
     return makeQuestion(group.kind, target, pool, rng, level);
   });
 
-  return shuffle(questions, rng).slice(0, 5);
+  const picked = pickQuiz(questions, rng);
+  if (picked.length < 5) {
+    const used = new Set(picked.map(q => q.target));
+    for (const group of shuffle(level.quizGroups, rng)) {
+      const candidates = taughtSigns.filter(sign => group.signIds.includes(sign.id) && !used.has(sign.id));
+      const target = shuffle(candidates, rng)[0];
+      if (!target) continue;
+      const question = makeQuestion(group.kind, target, taughtSigns, rng, level);
+      if (!question) continue;
+      picked.push(question);
+      used.add(target.id);
+      if (picked.length === 5) break;
+    }
+  }
+  return picked;
+}
+
+export function practiceQuestions(mode,g) {
+  const learned = ALL_SIGNS.filter((s) =>
+    g.learnedSigns.includes(s.id)
+  );
+
+  if (mode === "build-conversation") {
+    const available = getAvailableConversations(g);
+
+    return shuffle(available)
+      .slice(0, 5)
+      .map((level) => {
+        const target = learned.find((sign) => sign.id === level.conversation.signIds[0]);
+        return makeQuestion( mode, target, learned, Math.random, level);
+      })
+      .filter(Boolean);
+  } else {
+    const pool =
+      learned.length >= 4 ? learned : LEVELS[0].signs;
+
+    return shuffle(pool)
+      .slice(0, 5)
+      .map((sign) => {
+        const level = LEVELS.find((l) => l.signs.some((x) => x.id === sign.id));
+        return makeQuestion(mode, sign, pool, Math.random, level);
+      });
+  }
+
 }

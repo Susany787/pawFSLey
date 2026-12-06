@@ -1,4 +1,3 @@
-# Logs
 logs
 *.log
 npm-debug.log*
@@ -16,15 +15,34 @@ dist-ssr
 .nitro
 *.local
 
-# Environment & secrets
 .env
 .env.*
 .dev.vars
+.dev.vars.*
 
-# Wrangler / Cloudflare
 .wrangler/
+wrangler.phase2a.local.jsonc
+wrangler.*.local.jsonc
 
-# Editor directories and files
+*.sqlite
+*.sqlite3
+*.db
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
+*.sqlite3-wal
+*.sqlite3-shm
+*.sqlite3-journal
+*.db-wal
+*.db-shm
+*.db-journal
+
+/test-results/
+/playwright-report/
+/coverage/
+/tmp/
+/temp/
+
 .vscode/*
 !.vscode/extensions.json
 .idea
@@ -34,3 +52,4 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+wrangler.phase2d.local.jsonc

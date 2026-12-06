@@ -3,17 +3,6 @@ import { getGame } from "./store.js";
 let ctx = null;
 let installed = false;
 
-/**
- * Sound categories:
- * - nav: Navigation
- * - primary: Main action buttons
- * - select: Selection controls
- * - toggle: Settings and media controls
- * - peek: Parsley greeting
- * - correct: Correct answers
- * - wrong: Incorrect answers and errors
- * - win: Level and practice completion
- */
 export const SOUND_PROFILES = {
   nav: { freqs: [523, 659], dur: 0.075, type: "triangle", gain: 0.2 },
   primary: { freqs: [440, 587, 784], dur: 0.08, type: "triangle", gain: 0.24 },
@@ -55,7 +44,6 @@ async function tone(freqs, dur = 0.1, type = "triangle", peakGain = 0.22) {
       o.stop(t0 + dur + 0.02);
     });
   } catch {
-    /* Continue silently if audio is unavailable */
   }
 }
 
@@ -78,7 +66,6 @@ export const sfx = {
   win: () => playSound("win"),
 };
 
-// Determine the sound category for interactive elements
 export function classifyButtonSound(el) {
   if (!el || typeof el.closest !== "function") return "none";
   if (el.disabled || el.getAttribute("aria-disabled") === "true") return "none";
@@ -86,7 +73,6 @@ export function classifyButtonSound(el) {
   const explicit = el.getAttribute("data-sfx");
   if (explicit) return explicit;
 
-  // Skip controls with their own sound effects
   if (
     el.closest(
       ".option-btn, [data-qv-opt], [data-qv-check], [data-mp-sign], [data-mp-word], [data-bc-id], [data-clue-opt], [data-clue-check], [data-test-code]",
@@ -95,10 +81,8 @@ export function classifyButtonSound(el) {
     return "none";
   }
 
-  // Mascot greeting
   if (el.matches("[data-peek-now]")) return "peek";
 
-  // Navigation controls
   if (
     el.matches(
       ".sidebar-link, .mobile-nav-link, .sidebar-logo, .mobile-brand-logo, .game-close-btn, [data-setup-back], [data-go-welcome], [data-lv-prev], [data-lv-next]",
@@ -107,7 +91,6 @@ export function classifyButtonSound(el) {
     return "nav";
   }
 
-  // Settings and media controls
   if (
     el.matches(
       '[role="radio"], [data-lang-toggle], [data-heart-toggle], [data-toggle-wide], [data-sv-replay], [data-sv-toggle], [data-sv-slow], [data-open-sotd], [data-close-sotd], [data-set-sound], [data-set-lang], [data-nick-chip]',
@@ -116,7 +99,6 @@ export function classifyButtonSound(el) {
     return "toggle";
   }
 
-  // Primary action buttons
   if (
     el.matches(
       '.btn-brand, .btn-teal, .btn-butter, .btn-flame, [type="submit"], [data-next-shot], [data-step0-next], [data-go-home], [data-go-level1]',
@@ -125,7 +107,6 @@ export function classifyButtonSound(el) {
     return "primary";
   }
 
-  // Selection controls
   if (el.matches("[data-level], [data-pick-gender], [data-jump-shot], [data-lv-dot], .btn-soft, .btn-outline, button")) {
     return "select";
   }
@@ -152,6 +133,6 @@ export function installButtonSounds() {
       const category = classifyButtonSound(target);
       playSound(category);
     },
-    true, // Capture clicks before handlers can remove the button
+    true,
   );
 }

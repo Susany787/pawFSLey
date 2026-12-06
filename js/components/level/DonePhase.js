@@ -135,10 +135,10 @@ function renderFinaleBody({ isReplay, rewards, game }) {
   `;
 }
 
-export function mountDonePhase(container, level) {
-  const isReplay = getGame().completedLevels.includes(level.id);
+export function mountDonePhase(container, level, confirmedReplay) {
+  const isReplay = confirmedReplay ?? getGame().completedLevels.includes(level.id);
 
-  actions.completeLevel(level.id);
+  if (confirmedReplay===undefined) actions.completeLevel(level.id);
   sfx.win();
 
   const game = getGame();

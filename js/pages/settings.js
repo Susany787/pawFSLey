@@ -5,6 +5,7 @@ import { esc } from "../core/html.js";
 import {
   SECRET_STICKERS,
   downloadPawPassPng,
+  formatPawPassRecoveryCode,
   getStickerById,
   unlockPawPassVault,
   upgradePawPassVault,
@@ -12,10 +13,12 @@ import {
 import { hrefFor, navigate } from "../core/router.js";
 import { canResetProgress } from "../core/rules.js";
 import { sfx } from "../core/sound.js";
-import { actions, getActiveAccount, getGame, logOutAccount } from "../core/store.js";
+import { api, cloudMode, getCardVault, startReauthentication, verifyReauthentication } from "../core/cloud-client.js";
+import { savePreference, adventureEvent, hydrateCloudAccount, actions, getActiveAccount, getGame, logOutAccount } from "../core/store.js";
 import { img } from "../data/assets.js";
 import { BADGES, LEVELS } from "../data/content.js";
-import { currentLang, t } from "../data/i18n.js";
+import { cloudMessage, currentLang, t } from "../data/i18n.js";
+import { handoffToPawPassRecovery } from "./welcome.js";
 
 const PAWPASS_MODAL_ID = "settings-pawpass-modal-portal";
 
@@ -147,7 +150,7 @@ function renderLogOutCard(g) {
         <span class="settings-logout-ico" aria-hidden="true">${LOGOUT_SVG}</span>
         <div class="settings-logout-copy">
           <p class="settings-logout-title">${esc(t("logOut"))}</p>
-          <p class="settings-logout-note">${esc(t("logOutNote"))}</p>
+          <p class="settings-logout-note">${esc(t(cloudMode ? "cloudScope" : "logOutNote"))}</p>
         </div>
       </div>
 
@@ -221,6 +224,9 @@ function renderVaultVerifyView({ g, username, digits, errorMsg, shake, isTl }) {
             <button type="submit" data-verify-submit class="cel-btn cel-btn--purple settings-vault-primary" ${ready ? "" : "disabled"}>
               ${icons.lock("size-4")}
               <span>${esc(isTl ? "Buksan ang Paw Pass" : "Unlock Paw Pass")}</span>
+            </button>
+            <button type="button" data-forgot-vault-pin class="settings-vault-cancel-link">
+              ${esc(isTl ? "Nakalimutan ang 4-digit code?" : "Forgot your 4-digit code?")}
             </button>
             <button type="button" data-close-pass class="settings-vault-cancel-link">
               ${esc(t("cancel"))}
@@ -300,7 +306,7 @@ function renderVaultUpgradeView({ pickedStickers, errorMsg, isTl }) {
   `;
 }
 
-function renderVaultTicketView({ unlockedPass, savedPng, isTl }) {
+function renderVaultTicketView({ unlockedPass, savedPng, isTl, pinVisible }) {
   return `
     <div class="settings-vault-dialog settings-vault-dialog--ticket animate-pop">
       ${renderVaultBanner({ title: isTl ? "ANG IYONG PAW PASS" : "YOUR PAW PASS CARD" })}
@@ -330,12 +336,8 @@ function renderVaultTicketView({ unlockedPass, savedPng, isTl }) {
               <div class="pp-pass-trays">
                 <div class="pp-cred-tray">
                   <span class="pp-pass-label">${isTl ? "4-DIGIT NA CODE" : "4-DIGIT SECRET CODE"}</span>
-                  <div class="pp-ticket-digits">
-                    ${unlockedPass.pin
-                      .split("")
-                      .map((d) => `<span class="pp-mini-digit">${esc(d)}</span>`)
-                      .join("")}
-                  </div>
+                  <div class="pp-ticket-digits" aria-label="${isTl ? "Nakatago ang PIN" : "PIN hidden"}">${[0,1,2,3].map((index) => `<span class="pp-mini-digit" data-ticket-pin-digit aria-label="${pinVisible ? (isTl ? `Digit ${index+1} ng PIN` : `PIN digit ${index+1}`) : (isTl ? "Nakatagong digit ng PIN" : "Hidden PIN digit")}">${pinVisible ? esc(unlockedPass.pin[index]) : "&#8226;"}</span>`).join("")}</div>
+                  <button type="button" data-toggle-ticket-pin class="pp-eye-pill pp-ticket-pin-toggle" aria-pressed="${pinVisible}">${esc(t(pinVisible ? "hidePin" : "showPin"))}</button>
                 </div>
 
                 <div class="pp-cred-tray">
@@ -363,10 +365,10 @@ function renderVaultTicketView({ unlockedPass, savedPng, isTl }) {
             <div class="pp-stub-body">
               <img src="${esc(img.pawpassStamp)}" alt="Official Paw Pass Explorer Club Stamp" class="pp-ticket-stamp-img" draggable="false" />
               <div class="pp-stub-code-group">
-                <span class="pp-stub-label">BACKUP CODE</span>
-                <div class="pp-ticket-backup">${esc(unlockedPass.backupCode)}</div>
+                <span class="pp-stub-label">${esc(t("backupCodeLabel"))}</span>
+                <div class="pp-ticket-backup">${esc(formatPawPassRecoveryCode(unlockedPass.backupCode))}</div>
               </div>
-              <p class="pp-stub-note">${isTl ? "Itago kasama ang magulang!" : "Keep safe with a grown-up!"}</p>
+              <p class="pp-stub-note">${esc(t(cloudMode ? "recoveryCodeKeepSafe" : "recoveryCardKeepSafe"))}</p>
             </div>
           </aside>
         </article>
@@ -387,9 +389,12 @@ function renderVaultTicketView({ unlockedPass, savedPng, isTl }) {
 
 export function mountSettingsPage(root, signal) {
   let confirm = false;
+  let activePawPassCleanup = null;
 
   const closePawPassModal = () => {
     document.getElementById(PAWPASS_MODAL_ID)?.remove();
+    activePawPassCleanup?.();
+    activePawPassCleanup=null;
   };
 
   const openPawPassModal = (g) => {
@@ -404,6 +409,7 @@ export function mountSettingsPage(root, signal) {
     let errorMsg = "";
     let shake = false;
     let unlockedPass = null;
+    let pinVisible = false;
     let savedPng = false;
 
     const portal = document.createElement("div");
@@ -419,8 +425,11 @@ export function mountSettingsPage(root, signal) {
       verifiedPin = "";
       digits = ["", "", "", ""];
       pickedStickers = [];
-      closePawPassModal();
+      pinVisible = false;
+      document.getElementById(PAWPASS_MODAL_ID)?.remove();
+      activePawPassCleanup=null;
     };
+    activePawPassCleanup=teardown;
 
     const renderModalContent = () => {
       if (step === "verify") {
@@ -474,7 +483,24 @@ export function mountSettingsPage(root, signal) {
           e.preventDefault();
           const pin = digits.join("");
           if (!/^\d{4}$/.test(pin)) return;
-          const res = await unlockPawPassVault({ username, pin });
+          let res;
+          try {
+            res = cloudMode
+              ? await (async()=>{
+                  const challenge=await startReauthentication(username);
+                  await verifyReauthentication(username,pin,challenge);
+                  const vault=await getCardVault(username);
+                  return vault ? {ok:true,username,pin,...vault,backupCode:vault.recoveryCode} : {ok:false,error:"no_vault"};
+                })()
+              : await unlockPawPassVault({ username, pin });
+          } catch (error) {
+            sfx.wrong();
+            errorMsg=cloudMode ? cloudMessage(error) : (isTl ? "Subukan muli." : "Please try again.");
+            digits=["","","",""];
+            shake=true;
+            renderModalContent();
+            return;
+          }
           if (res.ok) {
             sfx.correct();
             unlockedPass = res;
@@ -501,6 +527,28 @@ export function mountSettingsPage(root, signal) {
             shake = true;
             renderModalContent();
           }
+        });
+
+        portal.querySelector("[data-forgot-vault-pin]")?.addEventListener("click", async (e) => {
+          sfx.tap();
+          e.currentTarget.disabled=true;
+          digits=["","","",""];
+          verifiedPin="";
+          if (cloudMode) {
+            try {
+              await api("/sessions/current","DELETE",undefined,username);
+            } catch (error) {
+              if (error.status!==401) {
+                errorMsg=cloudMessage(error);
+                renderModalContent();
+                return;
+              }
+            }
+            hydrateCloudAccount(null);
+          }
+          handoffToPawPassRecovery(username);
+          teardown();
+          navigate("/");
         });
       } else if (step === "upgrade") {
         portal.innerHTML = renderVaultUpgradeView({ pickedStickers, errorMsg, isTl });
@@ -529,11 +577,21 @@ export function mountSettingsPage(root, signal) {
 
         portal.querySelector("[data-finish-upgrade]")?.addEventListener("click", async () => {
           if (pickedStickers.length !== 3) return;
-          const upgraded = await upgradePawPassVault({
-            username,
-            pin: verifiedPin,
-            stickers: pickedStickers,
-          });
+          let upgraded;
+          try {
+            upgraded = cloudMode
+              ? await (async()=>{
+                  const challenge=await startReauthentication(username);
+                  const result=await verifyReauthentication(username,verifiedPin,challenge,pickedStickers);
+                  return {ok:true,username, pin:verifiedPin, stickers:[...pickedStickers], backupCode:result.recoveryCode};
+                })()
+              : await upgradePawPassVault({username,pin:verifiedPin,stickers:pickedStickers});
+          } catch (error) {
+            sfx.wrong();
+            errorMsg=cloudMode ? cloudMessage(error) : (isTl ? "Hindi ma-save ang Paw Pass. Subukan muli." : "Could not save your Paw Pass. Please try again.");
+            renderModalContent();
+            return;
+          }
           if (upgraded.ok) {
             sfx.correct();
             unlockedPass = upgraded;
@@ -548,7 +606,21 @@ export function mountSettingsPage(root, signal) {
           }
         });
       } else {
-        portal.innerHTML = renderVaultTicketView({ unlockedPass, savedPng, isTl });
+        portal.innerHTML = renderVaultTicketView({ unlockedPass, savedPng, isTl, pinVisible });
+
+        portal.querySelector("[data-toggle-ticket-pin]")?.addEventListener("click", () => {
+          sfx.tap();
+          pinVisible=!pinVisible;
+          portal.querySelectorAll("[data-ticket-pin-digit]").forEach((digit,index)=>{
+            digit.textContent=pinVisible ? unlockedPass.pin[index] : "•";
+            digit.setAttribute("aria-label",pinVisible ? (isTl ? `Digit ${index+1} ng PIN` : `PIN digit ${index+1}`) : (isTl ? "Nakatagong digit ng PIN" : "Hidden PIN digit"));
+          });
+          const tray=portal.querySelector(".pp-ticket-digits");
+          tray?.setAttribute("aria-label",pinVisible ? (isTl ? "Nakikita ang PIN" : "PIN visible") : (isTl ? "Nakatago ang PIN" : "PIN hidden"));
+          const toggle=portal.querySelector("[data-toggle-ticket-pin]");
+          toggle?.setAttribute("aria-pressed",String(pinVisible));
+          if(toggle) toggle.textContent=t(pinVisible ? "hidePin" : "showPin");
+        });
 
         portal.querySelector("[data-save-explorer-png]")?.addEventListener("click", async () => {
           sfx.tap();
@@ -559,6 +631,10 @@ export function mountSettingsPage(root, signal) {
             backupCode: unlockedPass.backupCode,
             bannerBgSrc: img.pawpassNameBannerBg,
             stampSrc: img.pawpassStamp,
+            recoveryLabel:t("backupCodeLabel"),
+            privacyReminder:t(cloudMode ? "recoveryCodeKeepSafe" : "recoveryCardKeepSafe"),
+            pinPrivacyLine:t("pawPassPngPinPrivacy"),
+            pinRecoveryHint:t("pawPassPngForgotPin"),
           });
           savedPng = true;
           const saveBtn = portal.querySelector("[data-save-explorer-png]");
@@ -678,24 +754,42 @@ export function mountSettingsPage(root, signal) {
       sfx.tap();
       openPawPassModal(g);
     });
-    root.querySelector("[data-logout-btn]")?.addEventListener("click", () => {
+    root.querySelector("[data-logout-btn]")?.addEventListener("click", async (event) => {
       sfx.select();
       closePawPassModal();
-      logOutAccount();
+      if (cloudMode) {
+        const button = event.currentTarget;
+        button.disabled = true;
+        try { await api("/sessions/current", "DELETE", undefined, getActiveAccount()); }
+        catch (error) {
+          if (error.status !== 401) {
+            root.querySelector(".settings-logout-note").textContent = cloudMessage(error);
+            button.disabled = false;
+            return;
+          }
+        }
+        hydrateCloudAccount(null);
+      } else logOutAccount();
       navigate("/");
     });
-    root.querySelectorAll("[data-set-sound]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const nextSound = btn.getAttribute("data-set-sound") === "on";
-        actions.setSettings({ sound: nextSound });
-        if (nextSound) sfx.toggle();
-        paint();
-      });
-    });
-    root.querySelectorAll("[data-set-lang]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        actions.setSettings({ lang: btn.getAttribute("data-set-lang") });
-        paint();
+    root.querySelectorAll("[data-set-sound], [data-set-lang]").forEach(btn=>{
+      btn.addEventListener("click",async()=>{
+        const sound=btn.hasAttribute("data-set-sound");
+        const value=sound ? btn.dataset.setSound==="on" : btn.dataset.setLang;
+        const controls=root.querySelectorAll("[data-set-sound], [data-set-lang]");
+        controls.forEach(control=>control.disabled=true);
+        try {
+          await savePreference(sound?"sound":"lang",value);
+          if(signal.aborted) return;
+          if(sound && value) sfx.toggle();
+          paint();
+        } catch(error){
+          if(signal.aborted) return;
+          controls.forEach(control=>control.disabled=false);
+          let note=root.querySelector("[data-pref-error]");
+          if(!note){note=document.createElement("p");note.dataset.prefError="";note.setAttribute("role","status");btn.parentElement.after(note);}
+          note.textContent=cloudMessage(error);
+        }
       });
     });
     root.querySelector("[data-open-reset]")?.addEventListener("click", () => {
@@ -706,8 +800,18 @@ export function mountSettingsPage(root, signal) {
       confirm = false;
       paint();
     });
-    root.querySelector("[data-confirm-reset]")?.addEventListener("click", () => {
-      actions.resetProgress();
+    let resetEvent;
+    root.querySelector("[data-confirm-reset]")?.addEventListener("click", async event => {
+      if(cloudMode){
+        const button=event.currentTarget;
+        button.disabled=true;
+        try { await adventureEvent(LEVELS.length,"reset",resetEvent ??= crypto.randomUUID()); }
+        catch(error){
+          let note=button.parentElement.querySelector("[data-reset-error]");
+          if(!note){note=document.createElement("p");note.dataset.resetError="";button.parentElement.append(note);}
+          note.textContent=cloudMessage(error);button.disabled=false;return;
+        }
+      } else actions.resetProgress();
       confirm = false;
       paint();
     });

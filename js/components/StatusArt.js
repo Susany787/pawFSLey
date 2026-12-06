@@ -1,4 +1,3 @@
-// SVG illustrations for HTTP statuses and heart cooldown
 export function renderStatusArt(kind) {
   if (kind === "2xx") {
     return `
@@ -54,7 +53,6 @@ export function renderStatusArt(kind) {
     `;
   }
 
-  // Default server error illustration
   return `
     <svg viewBox="0 0 96 96" class="size-20" fill="none" aria-hidden="true">
       <circle cx="48" cy="48" r="42" fill="var(--heart-soft)" stroke="#352768" stroke-width="3.5"/>

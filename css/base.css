@@ -114,7 +114,6 @@ svg {
 .cloud-out-left { animation: cloudOutLeft 0.8s cubic-bezier(0.55, 0, 0.75, 0.35) forwards; }
 .cloud-out-right { animation: cloudOutRight 0.8s cubic-bezier(0.55, 0, 0.75, 0.35) forwards; }
 
-/* Buttons */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -208,7 +207,6 @@ svg {
 .w-full { width: 100%; }
 .flex-1 { flex: 1 1 0%; }
 
-/* Icon and utility sizes */
 .size-3 { width: 0.75rem; height: 0.75rem; flex-shrink: 0; }
 .size-4 { width: 1rem; height: 1rem; flex-shrink: 0; }
 .size-5 { width: 1.25rem; height: 1.25rem; flex-shrink: 0; }

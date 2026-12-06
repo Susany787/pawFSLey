@@ -94,7 +94,7 @@ export function mountPracticeIndexPage(root, signal) {
     const { done, count, streak, next } = getQuestSummary();
     const unlocked = g.completedLevels.length > 0;
     const conversationUnlocked = getAvailableConversations(g).length > 0;
-    const today = new Date();
+    const today = g.activity ? new Date(g.activity.quest.date+"T12:00:00") : new Date();
     const monday = new Date(today);
     monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
     const week = Array.from({ length: 7 }, (_, i) => {
