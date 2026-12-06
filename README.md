@@ -1,16 +1,22 @@
-# PawFSLey: An FSL Adventure
+<div align="center">
+<br/>
+  <img src="assets/pawFSLey-header.png" alt="pawFSLey Header" width="1000" />
+<br/>
+</div>
 
-*Learn signs. Make friends. Find Parsley!* ૮꒰˵• ﻌ •˵꒱ა
+# PawFSLey: An FSL Adventure ૮꒰˵• ﻌ •˵꒱ა
 
-Oh no, little Parsley the puppy is missing! Follow the paw prints through 10 Filipino neighborhood stops, from home and school to the playground, the karinderya, the beach and even a Christmas fiesta, and meet friendly faces along the way. Every new friend teaches you a little **Filipino Sign Language (FSL)**: one hello, one smile, one sign at a time. ₊˚⊹ 𐂯
+*Learn signs. Make friends. Find Parsley!* ૮₍ • ᴥ • ₎ა
 
-PawFSLey is a story-driven web game made for kids aged 7–11, and for the siblings, parents and friends who want to play along. Ready to help bring Parsley home? ♡
+Oh no, little Parsley the puppy is missing! ૮˶- ﻌ -˶ა Follow the paw prints through 10 Filipino neighborhood stops, from home and school to the playground, the karinderya, the beach and even a Christmas fiesta, and meet friendly faces along the way. Every new friend teaches you a little **Filipino Sign Language (FSL)**: one hello, one smile, one sign at a time. ₊˚⊹ 𐂯
+
+PawFSLey is a story-driven web game made for kids aged 7–11, and for the siblings, parents and friends who want to play along. Ready to help bring Parsley home? ♡ ૮ ˶ᵔ ᵕ ᵔ˶ ა
 
 Built with love using **HTML, CSS, Vanilla JavaScript, Cloudflare Workers, and Cloudflare D1**! ♡
 
 ## Play PawFSLey 🐾
 
-*Your little adventure starts here!*
+*Your little adventure starts here!* ₍ᐢ•ﻌ•ᐢ₎
 
 **Live Website:** [PawFSLey: An FSL Adventure](https://pawfsley-production.susanyestil2005.workers.dev)
 
@@ -20,7 +26,7 @@ Built with love using **HTML, CSS, Vanilla JavaScript, Cloudflare Workers, and C
 
 <div align="center">
 
-*Made with care by three students who love stories, puppies and learning something new together.* 💜
+*Made with care by three students who love stories, puppies and learning something new together.* 💜 ૮꒰˵• ﻌ •˵꒱ა
 
 <table>
 <tr>
@@ -45,7 +51,9 @@ Built with love using **HTML, CSS, Vanilla JavaScript, Cloudflare Workers, and C
 
 </div>
 
-## Features
+## Features ૮ ˶ᵔ ᵕ ᵔ˶ ა
+
+*So many fun things to explore!* ₊˚⊹
 
 - 🐾 **Story adventure:** 10 neighborhood stops featuring comic stories, FSL lessons, quizzes, and clues throughout the adventure.
 - 🤟 **159 FSL signs:** Learn Filipino Sign Language through video demonstrations with Replay and Slow Motion controls.
@@ -54,7 +62,7 @@ Built with love using **HTML, CSS, Vanilla JavaScript, Cloudflare Workers, and C
 - ❤️ **Hearts:** Five hearts keep you going, with one heart restored every three minutes until full.
 - 🗺️ **Paw Trail map, Sign Library, and Badges:** Follow your progress, revisit learned signs, and collect 13 badges.
 - ☁️ **Persistent progress:** Player profiles, gameplay progress, learned signs, and achievements are saved in the cloud database.
-- ♿ **Settings & accessibility:** Light Mode, English / Tagalog, sound effects, and keyboard shortcuts.
+- ♿ **Settings & accessibility:** English / Tagalog, sound effects, and keyboard shortcuts.
 
 ## Technology Stack
 
@@ -71,7 +79,7 @@ Built with love using **HTML, CSS, Vanilla JavaScript, Cloudflare Workers, and C
 
 ## Architecture
 
-*Curious how it all works? Here's a peek behind the scenes.* 🔍
+*Curious how it all works? Here's a peek behind the scenes.* 🔍 ૮₍ ˃ ⤙ ˂ ₎ა
 
 PawFSLey is a browser-based Single Page Application (SPA) that follows a **three-tier architecture**, separating the presentation, application, and data layers.
 
@@ -101,9 +109,13 @@ quiz records, learned signs, and activity
 - **Data layer:** Stores player accounts, profiles, sessions, progress, learned signs, and activity using Cloudflare D1.
 - **Static asset delivery:** Cloudflare Workers Static Assets serves the frontend, illustrations, stylesheets, JavaScript, and videos.
 
+### Known Limitations
+
+**Cross-device login is a usability trade-off.** Children aged 7–11 may want to continue playing on a parent's phone, a school computer, or another device. Because Paw Pass uses device-bound authentication, moving to a new device currently requires account recovery (secret stickers or a recovery code). The cloud database already saves progress persistently, but ordinary cross-device login with only a username and PIN is not currently supported.
+
 ## Security
 
-*Keeping our little explorers safe.* 🛡️
+*Keeping our little explorers safe.* 🛡️ ૮⍝• ᴥ •⍝ა
 
 - **HTTPS:** Encrypts communication between the browser and the backend.
 - **Authentication:** Device-bound authentication, server-side PIN verification, and rate limiting.
@@ -111,12 +123,14 @@ quiz records, learned signs, and activity
 - **Account recovery:** Trusted-device verification, secret stickers, and securely generated recovery codes.
 - **Database security:** Parameterized SQL queries and account-level access validation.
 - **Input validation:** Server-side validation and sanitization of user-provided data.
-- **XSS prevention:** Escaping dynamic content and applying Content Security Policy.
+- **XSS prevention:** Escaping dynamic content and applying a Content Security Policy.
 - **Security headers:** Protection against common browser-based vulnerabilities.
 - **Environment isolation:** Separate testing and production environments and databases.
 - **Secret management:** Sensitive authentication secrets are stored outside the public source code.
 
 ## Project Structure
+
+*A little map of our paw prints.* 🐾
 
 ```text
 pawFSLey/
@@ -147,7 +161,7 @@ pawFSLey/
 
 ## Running Locally & Testing
 
-*Want to play on your own computer?* 💻
+*Want to play on your own computer?* 💻 ૮˶- ﻌ -˶ა
 
 Install Node.js and npm. Use a recent Node.js version that supports the project's SQLite-based backend testing utilities.
 
@@ -174,15 +188,16 @@ npm run build:cloudflare
 npm run build:cloudflare:production
 ```
 
-Production deployment requires a configured Cloudflare Worker, D1 database binding, applied migrations, and authentication secret.
+Production deployment requires a configured Cloudflare Worker, D1 database binding, applied migrations, and an authentication secret.
 
 ## Git Branching Strategy
+
+*Many paws make light work!* ₍ᐢ•ﻌ•ᐢ₎
 
 | Branch | Purpose |
 | --- | --- |
 | `main` | Stable release branch |
 | `staging` | Integration branch for QA before release |
-| `feature/design-system` | Shared CSS design system and responsive layout |
 | `feature/landing-page` | Welcome screen and Paw Pass authentication |
 | `feature/home-dashboard` | Home dashboard |
 | `feature/paw-trail-map` | Paw Trail map |
@@ -192,7 +207,6 @@ Production deployment requires a configured Cloudflare Worker, D1 database bindi
 | `feature/badges-rewards` | Badges cabinet |
 | `feature/settings` | Settings dashboard and Paw Pass vault |
 | `feature/ui-ux-polish` | UI/UX improvements |
-| `feature/security-and-hosting` | Security and hosting configuration |
 | `feature/cloudflare-backend-integration` | REST API, D1 database, and production deployment |
 
 Changes are integrated through pull requests:
@@ -202,6 +216,8 @@ Feature Branch → staging → main
 ```
 
 ## Hosting
+
+*Where Parsley's adventure lives.* ☁️ ૮ ˶ᵔ ᵕ ᵔ˶ ა
 
 PawFSLey is hosted on **Cloudflare Workers with Static Assets**, with Cloudflare D1 providing persistent database storage.
 
@@ -221,6 +237,9 @@ The production environment is isolated from the testing environment to protect p
 
 <div align="center">
 
-<i>Thank you for visiting PawFSLey! Keep signing, keep smiling, and keep following those paw prints. 🐾💛 ૮˶- ﻌ -˶ა⌒)ᦱ</i>
-
+<i>Thank you for visiting PawFSLey! Keep signing, keep smiling, and keep following those paw prints. </i> 🐾💛 ૮˶- ﻌ -˶ა⌒)ᦱ
+    
+<br/>
+  <img src="assets/pawFSLey-footer.png" alt="pawFSLey Footer" width="1000" />
+<br/>
 </div>
